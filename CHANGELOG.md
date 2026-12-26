@@ -22,6 +22,8 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
     "Fase 3 — O Dobre de Finados (Krampus)" já configurada.
   - "Aguardar pra agir" (Prontidão) desligado; o código fica para uma melhoria futura.
 - **Home de Natal:** cena com neve e pisca-pisca, no ajuste "Cenas de Natal".
+- **Home sem barras pretas:** as Homes cobrem a tela inteira para todos, em qualquer tamanho de janela.
+- **Cena de furtividade:** o seletor abre na última cena preparada.
 - **Correção:** cancelar o teste de ataque devolve a munição.
 
 - **Regras da v1.2 do PDF** (Contos da Vigília, missões 1 e 2):

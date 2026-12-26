@@ -44,10 +44,9 @@ export const EFEITOS_PROFUNDEZAS = Object.freeze([
   },
 ]);
 
-/** Home de Natal: o mesmo clima da Home, mais calmo — a neve já dá o movimento. */
+/** Home de Natal: só o balanço da Home, mais calmo. Sem desfoque, que apagava a cidade. */
 export const EFEITOS_DO_NATAL = Object.freeze([
   { action: "fx.screenShake.start", intensityPx: 6, freqHz: 0.1, durationMs: 0 },
-  { action: "fx.screenBlur.start", strength: 1, quality: 1, freqHz: 0.08, minStrength: 0, maxStrength: 1.5, ease: "inOut", durationMs: 0 },
 ]);
 
 export const PRESETS = Object.freeze({
@@ -437,6 +436,44 @@ function atualizar() {
   ligados = deve;
 }
 
+/** Folga sobre o encaixe exato: o tremor da câmera não mostra a borda da imagem. */
+const FOLGA_DA_HOME = 1.02;
+
+/**
+ * Enquadramento em que a cena cobre a janela inteira, sem barra em lado nenhum (corta o
+ * que sobra). `dims` é o `canvas.dimensions`; puro, para os testes.
+ */
+export function enquadrarHome(dims, largura, altura) {
+  const { sceneX = 0, sceneY = 0, sceneWidth, sceneHeight } = dims ?? {};
+  if (!(sceneWidth > 0 && sceneHeight > 0 && largura > 0 && altura > 0)) return null;
+  return {
+    x: sceneX + sceneWidth / 2,
+    y: sceneY + sceneHeight / 2,
+    scale: Math.max(largura / sceneWidth, altura / sceneHeight) * FOLGA_DA_HOME,
+  };
+}
+
+/**
+ * As Homes abrem cobrindo a tela para todo mundo e refazem a conta quando a janela muda
+ * de tamanho (F11, monitor novo). O LockView só faz isso ao entrar, e só para quem está
+ * na lista dele; a trava dele sai do caminho durante o nosso `pan`.
+ */
+async function cobrirATela() {
+  if (!canvas?.ready || !["home", "natal"].includes(presetDaCena(canvas.scene, configuradas()))) return;
+  const alvo = enquadrarHome(canvas.dimensions, window.innerWidth, window.innerHeight);
+  if (!alvo) return;
+  const escala = canvas.dimensions.scale;
+  if (escala && alvo.scale > escala.max) escala.max = alvo.scale;
+  const travas = globalThis.lockView?.locks;
+  const antes = travas?.applyLocks;
+  try {
+    if (antes) travas.applyLocks = false;
+    await canvas.pan(alvo);
+  } finally {
+    if (antes) travas.applyLocks = antes;
+  }
+}
+
 /** O FX Bus registra os handlers no `ready`; o primeiro canvasReady vem antes. */
 function quandoPronto() {
   if (game.ready) setTimeout(atualizar, 0);
@@ -470,6 +507,9 @@ export function registrarEfeitosDeCena() {
   registrarCalibracaoDaMata(recalibrar);
   Hooks.on("canvasTearDown", () => { ligados = false; pararVagalumes(); pararAssombracao(); pararNatal(); pararPerseguicaoVisual(); });
   Hooks.on("canvasReady", quandoPronto);
+  // Depois do enquadramento inicial do core e do LockView.
+  Hooks.on("canvasReady", () => setTimeout(cobrirATela, 400));
+  window.addEventListener?.("resize", foundry.utils.debounce(cobrirATela, 250));
   // Mundo que gravou a cena única de antes: passa a valer a lista das três.
   Hooks.once("ready", () => {
     if (game.user.isGM && ler("cenaEfeitosProfundezas") === "Profundezas da Mata") {

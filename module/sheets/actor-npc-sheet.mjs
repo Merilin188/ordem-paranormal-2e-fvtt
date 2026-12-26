@@ -61,7 +61,8 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       })),
       pericias: Object.entries(sistema.pericias ?? {}).map(([sub, p]) => ({
         sub,
-        rotulo: p.rotulo || sub,
+        // Sem rótulo gravado, a chave de uma perícia do sistema mostra o nome dela, com acento.
+        rotulo: p.rotulo || (PERICIAS[sub] ? game.i18n.localize(`OP2.Pericia.${sub}`) : sub),
         icone: iconeDado(p.die),
         caminho: `system.pericias.${sub}.die`,
       })),

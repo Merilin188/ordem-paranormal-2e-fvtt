@@ -73,3 +73,14 @@ test("Home de Natal: preset próprio, neve e luzinhas sem o enxame da Home", asy
     assert.ok(Math.abs(vento(t)) <= 8);
   }
 });
+
+test("Home cobre a tela inteira em qualquer proporção de janela", async () => {
+  const { enquadrarHome } = await import("../ui/efeitos-cena.mjs");
+  const dims = { sceneX: 100, sceneY: 50, sceneWidth: 2560, sceneHeight: 1440 };
+  for (const [l, a] of [[1920, 1080], [1616, 1309], [3440, 1440], [900, 1600]]) {
+    const v = enquadrarHome(dims, l, a);
+    assert.ok(v.scale * dims.sceneWidth >= l && v.scale * dims.sceneHeight >= a, `${l}x${a}`);
+    assert.deepEqual([v.x, v.y], [1380, 770]);
+  }
+  assert.equal(enquadrarHome({}, 1920, 1080), null);
+});

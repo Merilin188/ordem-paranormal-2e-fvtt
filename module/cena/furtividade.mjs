@@ -819,6 +819,13 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Cena configurada escolhida no seletor (antes de iniciar). */
   configId = null;
 
+  /** O seletor abre na cena que ficou preparada (a última gravada), não na primeira da lista. */
+  #cenas(estado) {
+    const lista = listarCenas("furtividade");
+    this.configId ??= lista.find((c) => c.id === estado.config?.id)?.id ?? lista[0]?.id;
+    return lista.map((c) => ({ id: c.id, nome: c.nome, sel: c.id === this.configId }));
+  }
+
   static async #iniciar() {
     await pedir("iniciar", { configId: this.configId });
   }
@@ -896,7 +903,7 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
         penalidade: area.penalidade.aPartir > 0
           ? L("Travessia.PenalidadeRotulo", { nome: area.penalidade.nome || "", n: area.penalidade.aPartir, passos: area.penalidade.passos }) : "",
       } : null,
-      cenas: listarCenas("furtividade").map((c) => ({ id: c.id, nome: c.nome, sel: c.id === (this.configId ??= listarCenas("furtividade")[0]?.id) })),
+      cenas: this.#cenas(e),
       vazio: !criaturas.length && !participantes.length,
     };
   }

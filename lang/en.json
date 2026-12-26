@@ -1584,7 +1584,7 @@
       "UsarDica": "Use: runs the ability's automation.",
       "Olhar": "Unfailing Gaze",
       "OlharDica": "Reroll one die of this Examine (Unfailing Gaze).",
-      "OlharPergunta": "{nome} uses Unfailing Gaze on {alvo}. Which die to reroll?",
+      "OlharPergunta": "{nome} uses Unfailing Gaze. Which die to reroll?",
       "OlharNota": "{nome}'s Unfailing Gaze: one die went from {antes} to {depois}.",
       "BonusDeCuraNota": "RA {ra} + {bonus} from {habilidade}.",
       "SocorristaParado": "{nome} can't act on the next action while being treated.",

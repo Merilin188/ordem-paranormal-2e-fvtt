@@ -1584,7 +1584,7 @@
       "UsarDica": "Usar: roda a automação da habilidade.",
       "Olhar": "Olhar Infalível",
       "OlharDica": "Role de novo um dado deste Examinar (Olhar Infalível).",
-      "OlharPergunta": "{nome} usa Olhar Infalível em {alvo}. Qual dado rolar de novo?",
+      "OlharPergunta": "{nome} usa Olhar Infalível. Qual dado rolar de novo?",
       "OlharNota": "Olhar Infalível de {nome}: um dado foi de {antes} para {depois}.",
       "BonusDeCuraNota": "RA {ra} + {bonus} de {habilidade}.",
       "SocorristaParado": "{nome} não pode agir na próxima ação enquanto é atendido.",
