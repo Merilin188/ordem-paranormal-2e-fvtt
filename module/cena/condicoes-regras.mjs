@@ -58,6 +58,13 @@ export function vantagensPeloAlvo(statuses, { distancia = false } = {}) {
   return r;
 }
 
+/**
+ * Condições que só a habilidade de uma criatura dá (Sentenciar, do Krampus): ficam fora
+ * das listas até alguém recebê-las, e só o mestre as tira.
+ */
+export const SO_DO_MESTRE = new Set(["sentenciado"]);
+export const apareceNaFicha = (id, ativa) => Boolean(ativa) || !SO_DO_MESTRE.has(id);
+
 /** Condições que tiram as ações (reações continuam). */
 export const SEM_ACAO = ["atordoado", "inconsciente", "distraido", "morto"];
 export const semAcao = (statuses) => SEM_ACAO.find((id) => statuses?.has?.(id)) ?? null;

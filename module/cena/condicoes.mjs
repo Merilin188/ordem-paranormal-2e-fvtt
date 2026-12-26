@@ -6,6 +6,7 @@ import { SYSTEM_ID } from "../config.mjs";
 import { FASES_COMBATE, faseDoValor } from "./tabelas-dados.mjs";
 import { pedirTesteDeQueda } from "./ferimentos.mjs";
 import { iniciarDeclaracao } from "./declaracao.mjs";
+import { SO_DO_MESTRE } from "./condicoes-regras.mjs";
 import { INICIATIVA_AGUARDANDO, ordenarCombatentes } from "./poderes-regras.mjs";
 
 const C = (id, img) => ({ id, img, name: `OP2.Condicao.${id}`, _id: `op2${id}`.padEnd(16, "0").slice(0, 16) });
@@ -199,6 +200,12 @@ export function registrarCondicoes() {
   CONFIG.Combat.initiative = { formula: "0", decimals: 0 };
 
   Hooks.on("renderCombatTracker", rotularFases);
+  // No menu do token, o jogador não vê as condições que só a criatura dá.
+  Hooks.on("renderTokenHUD", (_app, html) => {
+    if (game.user.isGM) return;
+    const raiz = html instanceof HTMLElement ? html : html?.[0];
+    for (const id of SO_DO_MESTRE) raiz?.querySelector(`[data-status-id="${id}"]`)?.remove();
+  });
   Hooks.on("deleteCombat", (combate) => { if (game.users.activeGM?.id === game.user.id) void tirarDefendendo(combate); });
 
   // PV ou PD chegando a 0 (por dano ou edição manual): pede o teste de lesão/trauma.

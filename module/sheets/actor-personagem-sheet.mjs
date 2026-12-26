@@ -22,6 +22,7 @@ import { abrirAcoesCombate } from "../cena/acoes-combate-app.mjs";
 import { renderDoPerfil } from "../ui/perfil.mjs";
 import { descreverMarca } from "../cena/tabelas-dados.mjs";
 import { usarPoder, USAVEIS } from "../cena/poderes.mjs";
+import { SO_DO_MESTRE, apareceNaFicha } from "../cena/condicoes-regras.mjs";
 import { consultarTabela } from "../cena/tabelas.mjs";
 import { removerPavor } from "../cena/pavor.mjs";
 
@@ -212,7 +213,8 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       pavor: sistema.estado.pavor,
       condicoes: CONFIG.statusEffects.map((c) => ({
         id: c.id, img: c.img, nome: game.i18n.localize(c.name), ativa: this.actor.statuses.has(c.id),
-      })),
+        travada: !this.isEditable || (SO_DO_MESTRE.has(c.id) && !game.user.isGM),
+      })).filter((c) => apareceNaFicha(c.id, c.ativa)),
       // Efeitos que não são uma condição simples do sistema (de itens, módulos ou do core).
       outrosEfeitos: [...this.actor.allApplicableEffects?.() ?? this.actor.effects]
         .filter((e) => !(e.statuses?.size === 1 && CONFIG.statusEffects.some((c) => e.statuses.has(c.id))))
@@ -316,6 +318,7 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #alternarCondicao(_evento, alvo) {
     if (!this.isEditable) return;
     const id = alvo.dataset.condicao;
+    if (SO_DO_MESTRE.has(id) && !game.user.isGM) return;
     const ativa = !this.actor.statuses.has(id);
     await this.actor.toggleStatusEffect(id, { active: ativa });
     if (id === "moribundo") await this.actor.update({ "system.estado.moribundoDesde": ativa ? 1 : null });

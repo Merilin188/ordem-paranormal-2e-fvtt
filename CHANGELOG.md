@@ -23,6 +23,7 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
   - "Aguardar pra agir" (Prontidão) desligado; o código fica para uma melhoria futura.
 - **Home de Natal:** cena com neve e pisca-pisca, no ajuste "Cenas de Natal".
 - **Home sem barras pretas:** as Homes cobrem a tela inteira para todos, em qualquer tamanho de janela.
+- **Sentenciado (Krampus):** some da ficha do personagem até a habilidade ser aplicada; só o mestre tira.
 - **Cena de furtividade:** o seletor abre na última cena preparada.
 - **Correção:** cancelar o teste de ataque devolve a munição.
 

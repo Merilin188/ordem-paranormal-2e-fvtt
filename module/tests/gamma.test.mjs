@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { limitarPassos, somarBonus } from "../dice/limites.mjs";
 import { maiorDado, vencedorPorRA, resolverOposto } from "../dice/desempate.mjs";
 import { protege, ignoraReducao, reduzirDano } from "../cena/tipos-dano.mjs";
-import { passosDasCondicoes, somarPassos, vantagensPeloAlvo, semAcao } from "../cena/condicoes-regras.mjs";
+import { passosDasCondicoes, somarPassos, vantagensPeloAlvo, semAcao, apareceNaFicha } from "../cena/condicoes-regras.mjs";
 import { situacaoDoAtaque } from "../cena/situacao-ataque.mjs";
 import { instalarStubs } from "./stub-foundry.mjs";
 import {
@@ -47,6 +47,12 @@ test("condições: passos na ficha, vantagem contra o alvo e quem não age", () 
   assert.deepEqual(vantagensPeloAlvo(new Set(["caido", "inconsciente"])).dados, ["d10"]);
   assert.equal(vantagensPeloAlvo(new Set(["caido"]), { distancia: true }).passos, 0);
   assert.equal(semAcao(new Set(["atordoado"])), "atordoado");
+});
+
+test("Sentenciado só aparece na ficha depois de aplicado", () => {
+  assert.equal(apareceNaFicha("sentenciado", false), false);
+  assert.equal(apareceNaFicha("sentenciado", true), true);
+  assert.equal(apareceNaFicha("cego", false), true);
 });
 
 test("situação do ataque: DT 7, +3 por alcance longo e cobertura, cada um com motivo", () => {
