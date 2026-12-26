@@ -10,6 +10,16 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 - **Como investigar** nas regras do Gamma (dois passos, Interagir à parte, sobrecarga mental) e
   sempre colada à direita das Ações de investigação, sem cobri-las.
 - **Painel de munição** com − e + para corrigir os tiros na mão, sem gastar ação nem reserva.
+- **Presença Aterradora**: botão na ficha da criatura que tem a habilidade com teste. O mestre
+  escolhe quem viu (só a cena ou todos os jogadores), a tela dessas pessoas escurece por uns 5
+  segundos, sai o card e cada jogador recebe a janela do teste. Quem tem o NEX que evita fica de fora.
+- **Voltar fase** na ficha da criatura, com os PV cheios da fase anterior.
+- **Zonas adjacentes**: Movimentar-se calcula as vizinhas pelo desenho e o jogador só escolhe entre
+  elas; o mestre vê a distância das outras.
+- **Teste oposto da criatura** segue a regra de empate: decide a maior RA e, se empatar, cada lado
+  rola de novo o maior dado. Antes a criatura vencia todo empate.
+- **Corrigido: fichas de NPC e criatura gravavam d4** em todos os atributos e perícias quando
+  qualquer campo era editado.
 - **Fases da criatura** soltam de verdade quem ela agarrou, acorrentou ou pôs na bolsa; botão
   "Soltar presos" na ficha para quando ela escapa.
 - **Guardiã** só pergunta por personagem com dono jogador ou com token na cena ativa.

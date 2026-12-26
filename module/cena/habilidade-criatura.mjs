@@ -13,6 +13,7 @@ import { receberPavor } from "./pavor.mjs";
 import { definirCondicao } from "./ferimentos.mjs";
 import { aplicarDano } from "../dice/falha-critica.mjs";
 import { mostrarDados3D, rotuloDePericia } from "../dice/teste.mjs";
+import { maiorDado } from "../dice/desempate.mjs";
 import { botoesDeResistir } from "./resistir-habilidade.mjs";
 import { registrarAcaoDeChat } from "../ui/chat.mjs";
 
@@ -72,15 +73,17 @@ export async function mostrarHabilidadeNoChat(ator, id, { aplicar = false, em = 
   // Com teste de resistência, nada se aplica na hora: cada alvo rola no próprio botão.
   // Sem ninguém marcado, vale para todos os personagens da cena.
   if (resiste) {
-    const { rolagem, dt } = await dtDaResistencia(ator, h);
-    const quem = alvos.length ? alvos : personagensDaCena();
+    const { rolagem, dt, ra = "", dado = "" } = await dtDaResistencia(ator, h);
+    const { afetados: quem, imunes } = separarPorNex(alvos.length ? alvos : personagensDaCena(), h.resisteNex);
     const pericia = rotuloDePericia(h.resistePericia);
     partes.push(`<p class="op2-criatura-card__efeito"><i class="fa-solid fa-shield-heart"></i> ${esc(rolagem
       ? L("ResistaOposto", { pericia, contra: rotuloDePericia(h.resisteContra), dt })
       : L("Resista", { pericia, dt }))}${h.metade ? ` ${esc(L("ResistaMetade"))}` : ""}</p>`);
+    if (imunes.length) partes.push(`<p class="op2-criatura-card__efeito"><i class="fa-solid fa-shield-halved"></i> ${esc(L("ImunesPeloNex", { nomes: imunes.map((a) => a.name).join(", "), nex: h.resisteNex }))}</p>`);
     partes.push(botoesDeResistir(quem, {
       nome: h.nome, pericia: h.resistePericia, dt, quantidade: roll?.total ?? 0, recurso, tipo: info.tipo, elemento: info.elemento,
       condicao: [condicao?.id, extra?.id].filter(Boolean).join(" "), pavor: h.pavor ? 1 : 0, metade: h.metade ? 1 : 0, visual: h.visual ? 1 : 0, porRodada: h.porRodada ? 1 : 0,
+      ...(rolagem ? { contra: 1, contraRa: ra, contraDado: dado } : {}),
     }));
   }
   const aplica = !resiste && alvos.length > 0 && (h.pavor || (roll && roll.total > 0) || condicao);
@@ -135,15 +138,21 @@ export async function mostrarHabilidadeNoChat(ator, id, { aplicar = false, em = 
   return mensagem;
 }
 
-/** A DT do teste: fixa ou, com DT 0 e uma perícia da criatura, o total que ela rola agora. */
+/** A DT do teste: fixa ou, com DT 0 e uma perícia da criatura, o que ela rola agora (oposto). */
 async function dtDaResistencia(ator, h) {
   if (h.resisteDt || !h.resisteContra) return { rolagem: false, dt: h.resisteDt || 10 };
   const { rolarTeste } = await import("../dice/teste.mjs");
   const roll = await rolarTeste(ator, { chavePericia: h.resisteContra, oposto: true, rapido: true, contexto: h.nome });
-  return { rolagem: true, dt: (roll?.total ?? 9) + 1 };
+  return { rolagem: true, dt: roll?.total ?? 9, ra: roll?.ra ?? 0, dado: maiorDado(roll?.dados) };
 }
 
-const personagensDaCena = () => [...new Set((globalThis.canvas?.scene?.tokens ?? []).map((t) => t.actor).filter((a) => a?.type === "personagem"))];
+/** Quem tem NEX para nem sentir (Presença Aterradora: "NEX 45%+ evita"). Pura. */
+export function separarPorNex(atores, nex = 0) {
+  const imune = (a) => nex > 0 && (a.system?.nex ?? 0) >= nex;
+  return { afetados: atores.filter((a) => !imune(a)), imunes: atores.filter(imune) };
+}
+
+export const personagensDaCena = () => [...new Set((globalThis.canvas?.scene?.tokens ?? []).map((t) => t.actor).filter((a) => a?.type === "personagem"))];
 
 /** Os alvos do mestre: os marcados (T); sem marca, os tokens selecionados (menos a criatura). */
 function alvosDoMestre(criatura) {

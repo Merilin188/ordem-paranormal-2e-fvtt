@@ -1,7 +1,8 @@
 /**
  * Zonas e Movimentar-se (Gamma). A zona é uma Região da cena do próprio Foundry
  * (Controles da cena → Regiões): qualquer região cujo nome comece com "Zona" conta;
- * "Zona do mestre: …" é lugar aonde os jogadores não podem ir.
+ * "Zona do mestre: …" é lugar aonde os jogadores não podem ir. Só se vai para uma zona
+ * adjacente (Gamma, "Movimentar-se"): quem encosta em quem sai do próprio desenho.
  *
  * Movimentar-se é uma ação geral: a pessoa escolhe para onde vai, continua onde está
  * durante a rodada e só chega no fim dela. O token anda sozinho na virada da rodada.
@@ -48,6 +49,56 @@ export function zonaDoAtor(ator) {
   return zonasDaCena(token.parent).find((z) => contem(z.regiao, ponto)) ?? null;
 }
 
+/**
+ * Quais zonas se encostam: percorre a cena em grade e, onde duas amostras seguidas caem em
+ * zonas diferentes, elas são vizinhas. Uma folga de até duas amostras sem zona ainda conta
+ * (desenho à mão não encaixa certinho). Pura: `zonaEm(x, y)` devolve o id ou null.
+ */
+export function mapaDeVizinhas({ zonaEm, largura, altura, passo }) {
+  const mapa = new Map();
+  const ligar = (a, b) => {
+    if (!a || !b || a === b) return;
+    for (const [de, para] of [[a, b], [b, a]]) mapa.set(de, (mapa.get(de) ?? new Set()).add(para));
+  };
+  const colunas = Math.ceil(largura / passo);
+  const linhas = Math.ceil(altura / passo);
+  const grade = Array.from({ length: linhas }, (_, l) => Array.from({ length: colunas }, (_, c) => zonaEm((c + 0.5) * passo, (l + 0.5) * passo)));
+  const varrer = (ler, n) => {
+    let ultima = null;
+    let vazias = 0;
+    for (let i = 0; i < n; i++) {
+      const z = ler(i);
+      if (!z) { vazias++; continue; }
+      if (vazias <= 2) ligar(ultima, z);
+      ultima = z;
+      vazias = 0;
+    }
+  };
+  for (let l = 0; l < linhas; l++) varrer((c) => grade[l][c], colunas);
+  for (let c = 0; c < colunas; c++) varrer((l) => grade[l][c], linhas);
+  return mapa;
+}
+
+/** Quantas zonas de distância (1 = adjacente); null se não há caminho. Pura. */
+export function distanciaEntreZonas(mapa, de, para) {
+  let borda = [de];
+  const vistas = new Set(borda);
+  for (let n = 0; borda.length; n++) {
+    if (borda.includes(para)) return n;
+    borda = [...new Set(borda.flatMap((z) => [...(mapa.get(z) ?? [])]))].filter((z) => !vistas.has(z));
+    borda.forEach((z) => vistas.add(z));
+  }
+  return null;
+}
+
+function vizinhasDaCena(cena, zonas) {
+  const { sceneX: x = 0, sceneY: y = 0, sceneWidth: largura = cena.width, sceneHeight: altura = cena.height } = cena.dimensions ?? {};
+  return mapaDeVizinhas({
+    largura, altura, passo: Math.max(30, cena.grid.size / 3),
+    zonaEm: (px, py) => zonas.find((z) => contem(z.regiao, { x: x + px, y: y + py, elevation: 0 }))?.id ?? null,
+  });
+}
+
 /** Os dois estão em zonas diferentes? (sem zonas na cena: não). */
 export function emZonasDiferentes(a, b) {
   const za = zonaDoAtor(a);
@@ -75,9 +126,14 @@ async function card(ator, texto, notas = []) {
 export async function movimentarSe(ator) {
   if (ator.statuses?.has?.("agarrado")) return void ui.notifications.warn(Z("Agarrado", { nome: ator.name }));
   const atual = zonaDoAtor(ator);
-  const destinos = zonasDaCena().filter((z) => z.id !== atual?.id && (game.user.isGM || !z.soMestre));
+  const zonas = zonasDaCena();
+  const vizinhas = atual ? vizinhasDaCena(globalThis.canvas.scene, zonas) : null;
+  // Longe demais: o jogador vê a zona, mas não escolhe; o mestre pode (a criatura voa, salta…).
+  const destinos = zonas.filter((z) => z.id !== atual?.id && (game.user.isGM || !z.soMestre))
+    .map((z) => ({ ...z, longe: vizinhas ? distanciaEntreZonas(vizinhas, atual.id, z.id) ?? 0 : 0 }))
+    .sort((a, b) => a.longe - b.longe || a.nome.localeCompare(b.nome, "pt-BR"));
   const opcoes = [`<option value="">${esc(Z("MesmaZona"))}</option>`,
-    ...destinos.map((z) => `<option value="${z.id}">${esc(z.nome)}${z.soMestre ? ` (${esc(Z("SoMestre"))})` : ""}</option>`)].join("");
+    ...destinos.map((z) => `<option value="${z.id}" ${z.longe > 1 && !game.user.isGM ? "disabled" : ""}>${esc(z.nome)}${z.longe > 1 ? ` (${esc(Z("Longe", { n: z.longe }))})` : ""}${z.soMestre ? ` (${esc(Z("SoMestre"))})` : ""}</option>`)].join("");
   const resposta = await DialogV2.prompt({
     window: { title: `${Z("Titulo")} — ${ator.name}`, icon: "fa-solid fa-person-running" },
     classes: ["op2", "op2-ferr-dialogo"],

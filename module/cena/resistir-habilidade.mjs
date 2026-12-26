@@ -10,6 +10,7 @@ import { CONDICOES } from "./condicoes.mjs";
 import { itemCom } from "./itens-regras.mjs";
 import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
 import { registrarAcaoDeChat } from "../ui/chat.mjs";
+import { maiorDado, resolverOposto } from "../dice/desempate.mjs";
 
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
 const L = (k, d) => (d ? game.i18n.format(`OP2.Resistir.${k}`, d) : game.i18n.localize(`OP2.Resistir.${k}`));
@@ -31,9 +32,24 @@ export function botoesDeResistir(alvos, dados) {
     data-op2-so-dono="${esc(a.id)}" data-ator-id="${esc(a.id)}" data-ator-uuid="${esc(a.uuid)}" ${attrs}><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> ${esc(L("Botao", { nome: a.name }))}</button>`).join("")}</div>`;
 }
 
+/**
+ * Passou? Contra DT, o teste já diz. No oposto, vence o maior total; empatou, a maior RA e,
+ * se ainda empatar, cada um rola de novo o seu maior dado (Gamma, "Teste Oposto").
+ */
+export async function desfechoDaResistencia(roll, d, rolar = async (dado) => (await new Roll(`1${dado}`).evaluate()).total) {
+  if (d.contra !== "1") return { passou: Boolean(roll.sucesso || roll.critico), nota: "" };
+  if (roll.critico || roll.falhaCritica) return { passou: Boolean(roll.critico), nota: "" };
+  const r = await resolverOposto(
+    { total: roll.total, ra: roll.ra, dado: maiorDado(roll.dados) },
+    { total: Number(d.dt) || 0, ra: Number(d.contraRa) || 0, dado: d.contraDado || "d4" }, rolar);
+  const ultima = r.rolagens.at(-1);
+  const nota = r.por === "ra" ? L("EmpateRA", { a: roll.ra, b: d.contraRa }) : ultima ? L("EmpateDado", ultima) : "";
+  return { passou: r.vencedor === "a", nota };
+}
+
 const emCurso = new Set();
 
-async function resistir(ator, d) {
+export async function resistir(ator, d) {
   if (!game.user.isGM && !ator.isOwner) return void ui.notifications.warn(game.i18n.localize("OP2.Aviso.SemPermissao"));
   const mensagem = game.messages.get(d.mensagemId);
   const chave = `${d.mensagemId}.${ator.uuid}`;
@@ -49,19 +65,20 @@ async function resistir(ator, d) {
     const oculos = visual ? itemCom(ator, "oculos", { vestido: true }) : null;
     const { rolarTeste } = await import("../dice/teste.mjs");
     const roll = await rolarTeste(ator, {
-      chavePericia: d.pericia, dt: Number(d.dt) || 10, contexto: L("Contexto", { nome: d.nome }),
+      chavePericia: d.pericia, ...(d.contra === "1" ? { oposto: true } : { dt: Number(d.dt) || 10 }), contexto: L("Contexto", { nome: d.nome }),
       ...(oculos ? { passos: { pericia: 2 }, notas: [L("Oculos", { item: oculos.name })] } : {}),
     });
     if (!roll) return;
     await comoMestre("op2Resistiu", { mensagemId: d.mensagemId, uuid: ator.uuid });
-    const passou = Boolean(roll.sucesso || roll.critico);
+    const { passou, nota } = await desfechoDaResistencia(roll, d);
     const r = resultadoDaResistencia({ passou, dano: Number(d.quantidade) || 0, metade: d.metade === "1", pavor: d.pavor === "1", condicao: d.condicao ?? "" });
     const sofre = [
       r.dano ? `${r.dano} ${game.i18n.localize(`OP2.Recurso.${d.recurso || "pv"}`)}` : "",
       r.pavor ? L("DadoDePavor") : "", nomeDaCondicao(r.condicao),
     ].filter(Boolean).join(" + ");
     await publicar(ator, d, `<p class="op2-card__desfecho op2-card__desfecho--${passou ? "sucesso" : "falha"}"><i class="fa-solid ${passou ? "fa-check" : "fa-xmark"}" aria-hidden="true"></i>
-      ${esc(L(passou ? "Passou" : "Falhou", { nome: ator.name, total: roll.total, dt: d.dt }))}</p>
+      ${esc(L(`${passou ? "Passou" : "Falhou"}${d.contra === "1" ? "Oposto" : ""}`, { nome: ator.name, total: roll.total, dt: d.dt }))}</p>
+      ${nota ? `<p class="op2-card__texto">${esc(nota)}</p>` : ""}
       <p class="op2-card__texto">${esc(sofre ? L("Sofre", { nome: ator.name, efeito: sofre }) : L("NadaSofre", { nome: ator.name }))}</p>`, passou);
     if (r.dano) {
       const { aplicarDano } = await import("../dice/falha-critica.mjs");

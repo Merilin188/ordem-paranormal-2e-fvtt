@@ -38,14 +38,23 @@ export async function soltarComCard(criatura) {
   });
 }
 
+const comecarFase = (criatura, n, { pv }) => criatura.update({
+  "system.faseAtual": n, "system.recursos.pv.max": pv, "system.recursos.pv.value": pv,
+});
+
+/** Volta uma fase, com os PV cheios dela (engano do mestre ou teste). Não solta ninguém. */
+export async function faseAnterior(criatura) {
+  const fase = faseDaCriatura(criatura?.system);
+  if (!game.user.isGM || !fase?.anterior) return;
+  await comecarFase(criatura, fase.n - 1, fase.anterior);
+  ui.notifications.info(L("FaseVoltou", { nome: criatura.name, n: fase.n - 1, total: fase.total, pv: fase.anterior.pv }));
+}
+
 export async function proximaFase(criatura) {
   const fase = faseDaCriatura(criatura?.system);
   if (!game.user.isGM || !fase?.proxima) return;
   const soltos = await soltarPresos(criatura);
-  await criatura.update({
-    "system.faseAtual": fase.n + 1,
-    "system.recursos.pv.max": fase.proxima.pv, "system.recursos.pv.value": fase.proxima.pv,
-  });
+  await comecarFase(criatura, fase.n + 1, fase.proxima);
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: criatura }), whisper: ChatMessage.getWhisperRecipients("GM"),
     content: `<div class="op2 op2-card"><header class="op2-card__topo"><span class="op2-tag op2-tag--pequena">${esc(criatura.name)}</span></header>

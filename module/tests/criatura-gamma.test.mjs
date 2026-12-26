@@ -46,3 +46,57 @@ test("arma que só dá condição (Taser) não oferece dano", () => {
   assert.equal(melhorArma({ items: [taser] }), null);
   assert.equal(melhorArma({ items: [taser, arma("Espada", { danoTipo: "corte", aoAcertar: { condicao: "" } })] }).name, "Espada");
 });
+
+test("fase anterior: existe a partir da segunda", () => {
+  const fases = "70+d4, 60+d6, 50+d8";
+  assert.equal(faseDaCriatura({ fases, faseAtual: 1 }).anterior, null);
+  assert.deepEqual(faseDaCriatura({ fases, faseAtual: 3 }).anterior, { pv: 60, dado: "d6" });
+});
+
+test("ficha de NPC e criatura: o seletor de dado recebe o dado atual (senão editar grava d4 em tudo)", async () => {
+  const { NpcSheet } = await import("../sheets/actor-npc-sheet.mjs");
+  const recurso = { value: 1, max: 1 };
+  const system = {
+    schema: { fields: {} }, notas: "", recursos: { pv: recurso, pd: recurso },
+    atributos: { fisico: { die: "d8" }, mente: { die: "d10" }, emocao: { die: "d8" } },
+    pericias: { luta: { rotulo: "", die: "d10" } },
+  };
+  class Ficha extends NpcSheet { get actor() { return { system }; } get isEditable() { return true; } }
+  const ficha = new Ficha();
+  const contexto = await ficha._prepareContext({});
+  assert.deepEqual(contexto.atributos.map((a) => a.die), ["d8", "d10", "d8"]);
+  assert.deepEqual(contexto.pericias.map((p) => p.die), ["d10"]);
+});
+
+test("NEX que evita: quem tem não é afetado; 0 não livra ninguém", async () => {
+  const { separarPorNex } = await import("../cena/habilidade-criatura.mjs");
+  const a = { name: "A", system: { nex: 45 } };
+  const b = { name: "B", system: { nex: 5 } };
+  assert.deepEqual(separarPorNex([a, b], 45), { afetados: [b], imunes: [a] });
+  assert.deepEqual(separarPorNex([a, b], 0).afetados, [a, b]);
+});
+
+test("resistência oposta: maior total; no empate, a maior RA e depois o maior dado", async () => {
+  const { desfechoDaResistencia } = await import("../cena/resistir-habilidade.mjs");
+  const roll = (total, ra, extra = {}) => ({ total, ra, dados: [{ dado: "d8" }], ...extra });
+  const d = { contra: "1", dt: "12", contraRa: "7", contraDado: "d10" };
+  assert.equal((await desfechoDaResistencia(roll(13, 7), d)).passou, true);
+  assert.equal((await desfechoDaResistencia(roll(11, 9), d)).passou, false);
+  assert.equal((await desfechoDaResistencia(roll(12, 8), d)).passou, true);
+  assert.equal((await desfechoDaResistencia(roll(12, 6), d)).passou, false);
+  assert.equal((await desfechoDaResistencia(roll(12, 7), d, async (x) => (x === "d8" ? 5 : 3))).passou, true);
+  assert.equal((await desfechoDaResistencia(roll(3, 2, { critico: true }), d)).passou, true);
+  assert.equal((await desfechoDaResistencia(roll(9, 7, { sucesso: false }), { dt: "13" })).passou, false);
+});
+
+test("Presença Aterradora: reconhece pelo nome e só com teste na ficha; junta cena e jogadores", async () => {
+  const { ehPresenca, presencaDe, quemPodeVer } = await import("../cena/presenca.mjs");
+  assert.equal(ehPresenca({ nome: "Presença Aterradora", resistePericia: "disciplina" }), true);
+  assert.equal(ehPresenca({ nome: "Presença Aterradora", resistePericia: "" }), false);
+  assert.equal(presencaDe({ habilidades: { x: { nome: "Agarrar" } } }), null);
+  assert.equal(presencaDe({ habilidades: { h0: { nome: "Presença Aterradora", resistePericia: "disciplina" } } }).id, "h0");
+  const ana = { name: "Ana", statuses: new Set(["cego"]) };
+  const bia = { name: "Bia", statuses: new Set() };
+  const lista = quemPodeVer([bia], [ana, bia]);
+  assert.deepEqual(lista.map((p) => [p.ator.name, p.naCena, p.jogador, p.cego]), [["Ana", false, true, true], ["Bia", true, true, false]]);
+});

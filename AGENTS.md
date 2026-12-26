@@ -111,7 +111,10 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
 - **"Aguardar pra agir" está desligado, não apagado.** No Gamma a Prontidão é só a troca de
   um dado; `AGUARDAR_ATIVO` (`poderes-regras.mjs`) religa a fila, a janela e a declaração.
 - **Zona é região da cena com nome "Zona: X"** ("Zona do mestre: X" não aparece para o
-  jogador). Trocar de zona só acontece na virada da rodada (`cena/zonas.mjs`).
+  jogador). Trocar de zona só acontece na virada da rodada (`cena/zonas.mjs`). As adjacentes saem
+  do desenho: regiões que se encostam (folga pequena vale); duas áreas soltas são duas regiões.
+- **`controle-dado.hbs` precisa de `die` no contexto.** Sem ele nenhum `<option>` fica marcado e o
+  `submitOnChange` de qualquer campo grava d4 em todos os dados da ficha.
 - **Jogador não escreve em documento de mundo.** POI e Desafio são Items de mundo:
   passe por `comoMestre()` (`module/ui/socket.mjs`), que executa no `activeGM`.
 - **`dragDrop` em `DEFAULT_OPTIONS` é do AppV1** e o AppV2 ignora em silêncio. No V2,

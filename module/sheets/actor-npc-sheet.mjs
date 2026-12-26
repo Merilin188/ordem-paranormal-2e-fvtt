@@ -56,6 +56,9 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       atributos: Object.keys(ATRIBUTOS).map((chave) => ({
         chave,
         rotulo: game.i18n.localize(`OP2.Atributo.${chave}`),
+        // Vai no `valorAtual` do controle: sem ele, o <select> do formulário marcava a
+        // primeira opção e editar QUALQUER campo gravava d4 em todos os dados.
+        die: sistema.atributos[chave].die,
         icone: iconeDado(sistema.atributos[chave].die),
         caminho: `system.atributos.${chave}.die`,
       })),
@@ -63,6 +66,7 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         sub,
         // Sem rótulo gravado, a chave de uma perícia do sistema mostra o nome dela, com acento.
         rotulo: p.rotulo || (PERICIAS[sub] ? game.i18n.localize(`OP2.Pericia.${sub}`) : sub),
+        die: p.die,
         icone: iconeDado(p.die),
         caminho: `system.pericias.${sub}.die`,
       })),

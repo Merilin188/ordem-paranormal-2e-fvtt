@@ -73,6 +73,23 @@ test("zona: o token vai para o ponto livre mais perto dentro da região", async 
   assert.ok(p.x >= 1000 && Math.hypot(p.x + 50 - 1050, p.y + 50 - 50) >= 95);
 });
 
+test("zonas vizinhas: saem do desenho, com folga pequena; longe não é adjacente", async () => {
+  const { mapaDeVizinhas, distanciaEntreZonas } = await import("../cena/zonas.mjs");
+  // Faixas: telhado | (folga) | arredores | praça, com o pinheiro dentro da praça.
+  const zonaEm = (x, y) => {
+    if (x < 100) return "telhado";
+    if (x < 115) return null;
+    if (x < 300) return "arredores";
+    return Math.hypot(x - 450, y - 150) < 60 ? "pinheiro" : "praca";
+  };
+  const m = mapaDeVizinhas({ zonaEm, largura: 600, altura: 300, passo: 10 });
+  assert.deepEqual([...m.get("arredores")].sort(), ["praca", "telhado"]);
+  assert.deepEqual([...m.get("pinheiro")], ["praca"]);
+  assert.equal(distanciaEntreZonas(m, "praca", "pinheiro"), 1);
+  assert.equal(distanciaEntreZonas(m, "pinheiro", "telhado"), 3);
+  assert.equal(distanciaEntreZonas(m, "pinheiro", "ilha"), null);
+});
+
 const estendido = (modelo, extra = {}) => ({ ...ESTENDIDO_VAZIO(), ...MODELOS_ESTENDIDO[modelo], ativo: true, ...extra });
 const passou = (uuid, chave, ganho, rodada = 1) => ({ uuid, chave, sucesso: true, ganho, rodada, ciclo: 0 });
 const falhou = (uuid, chave, rodada = 1) => ({ uuid, chave, sucesso: false, ganho: 0, rodada, ciclo: 0 });

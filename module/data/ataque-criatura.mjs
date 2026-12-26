@@ -22,10 +22,10 @@ export function fasesDaCriatura(texto) {
     .filter(Boolean).map((m) => ({ pv: Number(m[1]), dado: m[2] ?? "" }));
 }
 
-/** A fase em que ela está: número (1…), PV, dado e se há outra depois. */
+/** A fase em que ela está: número (1…), PV, dado e se há outra antes e depois. */
 export function faseDaCriatura(sistema = {}) {
   const fases = fasesDaCriatura(sistema.fases);
   if (!fases.length) return null;
   const n = Math.min(fases.length, Math.max(1, sistema.faseAtual ?? 1));
-  return { n, total: fases.length, ...fases[n - 1], proxima: fases[n] ?? null };
+  return { n, total: fases.length, ...fases[n - 1], anterior: fases[n - 2] ?? null, proxima: fases[n] ?? null };
 }

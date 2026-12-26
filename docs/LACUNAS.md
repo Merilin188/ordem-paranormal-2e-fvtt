@@ -509,7 +509,8 @@ continua como estava. Decisões:
 - **Carga acima da capacidade.** O personagem fica lento sozinho; além do dobro, a van não
   deixa pegar.
 - **Zonas.** São regiões da cena com o nome "Zona: X" ("Zona do mestre: X" some para os
-  jogadores). Trocar de zona só acontece na virada da rodada. Dentro da zona, é na hora.
+  jogadores). Trocar de zona só acontece na virada da rodada. Dentro da zona, é na hora. O
+  jogador só vai para zona adjacente; o mestre pode mais longe (o Krampus anda até duas).
 - **Furtividade.** As fórmulas da tabela saem da Percepção do algoz. O que o mestre editou
   na configuração não é recalculado. "Mesmo esconderijo: −1 passo" é marcado no diálogo.
 - **Teste estendido por rodada (Fase 2 do Krampus).** A pontuação que passa da meta não

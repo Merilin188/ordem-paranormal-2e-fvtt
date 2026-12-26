@@ -43,6 +43,8 @@ export class CriaturaData extends NpcData {
       resistePericia: new StringField({ required: true, initial: "", blank: true }),
       resisteDt: new NumberField({ required: true, initial: 13, min: 0, integer: true, nullable: false }),
       resisteContra: new StringField({ required: true, initial: "", blank: true }),
+      // NEX a partir do qual a pessoa nem é afetada (Presença Aterradora); 0 = não há.
+      resisteNex: new NumberField({ required: true, initial: 0, min: 0, integer: true, nullable: false }),
       // Quem passa sofre metade do dano; quem falha recebe um dado de pavor.
       metade: new BooleanField({ required: true, initial: false }),
       pavor: new BooleanField({ required: true, initial: false }),

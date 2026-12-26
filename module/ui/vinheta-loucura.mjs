@@ -25,9 +25,9 @@ function atorAlvo() {
 
 // Veias escuras que crescem da borda: isolinhas de um ruído fractal (orgânico,
 // nada de traço desenhado). A máscara radial encolhe conforme os PD caem.
-const VEIAS = `<svg class="op2-loucura__veias" width="100%" height="100%" aria-hidden="true">
+export const veias = (id = "op2") => `<svg class="op2-loucura__veias" width="100%" height="100%" aria-hidden="true">
   <defs>
-    <filter id="op2-veias-filtro" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <filter id="${id}-veias-filtro" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="5" seed="13" result="ruido"/>
       <feColorMatrix in="ruido" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="nivel"/>
       <feComponentTransfer in="nivel" result="linhas">
@@ -37,13 +37,13 @@ const VEIAS = `<svg class="op2-loucura__veias" width="100%" height="100%" aria-h
       <feFlood flood-color="#0c0216"/>
       <feComposite in2="suave" operator="in"/>
     </filter>
-    <radialGradient id="op2-veias-gradiente" cx="50%" cy="50%" r="72%">
+    <radialGradient id="${id}-veias-gradiente" cx="50%" cy="50%" r="72%">
       <stop class="op2-veias-inicio" offset="70%" stop-color="#000"/>
       <stop offset="100%" stop-color="#fff"/>
     </radialGradient>
-    <mask id="op2-veias-mascara"><rect width="100%" height="100%" fill="url(#op2-veias-gradiente)"/></mask>
+    <mask id="${id}-veias-mascara"><rect width="100%" height="100%" fill="url(#${id}-veias-gradiente)"/></mask>
   </defs>
-  <rect width="100%" height="100%" filter="url(#op2-veias-filtro)" mask="url(#op2-veias-mascara)"/>
+  <rect width="100%" height="100%" filter="url(#${id}-veias-filtro)" mask="url(#${id}-veias-mascara)"/>
 </svg>`;
 
 function elemento() {
@@ -52,7 +52,7 @@ function elemento() {
   el = document.createElement("div");
   el.id = "op2-vinheta-loucura";
   el.className = "op2-loucura";
-  el.innerHTML = `<span class="op2-loucura__borda"></span><span class="op2-loucura__fantasma"></span>${VEIAS}`;
+  el.innerHTML = `<span class="op2-loucura__borda"></span><span class="op2-loucura__fantasma"></span>${veias()}`;
   const board = document.getElementById("board");
   if (board) board.after(el);
   else document.body.prepend(el);

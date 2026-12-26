@@ -192,6 +192,65 @@ function rugidoSintetico() {
   }
 }
 
+/* -- Presença Aterradora -------------------------------------------------------- */
+
+/** Um grave que cresce, um agudo dissonante por cima e três batidas de coração. Uns 5 s. */
+export function tocarPresenca() {
+  try {
+    const volume = volumeDeInterface();
+    if (volume <= 0) return;
+    const ctx = novoContexto();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const mestre = ctx.createGain();
+    mestre.gain.setValueAtTime(0.0001, t);
+    mestre.gain.exponentialRampToValueAtTime(0.6 * volume, t + 1.5);
+    mestre.gain.setValueAtTime(0.6 * volume, t + 3);
+    mestre.gain.exponentialRampToValueAtTime(0.0001, t + 5);
+    mestre.connect(ctx.destination);
+
+    const abafado = ctx.createBiquadFilter();
+    abafado.type = "lowpass";
+    abafado.frequency.setValueAtTime(90, t);
+    abafado.frequency.exponentialRampToValueAtTime(420, t + 2.2);
+    abafado.connect(mestre);
+    const nota = (tipo, freq, ganho, destino) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = tipo;
+      o.frequency.setValueAtTime(freq, t);
+      o.frequency.exponentialRampToValueAtTime(freq * 0.94, t + 5);
+      g.gain.value = ganho;
+      o.connect(g).connect(destino);
+      o.start(t);
+      o.stop(t + 5.1);
+    };
+    nota("sawtooth", 55, 0.5, abafado);
+    nota("sawtooth", 58.3, 0.45, abafado);
+    nota("sine", 41, 0.6, mestre);
+    // Segundas menores: o ouvido não acha onde descansar.
+    for (const freq of [622, 659, 698]) nota("sine", freq, 0.035, mestre);
+    for (const quando of [1.4, 2.3, 3.1]) {
+      for (const [atraso, freq, forca] of [[0, 58, 0.95], [0.2, 48, 0.6]]) {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        const q = t + quando + atraso;
+        o.frequency.setValueAtTime(freq * 1.7, q);
+        o.frequency.exponentialRampToValueAtTime(freq, q + 0.09);
+        g.gain.setValueAtTime(0.0001, q);
+        g.gain.exponentialRampToValueAtTime(forca, q + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, q + 0.3);
+        o.connect(g).connect(mestre);
+        o.start(q);
+        o.stop(q + 0.32);
+      }
+    }
+    setTimeout(() => ctx.close(), 5600);
+  } catch (erro) {
+    console.warn(`${SYSTEM_ID} | presença`, erro);
+  }
+}
+
 /* -- tela de alcançado -------------------------------------------------------- */
 
 export const EFEITOS = `systems/${SYSTEM_ID}/assets/efeitos`;

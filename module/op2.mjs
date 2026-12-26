@@ -7,6 +7,7 @@ import { registrarItensExigidos } from "./cena/itens-exigidos.mjs";
 import { registrarCondicaoTemporaria } from "./cena/condicao-temporaria.mjs";
 import { registrarResistirHabilidade } from "./cena/resistir-habilidade.mjs";
 import { registrarFasesDeCriatura } from "./cena/fases-criatura.mjs";
+import { registrarPresenca } from "./cena/presenca.mjs";
 import { registrarPainelDeMunicao } from "./ui/painel-municao.mjs";
 import { registrarEfeitosDoMundo } from "./cena/efeitos-mundo.mjs";
 import { registrarFurtividade, abrirFurtividade } from "./cena/furtividade.mjs";
@@ -159,6 +160,7 @@ Hooks.once("init", () => {
   registrarCondicaoTemporaria();
   registrarResistirHabilidade();
   registrarFasesDeCriatura();
+  registrarPresenca();
   registrarPainelDeMunicao();
   registrarSocket();
   registrarPainelInvestigacao();

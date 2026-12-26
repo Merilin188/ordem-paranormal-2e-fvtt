@@ -1948,7 +1948,7 @@
       "UsarNoAlvo": "{habilidade} em {alvo}",
       "AoAcertar": "Acertou: usa",
       "Resista": "Teste de {pericia}, DT {dt}.",
-      "ResistaOposto": "Teste de {pericia} contra {contra}: precisa de {dt} ou mais.",
+      "ResistaOposto": "Teste oposto: {pericia} contra {contra} da criatura, que tirou {dt}.",
       "ResistaMetade": "Quem passa sofre metade.",
       "Fases": "Fases",
       "FasesDica": "Os PV e o dado extra de cada fase, em ordem: 70+d4, 60+d6, 50+d8.",
@@ -1961,7 +1961,11 @@
       "Soltar": "Soltar presos",
       "SoltarDica": "Solta quem está agarrado, acorrentado ou na bolsa por esta criatura. Use quando ela escapar.",
       "NinguemPreso": "{nome} não está segurando ninguém.",
-      "UltimaFase": "{nome} chegou a 0 PV na última fase: quem estava preso foi solto."
+      "UltimaFase": "{nome} chegou a 0 PV na última fase: quem estava preso foi solto.",
+      "FaseAnterior": "Voltar fase",
+      "FaseAnteriorDica": "Volta para a fase anterior, com os PV cheios dela. Não solta ninguém.",
+      "FaseVoltou": "{nome} voltou para a fase {n} de {total}: {pv} PV.",
+      "ImunesPeloNex": "Não são afetados (NEX {nex}% ou mais): {nomes}."
     },
     "Perseguicao": {
       "Titulo": "Perseguição",
@@ -2731,7 +2735,7 @@
       "LugarExemplo": "atrás da barraca, perto do pinheiro…",
       "Acesso": "Acesso",
       "AcessoFacil": "Livre (sem teste)",
-      "Ajuda": "Na mesma zona, chega na hora. Outra zona: só chega no fim da rodada, se nada impedir. Acesso difícil pede um teste.",
+      "Ajuda": "Na mesma zona, chega na hora. Outra zona: só a vizinha, e só chega no fim da rodada, se nada impedir. Acesso difícil pede um teste.",
       "Ir": "Movimentar",
       "OutroLugar": "outro ponto da zona",
       "Contexto": "Movimentar-se até {destino}",
@@ -2744,7 +2748,8 @@
       "SemEspaco": "Não há espaço livre para {nome} em {zona}: mova o token à mão.",
       "Chegou": "{nome} chega a {destino}.",
       "Impedido": "{nome} foi impedido de chegar a {destino}.",
-      "ForaDeAlcance": "{alvo} está em outra zona: fora do alcance corpo a corpo."
+      "ForaDeAlcance": "{alvo} está em outra zona: fora do alcance corpo a corpo.",
+      "Longe": "longe: {n} zonas"
     },
     "Situacao": {
       "Titulo": "Situação do ataque",
@@ -3001,7 +3006,13 @@
       "Metade": "Quem passa sofre metade",
       "Pavor": "Quem falha recebe pavor",
       "Visual": "É pelo olhar (cego é imune, óculos ajudam)",
-      "PorRodada": "A condição dura uma rodada"
+      "PorRodada": "A condição dura uma rodada",
+      "Nex": "NEX que evita",
+      "NexDica": "Quem tem esse NEX ou mais nem é afetado. 0 = não há.",
+      "PassouOposto": "{nome} resistiu ({total} contra {dt}).",
+      "FalhouOposto": "{nome} não resistiu ({total} contra {dt}).",
+      "EmpateRA": "Empate: decidiu a maior rolagem alta ({a} contra {b}).",
+      "EmpateDado": "Empate também na rolagem alta: cada um rolou de novo o maior dado ({a} contra {b})."
     },
     "Municao": {
       "Titulo": "Recarregar",
@@ -3195,6 +3206,21 @@
       "Arquivar": "Arquivar",
       "Desarquivar": "Desarquivar",
       "Dica": "Para cenas que já foram: vão para o fim da lista, no grupo Arquivadas. Nada é apagado."
+    },
+    "Presenca": {
+      "Dica": "Escolhe quem viu a criatura, escurece a tela dessas pessoas por alguns segundos e pede o teste de resistência.",
+      "Quem": "Quem viu a criatura?",
+      "SoCena": "Só quem está na cena",
+      "TodosJogadores": "Todos os jogadores",
+      "NaCena": "na cena",
+      "ForaDaCena": "fora da cena",
+      "Cego": "cego: não vê",
+      "Ajuda": "Cada um testa {pericia} contra DT {dt}. Os botões também ficam no card do chat.",
+      "Disparar": "Disparar",
+      "Ninguem": "Ninguém para afetar: escolha ao menos um personagem.",
+      "Pedido": "{nome} precisa resistir: {pericia}, DT {dt}.",
+      "Rolar": "Rolar o teste",
+      "Depois": "Depois, pelo chat"
     }
   }
 }

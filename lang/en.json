@@ -1948,7 +1948,7 @@
       "UsarNoAlvo": "{habilidade} on {alvo}",
       "AoAcertar": "On hit: uses",
       "Resista": "{pericia} test, DC {dt}.",
-      "ResistaOposto": "{pericia} test against {contra}: needs {dt} or more.",
+      "ResistaOposto": "Opposed test: {pericia} against the creature's {contra}, which rolled {dt}.",
       "ResistaMetade": "Half on a pass.",
       "Fases": "Phases",
       "FasesDica": "HP and extra die of each phase, in order: 70+d4, 60+d6, 50+d8.",
@@ -1961,7 +1961,11 @@
       "Soltar": "Free held targets",
       "SoltarDica": "Frees whoever this creature is grabbing, chaining or holding in its bag. Use it when the creature escapes.",
       "NinguemPreso": "{nome} is not holding anyone.",
-      "UltimaFase": "{nome} reached 0 HP in the last phase: anyone held was freed."
+      "UltimaFase": "{nome} reached 0 HP in the last phase: anyone held was freed.",
+      "FaseAnterior": "Previous phase",
+      "FaseAnteriorDica": "Goes back to the previous phase at its full HP. Frees nobody.",
+      "FaseVoltou": "{nome} went back to phase {n} of {total}: {pv} HP.",
+      "ImunesPeloNex": "Not affected (NEX {nex}% or higher): {nomes}."
     },
     "Perseguicao": {
       "Titulo": "Chase",
@@ -2731,7 +2735,7 @@
       "LugarExemplo": "behind the stall, near the tree…",
       "Acesso": "Access",
       "AcessoFacil": "Clear (no test)",
-      "Ajuda": "Within the same zone you arrive at once. Another zone: you arrive at the end of the round, if nothing stops you. Hard access calls for a test.",
+      "Ajuda": "Same zone: you arrive right away. Another zone: only an adjacent one, and you arrive at the end of the round if nothing stops you. Difficult access calls for a test.",
       "Ir": "Move",
       "OutroLugar": "another spot in the zone",
       "Contexto": "Move to {destino}",
@@ -2744,7 +2748,8 @@
       "SemEspaco": "No free space for {nome} in {zona}: move the token by hand.",
       "Chegou": "{nome} reaches {destino}.",
       "Impedido": "{nome} was stopped from reaching {destino}.",
-      "ForaDeAlcance": "{alvo} is in another zone: out of melee reach."
+      "ForaDeAlcance": "{alvo} is in another zone: out of melee reach.",
+      "Longe": "too far: {n} zones"
     },
     "Situacao": {
       "Titulo": "Attack circumstances",
@@ -3001,7 +3006,13 @@
       "Metade": "Half on a pass",
       "Pavor": "Dread on a failure",
       "Visual": "By gaze (blind is immune, sunglasses help)",
-      "PorRodada": "The condition lasts one round"
+      "PorRodada": "The condition lasts one round",
+      "Nex": "NEX that avoids it",
+      "NexDica": "Anyone with this NEX or higher isn't affected at all. 0 = none.",
+      "PassouOposto": "{nome} resisted ({total} against {dt}).",
+      "FalhouOposto": "{nome} didn't resist ({total} against {dt}).",
+      "EmpateRA": "Tie: the higher high roll decided it ({a} against {b}).",
+      "EmpateDado": "High rolls also tied: each rerolled their biggest die ({a} against {b})."
     },
     "Municao": {
       "Titulo": "Reload",
@@ -3195,6 +3206,21 @@
       "Arquivar": "Archive",
       "Desarquivar": "Unarchive",
       "Dica": "For scenes already played: they go to the end of the list, under Archived. Nothing is deleted."
+    },
+    "Presenca": {
+      "Dica": "Pick who saw the creature: their screens darken for a few seconds and they're asked for the resistance test.",
+      "Quem": "Who saw the creature?",
+      "SoCena": "Only those in the scene",
+      "TodosJogadores": "All players",
+      "NaCena": "in the scene",
+      "ForaDaCena": "not in the scene",
+      "Cego": "blind: can't see",
+      "Ajuda": "Each one tests {pericia} against DC {dt}. The buttons also stay on the chat card.",
+      "Disparar": "Unleash",
+      "Ninguem": "Nobody to affect: pick at least one character.",
+      "Pedido": "{nome} must resist: {pericia}, DC {dt}.",
+      "Rolar": "Roll the test",
+      "Depois": "Later, from chat"
     }
   }
 }

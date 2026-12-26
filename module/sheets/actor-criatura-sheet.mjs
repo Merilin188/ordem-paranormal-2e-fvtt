@@ -7,7 +7,8 @@ import { iconeDado } from "../ui/dice-icons.mjs";
 import { enriquecerHtml } from "../ui/enriquecer.mjs";
 import { TIPOS_DANO, ELEMENTOS } from "../cena/tipos-dano.mjs";
 import { faseDaCriatura } from "../data/ataque-criatura.mjs";
-import { proximaFase, soltarComCard } from "../cena/fases-criatura.mjs";
+import { faseAnterior, proximaFase, soltarComCard } from "../cena/fases-criatura.mjs";
+import { abrirPresenca, ehPresenca, presencaDe } from "../cena/presenca.mjs";
 import { PERICIAS } from "../config.mjs";
 import { mostrarHabilidadeNoChat, opcoesDeCondicao } from "../cena/habilidade-criatura.mjs";
 
@@ -35,6 +36,7 @@ export class CriaturaSheet extends NpcSheet {
       editarHabilidade: CriaturaSheet.#editarHabilidade,
       importarFicha: CriaturaSheet.#importarFicha,
       proximaFase: CriaturaSheet.#proximaFase,
+      faseAnterior: CriaturaSheet.#faseAnterior,
       soltarPresos: CriaturaSheet.#soltarPresos,
     },
   };
@@ -49,6 +51,7 @@ export class CriaturaSheet extends NpcSheet {
     return {
       ...contexto,
       fase: faseDaCriatura(sistema),
+      presenca: presencaDe(sistema),
       estrategiaEnriquecida: await enriquecerHtml(sistema.estrategia, this.actor),
       ataques: ordenar(sistema.ataques).map(([id, a]) => ({
         id, ...a,
@@ -67,6 +70,10 @@ export class CriaturaSheet extends NpcSheet {
 
   static async #proximaFase() {
     await proximaFase(this.actor);
+  }
+
+  static async #faseAnterior() {
+    await faseAnterior(this.actor);
   }
 
   static async #soltarPresos() {
@@ -149,6 +156,8 @@ export class CriaturaSheet extends NpcSheet {
 
   /** Usa a habilidade: card no chat, dano rolado e o que dá para aplicar nos alvos. */
   static async #usarHabilidade(_evento, alvo) {
+    // A Presença Aterradora pega todo mundo que viu a criatura: pergunta quem foi.
+    if (game.user.isGM && ehPresenca(this.actor.system.habilidades?.[alvo.dataset.id])) return void await abrirPresenca(this.actor, alvo.dataset.id);
     await mostrarHabilidadeNoChat(this.actor, alvo.dataset.id, { aplicar: true });
   }
 
@@ -174,7 +183,7 @@ export class CriaturaSheet extends NpcSheet {
           return {
             nome: f.nome.value.trim() || h.nome, texto: f.texto.value, textoMestre: f.textoMestre.value,
             dano: f.dano.value.trim(), danoRecurso: f.danoRecurso.value, danoTipo: f.danoTipo.value, elemento: f.elemento.value, condicao: f.condicao.value, efeito: f.efeito.value.trim(),
-            resistePericia: f.resistePericia.value, resisteDt: Number(f.resisteDt.value) || 0, resisteContra: f.resisteContra.value,
+            resistePericia: f.resistePericia.value, resisteDt: Number(f.resisteDt.value) || 0, resisteNex: Number(f.resisteNex.value) || 0, resisteContra: f.resisteContra.value,
             metade: f.metade.checked, pavor: f.pavor.checked, visual: f.visual.checked, porRodada: f.porRodada.checked, condicaoExtra: f.condicaoExtra.value,
           };
         },
