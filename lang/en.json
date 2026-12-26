@@ -2735,7 +2735,7 @@
       "LugarExemplo": "behind the stall, near the tree…",
       "Acesso": "Access",
       "AcessoFacil": "Clear (no test)",
-      "Ajuda": "Same zone: you arrive right away. Another zone: only an adjacent one, and you arrive at the end of the round if nothing stops you. Difficult access calls for a test.",
+      "Ajuda": "Same zone: you arrive right away. Another zone: only an adjacent one; your token goes to the border and enters at the end of the round if the GM confirms. Difficult access calls for a test.",
       "Ir": "Move",
       "OutroLugar": "another spot in the zone",
       "Contexto": "Move to {destino}",
@@ -2743,13 +2743,26 @@
       "Falhou": "{nome} tries to reach {destino} and fails.",
       "Declarou": "{nome} runs to {destino}.",
       "DeclarouPerto": "{nome} moves: {destino}.",
-      "SoNoFim": "Arrives at the end of the round.",
+      "SoNoFim": "Waits at the border and enters at the end of the round if the GM confirms.",
       "PodeEvitar": "Anyone nearby may react or try to stop it.",
       "SemEspaco": "No free space for {nome} in {zona}: move the token by hand.",
       "Chegou": "{nome} reaches {destino}.",
       "Impedido": "{nome} was stopped from reaching {destino}.",
       "ForaDeAlcance": "{alvo} is in another zone: out of melee reach.",
-      "Longe": "too far: {n} zones"
+      "Longe": "too far: {n} zones",
+      "Borda": "To enter {zona}, use the general action Move: the change only happens at the end of the round.",
+      "BordaEspera": "{nome} enters {zona} at the end of the round if the GM confirms.",
+      "BordaFora": "That isn't a combat zone: the token stops at the border.",
+      "TrocaTitulo": "Zone changes: end of round {n}",
+      "TrocaPergunta": "{nome} wants to move from {de} to {para}, confirm?",
+      "TrocaSim": "Yes, enters",
+      "TrocaNao": "No, stays",
+      "TrocaConfirmar": "Confirm",
+      "TrocaAjuda": "Confirming starts the new round. Closing this window keeps the current round.",
+      "TrocaPendente": "The round didn't advance: decide the zone changes first.",
+      "TrocaImpedido": "{condicao}: normally couldn't",
+      "TravaNome": "Lock zones during combat",
+      "TravaDica": "During combat, player tokens stop at the zone border. Changing zones takes the Move action, at the end of the round, with the GM's confirmation. The GM moves any token freely."
     },
     "Situacao": {
       "Titulo": "Attack circumstances",
@@ -3221,6 +3234,13 @@
       "Pedido": "{nome} must resist: {pericia}, DC {dt}.",
       "Rolar": "Roll the test",
       "Depois": "Later, from chat"
+    },
+    "LadoTokens": {
+      "Nome": "Tokens turn sideways instead of rotating",
+      "Dica": "The portrait mirrors towards where the token moves and never ends up sideways or upside down. Pick which way the original art faces.",
+      "Esquerda": "Mirror (art faces left)",
+      "Direita": "Mirror (art faces right)",
+      "Girar": "Don't mirror (uses Foundry's automatic rotation)"
     }
   }
 }

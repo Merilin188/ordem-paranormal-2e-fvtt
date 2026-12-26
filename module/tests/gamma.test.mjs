@@ -90,6 +90,44 @@ test("zonas vizinhas: saem do desenho, com folga pequena; longe não é adjacent
   assert.equal(distanciaEntreZonas(m, "pinheiro", "ilha"), null);
 });
 
+test("borda da zona: o caminho é cortado onde sai, com folga; dentro passa inteiro", async () => {
+  const { cortarNaBorda } = await import("../cena/zonas.mjs");
+  const dentro = (p) => p.x < 300;
+  assert.equal(cortarNaBorda({ pontos: [{ x: 50, y: 0 }, { x: 200, y: 0 }], dentro }), null);
+  const reto = cortarNaBorda({ pontos: [{ x: 50, y: 0 }, { x: 650, y: 0 }], dentro, recuo: 50 });
+  assert.equal(reto.caminho.length, 1);
+  assert.ok(reto.caminho[0].x > 230 && reto.caminho[0].x <= 250);
+  assert.ok(reto.saida.x >= 300);
+  // Com esquina: guarda a curva e corta só o último trecho.
+  const curva = cortarNaBorda({ pontos: [{ x: 50, y: 0 }, { x: 50, y: 200 }, { x: 450, y: 200 }], dentro, recuo: 50 });
+  assert.deepEqual(curva.caminho[0], { x: 50, y: 200 });
+  assert.ok(Math.abs(curva.caminho[1].y - 200) < 1e-6 && curva.caminho[1].x <= 250);
+  // Já encostado na borda: não sai do lugar. Sair e voltar para a zona também é cortado.
+  assert.deepEqual(cortarNaBorda({ pontos: [{ x: 260, y: 0 }, { x: 400, y: 0 }], dentro, recuo: 50 }).caminho, []);
+  assert.ok(cortarNaBorda({ pontos: [{ x: 50, y: 0 }, { x: 400, y: 0 }, { x: 60, y: 0 }], dentro, recuo: 50 }));
+});
+
+test("borda da zona: Movimentar-se leva o token até encostar na zona escolhida, num lugar livre", async () => {
+  const { fronteiras, pontoNaBorda } = await import("../cena/zonas.mjs");
+  const zonaEm = (x) => (x < 300 ? "a" : x < 600 ? "b" : "c");
+  const pares = fronteiras({ zonaEm, largura: 900, altura: 400, passo: 20 });
+  const base = { pares, token: { w: 100, h: 100, cx: 100, cy: 200 }, dentro: (p) => p.x < 300 };
+  const p = pontoNaBorda({ ...base, de: "a", para: "b" });
+  assert.ok(Math.abs(p.x + 100 - 300) <= 10, `a beirada encosta na borda: ${p.x}`);
+  const q = pontoNaBorda({ ...base, de: "a", para: "b", ocupados: [{ x: 250, y: 200 }] });
+  assert.ok(Math.abs(q.y - p.y) >= 90, "o lugar ocupado fica para quem já está lá");
+  assert.equal(pontoNaBorda({ ...base, de: "a", para: "c" }), null);
+});
+
+test("token vira para o lado aonde anda, sem girar; reto para cima não vira", async () => {
+  const { escalaDoLado } = await import("../ui/tokens-lado.mjs");
+  assert.equal(escalaDoLado(1, 150, "esquerda"), -1);
+  assert.equal(escalaDoLado(-1, -150, "esquerda"), 1);
+  assert.equal(escalaDoLado(-1.2, 0, "esquerda"), -1.2);
+  assert.equal(escalaDoLado(1.2, 150, "direita"), 1.2);
+  assert.equal(escalaDoLado(1.2, -150, "direita"), -1.2);
+});
+
 const estendido = (modelo, extra = {}) => ({ ...ESTENDIDO_VAZIO(), ...MODELOS_ESTENDIDO[modelo], ativo: true, ...extra });
 const passou = (uuid, chave, ganho, rodada = 1) => ({ uuid, chave, sucesso: true, ganho, rodada, ciclo: 0 });
 const falhou = (uuid, chave, rodada = 1) => ({ uuid, chave, sucesso: false, ganho: 0, rodada, ciclo: 0 });

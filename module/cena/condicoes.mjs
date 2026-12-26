@@ -97,8 +97,15 @@ export function criarClasseDeCombate(Base) {
       return r;
     }
 
-    /** Nova rodada: ninguém fica como turno atual; todo mundo declara a fase de novo. */
+    /**
+     * Nova rodada: antes de virar, o mestre decide as trocas de zona. Depois, ninguém fica
+     * como turno atual; todo mundo declara a fase de novo.
+     */
     async nextRound() {
+      if (game.user.isGM && this.started) {
+        const { decidirTrocasDeZona } = await import("./zonas.mjs");
+        if (!(await decidirTrocasDeZona(this))) return this;
+      }
       const r = await super.nextRound();
       await this.#novaDeclaracao();
       return r;

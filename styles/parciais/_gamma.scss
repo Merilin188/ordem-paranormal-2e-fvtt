@@ -224,6 +224,15 @@
     strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     small { flex: none; color: var(--op2-tinta-fraca); }
   }
+  /* -- Trocas de zona no fim da rodada (janela do mestre) -- */
+  .op2-trocas__lista {
+    list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; max-height: 50vh; overflow-y: auto;
+    li { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.4rem 0.5rem; background: rgb(0 0 0 / 20%); }
+    img { width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; object-fit: cover; }
+    span { flex: 1; min-width: 0; line-height: 1.35; }
+    small { display: block; color: var(--op2-tinta-fraca); }
+    select { flex: none; width: 8.5rem; }
+  }
   .op2-presenca {
     position: fixed; inset: 0; z-index: 10000; pointer-events: none; overflow: hidden; background: none;
     animation: op2-presenca-sair 1.1s ease-in 4s forwards;

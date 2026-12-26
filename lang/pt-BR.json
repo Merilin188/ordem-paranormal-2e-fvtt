@@ -2735,7 +2735,7 @@
       "LugarExemplo": "atrás da barraca, perto do pinheiro…",
       "Acesso": "Acesso",
       "AcessoFacil": "Livre (sem teste)",
-      "Ajuda": "Na mesma zona, chega na hora. Outra zona: só a vizinha, e só chega no fim da rodada, se nada impedir. Acesso difícil pede um teste.",
+      "Ajuda": "Na mesma zona, chega na hora. Outra zona: só a vizinha; o token vai até a borda e entra no fim da rodada, se o mestre confirmar. Acesso difícil pede um teste.",
       "Ir": "Movimentar",
       "OutroLugar": "outro ponto da zona",
       "Contexto": "Movimentar-se até {destino}",
@@ -2743,13 +2743,26 @@
       "Falhou": "{nome} tenta chegar a {destino} e não consegue.",
       "Declarou": "{nome} corre para {destino}.",
       "DeclarouPerto": "{nome} se movimenta: {destino}.",
-      "SoNoFim": "Chega no fim da rodada.",
+      "SoNoFim": "Espera na borda e entra no fim da rodada, se o mestre confirmar.",
       "PodeEvitar": "Quem estiver perto pode reagir ou tentar impedir.",
       "SemEspaco": "Não há espaço livre para {nome} em {zona}: mova o token à mão.",
       "Chegou": "{nome} chega a {destino}.",
       "Impedido": "{nome} foi impedido de chegar a {destino}.",
       "ForaDeAlcance": "{alvo} está em outra zona: fora do alcance corpo a corpo.",
-      "Longe": "longe: {n} zonas"
+      "Longe": "longe: {n} zonas",
+      "Borda": "Para entrar em {zona}, use a ação geral Movimentar-se: a troca só acontece no fim da rodada.",
+      "BordaEspera": "{nome} entra em {zona} no fim da rodada, se o mestre confirmar.",
+      "BordaFora": "Ali não é zona de combate: o token para na borda.",
+      "TrocaTitulo": "Trocas de zona: fim da rodada {n}",
+      "TrocaPergunta": "{nome} quer se mover de {de} para {para}, confirma?",
+      "TrocaSim": "Sim, entra",
+      "TrocaNao": "Não, fica",
+      "TrocaConfirmar": "Confirmar",
+      "TrocaAjuda": "Ao confirmar, a rodada nova começa. Fechar a janela mantém a rodada atual.",
+      "TrocaPendente": "A rodada não virou: decida antes as trocas de zona.",
+      "TrocaImpedido": "{condicao}: normalmente não conseguiria",
+      "TravaNome": "Travar zonas no combate",
+      "TravaDica": "Durante o combate, o token do jogador para na borda da zona. Trocar de zona só com Movimentar-se, no fim da rodada, com a confirmação do mestre. O mestre move qualquer token livremente."
     },
     "Situacao": {
       "Titulo": "Situação do ataque",
@@ -3221,6 +3234,13 @@
       "Pedido": "{nome} precisa resistir: {pericia}, DT {dt}.",
       "Rolar": "Rolar o teste",
       "Depois": "Depois, pelo chat"
+    },
+    "LadoTokens": {
+      "Nome": "Tokens viram de lado em vez de girar",
+      "Dica": "O retrato espelha para o lado aonde o token anda e nunca fica deitado nem de ponta-cabeça. Escolha para que lado a arte original olha.",
+      "Esquerda": "Espelhar (a arte olha para a esquerda)",
+      "Direita": "Espelhar (a arte olha para a direita)",
+      "Girar": "Não espelhar (usa a rotação automática do Foundry)"
     }
   }
 }

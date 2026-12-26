@@ -208,6 +208,7 @@ export function registrarDeclaracao() {
   });
   Hooks.on("updateCombat", (combate) => sincronizar(combate));
   Hooks.on("updateCombatant", (c) => { if (janela?.rendered && c.parent === game.combat) janela.render(); });
-  Hooks.on("deleteCombat", () => { if (janela?.rendered) void janela.close(); });
+  // `close` espera o desenho em andamento: apagar o combate logo após a virada não deixa a janela órfã.
+  Hooks.on("deleteCombat", () => { if (janela && janela.state > 0) void janela.close(); });
   Hooks.once("ready", () => sincronizar(game.combat));
 }

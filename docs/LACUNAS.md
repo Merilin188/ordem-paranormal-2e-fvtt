@@ -510,7 +510,9 @@ continua como estava. Decisões:
   deixa pegar.
 - **Zonas.** São regiões da cena com o nome "Zona: X" ("Zona do mestre: X" some para os
   jogadores). Trocar de zona só acontece na virada da rodada. Dentro da zona, é na hora. O
-  jogador só vai para zona adjacente; o mestre pode mais longe (o Krampus anda até duas).
+  jogador só vai para zona adjacente; o mestre pode mais longe (o Krampus anda até duas). Quem
+  é de jogador só entra com a confirmação do mestre; criatura entra direto. A trava é só no
+  combate, porque fora dele não há fim de rodada.
 - **Furtividade.** As fórmulas da tabela saem da Percepção do algoz. O que o mestre editou
   na configuração não é recalculado. "Mesmo esconderijo: −1 passo" é marcado no diálogo.
 - **Teste estendido por rodada (Fase 2 do Krampus).** A pontuação que passa da meta não

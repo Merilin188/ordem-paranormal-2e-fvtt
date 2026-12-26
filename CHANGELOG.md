@@ -16,6 +16,11 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 - **Voltar fase** na ficha da criatura, com os PV cheios da fase anterior.
 - **Zonas adjacentes**: Movimentar-se calcula as vizinhas pelo desenho e o jogador só escolhe entre
   elas; o mestre vê a distância das outras.
+- **Zonas travadas no combate**: o token do jogador para na borda. Movimentar-se o leva até lá e, ao
+  virar a rodada, o mestre confirma numa janela só quem entra; a rodada nova começa depois. Fora do
+  combate, e para o mestre, o movimento é livre. Configuração "Travar zonas no combate".
+- **Tokens viram de lado em vez de girar**: o retrato espelha para o lado aonde anda. Configuração
+  para dizer para que lado a arte olha, ou voltar à rotação do Foundry.
 - **Teste oposto da criatura** segue a regra de empate: decide a maior RA e, se empatar, cada lado
   rola de novo o maior dado. Antes a criatura vencia todo empate.
 - **Corrigido: fichas de NPC e criatura gravavam d4** em todos os atributos e perícias quando
