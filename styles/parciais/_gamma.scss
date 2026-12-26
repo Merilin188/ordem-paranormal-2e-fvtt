@@ -203,6 +203,7 @@
   .op2-municao__conta { display: flex; flex-direction: column; line-height: 1.1; }
   .op2-municao__nome { font-size: 0.8em; color: var(--op2-texto-fraco); white-space: nowrap; }
   .op2-municao__tiros { font-size: 1.05em; white-space: nowrap; strong { font-size: 1.75em; line-height: 1; color: var(--op2-mun-cor); } }
+  .op2-municao__ajuste { display: flex; align-items: center; gap: 0.3rem; }
   .op2-municao--vazia .op2-municao__tiros strong { font-size: 1.15em; }
   .op2-municao__reserva { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 0.35rem; line-height: 1.1; img { width: 32px; height: 32px; grid-row: 1 / 3; } strong { font-size: 1.2em; } small { color: var(--op2-texto-fraco); } }
 

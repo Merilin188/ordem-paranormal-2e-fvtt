@@ -33,6 +33,12 @@ export function danoValido(formula) {
   try { return Roll.validate(f); } catch { return false; }
 }
 
+/**
+ * A condição prende o alvo na criatura? Agarrar e tudo que tem um efeito com nome
+ * (Acorrentado, Preso na bolsa). Caído não: solto, ele continua no chão. Pura.
+ */
+export const prendeOAlvo = (h, condicaoId) => condicaoId !== "caido" && (h?.condicao === "agarrado" || Boolean(String(h?.efeito ?? "").trim()));
+
 /** Mostra a habilidade no chat, rolando o dano se houver. */
 export async function mostrarHabilidadeNoChat(ator, id, { aplicar = false, em = null } = {}) {
   const h = ator?.system.habilidades?.[id];
@@ -97,7 +103,7 @@ export async function mostrarHabilidadeNoChat(ator, id, { aplicar = false, em = 
   }
   if (condicao) {
     botoes.push(`<button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="habilidade-condicao" ${base}
-      data-condicao="${esc([condicao.id, extra?.id].filter(Boolean).join(" "))}"><i class="fa-solid fa-circle-exclamation"></i> ${L("AplicarCondicaoAlvos", { condicao: esc(condicaoNome) })}</button>`);
+      data-condicao="${esc([condicao.id, extra?.id].filter(Boolean).join(" "))}" data-habilidade="${esc(id)}"><i class="fa-solid fa-circle-exclamation"></i> ${L("AplicarCondicaoAlvos", { condicao: esc(condicaoNome) })}</button>`);
   }
   // Já aplicado nos alvos: os botões ficam para quem não estava marcado.
   if (botoes.length) {
@@ -121,7 +127,7 @@ export async function mostrarHabilidadeNoChat(ator, id, { aplicar = false, em = 
       if (roll && roll.total > 0) await aplicarDano(alvo, roll.total, recurso, info);
       for (const c of [condicao, extra].filter(Boolean)) {
         if (h.porRodada) await condicaoPorRodada(alvo, c.id);
-        else await definirCondicao(alvo, c.id, true);
+        else await definirCondicao(alvo, c.id, true, { presoPor: prendeOAlvo(h, c.id) ? ator.uuid : "" });
       }
       if (h.pavor && alvo.type === "personagem") await receberPavor(alvo);
     }
@@ -161,7 +167,10 @@ async function aplicarCondicaoNosAlvos(criatura, dataset) {
   const alvos = alvosDoMestre(criatura);
   if (!alvos.length) return void ui.notifications.warn(L("SemAlvos"));
   const ids = String(dataset.condicao ?? "").split(" ").filter(Boolean);
-  for (const alvo of alvos) for (const id of ids) await definirCondicao(alvo, id, true);
+  const h = criatura?.system.habilidades?.[dataset.habilidade];
+  for (const alvo of alvos) {
+    for (const id of ids) await definirCondicao(alvo, id, true, { presoPor: prendeOAlvo(h, id) ? criatura.uuid : "" });
+  }
   const condicao = CONDICOES.find((c) => c.id === ids[0]);
   ui.notifications.info(L("CondicaoAplicada", {
     condicao: condicao ? game.i18n.localize(condicao.name) : dataset.condicao,

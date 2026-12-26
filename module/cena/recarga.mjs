@@ -53,6 +53,15 @@ export async function recarregar(ator, arma) {
   return pegou;
 }
 
+/**
+ * Corrige na mão os tiros que estão na arma (bug, ação refeita): não gasta ação nem mexe
+ * nos pacotes, e não vai ao chat.
+ */
+export function ajustarTiros(arma, delta) {
+  const { value, max } = arma.system.cargas;
+  return arma.update({ "system.cargas.value": Math.min(max, Math.max(0, value + Number(delta))) });
+}
+
 /** A ação "Recarregar": com mais de uma arma por encher, pergunta qual. */
 export async function acaoRecarregar(ator, { tipo = "" } = {}) {
   const armas = armasDeDisparo(ator).filter((a) => a.system.cargas.value < a.system.cargas.max && (!tipo || municaoDaArma(a) === tipo));

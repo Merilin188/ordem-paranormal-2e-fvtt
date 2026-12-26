@@ -64,12 +64,12 @@
             {{#if cargas}}
               <span class="op2-item__cargas" role="group" aria-label="{{localize 'OP2.Equipamento.Cargas'}}">
                 <button type="button" class="op2-botao-icone" data-action="ajustarCarga" data-delta="-1"
-                  aria-label="{{localize 'OP2.Equipamento.DiminuirCarga'}}" {{#unless @root.editavel}}disabled{{/unless}}>
+                  aria-label="{{localize 'OP2.Equipamento.DiminuirCarga'}}" data-tooltip="{{localize 'OP2.Municao.AjusteDica'}}" {{#unless @root.editavel}}disabled{{/unless}}>
                   <i class="fa-solid fa-minus" aria-hidden="true"></i>
                 </button>
                 <span class="op2-item__cargas-valor">{{cargas.value}}/{{cargas.max}}</span>
                 <button type="button" class="op2-botao-icone" data-action="ajustarCarga" data-delta="1"
-                  aria-label="{{localize 'OP2.Equipamento.AumentarCarga'}}" {{#unless @root.editavel}}disabled{{/unless}}>
+                  aria-label="{{localize 'OP2.Equipamento.AumentarCarga'}}" data-tooltip="{{localize 'OP2.Municao.AjusteDica'}}" {{#unless @root.editavel}}disabled{{/unless}}>
                   <i class="fa-solid fa-plus" aria-hidden="true"></i>
                 </button>
               </span>
@@ -125,12 +125,12 @@
             {{#if cargas}}
               <span class="op2-item__cargas" role="group" aria-label="{{localize 'OP2.Equipamento.Cargas'}}">
                 <button type="button" class="op2-botao-icone" data-action="ajustarCarga" data-delta="-1"
-                  aria-label="{{localize 'OP2.Equipamento.DiminuirCarga'}}" {{#unless @root.editavel}}disabled{{/unless}}>
+                  aria-label="{{localize 'OP2.Equipamento.DiminuirCarga'}}" data-tooltip="{{localize 'OP2.Municao.AjusteDica'}}" {{#unless @root.editavel}}disabled{{/unless}}>
                   <i class="fa-solid fa-minus" aria-hidden="true"></i>
                 </button>
                 <span class="op2-item__cargas-valor">{{cargas.value}}/{{cargas.max}}</span>
                 <button type="button" class="op2-botao-icone" data-action="ajustarCarga" data-delta="1"
-                  aria-label="{{localize 'OP2.Equipamento.AumentarCarga'}}" {{#unless @root.editavel}}disabled{{/unless}}>
+                  aria-label="{{localize 'OP2.Equipamento.AumentarCarga'}}" data-tooltip="{{localize 'OP2.Municao.AjusteDica'}}" {{#unless @root.editavel}}disabled{{/unless}}>
                   <i class="fa-solid fa-plus" aria-hidden="true"></i>
                 </button>
               </span>

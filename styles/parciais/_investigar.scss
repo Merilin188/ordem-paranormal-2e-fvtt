@@ -78,11 +78,10 @@
     padding: 0.45rem 0.6rem; border-left: 4px solid var(--op2-cor-passo);
     background: color-mix(in srgb, var(--op2-cor-passo) 12%, transparent);
     h3 { margin: 0 0 0.3rem; border: 0; font-family: var(--op2-fonte-display); font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--op2-cor-passo); }
-    h4 { margin: 0 0 0.15rem; border: 0; font-size: 0.85rem; }
+    h4 { margin: 0 0 0.15rem; border: 0; font-family: inherit; font-size: 0.85rem; font-weight: bold; letter-spacing: 0; text-transform: none; }
   }
   .op2-regras-inv__passo--1 { --op2-cor-passo: var(--op2-passo-1); }
   .op2-regras-inv__passo--2 { --op2-cor-passo: var(--op2-passo-2); }
-  .op2-regras-inv__passo--3 { --op2-cor-passo: var(--op2-passo-3); }
   .op2-regras-inv__colunas { display: grid; grid-template-columns: 1fr; gap: 0.4rem; }
   .op2-regras-inv__fim { margin-top: 0.35rem !important; font-weight: bold; }
   .op2-regras-inv__outras {
@@ -90,6 +89,11 @@
     dl { margin: 0 0 0.3rem; display: grid; grid-template-columns: 1fr; gap: 0.1rem; }
     dt { margin-top: 0.3rem; font-weight: bold; }
     dd { margin: 0 0 0 1.2rem; }
+  }
+  .op2-regras-inv__tabela {
+    width: 100%; margin: 0.3rem 0; border-collapse: collapse; background: none; font-size: 0.8rem; font-variant-numeric: tabular-nums;
+    th, td { padding: 0.15rem 0.3rem; border-bottom: 1px solid var(--op2-linha); text-align: center; }
+    th:first-child { text-align: left; }
   }
   .op2-regras-inv__abrir { font-size: 0.8rem; color: var(--op2-tinta-fraca); }
 

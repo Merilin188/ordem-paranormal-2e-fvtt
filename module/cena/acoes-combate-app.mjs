@@ -179,7 +179,7 @@ async function resistirAcao(defensor, dataset) {
       ${efeito ? `<p class="op2-prontidao-nota">${esc(efeito)}</p>` : ""}${notaEmpate ? `<p class="op2-prontidao-nota">${esc(notaEmpate)}</p>` : ""}${dano}</div>`,
     flags: { [SYSTEM_ID]: { tipo: "acao-oposta-resultado", atorId: defensor.id } },
   });
-  if (condicaoDaManobra) await definirCondicao(defensor, condicaoDaManobra, true);
+  if (condicaoDaManobra) await definirCondicao(defensor, condicaoDaManobra, true, { presoPor: titulo === "Agarrar" ? agente.uuid : "" });
   return { roll, ...d };
 }
 

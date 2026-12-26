@@ -67,7 +67,8 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   mexer no default do setting: o core só registra `core.language` *depois* do hook
   `init` e resolve o idioma logo em seguida, sem hook no meio. A interface do próprio
   Foundry só fica em português com o módulo `pt-BR`, que o manifesto recomenda.
-- **Investigar é a do playtest Beta, em três passos** (spec §6.3, `cena/investigar.mjs`).
+- **Investigar tem dois passos no Gamma** (p. 74; spec §6.3, `cena/investigar.mjs`; nos comentários
+  antigos, "passo 2" é a escolha da perícia e "passo 3" é Observar/Examinar, a contagem do Beta).
   Um card só no chat: o jogador escolhe UMA perícia do ponto (sem DT); o mestre recebe a
   janela com as linhas dela, marcado o que o dado alcança, e envia; depois o jogador
   escolhe **Observar** (outra perícia, sem rolar) **ou Examinar** (rola a do passo 2) —
@@ -99,6 +100,8 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   script e conferido; nunca resumo. No pacote, só mecânica (nomes e números).
 - **Cena já jogada se arquiva** (`cena/arquivo-cenas.mjs`): sai do topo dos seletores e nunca
   é a escolhida ao abrir o painel. Seletor de cenas novo usa o partial `seletor-cenas`.
+- **Criatura que prende marca o efeito** (`presoPor`, uuid dela, em `definirCondicao`): ao zerar uma
+  fase ou escapar, `soltarPresos()` tira só o que ela pôs.
 - **Munição se lê, não se conta:** número no painel da tela (`ui/painel-municao.mjs`) e no
   card do ataque. Nada em cima do token (testado em uso real e recusado).
 - **"Aguardar pra agir" está desligado, não apagado.** No Gamma a Prontidão é só a troca de

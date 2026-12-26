@@ -1954,9 +1954,14 @@
       "FasesDica": "HP and extra die of each phase, in order: 70+d4, 60+d6, 50+d8.",
       "FaseAtual": "Phase {n} of {total}",
       "ProximaFase": "Next phase",
-      "FaseComecou": "Phase {n} of {total}: {pv} HP. Leftover damage doesn't carry over; anyone held is freed.",
+      "FaseComecou": "Phase {n} of {total}: {pv} HP. Leftover damage doesn't carry over.",
       "FasePergunta": "Phase {n} is over. Start phase {proxima} with {pv} HP?",
-      "DadoDaFase": "Phase {n}: +{dado} on the creature's tests."
+      "DadoDaFase": "Phase {n}: +{dado} on the creature's tests.",
+      "Soltou": "Anyone held was freed: {nomes}.",
+      "Soltar": "Free held targets",
+      "SoltarDica": "Frees whoever this creature is grabbing, chaining or holding in its bag. Use it when the creature escapes.",
+      "NinguemPreso": "{nome} is not holding anyone.",
+      "UltimaFase": "{nome} reached 0 HP in the last phase: anyone held was freed."
     },
     "Perseguicao": {
       "Titulo": "Chase",
@@ -2657,8 +2662,8 @@
       "Mestre": {
         "Titulo": "Investigate — GM window",
         "Cabecalho": "{ator} investigates {poi} with {pericia} d{dado}",
-        "ModoPassivo": "Step 2 · passive",
-        "ModoObservar": "Observe",
+        "ModoPassivo": "Step 1 · no roll",
+        "ModoObservar": "Step 2 · Observe",
         "Ajuda": "What the die reaches comes checked. Uncheck what won't go, check what you want to add (even a hidden line) and send. The eye changes the line's state on the point: a hidden line shows up for nobody until you reveal it.",
         "Contextual": "Contextual description",
         "Nenhuma": "The point has no line for this skill.",
@@ -2674,7 +2679,7 @@
         "Enviar": "Send to {ator} in chat",
         "EnviarNada": "Send \"nothing found\" to {ator}",
         "JaEnviado": "Already sent to the player.",
-        "ModoSegunda": "Step 2 · second skill (Observer)"
+        "ModoSegunda": "Step 1 · second skill (Observer)"
       },
       "JaDescoberto": "Already found",
       "Provocacao": "Looks like {ator} found something…",
@@ -2686,24 +2691,25 @@
       "Titulo": "How to investigate",
       "Botao": "Rules",
       "BotaoDica": "Investigation rules summary",
-      "Intro": "On your turn, pick one action. The main one is investigating a point of interest, in three steps:",
-      "Passo1Titulo": "1 · Pick a point",
-      "Passo1": "Pick a point of interest in the scene. The GM describes what you see there.",
-      "Passo2Titulo": "2 · Investigate or Interact",
-      "Investigar": "The GM lists the point's skills. Pick one and say your die in it: without rolling, you get every piece of information for that skill your die reaches.",
-      "Interagir": "A simple action with the point (open, move, look behind). The GM narrates the result or asks for a test. Your turn ends here.",
-      "Passo3Titulo": "3 · Go deeper (after Investigating)",
+      "Intro": "Each round, each character takes one action. The main one is investigating a point of interest, in two steps:",
+      "Passo1Titulo": "1 · Point and skill",
+      "Passo1": "Pick a point of interest. The GM describes what you see and lists its skills. Pick one and say your die: without rolling, you get all of its information with a DC up to the size of the die.",
+      "Passo2Titulo": "2 · Observe or Examine",
+      "Interagir": "Do something specific with the point: open a drawer, take a picture off the wall. The GM gives the information or asks for a test. Looking for clues in general is Investigating.",
       "ObservarTitulo": "Observe",
-      "Observar": "Pick another skill from the list and say your die. Like step 2: no roll and no cost.",
-      "Examinar": "A test of the step 2 skill. You get what the result reaches. Nothing new: lose {custo} SP.",
-      "Passo3Fim": "Observe or Examine, never both — after either one, your turn ends.",
+      "Observar": "Pick another skill from the list and say your die. Works like step 1: no roll and no cost.",
+      "Examinar": "Test the step 1 skill. You get its information with a DC up to the result. If nothing is new, you lose {custo} SP.",
       "OutrasTitulo": "Other investigation actions",
       "Recapitular": "Recap in character what the group already knows. If the GM accepts it, an Intuition test (DT {dt}) for a new clue. After a success, nobody repeats it this scene.",
       "Compartilhar": "Explain to an ally a clue you found this scene. They test {pericia} (DT {dt}) as a free action for a new clue. After a success, nobody repeats it this scene.",
       "RecursoTitulo": "Use abilities and items",
-      "Recurso": "The GM decides whether the ability or item helps the investigation and what it does — usually one more step on the test.",
+      "Recurso": "What the ability or item says about investigation applies. For creative uses, the GM decides whether it works and what it does.",
       "Rodape": "The other actions in this window (Help, Attack, challenges, tools) follow their own rules.",
-      "AbrirJunto": "Open together with the Investigation actions"
+      "AbrirJunto": "Open together with the Investigation actions",
+      "Passo2Fim": "It is one or the other. After it, your action ends.",
+      "SobrecargaTitulo": "Mental overload",
+      "Sobrecarga": "Emotional damage at the end of the round for whoever stayed in the scene, by environment. Whoever leaves the scene takes none.",
+      "Rodada": "Round"
     },
     "TipoDeTeste": {
       "examinar": "Examine (investigation)",
@@ -3028,7 +3034,10 @@
       "NoCard": "{arma}: {tem} of {max} shots, {n} in reserve.",
       "ResumoTitulo": "Scene ammunition",
       "ResumoLinha": "Spent {n} ({municao}). {resta} left in reserve.",
-      "PacoteDica": "Reload the weapon with this pack."
+      "PacoteDica": "Reload the weapon with this pack.",
+      "AjusteDica": "Manual fix: spends no action and no reserve",
+      "TirarTiro": "Remove one round from {arma}",
+      "PorTiro": "Add one round to {arma}"
     },
     "Van": {
       "Titulo": "Van Arsenal",

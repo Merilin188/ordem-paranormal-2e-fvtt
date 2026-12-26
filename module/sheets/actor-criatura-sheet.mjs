@@ -7,7 +7,7 @@ import { iconeDado } from "../ui/dice-icons.mjs";
 import { enriquecerHtml } from "../ui/enriquecer.mjs";
 import { TIPOS_DANO, ELEMENTOS } from "../cena/tipos-dano.mjs";
 import { faseDaCriatura } from "../data/ataque-criatura.mjs";
-import { proximaFase } from "../cena/fases-criatura.mjs";
+import { proximaFase, soltarComCard } from "../cena/fases-criatura.mjs";
 import { PERICIAS } from "../config.mjs";
 import { mostrarHabilidadeNoChat, opcoesDeCondicao } from "../cena/habilidade-criatura.mjs";
 
@@ -35,6 +35,7 @@ export class CriaturaSheet extends NpcSheet {
       editarHabilidade: CriaturaSheet.#editarHabilidade,
       importarFicha: CriaturaSheet.#importarFicha,
       proximaFase: CriaturaSheet.#proximaFase,
+      soltarPresos: CriaturaSheet.#soltarPresos,
     },
   };
 
@@ -66,6 +67,10 @@ export class CriaturaSheet extends NpcSheet {
 
   static async #proximaFase() {
     await proximaFase(this.actor);
+  }
+
+  static async #soltarPresos() {
+    await soltarComCard(this.actor);
   }
 
   static async #adicionarAtaque() {

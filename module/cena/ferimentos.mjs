@@ -169,9 +169,13 @@ async function recuperar(ator, recurso, n) {
   await ator.update({ [`system.recursos.${recurso}.value`]: Math.min(r.max, r.value + n) });
 }
 
-/** Liga/desliga uma condição do sistema no ator (e nos tokens dele). */
-export async function definirCondicao(ator, id, ativo) {
+/**
+ * Liga/desliga uma condição do sistema no ator (e nos tokens dele). `presoPor` (uuid) anota
+ * no efeito quem segura o alvo: solto o alvo, só sai o que veio dali.
+ */
+export async function definirCondicao(ator, id, ativo, { presoPor = "" } = {}) {
   if (!ator?.toggleStatusEffect) return;
   if (Boolean(ator.statuses?.has(id)) === ativo) return;
-  await ator.toggleStatusEffect(id, { active: ativo });
+  const efeito = await ator.toggleStatusEffect(id, { active: ativo });
+  if (ativo && presoPor) await efeito?.setFlag?.(SYSTEM_ID, "presoPor", presoPor);
 }

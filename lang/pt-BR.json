@@ -1954,9 +1954,14 @@
       "FasesDica": "Os PV e o dado extra de cada fase, em ordem: 70+d4, 60+d6, 50+d8.",
       "FaseAtual": "Fase {n} de {total}",
       "ProximaFase": "Próxima fase",
-      "FaseComecou": "Fase {n} de {total}: {pv} PV. O dano que sobrou não passa; quem estava preso é solto.",
+      "FaseComecou": "Fase {n} de {total}: {pv} PV. O dano que sobrou não passa.",
       "FasePergunta": "A fase {n} acabou. Começar a fase {proxima} com {pv} PV?",
-      "DadoDaFase": "Fase {n}: +{dado} nos testes da criatura."
+      "DadoDaFase": "Fase {n}: +{dado} nos testes da criatura.",
+      "Soltou": "Quem estava preso foi solto: {nomes}.",
+      "Soltar": "Soltar presos",
+      "SoltarDica": "Solta quem está agarrado, acorrentado ou na bolsa por esta criatura. Use quando ela escapar.",
+      "NinguemPreso": "{nome} não está segurando ninguém.",
+      "UltimaFase": "{nome} chegou a 0 PV na última fase: quem estava preso foi solto."
     },
     "Perseguicao": {
       "Titulo": "Perseguição",
@@ -2657,8 +2662,8 @@
       "Mestre": {
         "Titulo": "Investigar — janela do mestre",
         "Cabecalho": "{ator} investiga {poi} com {pericia} d{dado}",
-        "ModoPassivo": "Passo 2 · passivo",
-        "ModoObservar": "Observar",
+        "ModoPassivo": "Passo 1 · sem rolar",
+        "ModoObservar": "Passo 2 · Observar",
         "Ajuda": "Vem marcado o que o dado alcança. Desmarque o que não vai, marque o que quiser incluir (até linha oculta) e envie. O olho muda o estado da linha no ponto: oculta não aparece para ninguém até você revelar.",
         "Contextual": "Descrição contextual",
         "Nenhuma": "O ponto não tem nenhuma linha desta perícia.",
@@ -2674,7 +2679,7 @@
         "Enviar": "Enviar para {ator} no chat",
         "EnviarNada": "Enviar \"nada encontrado\" para {ator}",
         "JaEnviado": "Já enviado ao jogador.",
-        "ModoSegunda": "Passo 2 · segunda perícia (Observador)"
+        "ModoSegunda": "Passo 1 · segunda perícia (Observador)"
       },
       "JaDescoberto": "Já descoberto",
       "Provocacao": "Parece que {ator} descobriu alguma coisa…",
@@ -2686,24 +2691,25 @@
       "Titulo": "Como investigar",
       "Botao": "Regras",
       "BotaoDica": "Resumo das regras de investigação",
-      "Intro": "Na sua vez, escolha uma ação. A principal é investigar um ponto de interesse, em três passos:",
-      "Passo1Titulo": "1 · Escolha um ponto",
-      "Passo1": "Escolha um ponto de interesse da cena. O mestre descreve o que se vê nele.",
-      "Passo2Titulo": "2 · Investigar ou Interagir",
-      "Investigar": "O mestre lista as perícias do ponto. Escolha uma e diga o seu dado nela: sem rolar, você recebe toda informação daquela perícia que o dado alcança.",
-      "Interagir": "Uma ação simples com o ponto (abrir, mover, olhar atrás). O mestre narra o resultado ou pede um teste. O turno acaba aqui.",
-      "Passo3Titulo": "3 · Aprofundar (depois de Investigar)",
+      "Intro": "A cada rodada, cada personagem usa uma ação. A principal é investigar um ponto de interesse, em dois passos:",
+      "Passo1Titulo": "1 · Ponto e perícia",
+      "Passo1": "Escolha um ponto de interesse. O mestre descreve o que se vê e lista as perícias dele. Escolha uma e diga o seu dado: sem rolar, você recebe toda informação dela com DT até o tamanho do dado.",
+      "Passo2Titulo": "2 · Observar ou Examinar",
+      "Interagir": "Faça algo específico com o ponto: abrir uma gaveta, tirar um quadro da parede. O mestre dá a informação ou pede um teste. Procurar pistas de modo geral é Investigar.",
       "ObservarTitulo": "Observar",
-      "Observar": "Escolha outra perícia da lista e diga o seu dado. Como no passo 2: sem rolar e sem custo.",
-      "Examinar": "Teste da perícia do passo 2. Chega o que o resultado alcançar. Nada novo: perde {custo} PD.",
-      "Passo3Fim": "Observar ou Examinar, nunca os dois — depois de qualquer um, o turno acaba.",
+      "Observar": "Escolha outra perícia da lista e diga o seu dado. Funciona como o passo 1: sem rolar e sem custo.",
+      "Examinar": "Faça um teste da perícia do passo 1. Você recebe as informações dela com DT até o resultado. Se nada for novo, perde {custo} PD.",
       "OutrasTitulo": "Outras ações de investigação",
       "Recapitular": "Recapitule em personagem o que o grupo já sabe. Se o mestre aceitar, teste de Intuição (DT {dt}) por uma pista nova. Depois de um sucesso, ninguém repete nesta cena.",
       "Compartilhar": "Explique a um aliado uma pista que você achou nesta cena. Ele testa {pericia} (DT {dt}) como ação livre por uma pista nova. Depois de um sucesso, ninguém repete nesta cena.",
       "RecursoTitulo": "Usar habilidades e itens",
-      "Recurso": "O mestre decide se a habilidade ou o item serve na investigação e qual o efeito — normalmente, um passo a mais no teste.",
+      "Recurso": "Vale o que a habilidade ou o item disser sobre investigação. Em usos criativos, o mestre decide se dá e qual o efeito.",
       "Rodape": "As outras ações desta janela (Ajudar, Atacar, desafios, ferramentas) seguem as regras delas.",
-      "AbrirJunto": "Abrir junto com as Ações de investigação"
+      "AbrirJunto": "Abrir junto com as Ações de investigação",
+      "Passo2Fim": "É um ou outro. Depois dele, sua ação acaba.",
+      "SobrecargaTitulo": "Sobrecarga mental",
+      "Sobrecarga": "Dano emocional no fim da rodada para quem continuou na cena, conforme o ambiente. Quem sai da cena não sofre.",
+      "Rodada": "Rodada"
     },
     "TipoDeTeste": {
       "examinar": "Examinar (investigação)",
@@ -3028,7 +3034,10 @@
       "NoCard": "{arma}: {tem} de {max} tiros, {n} na reserva.",
       "ResumoTitulo": "Munição da cena",
       "ResumoLinha": "Gastou {n} ({municao}). Restam {resta} na reserva.",
-      "PacoteDica": "Recarregar a arma com este pacote."
+      "PacoteDica": "Recarregar a arma com este pacote.",
+      "AjusteDica": "Corrigir na mão: não gasta ação nem reserva",
+      "TirarTiro": "Tirar uma munição de {arma}",
+      "PorTiro": "Pôr uma munição em {arma}"
     },
     "Van": {
       "Titulo": "Arsenal da Van",

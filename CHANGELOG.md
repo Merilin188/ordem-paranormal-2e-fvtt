@@ -7,6 +7,11 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 - **Van no chat**: confirmar a troca mostra o que entrou, saiu e ficou, com as quantidades;
   fechar a van também avisa.
+- **Como investigar** nas regras do Gamma (dois passos, Interagir à parte, sobrecarga mental) e
+  sempre colada à direita das Ações de investigação, sem cobri-las.
+- **Painel de munição** com − e + para corrigir os tiros na mão, sem gastar ação nem reserva.
+- **Fases da criatura** soltam de verdade quem ela agarrou, acorrentou ou pôs na bolsa; botão
+  "Soltar presos" na ficha para quando ela escapa.
 - **Guardiã** só pergunta por personagem com dono jogador ou com token na cena ativa.
 - **Regras do Playtest Gamma** (A Noite do Krampus) — resumo na seção 14 da spec:
   - DT padrão 10; limites de passos, bônus e dados por teste; empate de oposto pela RA.

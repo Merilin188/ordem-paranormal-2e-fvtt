@@ -7,7 +7,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { municaoDaArma, nivelDaMunicao, reserva } from "../cena/municao-regras.mjs";
-import { armasDeDisparo, iconeDaMunicao, recarregar } from "../cena/recarga.mjs";
+import { ajustarTiros, armasDeDisparo, iconeDaMunicao, recarregar } from "../cena/recarga.mjs";
 
 const L = (k, d) => (d ? game.i18n.format(`OP2.Municao.${k}`, d) : game.i18n.localize(`OP2.Municao.${k}`));
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
@@ -31,6 +31,11 @@ export function linhasDoPainel(ator) {
     return { id: a.id, nome: a.name, img: a.img, tipo, value, max, resta, nivel: nivelDaMunicao(value, max), pode: value < max && resta > 0 };
   });
 }
+
+/** − e + ao lado do número: corrigem na mão, sem gastar ação nem reserva. */
+const ajuste = (a, delta) => `<button type="button" class="op2-botao-icone" data-ajustar="${a.id}" data-delta="${delta}" data-tooltip="${esc(L("AjusteDica"))}"
+  aria-label="${esc(L(delta < 0 ? "TirarTiro" : "PorTiro", { arma: a.nome }))}" ${(delta < 0 ? a.value <= 0 : a.value >= a.max) ? "disabled" : ""}>
+  <i class="fa-solid ${delta < 0 ? "fa-minus" : "fa-plus"}" aria-hidden="true"></i></button>`;
 
 let painel = null;
 
@@ -58,7 +63,7 @@ function desenhar() {
       <img src="${esc(a.img)}" alt="">
       <div class="op2-municao__conta">
         <span class="op2-municao__nome">${esc(ator === game.user.character ? a.nome : `${ator.name}: ${a.nome}`)}</span>
-        <span class="op2-municao__tiros">${a.value ? `<strong>${a.value}</strong> / ${a.max}` : `<strong>${esc(L("SemTiros"))}</strong>`}</span>
+        <span class="op2-municao__ajuste">${ajuste(a, -1)}<span class="op2-municao__tiros">${a.value ? `<strong>${a.value}</strong> / ${a.max}` : `<strong>${esc(L("SemTiros"))}</strong>`}</span>${ajuste(a, 1)}</span>
       </div>
       <div class="op2-municao__reserva" data-tooltip="${esc(L("ReservaDica", { n: a.resta, municao: L(`Tipo.${a.tipo}`) }))}">
         <img src="${esc(iconeDaMunicao(a.tipo, ator))}" alt=""><strong>${a.resta}</strong><small>${esc(L("NaReserva"))}</small></div>
@@ -68,13 +73,14 @@ function desenhar() {
 }
 
 async function aoClicar(evento) {
-  const botao = evento.target.closest("[data-recarregar]");
+  const botao = evento.target.closest("[data-recarregar], [data-ajustar]");
   if (!botao) return;
   const ator = await fromUuid(painel.dataset.atorUuid);
-  const arma = ator?.items.get(botao.dataset.recarregar);
+  const arma = ator?.items.get(botao.dataset.recarregar ?? botao.dataset.ajustar);
   if (!arma) return;
   botao.disabled = true;
-  await recarregar(ator, arma);
+  if (botao.dataset.ajustar) await ajustarTiros(arma, botao.dataset.delta);
+  else await recarregar(ator, arma);
   desenhar();
 }
 

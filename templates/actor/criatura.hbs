@@ -20,7 +20,8 @@
           <label>{{localize "OP2.Criatura.Fases"}} <input type="text" name="system.fases" value="{{sistema.fases}}" placeholder="70+d4, 60+d6, 50+d8"
             data-tooltip="{{localize 'OP2.Criatura.FasesDica'}}" {{#unless editavel}}disabled{{/unless}}></label>
           {{#if fase}}<strong>{{localize "OP2.Criatura.FaseAtual" n=fase.n total=fase.total}}{{#if fase.dado}} (+{{fase.dado}}){{/if}}</strong>
-            {{#if fase.proxima}}{{#if editavel}}<button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="proximaFase"><i class="fa-solid fa-forward"></i> {{localize "OP2.Criatura.ProximaFase"}}</button>{{/if}}{{/if}}{{/if}}
+            {{#if fase.proxima}}{{#if editavel}}<button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="proximaFase"><i class="fa-solid fa-forward"></i> {{localize "OP2.Criatura.ProximaFase"}}</button>{{/if}}{{/if}}
+            {{#if editavel}}<button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="soltarPresos" data-tooltip="{{localize 'OP2.Criatura.SoltarDica'}}"><i class="fa-solid fa-link-slash"></i> {{localize "OP2.Criatura.Soltar"}}</button>{{/if}}{{/if}}
         </div>
       </div>
     </div>

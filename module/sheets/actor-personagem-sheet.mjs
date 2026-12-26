@@ -568,9 +568,8 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #ajustarCarga(_evento, alvo) {
     const item = this.#itemDe(alvo);
     if (!item) return;
-    const { value, max } = item.system.cargas;
-    const novo = Math.min(max, Math.max(0, value + Number(alvo.dataset.delta)));
-    await item.update({ "system.cargas.value": novo });
+    const { ajustarTiros } = await import("../cena/recarga.mjs");
+    await ajustarTiros(item, alvo.dataset.delta);
   }
 
   static async #recarregar(_evento, alvo) {

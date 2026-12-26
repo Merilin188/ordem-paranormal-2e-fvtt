@@ -5,6 +5,7 @@ import { instalarStubs } from "./stub-foundry.mjs";
 instalarStubs();
 
 const { fasesDaCriatura, faseDaCriatura } = await import("../data/ataque-criatura.mjs");
+const { prendeOAlvo } = await import("../cena/habilidade-criatura.mjs");
 const { resultadoDaResistencia } = await import("../cena/resistir-habilidade.mjs");
 const { passarRodada } = await import("../cena/condicao-temporaria.mjs");
 const { melhorArma } = await import("../dice/teste.mjs");
@@ -17,6 +18,13 @@ test("fases da criatura: PV e dado de cada uma, e se há outra depois", () => {
   assert.equal(f.proxima.pv, 60);
   assert.equal(faseDaCriatura({ fases: "70+d4, 60+d6", faseAtual: 9 }).proxima, null);
   assert.equal(faseDaCriatura({}), null);
+});
+
+test("o que prende o alvo na criatura: garras, correntes e bolsa; caído fica no chão", () => {
+  assert.equal(prendeOAlvo({ condicao: "agarrado" }, "agarrado"), true);
+  assert.equal(prendeOAlvo({ condicao: "lento", condicaoExtra: "caido", efeito: "Acorrentado" }, "lento"), true);
+  assert.equal(prendeOAlvo({ condicao: "lento", condicaoExtra: "caido", efeito: "Acorrentado" }, "caido"), false);
+  assert.equal(prendeOAlvo({ condicao: "sentenciado", efeito: "" }, "sentenciado"), false);
 });
 
 test("resistência: passar dá metade (ou nada) e evita pavor e condição", () => {
