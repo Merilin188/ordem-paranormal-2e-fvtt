@@ -5,7 +5,8 @@ import { OP2Roll } from "../dice/op2-roll.mjs";
 import { mostrarDados3D, enviarParaChat, rotuloDePericia } from "../dice/teste.mjs";
 import { iconeDado } from "../ui/dice-icons.mjs";
 import { enriquecerHtml } from "../ui/enriquecer.mjs";
-import { TIPOS_DANO, ELEMENTOS } from "../cena/tipos-dano.mjs";
+import { TIPOS_DANO, ELEMENTOS, excecoesDaReducao, PERFURACAO_SEM_FOGO } from "../cena/tipos-dano.mjs";
+import { rotuloDeExcecao } from "../dice/falha-critica.mjs";
 import { faseDaCriatura } from "../data/ataque-criatura.mjs";
 import { faseAnterior, proximaFase, soltarComCard } from "../cena/fases-criatura.mjs";
 import { abrirPresenca, ehPresenca, presencaDe } from "../cena/presenca.mjs";
@@ -37,6 +38,7 @@ export class CriaturaSheet extends NpcSheet {
       importarFicha: CriaturaSheet.#importarFicha,
       proximaFase: CriaturaSheet.#proximaFase,
       faseAnterior: CriaturaSheet.#faseAnterior,
+      editarExcecoes: CriaturaSheet.#editarExcecoes,
       soltarPresos: CriaturaSheet.#soltarPresos,
     },
   };
@@ -52,6 +54,7 @@ export class CriaturaSheet extends NpcSheet {
       ...contexto,
       fase: faseDaCriatura(sistema),
       presenca: presencaDe(sistema),
+      rdExcecoes: excecoesDaReducao(sistema.rdExcecoes).map(rotuloDeExcecao),
       estrategiaEnriquecida: await enriquecerHtml(sistema.estrategia, this.actor),
       ataques: ordenar(sistema.ataques).map(([id, a]) => ({
         id, ...a,
@@ -74,6 +77,21 @@ export class CriaturaSheet extends NpcSheet {
 
   static async #faseAnterior() {
     await faseAnterior(this.actor);
+  }
+
+  /** Quais danos passam por cima da redução: tipos, elementos e a perfuração sem arma de fogo. */
+  static async #editarExcecoes() {
+    const atuais = excecoesDaReducao(this.actor.system.rdExcecoes);
+    const caixas = (ids) => `<div class="op2-caixas">${ids.map((id) => `<label><input type="checkbox" name="${id}" ${atuais.includes(id) ? "checked" : ""}> ${rotuloDeExcecao(id)}</label>`).join("")}</div>`;
+    const marcados = await foundry.applications.api.DialogV2.prompt({
+      window: { title: L("RdExcecoesTitulo", { nome: this.actor.name }), icon: "fa-solid fa-shield-halved" },
+      classes: ["op2", "op2-dlg"], position: { width: 460 }, rejectClose: false,
+      content: `<p>${L("RdExcecoesAjuda")}</p>
+        <fieldset><legend>${game.i18n.localize("OP2.TipoDano.Rotulo")}</legend>${caixas([...TIPOS_DANO, PERFURACAO_SEM_FOGO])}</fieldset>
+        <fieldset><legend>${game.i18n.localize("OP2.Elemento.Rotulo")}</legend>${caixas(ELEMENTOS)}</fieldset>`,
+      ok: { label: L("Salvar"), icon: "fa-solid fa-floppy-disk", callback: (_e, b) => [...b.form.querySelectorAll("input:checked")].map((c) => c.name) },
+    });
+    if (marcados) await this.actor.update({ "system.rdExcecoes": marcados.join(", ") });
   }
 
   static async #soltarPresos() {

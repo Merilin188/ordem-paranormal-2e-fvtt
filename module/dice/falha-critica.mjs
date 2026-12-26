@@ -8,7 +8,7 @@ import { SYSTEM_ID, TABELA_FALHA_CRITICA } from "../config.mjs";
 import { renderizar } from "./teste.mjs";
 import { devidoTesteDeQueda } from "../cena/queda.mjs";
 import { pedirTesteDeQueda } from "../cena/ferimentos.mjs";
-import { protege, ignoraReducao, reduzirDano } from "../cena/tipos-dano.mjs";
+import { ELEMENTOS, excecoesDaReducao, PERFURACAO_SEM_FOGO, protege, ignoraReducao, reduzirDano } from "../cena/tipos-dano.mjs";
 
 /**
  * @param {Actor} ator
@@ -113,6 +113,13 @@ async function gastarArmadura(ator, quantidade, dano) {
   return true;
 }
 
+/** "sangue" → "Sangue"; "perfuracao-sem-fogo" → "Perfuração (menos de arma de fogo)". */
+export function rotuloDeExcecao(id) {
+  if (id === PERFURACAO_SEM_FOGO) return game.i18n.localize("OP2.Criatura.RdPerfuracaoSemFogo");
+  const chave = `OP2.${ELEMENTOS.includes(id) ? "Elemento" : "TipoDano"}.${id}`;
+  return game.i18n.has(chave) ? game.i18n.localize(chave) : id;
+}
+
 /** A redução de dano da criatura vale para este dano? Sem o tipo, quem aplica decide. */
 async function reducaoQueVale(ator, dano) {
   const rd = ator.system.reducaoDano ?? 0;
@@ -121,7 +128,7 @@ async function reducaoQueVale(ator, dano) {
   if (ignora !== null) return ignora ? 0 : rd;
   const passa = await foundry.applications.api.DialogV2.confirm({
     window: { title: game.i18n.localize("OP2.Criatura.ReducaoDano") }, rejectClose: false,
-    content: `<p>${game.i18n.format("OP2.Criatura.RdPergunta", { nome: foundry.utils.escapeHTML(ator.name), rd, excecoes: foundry.utils.escapeHTML(ator.system.rdExcecoes) })}</p>`,
+    content: `<p>${game.i18n.format("OP2.Criatura.RdPergunta", { nome: foundry.utils.escapeHTML(ator.name), rd, excecoes: foundry.utils.escapeHTML(excecoesDaReducao(ator.system.rdExcecoes).map(rotuloDeExcecao).join(", ")) })}</p>`,
   });
   return passa ? 0 : rd;
 }

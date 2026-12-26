@@ -1,20 +1,21 @@
 /**
- * Zonas e Movimentar-se (Gamma). A zona é uma Região da cena do próprio Foundry
+ * Zonas de combate (Gamma); a ação de trocar de zona está em `movimentar-se.mjs`. A zona é uma Região da cena do próprio Foundry
  * (Controles da cena → Regiões): qualquer região cujo nome comece com "Zona" conta;
  * "Zona do mestre: …" é lugar aonde os jogadores não podem ir. Só se vai para uma zona
  * adjacente (Gamma, "Movimentar-se"): quem encosta em quem sai do próprio desenho.
  *
- * Movimentar-se é uma ação geral: a pessoa escolhe para onde vai, o token anda até a
- * borda e espera. Quando o mestre vira a rodada, uma janela lista quem quer trocar de zona;
+ * Movimentar-se é uma ação geral: autorizado pelo mestre, o token anda até a borda da zona
+ * e espera. Quando o mestre vira a rodada, uma janela lista quem quer trocar de zona;
  * quem ele confirma entra, e só então a rodada nova começa.
  *
- * No combate o token do jogador não passa da borda da zona onde está. O mestre passa.
+ * No combate, quem arrasta o próprio token para outra zona para na borda e abre o pedido de
+ * Movimentar-se. O mestre passa livre.
  */
 import { SYSTEM_ID } from "../config.mjs";
-import { comoMestre, registrarAcaoDeMestre, responsavelPor } from "../ui/socket.mjs";
+import { registrarAcaoDeMestre, responsavelPor } from "../ui/socket.mjs";
 
 const { DialogV2 } = foundry.applications.api;
-const Z = (chave, dados) => (dados ? game.i18n.format(`OP2.Zonas.${chave}`, dados) : game.i18n.localize(`OP2.Zonas.${chave}`));
+export const Z = (chave, dados) => (dados ? game.i18n.format(`OP2.Zonas.${chave}`, dados) : game.i18n.localize(`OP2.Zonas.${chave}`));
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
 
 /** "Zona: Praça" → {nome, soMestre: false}; "Zona do mestre: Telhado" → soMestre. Outro nome → null. */
@@ -28,7 +29,7 @@ export function zonasDaCena(cena = globalThis.canvas?.scene) {
     .filter((z) => z.nome);
 }
 
-const tokenDe = (ator) => {
+export const tokenDe = (ator) => {
   const cena = globalThis.canvas?.scene;
   if (!cena || !ator) return null;
   return ator.token ?? cena.tokens?.find((t) => t.actorId === ator.id) ?? null;
@@ -152,7 +153,7 @@ export function distanciaEntreZonas(mapa, de, para) {
   return null;
 }
 
-function desenhoDaCena(cena, zonas) {
+export function desenhoDaCena(cena, zonas) {
   const { sceneX: x = 0, sceneY: y = 0, sceneWidth: largura = cena.width, sceneHeight: altura = cena.height } = cena.dimensions ?? {};
   return {
     origem: { x, y }, largura, altura, passo: Math.max(30, cena.grid.size / 3),
@@ -161,7 +162,7 @@ function desenhoDaCena(cena, zonas) {
 }
 
 /** Há combate rolando nesta cena? É só aí que existe "fim da rodada". */
-const emCombate = (cena) => game.combats.some((c) => c.started && (!c.scene || c.scene.id === cena?.id));
+export const emCombate = (cena) => game.combats.some((c) => c.started && (!c.scene || c.scene.id === cena?.id));
 
 /** O jogador arrastou o token para fora da zona: ele para na borda e a tela explica. */
 function barrarNaBorda(token, movimento) {
@@ -181,23 +182,36 @@ function barrarNaBorda(token, movimento) {
     dentro: (p) => naZona(atual, p), recuo: Math.max(w, h) / 2,
   });
   if (!corte) return true;
-  avisarBorda(token.actor, zonas.find((z) => naZona(z, corte.saida)));
-  if (corte.caminho.length) {
-    const pontos = corte.caminho.map((p) => ({ x: Math.round(p.x - w / 2), y: Math.round(p.y - h / 2), snapped: false }));
-    // Depois que o Foundry desfizer o arraste recusado.
-    setTimeout(() => void token.move(pontos), 0);
-  }
+  const caminho = corte.caminho.map((p) => ({ x: Math.round(p.x - w / 2), y: Math.round(p.y - h / 2), snapped: false }));
+  const alvo = meio([...movimento.passed.waypoints, ...movimento.pending.waypoints].at(-1));
+  const zonaEm = (p) => zonas.find((z) => naZona(z, p) && !z.soMestre)?.id ?? null;
+  // Depois que o Foundry desfizer o arraste recusado.
+  setTimeout(async () => {
+    if (caminho.length) await token.move(caminho);
+    await pedirPeloArraste(token, { atual, alvo, solto: zonaEm(alvo), saida: zonaEm(corte.saida), zonas });
+  }, 0);
   return false;
 }
 
+/** Parou na borda: abre o pedido ao mestre, ou lembra que já há um andando. */
+async function pedirPeloArraste(token, { atual, alvo, solto, saida, zonas }) {
+  const { destinoDoArraste, movimentarSe, movimentoDeclarado, pedidoAberto } = await import("./movimentar-se.mjs");
+  const ator = token.actor;
+  const declarado = movimentoDeclarado(ator);
+  const zonaId = destinoDoArraste({ atual: atual.id, solto, saida, vizinhas: mapaDeVizinhas(desenhoDaCena(token.parent, zonas)) });
+  if (pedidoAberto(ator)) return avisarBorda("info", Z("BordaPedido", { nome: ator.name }));
+  if (declarado) return avisarBorda("info", Z("BordaEspera", { nome: ator.name, zona: declarado.zona }));
+  if (!ator || !zonaId) return avisarBorda("warn", Z("BordaFora"));
+  // Soltou noutro lugar que não a zona pedida: vale a borda, não o ponto.
+  await movimentarSe(ator, { zonaId, alvo: solto === zonaId ? alvo : null });
+}
+
 let ultimoAviso = 0;
-function avisarBorda(ator, zona) {
+/** Segurar a seta do teclado dispararia um aviso por passo. */
+function avisarBorda(tipo, texto) {
   if (Date.now() - ultimoAviso < 2500) return;
   ultimoAviso = Date.now();
-  const declarado = ator?.getFlag(SYSTEM_ID, "movimento");
-  const nome = ator?.name ?? "";
-  if (declarado?.zonaId) ui.notifications.info(Z("BordaEspera", { nome, zona: declarado.zona }));
-  else ui.notifications.warn(zona ? Z("Borda", { zona: zona.nome }) : Z("BordaFora"));
+  ui.notifications[tipo](texto);
 }
 
 /** Os dois estão em zonas diferentes? (sem zonas na cena: não). */
@@ -213,7 +227,7 @@ export function movimentoDaRodada(ator, rodada) {
   return m && m.rodada === rodada ? m : null;
 }
 
-async function card(ator, texto, notas = []) {
+export async function card(ator, texto, notas = []) {
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: ator }),
     content: `<div class="op2 op2-card op2-acao-combate-card">
@@ -221,59 +235,6 @@ async function card(ator, texto, notas = []) {
       <p class="op2-card__texto">${texto}</p>${notas.map((n) => `<p class="op2-prontidao-nota">${esc(n)}</p>`).join("")}</div>`,
     flags: { [SYSTEM_ID]: { tipo: "movimentar", atorId: ator.id } },
   });
-}
-
-/** A ação Movimentar-se: escolhe o destino e, se for difícil de alcançar, testa. */
-export async function movimentarSe(ator) {
-  if (ator.statuses?.has?.("agarrado")) return void ui.notifications.warn(Z("Agarrado", { nome: ator.name }));
-  const atual = zonaDoAtor(ator);
-  const zonas = zonasDaCena();
-  const vizinhas = atual ? mapaDeVizinhas(desenhoDaCena(globalThis.canvas.scene, zonas)) : null;
-  // Longe demais: o jogador vê a zona, mas não escolhe; o mestre pode (a criatura voa, salta…).
-  const destinos = zonas.filter((z) => z.id !== atual?.id && (game.user.isGM || !z.soMestre))
-    .map((z) => ({ ...z, longe: vizinhas ? distanciaEntreZonas(vizinhas, atual.id, z.id) ?? 0 : 0 }))
-    .sort((a, b) => a.longe - b.longe || a.nome.localeCompare(b.nome, "pt-BR"));
-  const opcoes = [`<option value="">${esc(Z("MesmaZona"))}</option>`,
-    ...destinos.map((z) => `<option value="${z.id}" ${z.longe > 1 && !game.user.isGM ? "disabled" : ""}>${esc(z.nome)}${z.longe > 1 ? ` (${esc(Z("Longe", { n: z.longe }))})` : ""}${z.soMestre ? ` (${esc(Z("SoMestre"))})` : ""}</option>`)].join("");
-  const resposta = await DialogV2.prompt({
-    window: { title: `${Z("Titulo")} — ${ator.name}`, icon: "fa-solid fa-person-running" },
-    classes: ["op2", "op2-ferr-dialogo"],
-    content: `${atual ? `<p>${Z("OndeEsta", { zona: `<strong>${esc(atual.nome)}</strong>` })}</p>` : ""}
-      <div class="form-group"><label>${esc(Z("Destino"))}</label><select name="zona">${opcoes}</select></div>
-      <div class="form-group"><label>${esc(Z("Lugar"))}</label><input type="text" name="lugar" placeholder="${esc(Z("LugarExemplo"))}"></div>
-      <div class="form-group"><label>${esc(Z("Acesso"))}</label><select name="teste">
-        <option value="">${esc(Z("AcessoFacil"))}</option>
-        <option value="atletismo">${esc(game.i18n.localize("OP2.Pericia.atletismo"))}</option>
-        <option value="acrobacia">${esc(game.i18n.localize("OP2.Pericia.acrobacia"))}</option></select></div>
-      <p class="op2-ajuda">${esc(Z("Ajuda"))}</p>`,
-    ok: {
-      label: Z("Ir"), icon: "fa-solid fa-person-running",
-      callback: (_e, b) => ({ zona: b.form.elements.zona.value, lugar: b.form.elements.lugar.value.trim(), teste: b.form.elements.teste.value }),
-    },
-    rejectClose: false,
-  });
-  if (!resposta) return null;
-  const destino = destinos.find((z) => z.id === resposta.zona) ?? null;
-  const onde = destino?.nome ?? (resposta.lugar || Z("OutroLugar"));
-
-  if (resposta.teste) {
-    const { rolarTeste } = await import("../dice/teste.mjs");
-    // Perna Comprometida: duas reduções de passo nos testes de Movimentar-se.
-    const perna = ator.system.lesoes?.some?.((l) => l.chave === "semPe");
-    const roll = await rolarTeste(ator, {
-      chavePericia: resposta.teste, contexto: Z("Contexto", { destino: onde }),
-      passos: perna ? { pericia: -2 } : null, notas: perna ? [Z("Perna")] : [],
-    });
-    if (!roll) return null;
-    if (!roll.sucesso) return card(ator, Z("Falhou", { nome: `<strong>${esc(ator.name)}</strong>`, destino: esc(onde) }));
-  }
-  const { chaveDaRodada } = await import("./poderes.mjs");
-  await comoMestre("op2Movimentar", {
-    uuid: ator.uuid,
-    movimento: { rodada: chaveDaRodada(), zonaId: destino?.id ?? "", zona: destino?.nome ?? "", deId: atual?.id ?? "", de: atual?.nome ?? "", lugar: resposta.lugar, tokenId: tokenDe(ator)?.id ?? "", cenaId: globalThis.canvas?.scene?.id ?? "" },
-  });
-  return card(ator, Z(destino ? "Declarou" : "DeclarouPerto", { nome: `<strong>${esc(ator.name)}</strong>`, destino: `<strong>${esc(onde)}</strong>` }),
-    [destino && emCombate(globalThis.canvas?.scene) ? Z("SoNoFim") : "", Z("PodeEvitar")].filter(Boolean));
 }
 
 /** O ponto livre mais perto do token dentro da região (canto superior esquerdo do token). */
@@ -318,7 +279,9 @@ async function irAteABorda(movimento) {
     de: movimento.deId, para: movimento.zonaId, token: medidas, ocupados,
     dentro: (p) => contem(cena.regions.get(movimento.deId), { ...p, elevation: token.elevation ?? 0 }),
   });
-  if (ponto) await token.update(ponto, { animate: true });
+  // Quem arrastou já está encostado: não ajeita.
+  const longe = ponto && Math.hypot(ponto.x + medidas.w / 2 - medidas.cx, ponto.y + medidas.h / 2 - medidas.cy) > Math.max(medidas.w, medidas.h) * 0.6;
+  if (longe) await token.update(ponto, { animate: true });
 }
 
 async function chegar(ator, movimento) {
@@ -331,8 +294,13 @@ async function chegar(ator, movimento) {
   // De preferência com o token inteiro dentro da zona; se não couber, só o centro.
   const folga = Math.max(medidas.w, medidas.h) * 0.48;
   const inteiro = (p) => dentro(p) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => dentro({ x: p.x + dx * folga, y: p.y + dy * folga }));
-  const procurar = (onde) => pontoNaZona({ limites, passo: cena.grid.size, token: medidas, dentro: onde, ocupados });
-  const ponto = limites && (procurar(inteiro) ?? procurar(dentro));
+  // O ponto onde o jogador soltou o token, ou o livre mais perto dele; sem isso, o mais perto da borda.
+  const { alvo } = movimento;
+  const livre = alvo && dentro(alvo) && !ocupados.some((o) => Math.hypot(o.x - alvo.x, o.y - alvo.y) < Math.max(medidas.w, medidas.h) * 0.95);
+  const perto = alvo ? { ...medidas, cx: alvo.x, cy: alvo.y } : medidas;
+  const procurar = (onde) => pontoNaZona({ limites, passo: cena.grid.size, token: perto, dentro: onde, ocupados });
+  const ponto = livre ? { x: Math.round(alvo.x - medidas.w / 2), y: Math.round(alvo.y - medidas.h / 2) }
+    : limites && (procurar(inteiro) ?? procurar(dentro));
   if (ponto) await token.update(ponto, { animate: true });
   else ui.notifications.warn(Z("SemEspaco", { nome: ator.name, zona: movimento.zona }));
   await card(ator, Z("Chegou", { nome: `<strong>${esc(ator.name)}</strong>`, destino: `<strong>${esc(movimento.zona)}</strong>` }));

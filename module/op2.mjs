@@ -89,6 +89,7 @@ import { registrarCondicoes } from "./cena/condicoes.mjs";
 import { registrarDeclaracao } from "./cena/declaracao.mjs";
 import { registrarAguardar } from "./cena/aguardar.mjs";
 import { registrarZonas } from "./cena/zonas.mjs";
+import { registrarMovimentarSe } from "./cena/movimentar-se.mjs";
 import { registrarLadoDosTokens } from "./ui/tokens-lado.mjs";
 import { registrarInvestigar, iniciarInvestigacao } from "./cena/investigar.mjs";
 import { registrarJanelaAlcancar } from "./cena/alcancar-janela.mjs";
@@ -196,6 +197,7 @@ Hooks.once("init", () => {
   registrarDeclaracao();
   registrarAguardar();
   registrarZonas();
+  registrarMovimentarSe();
   registrarLadoDosTokens();
   registrarInvestigar();
   registrarJanelaAlcancar();

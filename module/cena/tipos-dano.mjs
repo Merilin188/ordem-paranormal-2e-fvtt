@@ -26,17 +26,23 @@ export function protege(protecao, dano = {}) {
   return protecao === dano.tipo;
 }
 
+/** As exceções da redução: do texto salvo na ficha para a lista de ids. */
+export const excecoesDaReducao = (texto) => String(texto ?? "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
+
+/** A perfuração que não veio de arma de fogo (flecha, faca, garra): exceção própria. */
+export const PERFURACAO_SEM_FOGO = "perfuracao-sem-fogo";
+
 /**
  * O dano passa por cima da redução? `excecoes`: texto com tipos, elementos ou
  * "perfuracao-sem-fogo", separados por vírgula. null = não dá para saber.
  */
 export function ignoraReducao(excecoes, dano = {}) {
-  const lista = String(excecoes ?? "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
+  const lista = excecoesDaReducao(excecoes);
   if (!lista.length) return false;
   if (dano.elemento && lista.includes(dano.elemento)) return true;
   if (!dano.tipo) return null;
   if (lista.includes(dano.tipo)) return true;
-  return lista.includes("perfuracao-sem-fogo") && dano.tipo === "perfuracao" && !dano.fogo;
+  return lista.includes(PERFURACAO_SEM_FOGO) && dano.tipo === "perfuracao" && !dano.fogo;
 }
 
 /** O dano depois da redução; arma pungente ignora 5 pontos dela. */

@@ -340,6 +340,10 @@
     textarea { width: 100%; margin-top: 0.3rem; resize: vertical; }
   }
   .op2-criatura-rd { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; input { width: 4rem; } }
+  .op2-criatura-rd--excecoes { flex-wrap: wrap; gap: 0.35rem 0.5rem;
+    strong { padding: 0.1rem 0.5rem; border: 1px solid var(--op2-linha-forte); font-weight: normal; line-height: 1.4; }
+    em { color: var(--op2-texto-fraco); }
+    .op2-botao-icone { flex: none; width: 24px; height: 24px; } }
   .op2-criatura-card h3 { margin: 0 0 0.3rem; border: 0; color: #e6a3b8; font-family: var(--op2-fonte-display); }
   .op2-criatura-habilidade { display: flex; align-items: flex-start; gap: 0.3rem;
     > .op2-botao-icone { flex: none; width: 24px; height: 24px; } }

@@ -60,6 +60,30 @@ export function perguntarA(usuario, nome, dados, { tempoMs = 120000 } = {}) {
   });
 }
 
+/** Perguntas abertas neste mestre: id → avisa quem respondia que ela acabou. */
+const ENCERRAR = new Map();
+
+/**
+ * Pergunta a todos os mestres conectados; vale a primeira resposta e as outras janelas
+ * fecham. Quem responde recebe `{encerrada}`, uma promessa que resolve nessa hora.
+ * null = recusado (ou ninguém respondeu a tempo); undefined = quem perguntou desistiu.
+ */
+export function perguntarAosMestres(nome, dados, { desistiu = null, tempoMs = 900000 } = {}) {
+  const id = foundry.utils.randomID();
+  return new Promise((resolve) => {
+    const terminar = (valor) => {
+      if (!PENDENTES.delete(id)) return;
+      clearTimeout(timer);
+      game.socket.emit(CANAL, { encerrar: id });
+      resolve(valor);
+    };
+    const timer = setTimeout(() => terminar(null), tempoMs);
+    PENDENTES.set(id, terminar);
+    void desistiu?.then(() => terminar(undefined));
+    game.socket.emit(CANAL, { pergunta: nome, dados, aosMestres: true, de: game.user.id, id });
+  });
+}
+
 /** Quem responde por um ator: um dono jogador conectado; sem ele, o mestre ativo. */
 export function responsavelPor(ator) {
   const jogadores = game.users.filter((u) => u.active && !u.isGM && ator.testUserPermission(u, "OWNER"));
@@ -69,10 +93,13 @@ export function responsavelPor(ator) {
 export function registrarSocket() {
   game.socket.on(CANAL, async (msg = {}) => {
     if (msg.pergunta) {
-      if (msg.para !== game.user.id) return;
-      const valor = (await PERGUNTAS[msg.pergunta]?.(msg.dados)) ?? null;
+      if (msg.aosMestres ? !game.user.isGM || !PERGUNTAS[msg.pergunta] : msg.para !== game.user.id) return;
+      const encerrada = new Promise((r) => { ENCERRAR.set(msg.id, r); });
+      const valor = (await PERGUNTAS[msg.pergunta]?.(msg.dados, { encerrada })) ?? null;
+      ENCERRAR.delete(msg.id);
       return void game.socket.emit(CANAL, { resposta: msg.id, para: msg.de, valor });
     }
+    if (msg.encerrar) return void ENCERRAR.get(msg.encerrar)?.();
     if (msg.resposta) {
       if (msg.para === game.user.id) PENDENTES.get(msg.resposta)?.(msg.valor);
       return;

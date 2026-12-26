@@ -251,7 +251,7 @@ export async function executarAcaoDeCombate(ator, titulo, texto) {
     content: `<p>${esc(L("SemAcao", { nome: ator.name, condicao: game.i18n.localize(`OP2.Condicao.${impede}`) }))}</p>`,
   }))) return null;
   if (titulo === "Movimentar-se") {
-    const { movimentarSe } = await import("./zonas.mjs");
+    const { movimentarSe } = await import("./movimentar-se.mjs");
     return movimentarSe(ator);
   }
   if (titulo === "Sacar ou guardar item") {

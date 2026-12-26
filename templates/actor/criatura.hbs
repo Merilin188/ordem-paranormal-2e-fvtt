@@ -149,9 +149,11 @@
     <label class="op2-criatura-rd">{{localize "OP2.Criatura.ReducaoDano"}}
       <input type="number" name="system.reducaoDano" value="{{sistema.reducaoDano}}" min="0" step="1" {{#unless editavel}}disabled{{/unless}}></label>
     {{#if sistema.reducaoDano}}
-      <label class="op2-criatura-rd">{{localize "OP2.Criatura.RdExcecoes"}}
-        <input type="text" name="system.rdExcecoes" value="{{sistema.rdExcecoes}}" placeholder="sangue, perfuracao-sem-fogo" {{#unless editavel}}disabled{{/unless}}></label>
-      <p class="op2-ajuda">{{localize "OP2.Criatura.RdExcecoesAjuda"}}</p>
+      <div class="op2-criatura-rd op2-criatura-rd--excecoes"><span>{{localize "OP2.Criatura.RdExcecoes"}}</span>
+        {{#each rdExcecoes}}<strong>{{this}}</strong>{{else}}<em>{{localize "OP2.Criatura.RdSemExcecao"}}</em>{{/each}}
+        {{#if editavel}}<button type="button" class="op2-botao-icone" data-action="editarExcecoes"
+          aria-label="{{localize 'OP2.Criatura.RdExcecoesAjuda'}}" data-tooltip="{{localize 'OP2.Criatura.RdExcecoesAjuda'}}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>{{/if}}
+      </div>
     {{/if}}
   </section>
 

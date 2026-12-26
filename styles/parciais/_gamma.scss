@@ -224,6 +224,8 @@
     strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     small { flex: none; color: var(--op2-tinta-fraca); }
   }
+  .op2-espera { display: flex; align-items: center; gap: 0.6rem; i { flex: none; color: var(--op2-vermelho); } }
+
   /* -- Trocas de zona no fim da rodada (janela do mestre) -- */
   .op2-trocas__lista {
     list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; max-height: 50vh; overflow-y: auto;

@@ -16,6 +16,12 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 - **Voltar fase** na ficha da criatura, com os PV cheios da fase anterior.
 - **Zonas adjacentes**: Movimentar-se calcula as vizinhas pelo desenho e o jogador só escolhe entre
   elas; o mestre vê a distância das outras.
+- **Movimentar-se passa pelo mestre**: pela ficha ou arrastando o token para outra zona, o pedido abre
+  nos mestres conectados (vale a primeira resposta). Ele confere o destino, escolhe se há teste e a DT,
+  e autoriza ou não; o jogador vê a janela de espera e pode desistir. No fim da rodada, quem arrastou
+  chega onde soltou o token.
+- **Redução de dano** da criatura mostra por extenso o que ela não cobre, com uma janela para marcar.
+  O campo antigo cortava a lista e parecia ter uma exceção só.
 - **Zonas travadas no combate**: o token do jogador para na borda. Movimentar-se o leva até lá e, ao
   virar a rodada, o mestre confirma numa janela só quem entra; a rodada nova começa depois. Fora do
   combate, e para o mestre, o movimento é livre. Configuração "Travar zonas no combate".

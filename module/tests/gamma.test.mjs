@@ -119,6 +119,56 @@ test("borda da zona: Movimentar-se leva o token até encostar na zona escolhida,
   assert.equal(pontoNaBorda({ ...base, de: "a", para: "c" }), null);
 });
 
+test("arrastar para outra zona: vale onde soltou, se for vizinha; senão, a primeira do caminho", async () => {
+  const { destinoDoArraste } = await import("../cena/movimentar-se.mjs");
+  const vizinhas = new Map([["a", new Set(["b", "d"])], ["b", new Set(["a", "c"])]]);
+  assert.equal(destinoDoArraste({ atual: "a", solto: "d", saida: "b", vizinhas }), "d");
+  assert.equal(destinoDoArraste({ atual: "a", solto: "c", saida: "b", vizinhas }), "b");
+  assert.equal(destinoDoArraste({ atual: "a", solto: "a", saida: "b", vizinhas }), "b", "saiu e voltou");
+  assert.equal(destinoDoArraste({ atual: "a", solto: null, saida: null, vizinhas }), null);
+});
+
+test("pergunta aos mestres: vale a primeira resposta, as outras janelas fecham, e dá para desistir", async () => {
+  const { perguntarAosMestres, registrarPergunta, registrarSocket } = await import("../ui/socket.mjs");
+  const antes = globalThis.game;
+  let ids = 0;
+  foundry.utils.randomID ??= () => `id${ids++}`;
+  const clientes = [];
+  // Um "servidor" de mentira: cada cliente recebe o que os outros emitem.
+  const cliente = (id, isGM) => {
+    const c = { id, ouvir: null };
+    clientes.push(c);
+    c.game = { user: { id, isGM }, users: { activeGM: null }, socket: {
+      on: (_canal, f) => { c.ouvir = f; },
+      emit: (_canal, m) => { for (const o of clientes) if (o !== c) setTimeout(() => { globalThis.game = o.game; void o.ouvir?.(structuredClone(m)); }, 0); },
+    } };
+    return c;
+  };
+  const [jogador, m1, m2] = [cliente("j", false), cliente("m1", true), cliente("m2", true)];
+  for (const c of clientes) { globalThis.game = c.game; registrarSocket(); }
+  let fechadas = 0;
+  registrarPergunta("teste", (dados, { encerrada }) => {
+    void encerrada.then(() => { fechadas += 1; });
+    // Só o segundo mestre responde; o primeiro fica com a janela aberta.
+    return globalThis.game === m2.game && dados.n === 1 ? "sim" : new Promise(() => {});
+  });
+  // Os mestres dividem o módulo (e o mapa de perguntas) neste teste: basta que fechem.
+  globalThis.game = jogador.game;
+  assert.equal(await perguntarAosMestres("teste", { n: 1 }), "sim");
+  await new Promise((r) => setTimeout(r, 10));
+  globalThis.game = jogador.game;
+  assert.equal(await perguntarAosMestres("teste", { n: 2 }, { desistiu: new Promise((r) => setTimeout(r, 5)) }), undefined);
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(fechadas >= 1 && m1.ouvir);
+  globalThis.game = antes;
+});
+
+test("exceções da redução de dano: o texto da ficha vira lista", async () => {
+  const { excecoesDaReducao } = await import("../cena/tipos-dano.mjs");
+  assert.deepEqual(excecoesDaReducao("Sangue, perfuracao-sem-fogo,"), ["sangue", "perfuracao-sem-fogo"]);
+  assert.deepEqual(excecoesDaReducao(""), []);
+});
+
 test("token vira para o lado aonde anda, sem girar; reto para cima não vira", async () => {
   const { escalaDoLado } = await import("../ui/tokens-lado.mjs");
   assert.equal(escalaDoLado(1, 150, "esquerda"), -1);

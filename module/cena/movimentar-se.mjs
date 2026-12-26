@@ -1,0 +1,179 @@
+/**
+ * A ação Movimentar-se (Gamma), pedida pela ficha ou arrastando o token para outra zona.
+ *
+ * O jogador diz aonde quer ir; quem decide é o mestre, na janela dele: confere o destino,
+ * escolhe se o acesso pede teste (e a DT) e autoriza ou não. Enquanto isso o jogador vê a
+ * janela de espera, com a opção de desistir. O teste, se houver, é o jogador quem rola.
+ */
+import { SYSTEM_ID } from "../config.mjs";
+import { lerConfig } from "../settings/register.mjs";
+import { comoMestre, perguntarAosMestres, registrarPergunta } from "../ui/socket.mjs";
+import { Z, card, desenhoDaCena, distanciaEntreZonas, emCombate, mapaDeVizinhas, tokenDe, zonaDoAtor, zonasDaCena } from "./zonas.mjs";
+
+const { DialogV2 } = foundry.applications.api;
+const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
+const forte = (t) => `<strong>${esc(t)}</strong>`;
+
+/** Quem já tem um pedido na mesa do mestre (neste cliente). */
+const pedindo = new Set();
+let abertas = 0;
+
+/** As outras zonas da cena, da mais perto à mais longe da zona atual. */
+function destinosDe(cena, atual) {
+  const zonas = zonasDaCena(cena);
+  const vizinhas = atual ? mapaDeVizinhas(desenhoDaCena(cena, zonas)) : null;
+  return zonas.filter((z) => z.id !== atual?.id && (game.user.isGM || !z.soMestre))
+    .map((z) => ({ ...z, longe: vizinhas ? distanciaEntreZonas(vizinhas, atual.id, z.id) ?? 0 : 0 }))
+    .sort((a, b) => a.longe - b.longe || a.nome.localeCompare(b.nome, "pt-BR"));
+}
+
+/**
+ * Para onde vai quem arrastou o token: a zona onde soltou, se for vizinha da atual; senão,
+ * a primeira em que ele entraria no caminho. Pura.
+ */
+export function destinoDoArraste({ atual, solto, saida, vizinhas }) {
+  return solto && solto !== atual && vizinhas.get(atual)?.has(solto) ? solto : saida ?? null;
+}
+
+/**
+ * A janela de destino. O jogador escolhe só aonde vai; o mestre também decide o teste.
+ * Devolve `{zonaId, lugar, teste, dt}` ou null.
+ */
+async function perguntar({ ator, cena, atual, zonaId = "", lugar = "", jogador = "", encerrada = null }) {
+  const mestre = game.user.isGM;
+  const destinos = destinosDe(cena, atual);
+  const opcoes = [`<option value="">${esc(Z("MesmaZona"))}</option>`,
+    // Longe demais: o jogador vê a zona, mas não escolhe; o mestre pode (a criatura voa, salta…).
+    ...destinos.map((z) => `<option value="${z.id}" ${z.id === zonaId ? "selected" : ""} ${z.longe > 1 && !mestre ? "disabled" : ""}>${esc(z.nome)}${z.longe > 1 ? ` (${esc(Z("Longe", { n: z.longe }))})` : ""}${z.soMestre ? ` (${esc(Z("SoMestre"))})` : ""}</option>`)].join("");
+  const pedido = destinos.find((z) => z.id === zonaId);
+  const quem = jogador ? `${forte(ator.name)} (${esc(jogador)})` : forte(ator.name);
+  const topo = !jogador ? (atual ? Z("OndeEsta", { zona: forte(atual.nome) }) : "")
+    : pedido ? Z("Quer", { nome: quem, de: forte(atual?.nome ?? "—"), para: forte(pedido.nome) })
+      : Z("QuerMesma", { nome: quem });
+  const teste = `<div class="form-group"><label>${esc(Z("Acesso"))}</label><select name="teste">
+        <option value="">${esc(Z("AcessoFacil"))}</option>
+        <option value="atletismo">${esc(game.i18n.localize("OP2.Pericia.atletismo"))}</option>
+        <option value="acrobacia">${esc(game.i18n.localize("OP2.Pericia.acrobacia"))}</option></select></div>
+      <div class="form-group" data-dt hidden><label>${esc(Z("Dt"))}</label><input type="number" name="dt" min="1" step="1" value="${lerConfig("dtPadrao")}"></div>`;
+  const ler = (_e, b) => {
+    const f = b.form.elements;
+    return { zonaId: f.zona.value, lugar: f.lugar.value.trim(), teste: f.teste?.value ?? "", dt: Number(f.dt?.value) || undefined };
+  };
+  const deslocar = abertas++ * 30;
+  try {
+    const resposta = await DialogV2.wait({
+      window: { title: `${Z("Titulo")} — ${ator.name}`, icon: "fa-solid fa-person-running" },
+      classes: ["op2", "op2-ferr-dialogo"], position: { width: 440 },
+      content: `${topo ? `<p>${topo}</p>` : ""}
+        <div class="form-group"><label>${esc(Z("Destino"))}</label><select name="zona">${opcoes}</select></div>
+        <div class="form-group"><label>${esc(Z("Lugar"))}</label><input type="text" name="lugar" value="${esc(lugar)}" placeholder="${esc(Z("LugarExemplo"))}"></div>
+        ${mestre ? teste : ""}
+        <p class="op2-ajuda">${esc(Z(mestre ? "AjudaMestre" : "Ajuda"))}</p>`,
+      buttons: [
+        { action: "ir", default: true, icon: "fa-solid fa-person-running", label: Z(jogador ? "Autorizar" : mestre ? "Ir" : "Pedir"), callback: ler },
+        ...(jogador ? [{ action: "negar", icon: "fa-solid fa-xmark", label: Z("NaoAutorizar") }] : []),
+      ],
+      render: (_e, dialogo) => {
+        const form = dialogo.element;
+        form.querySelector("[name=teste]")?.addEventListener("change", (e) => { form.querySelector("[data-dt]").hidden = !e.target.value; });
+        // Dois pedidos ao mesmo tempo: um não cobre o outro.
+        if (deslocar) dialogo.setPosition({ left: dialogo.position.left + deslocar, top: dialogo.position.top + deslocar });
+        // Outro mestre respondeu, ou o jogador desistiu.
+        void encerrada?.then(() => dialogo.close());
+      },
+      rejectClose: false,
+    });
+    return resposta && typeof resposta === "object" ? resposta : null;
+  } finally { abertas--; }
+}
+
+/** A janela do jogador enquanto o mestre decide. `desistiu` resolve se ele fechar. */
+function esperar(ator, de, para) {
+  const janela = new DialogV2({
+    window: { title: `${Z("Titulo")} — ${ator.name}`, icon: "fa-solid fa-hourglass-half" },
+    // No alto: não cobre o token parado na borda.
+    classes: ["op2", "op2-ferr-dialogo"], position: { width: 400, top: 90 },
+    content: `<p>${para ? Z("Rota", { de: forte(de || "—"), para: forte(para) }) : Z("RotaMesma", { de: forte(de || "—") })}</p>
+      <p class="op2-espera"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>${esc(Z(para ? "Espera" : "EsperaMesma"))}</span></p>`,
+    buttons: [{ action: "desistir", icon: "fa-solid fa-xmark", label: Z("Desistir") }],
+  });
+  const desistiu = new Promise((r) => janela.addEventListener("close", r, { once: true }));
+  void janela.render({ force: true });
+  return { desistiu, fechar: () => janela.close() };
+}
+
+/** Manda o pedido para os mestres. null = não autorizado; undefined = o jogador desistiu. */
+async function pedirAoMestre(ator, { cena, atual, zonaId, lugar }) {
+  if (!game.users.activeGM) return void ui.notifications.warn(game.i18n.localize("OP2.Aviso.SemMestreOnline"));
+  pedindo.add(ator.uuid);
+  const espera = esperar(ator, atual?.nome, zonasDaCena(cena).find((z) => z.id === zonaId)?.nome);
+  try {
+    const resposta = await perguntarAosMestres("op2PedirMovimento", {
+      uuid: ator.uuid, cenaId: cena.id, atualId: atual?.id ?? "", zonaId, lugar, jogador: game.user.name,
+    }, { desistiu: espera.desistiu });
+    if (resposta === null) ui.notifications.warn(Z("NaoAutorizou", { nome: ator.name }));
+    return resposta;
+  } finally {
+    pedindo.delete(ator.uuid);
+    void espera.fechar();
+  }
+}
+
+/** Já há um pedido deste personagem esperando o mestre? */
+export const pedidoAberto = (ator) => pedindo.has(ator?.uuid);
+
+/**
+ * @param {Actor} ator
+ * @param {{zonaId: string, alvo: {x: number, y: number}}} [arraste] o destino de quem arrastou o token
+ */
+export async function movimentarSe(ator, arraste = null) {
+  if (ator.statuses?.has?.("agarrado")) return void ui.notifications.warn(Z("Agarrado", { nome: ator.name }));
+  if (pedidoAberto(ator)) return void ui.notifications.info(Z("BordaPedido", { nome: ator.name }));
+  const token = tokenDe(ator);
+  const cena = token?.parent ?? globalThis.canvas?.scene;
+  const atual = zonaDoAtor(ator);
+  let escolha = arraste ? { zonaId: arraste.zonaId, lugar: "" } : await perguntar({ ator, cena, atual });
+  if (escolha && !game.user.isGM) escolha = await pedirAoMestre(ator, { cena, atual, ...escolha });
+  if (!escolha) return null;
+
+  const destino = zonasDaCena(cena).find((z) => z.id === escolha.zonaId) ?? null;
+  const onde = destino?.nome ?? (escolha.lugar || Z("OutroLugar"));
+  if (escolha.teste) {
+    const { rolarTeste } = await import("../dice/teste.mjs");
+    // Perna Comprometida: duas reduções de passo nos testes de Movimentar-se.
+    const perna = ator.system.lesoes?.some?.((l) => l.chave === "semPe");
+    const roll = await rolarTeste(ator, {
+      chavePericia: escolha.teste, dt: escolha.dt, contexto: Z("Contexto", { destino: onde }),
+      passos: perna ? { pericia: -2 } : null, notas: perna ? [Z("Perna")] : [],
+    });
+    if (!roll) return null;
+    if (!roll.sucesso) return card(ator, Z("Falhou", { nome: forte(ator.name), destino: esc(onde) }));
+  }
+  const { chaveDaRodada } = await import("./poderes.mjs");
+  await comoMestre("op2Movimentar", {
+    uuid: ator.uuid,
+    movimento: {
+      rodada: chaveDaRodada(), zonaId: destino?.id ?? "", zona: destino?.nome ?? "", deId: atual?.id ?? "", de: atual?.nome ?? "",
+      lugar: escolha.lugar, tokenId: token?.id ?? "", cenaId: cena?.id ?? "",
+      // Chega onde o jogador soltou o token, se o mestre manteve a zona.
+      alvo: arraste && destino?.id === arraste.zonaId ? arraste.alvo : null,
+    },
+  });
+  return card(ator, Z(destino ? "Declarou" : "DeclarouPerto", { nome: forte(ator.name), destino: forte(onde) }),
+    [destino && emCombate(cena) ? Z("SoNoFim") : "", Z("PodeEvitar")].filter(Boolean));
+}
+
+/** O movimento que o ator já declarou e ainda não concluiu, ou null. */
+export const movimentoDeclarado = (ator) => {
+  const m = ator?.getFlag(SYSTEM_ID, "movimento");
+  return m?.zonaId ? m : null;
+};
+
+export function registrarMovimentarSe() {
+  registrarPergunta("op2PedirMovimento", async ({ uuid, cenaId, atualId, zonaId, lugar, jogador }, { encerrada } = {}) => {
+    const ator = await fromUuid(uuid);
+    const cena = game.scenes.get(cenaId);
+    if (!ator || !cena) return null;
+    return perguntar({ ator, cena, atual: zonasDaCena(cena).find((z) => z.id === atualId) ?? null, zonaId, lugar, jogador, encerrada });
+  });
+}
