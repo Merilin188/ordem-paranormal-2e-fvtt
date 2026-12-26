@@ -59,6 +59,18 @@ const quantos = (item) => item.system.quantidade ?? 1;
 /** O que se leva da van ou para ela: equipamento e ferramenta de verdade, com ao menos um. */
 const levados = (ator) => ator.items.filter((i) => ["equipamento", "ferramenta"].includes(i.type) && !i.system.temporario && quantos(i) > 0);
 
+/** O card de quem confirmou: o que entrou, o que saiu e o que ficou, com a quantidade. */
+async function avisarTroca(ator, { entrou, saiu, manteve }) {
+  const bloco = (chave, lista) => `<p class="op2-card__texto"><strong>${esc(L(chave))}</strong> ${
+    lista.length ? lista.map((l) => `${esc(l.nome)} ×${l.n}`).join(", ") : esc(L("ChatNada"))}</p>`;
+  await ChatMessage.create({
+    speaker: { alias: L("Titulo") },
+    content: `<div class="op2 op2-card"><header class="op2-card__topo"><span class="op2-tag op2-tag--pequena">${esc(L("Titulo"))}</span></header>
+      <p class="op2-card__texto">${esc(L("ChatConfirmou", { nome: ator.name }))}</p>
+      ${bloco("ChatEntrou", entrou)}${bloco("ChatSaiu", saiu)}${bloco("ChatManteve", manteve)}</div>`,
+  });
+}
+
 /* ---- rascunho ---- */
 
 const planoDe = (e, atorId) => ({ pegar: {}, devolver: {}, ...(e.planos?.[atorId] ?? {}) });
@@ -196,8 +208,18 @@ const OPS = {
   },
   async confirmar(e, { atorId }) {
     const ator = game.actors.get(atorId);
-    if (!ator || impedeConfirmar(contaDe(ator, e), e)) return;
+    if (!ator) return;
+    const conta = contaDe(ator, e);
+    if (impedeConfirmar(conta, e)) return;
+    // O que saiu some do inventário ao efetivar: nomes e quantidades são lidos antes.
+    const linhas = (lista) => lista.map(({ item, n }) => ({ nome: item.name, n }));
+    const saiu = new Map(conta.devolver.map(({ item, n }) => [item.id, n]));
+    const resumo = {
+      entrou: linhas(conta.pegar), saiu: linhas(conta.devolver),
+      manteve: linhas(levados(ator).map((item) => ({ item, n: quantos(item) - (saiu.get(item.id) ?? 0) })).filter((l) => l.n > 0)),
+    };
     await efetivar(ator, e);
+    await avisarTroca(ator, resumo);
     await OPS.descartar(estadoDaVan(), { atorId });
   },
 };
@@ -552,6 +574,11 @@ export async function botaoDaVan() {
   if (escolha === "fechar") {
     if (!(await resolverPendentes())) return;
     await gravar({ ...estadoDaVan(), ativa: false, planos: {} });
+    await ChatMessage.create({
+      speaker: { alias: L("Titulo") },
+      content: `<div class="op2 op2-card"><header class="op2-card__topo"><span class="op2-tag op2-tag--pequena">${esc(L("Titulo"))}</span></header>
+        <p class="op2-card__texto">${esc(L("ChatFechou"))}</p></div>`,
+    });
     return void ui.notifications.info(L("Encerrada"));
   }
   if (!escolha.modo) return;

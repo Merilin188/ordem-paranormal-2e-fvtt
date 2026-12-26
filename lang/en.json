@@ -3170,7 +3170,13 @@
       "PendentesPergunta": "There are chosen items not confirmed yet:",
       "PendentesLinha": "{nome}: {n}",
       "PendentesConfirmar": "Confirm for them and close",
-      "PendentesDescartar": "Discard and close"
+      "PendentesDescartar": "Discard and close",
+      "ChatConfirmou": "{nome} confirmed the item swap.",
+      "ChatEntrou": "In:",
+      "ChatSaiu": "Out:",
+      "ChatManteve": "Kept:",
+      "ChatNada": "nothing",
+      "ChatFechou": "The GM closed the van. No one can take or return items any more."
     },
     "Arquivo": {
       "emJogo": "In play",

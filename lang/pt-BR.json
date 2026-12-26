@@ -3170,7 +3170,13 @@
       "PendentesPergunta": "Ainda há itens escolhidos e não confirmados:",
       "PendentesLinha": "{nome}: {n}",
       "PendentesConfirmar": "Confirmar por eles e fechar",
-      "PendentesDescartar": "Descartar e fechar"
+      "PendentesDescartar": "Descartar e fechar",
+      "ChatConfirmou": "{nome} confirmou a troca de itens.",
+      "ChatEntrou": "Entrou:",
+      "ChatSaiu": "Saiu:",
+      "ChatManteve": "Manteve:",
+      "ChatNada": "nada",
+      "ChatFechou": "O mestre fechou a van. Ninguém mais pega nem devolve itens."
     },
     "Arquivo": {
       "emJogo": "Em jogo",

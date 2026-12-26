@@ -15,9 +15,13 @@ const P = (chave, dados) => (dados ? game.i18n.format(`OP2.Poder.${chave}`, dado
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
 const CUSTO = 2;
 
-/** Pode proteger: tem a habilidade, não é o alvo nem o atacante, vivo, com PD, livre na rodada. */
-export function podeProteger({ temHabilidade, ehAlvo, ehAtacante, morto, pd, usadaNaRodada }) {
-  return Boolean(temHabilidade) && !ehAlvo && !ehAtacante && !morto && (pd ?? 0) >= CUSTO && !usadaNaRodada;
+/**
+ * Pode proteger: tem dono jogador ou está na cena ativa (personagem guardado de outra
+ * aventura não pergunta nada ao mestre), tem a habilidade, não é o alvo nem o atacante, vivo, com PD,
+ * livre na rodada.
+ */
+export function podeProteger({ temDono, emCena, temHabilidade, ehAlvo, ehAtacante, morto, pd, usadaNaRodada }) {
+  return Boolean(temDono || emCena) && Boolean(temHabilidade) && !ehAlvo && !ehAtacante && !morto && (pd ?? 0) >= CUSTO && !usadaNaRodada;
 }
 
 async function oferecer(mensagem) {
@@ -29,6 +33,8 @@ async function oferecer(mensagem) {
   const rodada = chaveDaRodada();
   for (const guardia of game.actors.filter((a) => a.type === "personagem")) {
     const ok = podeProteger({
+      temDono: guardia.hasPlayerOwner,
+      emCena: Boolean(game.scenes.active?.tokens.some((t) => t.actorId === guardia.id)),
       temHabilidade: Boolean(poderDe(guardia, "guardia")),
       ehAlvo: guardia.id === alvo.id,
       ehAtacante: guardia.id === f.ataque.atacanteId,
