@@ -10,6 +10,7 @@
  * - Perseguição ("Caminho para Bellynyr"): sem olhos; tremor mais forte e rápido,
  *   pisadas de tempos em tempos, névoa densa e as chamas da Ellén Trechend
  *   (`efeitos-perseguicao.mjs`, calibrável pelo mestre).
+ * - "Home de Natal": neve e pisca-pisca (`efeitos-natal.mjs`), com o FX Bus da Home mais leve.
  *
  * Roda direto no cliente de cada um (jogadores e mestre), pelos handlers do runtime do FX Bus
  * (`globalThis.fxbus.handlers`). O `emit()` do FX Bus não serve aqui: jogador comum
@@ -21,6 +22,7 @@ import {
   lerConfig as lerConfigPerseguicao, acoesDoFxBus, iniciarPerseguicaoVisual, pararPerseguicaoVisual,
   registrarEfeitosDePerseguicao,
 } from "./efeitos-perseguicao.mjs";
+import { CENAS_DO_NATAL, iniciarNatal, pararNatal } from "./efeitos-natal.mjs";
 import { lerConfigMata, acoesDaMata, ritmoCalibrado, corHex, registrarCalibracaoDaMata } from "./efeitos-mata.mjs";
 
 /** Os valores do painel do mestre (Screen Shake, Blur, Smear), "Run until stopped". */
@@ -42,10 +44,17 @@ export const EFEITOS_PROFUNDEZAS = Object.freeze([
   },
 ]);
 
+/** Home de Natal: o mesmo clima da Home, mais calmo — a neve já dá o movimento. */
+export const EFEITOS_DO_NATAL = Object.freeze([
+  { action: "fx.screenShake.start", intensityPx: 6, freqHz: 0.1, durationMs: 0 },
+  { action: "fx.screenBlur.start", strength: 1, quality: 1, freqHz: 0.08, minStrength: 0, maxStrength: 1.5, ease: "inOut", durationMs: 0 },
+]);
+
 export const PRESETS = Object.freeze({
   home: { fx: EFEITOS_DA_ENTRADA, vagalumes: true, assombracao: false },
   // A mata lê tremor, rastro, vagalumes e olhos da calibração (efeitos-mata.mjs).
   profundezas: { fx: EFEITOS_PROFUNDEZAS, vagalumes: true, assombracao: true, mata: true },
+  natal: { fx: EFEITOS_DO_NATAL, vagalumes: false, assombracao: false, natal: true },
   // O FX Bus da perseguição sai da calibração (lido na hora de ligar).
   perseguicao: { fx: null, vagalumes: false, assombracao: false, perseguicao: true },
 });
@@ -70,9 +79,10 @@ export function cenaTemEfeitos(cena, configurada) {
     .some((alvo) => alvo && (alvo === nome || alvo === id));
 }
 
-/** Qual preset vale na cena: "home", "profundezas", "perseguicao" ou null. */
-export function presetDaCena(cena, { home = "", profundezas = "", perseguicao = "" } = {}) {
+/** Qual preset vale na cena: "home", "natal", "profundezas", "perseguicao" ou null. */
+export function presetDaCena(cena, { home = "", natal = "", profundezas = "", perseguicao = "" } = {}) {
   if (cenaTemEfeitos(cena, home)) return "home";
+  if (cenaTemEfeitos(cena, natal)) return "natal";
   if (cenaTemEfeitos(cena, profundezas)) return "profundezas";
   if (cenaTemEfeitos(cena, perseguicao)) return "perseguicao";
   return null;
@@ -82,7 +92,7 @@ const ler = (chave) => {
   try { return game.settings.get(SYSTEM_ID, chave); } catch { return ""; }
 };
 const configuradas = () => ({
-  home: ler("cenaEfeitosEntrada"), profundezas: ler("cenaEfeitosProfundezas"), perseguicao: ler("cenaEfeitosPerseguicao"),
+  home: ler("cenaEfeitosEntrada"), natal: ler("cenaEfeitosNatal"), profundezas: ler("cenaEfeitosProfundezas"), perseguicao: ler("cenaEfeitosPerseguicao"),
 });
 
 /** As mesmas travas do FX Bus: desligado no cliente, modo fotossensível, movimento reduzido. */
@@ -415,6 +425,8 @@ function atualizar() {
   else pararVagalumes();
   if (preset?.assombracao && (!mata || mata.olhos.ligado)) iniciarAssombracao();
   else pararAssombracao();
+  if (preset?.natal) iniciarNatal({ texturaDoBrilho, areaVisivel, corPorPeso });
+  else pararNatal();
   if (preset?.perseguicao) iniciarPerseguicaoVisual(bloqueado);
   else pararPerseguicaoVisual();
   if (!game.modules.get("fxbus")?.active) return;
@@ -437,6 +449,11 @@ export function registrarEfeitosDeCena() {
     scope: "world", config: true, type: String, default: "Home",
     onChange: () => { ligados = true; quandoPronto(); },
   });
+  game.settings.register(SYSTEM_ID, "cenaEfeitosNatal", {
+    name: "OP2.EfeitosCena.NomeNatal", hint: "OP2.EfeitosCena.DicaNatal",
+    scope: "world", config: true, type: String, default: CENAS_DO_NATAL,
+    onChange: () => { ligados = true; quandoPronto(); },
+  });
   game.settings.register(SYSTEM_ID, "cenaEfeitosProfundezas", {
     name: "OP2.EfeitosCena.NomeProfundezas", hint: "OP2.EfeitosCena.DicaProfundezas",
     scope: "world", config: true, type: String, default: CENAS_DA_MATA,
@@ -451,7 +468,7 @@ export function registrarEfeitosDeCena() {
   const recalibrar = () => { ligados = true; pararVagalumes(); pararAssombracao(); quandoPronto(); };
   registrarEfeitosDePerseguicao(recalibrar);
   registrarCalibracaoDaMata(recalibrar);
-  Hooks.on("canvasTearDown", () => { ligados = false; pararVagalumes(); pararAssombracao(); pararPerseguicaoVisual(); });
+  Hooks.on("canvasTearDown", () => { ligados = false; pararVagalumes(); pararAssombracao(); pararNatal(); pararPerseguicaoVisual(); });
   Hooks.on("canvasReady", quandoPronto);
   // Mundo que gravou a cena única de antes: passa a valer a lista das três.
   Hooks.once("ready", () => {

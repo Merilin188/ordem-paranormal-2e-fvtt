@@ -59,3 +59,17 @@ test("mata: envelope sobe, fica e some; furtividade acelera", async () => {
   assert.ok(ritmoDaMata({ ativa: true, fase: "personagens" }).olhos > ritmoDaMata({ ativa: false }).olhos);
   assert.equal(ritmoDaMata({ ativa: true, fase: "criaturas" }).procuram, true);
 });
+
+test("Home de Natal: preset próprio, neve e luzinhas sem o enxame da Home", async () => {
+  const { PRESETS, presetDaCena } = await import("../ui/efeitos-cena.mjs");
+  const { CENAS_DO_NATAL, piscaPisca, vento } = await import("../ui/efeitos-natal.mjs");
+  const conf = { home: "Home", natal: CENAS_DO_NATAL };
+  assert.equal(presetDaCena({ name: "Home de Natal", id: "x" }, conf), "natal");
+  assert.equal(presetDaCena({ name: "Home", id: "y" }, conf), "home");
+  assert.equal(PRESETS.natal.vagalumes, false);
+  for (let t = 0; t < 60; t += 0.37) {
+    const luz = piscaPisca(t, 0.1, 1);
+    assert.ok(luz >= 0.12 && luz <= 1, `luz ${luz}`);
+    assert.ok(Math.abs(vento(t)) <= 8);
+  }
+});

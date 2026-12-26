@@ -2183,6 +2183,8 @@
     "EfeitosCena": {
       "Nome": "Cena com efeitos do FX Bus (Home)",
       "Dica": "Nome (ou id) da cena que liga tremor, desfoque e rastro do FX Bus na tela de quem estiver nela (jogadores e mestre). Deixe vazio para desligar. Precisa do módulo FX Bus.",
+      "NomeNatal": "Cenas de Natal",
+      "DicaNatal": "Nomes (ou ids) das cenas com neve caindo e luzinhas de pisca-pisca, mais um tremor e um desfoque leves do FX Bus. Separe com ponto e vírgula; vazio desliga.",
       "NomeProfundezas": "Cenas da mata que observa",
       "DicaProfundezas": "Nomes (ou ids) das cenas com vagalumes, olhos na mata, tremor e rastro mais leves (sem desfoque) e, na furtividade, a mata mais atenta e um batimento nas bordas. Separe as cenas com ponto e vírgula. Deixe vazio para desligar.",
       "NomePerseguicao": "Cenas de perseguição",
