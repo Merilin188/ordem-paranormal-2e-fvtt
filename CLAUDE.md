@@ -99,6 +99,8 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
 - **Toda descrição no mundo é o texto do livro na íntegra** (item, habilidade, ponto de interesse,
   item achado em cena, NPC, criatura, cena), extraído do PDF do mestre por script e conferido;
   nunca resumo. Dica nossa vai à parte, sob "No sistema". No pacote, só mecânica (nomes e números).
+  **Exceção:** dica de regra dentro da pista ("(dano de corte)") sai do texto que o jogador lê e
+  vai para a descrição contextual, que é só do mestre. Erro evidente do livro se corrige.
 - **Cena já jogada se arquiva** (`cena/arquivo-cenas.mjs`): sai do topo dos seletores e nunca
   é a escolhida ao abrir o painel. Seletor de cenas novo usa o partial `seletor-cenas`.
 - **Criatura que prende marca o efeito** (`presoPor`, uuid dela, em `definirCondicao`): ao zerar uma
