@@ -113,6 +113,11 @@
     <fieldset class="op2-uso">
       <legend><i class="fa-solid fa-gun" aria-hidden="true"></i> {{localize "OP2.PropriedadeArma.Titulo"}}</legend>
       <label class="op2-campo">
+        <span>{{localize "OP2.Van.Treino.Rotulo"}}</span>
+        <select name="system.treino" {{#unless editavel}}disabled{{/unless}}><option value="">—</option>{{#each treinos}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{rotulo}}</option>{{/each}}</select>
+        <select name="system.maos" data-dtype="Number" aria-label="{{localize 'OP2.Van.Empunhadura'}}" {{#unless editavel}}disabled{{/unless}}><option value="0">—</option>{{#each empunhaduras}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{rotulo}}</option>{{/each}}</select>
+      </label>
+      <label class="op2-campo">
         <span>{{localize "OP2.TipoDano.Rotulo"}}</span>
         <select name="system.danoTipo" {{#unless editavel}}disabled{{/unless}}>
           <option value="">—</option>

@@ -24,8 +24,18 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 - **Arsenal da Van:** botão do mestre na barra de ferramentas, com "Com tempo suficiente" e
   "Sem tempo" (até 2 itens por agente). A janela abre para todos e volta pelo botão "Abrir a
   Van" no inventário. Mostra espaços, trocas e peças únicas (paranormais e ferramentas).
-- **Contabilizar categoria de itens do inventário:** opção nas configurações do sistema, para
-  a mesa toda, com o nível de aquisição. Desligada por padrão.
+  Pegar e devolver formam um rascunho, que se desfaz (com o espaço e a troca de volta) e só
+  vai para o inventário em "Confirmar". A aba "O Grupo" mostra tudo o que a equipe leva e o
+  que ficou na van; o personagem do jogador vem primeiro na lista.
+  As armas vêm nas tabelas do livro (treinamento, propósito e empunhadura), e há filtros por
+  disponibilidade, categoria, espaço, tipo de dano e perícia.
+- **Nível de aquisição do grupo:** escolhido na janela "Habilitar o Arsenal da Van". Com um
+  nível, os itens contam por categoria; "Sem limite de categoria" deixa só a carga.
+- **Arquivar cenas:** investigações, perseguições e cenas de esconder já jogadas vão para o
+  grupo "Arquivadas", no fim do seletor. As em jogo e as próximas vêm primeiro.
+- **Atirar pela ficha:** clicar no nome da arma, no inventário, ataca com ela; clicar no
+  pacote de munição recarrega.
+- **Correção:** motivar com Devoção recupera 2d8 PD (o texto dizia 2d6).
 - **Munição:** ação Recarregar, reserva em pacotes, um painel na tela com os tiros
   da arma e a reserva em números, e o resumo do que cada um gastou no fim da cena (metade
   das flechas volta).

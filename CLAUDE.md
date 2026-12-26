@@ -93,6 +93,10 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   óculos… reconhecidos pelo nome). A regra é pura; quem rola passa `uso` ao `rolarTeste`.
 - **Arsenal da Van** (`cena/arsenal-van.mjs`): o estoque é a pasta de itens "Arsenal da Van"
   do mundo; o estado é um setting e só o mestre escreve, em fila (peça única não duplica).
+  Pegar e devolver são **rascunho** (`planos`, um por agente); o inventário só muda ao
+  confirmar. Troca não tem contador: são os itens marcados com a `visita` atual.
+- **Cena já jogada se arquiva** (`cena/arquivo-cenas.mjs`): sai do topo dos seletores e nunca
+  é a escolhida ao abrir o painel. Seletor de cenas novo usa o partial `seletor-cenas`.
 - **Munição se lê, não se conta:** número no painel da tela (`ui/painel-municao.mjs`) e no
   card do ataque. Nada em cima do token (testado em uso real e recusado).
 - **"Aguardar pra agir" está desligado, não apagado.** No Gamma a Prontidão é só a troca de

@@ -6,7 +6,7 @@ import {
   temPapel, itemCom, exigenciasDoTeste, somarExigencias, luzComItens, luzDoEscuro, vestidos, semBeneficio, rolagemAMais,
 } from "../cena/itens-regras.mjs";
 import { municaoDaArma, municaoDoPacote, restamNoPacote, tirarDosPacotes, reserva, flechasDeVolta, nivelDaMunicao, resumoDosDisparos } from "../cena/municao-regras.mjs";
-import { cabeNaRiqueza, contagemPorPreco, nivelDoMedidor, podePegar, casarImagens } from "../cena/arsenal-van-regras.mjs";
+import { cabeNaRiqueza, contagemPorPreco, nivelDoMedidor, podePegar, casarImagens, tabelasDeArmas, passaNosFiltros, filtrosLigados, FILTROS_DA_VAN, comRascunho, impedeConfirmar, ordenarAgentes } from "../cena/arsenal-van-regras.mjs";
 
 const eq = (name, system = {}) => ({ id: name, name, type: "equipamento", system: { quantidade: 1, ...system } });
 const pacote = (name, value = 10, quantidade = 1) => eq(name, { quantidade, cargas: { usa: true, value, max: 10 } });
@@ -134,4 +134,58 @@ test("painel de munição: a cor do número e o resumo da cena", () => {
   assert.deepEqual(resumoDosDisparos({ curta: 4, flecha: 3, longa: 0 }), [
     { tipo: "curta", gastas: 4, voltam: 0 }, { tipo: "flecha", gastas: 3, voltam: 1 }]);
   assert.deepEqual(resumoDosDisparos(), []);
+});
+
+test("as armas saem nas tabelas do livro: treinamento, propósito e empunhadura", () => {
+  const arma = (name, treino, distancia, maos) => eq(name, { arma: true, treino, distancia, maos });
+  const r = tabelasDeArmas([
+    arma("Besta", "simples", true, 2), arma("Espada", "historica", false, 1), arma("Marreta", "tatica", false, 2),
+    arma("Pistola", "simples", true, 1), arma("Martelo", "simples", false, 1), arma("Estranha", "", false, 0),
+  ]);
+  assert.deepEqual(r.map((c) => [c.treino, c.tabelas.map((t) => `${t.distancia ? "d" : "c"}${t.maos}:${t.itens.map((i) => i.name)}`)]), [
+    ["simples", ["c1:Martelo", "d1:Pistola", "d2:Besta"]], ["tatica", ["c2:Marreta"]], ["historica", ["c1:Espada"]], ["", ["c0:Estranha"]],
+  ]);
+});
+
+test("filtros da van: cada um tira o que não serve, e juntos se somam", () => {
+  const d = { busca: "protecao balistica vestuario", pasta: "v", bloqueado: false, lento: true, comigo: false, preco: 3, espacos: 1, danos: ["balistica"], pericias: [] };
+  const passa = (f) => passaNosFiltros(d, { ...FILTROS_DA_VAN(), ...f });
+  assert.ok(passa({}));
+  assert.ok(passa({ busca: "Balística proteção" }));
+  assert.ok(!passa({ busca: "arco" }));
+  assert.ok(passa({ posso: true }));
+  assert.ok(!passa({ leve: true }));
+  assert.ok(!passa({ comigo: true }));
+  assert.ok(passa({ categorias: [1, 3], espacos: ["um"], dano: "balistica" }));
+  assert.ok(!passa({ categorias: [3], espacos: ["dois"] }));
+  assert.ok(!passa({ pericia: "crime" }));
+  assert.equal(filtrosLigados({ ...FILTROS_DA_VAN(), pasta: "v", busca: "a", categorias: [1, 2], posso: true }), 4);
+});
+
+test("rascunho da van: desfazer devolve o espaço e a troca", () => {
+  const base = { usados: 2, limite: 8, precos: [2], trocas: 1 };
+  const smg = { espacos: 1, preco: 3, n: 1 };
+  const com = comRascunho(base, { pegar: [smg] });
+  assert.deepEqual([com.usados, com.trocas, com.precos], [3, 2, [2, 3]]);
+  const sem = comRascunho(base, {});
+  assert.deepEqual([sem.usados, sem.trocas, sem.precos], [2, 1, [2]]);
+  // Devolver o que pegou nesta visita libera a troca; o que já era do agente, não.
+  assert.equal(comRascunho(base, { devolver: [{ espacos: 2, preco: 2, n: 1, daVisita: 1 }] }).trocas, 0);
+  const antigo = comRascunho(base, { devolver: [{ espacos: 2, preco: 2, n: 1, daVisita: 0 }] });
+  assert.deepEqual([antigo.usados, antigo.trocas, antigo.precos], [0, 1, []]);
+  assert.equal(comRascunho(base, { devolver: [{ espacos: 0, cargaExtra: 2, n: 1 }] }).limite, 6, "sem a mochila, cabe menos");
+});
+
+test("rascunho da van: o que impede de confirmar", () => {
+  const conta = { usados: 4, maximo: 12, precos: [3], trocas: 3 };
+  assert.equal(impedeConfirmar(conta, { modo: "semTempo" }), "Trocas");
+  assert.equal(impedeConfirmar(conta, { modo: "calma" }), "");
+  assert.equal(impedeConfirmar({ ...conta, usados: 13 }), "Espaco");
+  assert.equal(impedeConfirmar(conta, { regra: "riqueza", riqueza: "humilde" }), "Vaga");
+});
+
+test("os agentes em ordem alfabética, com o do jogador na frente", () => {
+  const gente = ["Val", "Heitor", "Antônio", "Amanda", "Raven"].map((name) => ({ id: name, name }));
+  assert.deepEqual(ordenarAgentes(gente, "Heitor").map((a) => a.name), ["Heitor", "Amanda", "Antônio", "Raven", "Val"]);
+  assert.deepEqual(ordenarAgentes(gente).map((a) => a.name), ["Amanda", "Antônio", "Heitor", "Raven", "Val"]);
 });

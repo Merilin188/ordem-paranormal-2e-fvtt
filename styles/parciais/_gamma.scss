@@ -66,7 +66,6 @@
   .op2-van__corpo { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; gap: 0.5rem; padding: 0.6rem; h3 { margin: 0; } p { margin: 0; } button { border-radius: 0; } }
   .op2-van__topo {
     display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;
-    input[type="search"] { flex: 1 1 9rem; min-width: 7rem; width: auto; }
     button { flex: none; width: auto; }
   }
   .op2-van__riqueza { color: var(--op2-texto-fraco); font-size: 0.92em; }
@@ -90,12 +89,48 @@
   }
   .op2-van__barra { height: 7px; border: 1px solid var(--op2-linha-forte); background: rgb(0 0 0 / 35%); i { display: block; height: 100%; background: var(--op2-van-cor, var(--op2-sucesso)); transition: width 0.3s; } }
   .op2-van__meio { display: flex; flex: 1; min-height: 0; gap: 0.6rem; }
-  .op2-van__estoque { flex: 1; min-width: 0; overflow-y: auto; padding-right: 0.3rem; h3 { margin: 0.5rem 0 0.35rem; } }
-  .op2-van__abas {
-    display: flex; flex-wrap: wrap; gap: 0.25rem;
-    button { flex: none; width: auto; height: auto; min-height: 0; padding: 0.15rem 0.6rem; border: 1px solid var(--op2-linha-forte); background: none; color: var(--op2-texto); }
-    button.atual { background: var(--op2-acento); color: #fff; }
+  .op2-van__vao { flex: 1; }
+  .op2-van__estoque { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+  .op2-van__lista { flex: 1; min-height: 0; overflow-y: auto; padding-right: 0.3rem; h3 { margin: 0.5rem 0 0.35rem; } h4 { margin: 0.6rem 0 0.2rem; font-family: var(--op2-fonte-display); text-transform: uppercase; color: var(--op2-texto); } }
+  .op2-van [hidden] { display: none !important; }
+  .op2-van__filtros {
+    display: flex; flex-direction: column; gap: 0.35rem; padding: 0.45rem 0.5rem; border: 1px solid var(--op2-linha-forte); background: rgb(0 0 0 / 22%);
+    label { display: flex; align-items: center; gap: 0.35rem; font-size: 0.86em; color: var(--op2-texto-fraco); }
+    select { width: auto; max-width: 8.5rem; height: 26px; }
+    input[type="search"] { flex: 1 1 10rem; min-width: 8rem; width: auto; height: 28px; }
   }
+  .op2-van__linha { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.8rem; }
+  .op2-van__chips {
+    display: inline-flex; align-items: center; gap: 0.2rem;
+    em { margin-right: 0.15rem; font-style: normal; font-size: 0.86em; color: var(--op2-texto-fraco); }
+  }
+  .op2-van__contagem { margin-left: auto; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.86em; color: var(--op2-texto-fraco); }
+  .op2-van .op2-van__chips button, .op2-van .op2-van__contagem button, .op2-van .op2-van__abas button {
+    flex: none; width: auto; height: auto; min-height: 0; padding: 0.12rem 0.5rem; border: 1px solid var(--op2-linha-forte); background: none; color: var(--op2-texto); line-height: 1.35;
+    small { opacity: 0.7; }
+    &:hover { border-color: var(--op2-acento-claro); }
+    &[aria-pressed="true"] { background: var(--op2-acento); border-color: var(--op2-acento); color: #fff; }
+  }
+  .op2-van .op2-van__tabela {
+    width: 100%; margin: 0 0 0.6rem; border: 1px solid var(--op2-linha-forte); border-collapse: collapse; background: rgb(0 0 0 / 20%); table-layout: fixed;
+    caption { caption-side: top; text-align: left; padding: 0; font-family: var(--op2-fonte-display); text-transform: uppercase; }
+    thead, tr, tr:nth-child(even) { background: none; text-shadow: none; border: 0; }
+    th { padding: 0.15rem 0.4rem; text-align: left; font-size: 0.8em; font-weight: normal; color: var(--op2-texto-fraco); border-bottom: 1px solid var(--op2-linha-forte); }
+    td { padding: 0.25rem 0.4rem; vertical-align: middle; line-height: 1.25; border-top: 1px solid var(--op2-linha-forte); }
+    .op2-van__c-foto { width: 56px; } .op2-van__c-espaco { width: 4rem; } .op2-van__c-dano { width: 8rem; } .op2-van__c-hab { width: 27%; } .op2-van__c-acao { width: 6.4rem; }
+    .op2-van__mini { padding: 0.2rem; }
+    .op2-van__foto { width: 46px; height: 46px; }
+    .op2-van__pegar { width: auto; margin: 0; }
+    .op2-van__acao { text-align: right; small { display: block; } }
+    tr.op2-van__item--comigo td:first-child { box-shadow: inset 3px 0 0 var(--op2-sucesso); }
+  }
+  .op2-van__proposito { display: inline-block; padding: 0.1rem 0.6rem; background: #000; color: #fff; }
+  .op2-van__maos { display: inline-block; padding: 0.1rem 0.6rem; background: var(--op2-acento); color: #fff; }
+  .op2-van__preco { display: inline-block; padding: 0 0.35rem; background: rgb(255 255 255 / 12%); font-size: 0.8em; }
+  .op2-van__com { display: block; color: var(--op2-sucesso); }
+  .op2-van__losangos { letter-spacing: 0.1em; }
+  .op2-van__habilidades { font-size: 0.9em; span:not(:last-child)::after { content: ", "; } }
+  .op2-van__abas { display: flex; flex-wrap: wrap; gap: 0.25rem; }
   .op2-van__grade { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: 0.45rem; }
   .op2-van__item {
     position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; margin: 0; padding: 0.45rem; text-align: center; line-height: 1.2;
@@ -110,15 +145,32 @@
   .op2-van__corpo .op2-van__motivo { color: var(--op2-vermelho-claro); font-size: 0.8em; }
   .op2-van__selo { position: absolute; top: 0.3rem; right: 0.3rem; max-width: calc(100% - 0.6rem); padding: 0 0.35rem; background: var(--op2-sucesso); color: #fff; font-size: 0.78em; &--outro { background: var(--op2-perigo); } &--unico { background: #6b4fa0; } }
   .op2-van__mochila {
-    flex: 0 0 15rem; overflow-y: auto; padding: 0.4rem 0.5rem; border-left: 1px solid var(--op2-linha-forte); background: rgb(0 0 0 / 15%);
-    ul { list-style: none; margin: 0.4rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+    flex: 0 0 17rem; min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--op2-linha-forte); background: rgb(0 0 0 / 15%);
+    h3 { padding: 0.4rem 0.5rem 0; }
+    h4 { margin: 0.5rem 0 0; font-family: inherit; font-size: 0.95em; font-weight: bold; text-transform: none; letter-spacing: 0; color: var(--op2-texto); }
+    ul { list-style: none; margin: 0.3rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
     li { display: flex; align-items: center; gap: 0.4rem; margin: 0; line-height: 1.15; }
-    img { width: 34px; height: 34px; flex: none; border: 0; object-fit: contain; cursor: pointer; }
+    li img { width: 34px; height: 34px; flex: none; border: 0; object-fit: contain; cursor: pointer; }
     span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     small { color: var(--op2-texto-fraco); }
-    button { flex: none; width: 24px; height: 24px; }
+    li button { flex: none; width: auto; }
+  }
+  .op2-van__mochila-lista { flex: 1; min-height: 0; overflow-y: auto; padding: 0 0.5rem 0.5rem; }
+  .op2-van__rascunho li { padding: 0.25rem; border-left: 3px solid var(--op2-sucesso); background: rgb(255 255 255 / 5%); }
+  .op2-van__rascunho .op2-van__volta { border-left-color: #e8b53a; img { opacity: 0.55; } }
+  .op2-van__confirmar { flex: none; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.5rem; border-top: 1px solid var(--op2-linha-forte); button { width: 100%; } }
+  .op2-van .op2-van__ok { min-height: 36px; background: var(--op2-sucesso); border-color: var(--op2-sucesso); color: #fff; font-size: 1.1em; &:disabled { opacity: 0.5; } }
+  .op2-van__corpo .op2-van__aviso { padding: 0.35rem 0.6rem; border-left: 3px solid #e8b53a; background: rgb(0 0 0 / 22%); }
+  .op2-van__agente--grupo > i { font-size: 1.3rem; width: 34px; text-align: center; }
+  .op2-van__agente em { font-style: normal; color: #e8b53a; }
+  .op2-van__secao { margin: 0.7rem 0 0; padding: 0.2rem 0.6rem; border: 0; background: #000; color: #fff; font-family: var(--op2-fonte-display); font-size: 1.15rem; text-transform: uppercase; }
+  .op2-van__donos { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; margin-top: auto; padding-top: 0.2rem;
+    > span { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.05rem 0.35rem; background: rgb(255 255 255 / 10%); font-size: 0.85em; }
+    img { width: 20px; height: 20px; border: 0; border-radius: 50%; object-fit: cover; }
+    .op2-van__dono--pendente { outline: 1px dashed #e8b53a; }
   }
   .op2-van-config {
+    select { width: 100%; }
     .op2-van-config__opcao { display: flex; flex-direction: row; align-items: flex-start; gap: 0.5rem; margin: 0.2rem 0; cursor: pointer; input { flex: none; width: auto; margin: 0.2rem 0 0; } span { display: flex; flex-direction: column; } small { color: var(--op2-texto-fraco); } }
   }
 

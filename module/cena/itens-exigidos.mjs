@@ -139,7 +139,7 @@ async function fecharMunicao(ator) {
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: ator }),
     content: `<div class="op2 op2-card op2-recarga-card"><header class="op2-card__topo"><span class="op2-tag op2-tag--pequena">${esc(M("ResumoTitulo"))}</span></header>${resumo.map((r) => `
-      <div class="op2-recarga-card__linha"><img src="${iconeDaMunicao(r.tipo)}" alt=""><p class="op2-card__texto">${esc(M("ResumoLinha", { n: r.gastas, municao: M(`Tipo.${r.tipo}`), resta: reserva(ator.items, r.tipo) }))}${
+      <div class="op2-recarga-card__linha"><img src="${esc(iconeDaMunicao(r.tipo, ator))}" alt=""><p class="op2-card__texto">${esc(M("ResumoLinha", { n: r.gastas, municao: M(`Tipo.${r.tipo}`), resta: reserva(ator.items, r.tipo) }))}${
         r.voltam ? ` ${esc(L("FlechasDeVolta", { nome: ator.name, n: r.voltam }))}` : ""}</p></div>`).join("")}</div>`,
   });
 }
@@ -148,7 +148,7 @@ async function devolverFlechas(ator, voltam) {
   const pacote = ator.items.find((i) => municaoDoPacote(i) === "flecha" && i.system.cargas?.usa && i.system.cargas.value + voltam <= i.system.cargas.max);
   if (pacote) return pacote.update({ "system.cargas.value": pacote.system.cargas.value + voltam });
   return ator.createEmbeddedDocuments("Item", [{
-    name: L("Flechas"), type: "equipamento", img: iconeDaMunicao("flecha"),
+    name: L("Flechas"), type: "equipamento", img: iconeDaMunicao("flecha", ator),
     system: { espacos: 0.5, municao: "flecha", cargas: { usa: true, value: Math.min(10, voltam), max: 10 } },
   }]);
 }

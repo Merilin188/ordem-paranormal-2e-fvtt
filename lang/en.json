@@ -199,7 +199,8 @@
       "Preco": "Category (price)",
       "Vestuario": "Worn item (only two work at a time)",
       "AoAcertar": "On hit, the target resists or becomes",
-      "SemBeneficio": "No benefit: two items already worn"
+      "SemBeneficio": "No benefit: two items already worn",
+      "AtacarDica": "Attack with this weapon: pick the target and confirm. Ammo is spent automatically."
     },
     "Item": {
       "Novo": "New {tipo}",
@@ -652,11 +653,7 @@
       },
       "contarCategorias": {
         "name": "Count item categories in the inventory",
-        "hint": "When on, each character has a number of items per category (price I, II, III…), based on the wealth level, in the van and the inventory. When off, only capacity limits. Applies to everyone."
-      },
-      "nivelAquisicao": {
-        "name": "Group wealth level",
-        "hint": "How many items of each category fit when the count above is on. Humble: 4 of category I and 2 of II."
+        "hint": "When on, each character has a number of items per category (I, II, III…), in the van and the inventory. The acquisition level is chosen in \"Enable the Van Arsenal\". When off, only load limits. Applies to everyone."
       }
     },
     "Desafio": {
@@ -1469,7 +1466,7 @@
       "Beneficios": "Benefícios por grau",
       "Beneficio1": "+1d6 em um teste ligado à pessoa; ao ajudá-la, fornece +1d6 além do aumento de passo.",
       "Beneficio2": "+1d8 em um teste ligado à pessoa; ao ajudá-la, +1d8; gastar uma ação para motivá-la: ela recupera 2d4 PD.",
-      "Beneficio3": "+1d12 em um teste ligado à pessoa; ao ajudá-la, +1d12; motivá-la recupera 2d6 PD; se ela estiver em perigo, uma ação extra no turno para ajudá-la.",
+      "Beneficio3": "+1d12 em um teste ligado à pessoa; ao ajudá-la, +1d12; motivá-la recupera 2d8 PD; se ela estiver em perigo, uma ação extra no turno para ajudá-la.",
       "Invocada": "Invocada",
       "InvocadaDica": "Cada relação só pode ser invocada uma vez por missão. Desmarque ao começar uma missão nova.",
       "Invocar": "Invocar uma relação: descreva o que sente pela pessoa e como isso o ajuda a perseverar, e escolha um benefício do grau. Cada relação, uma vez por missão.",
@@ -3030,7 +3027,8 @@
       "ReservaDica": "{n} {municao} in the inventory's packs",
       "NoCard": "{arma}: {tem} of {max} shots, {n} in reserve.",
       "ResumoTitulo": "Scene ammunition",
-      "ResumoLinha": "Spent {n} ({municao}). {resta} left in reserve."
+      "ResumoLinha": "Spent {n} ({municao}). {resta} left in reserve.",
+      "PacoteDica": "Reload the weapon with this pack."
     },
     "Van": {
       "Titulo": "Van Arsenal",
@@ -3047,7 +3045,7 @@
       "Outros": "Other",
       "Ver": "View item",
       "Pegar": "Take",
-      "Devolver": "Return to the van",
+      "Devolver": "Return",
       "Inventario": "Carried by {nome}",
       "MochilaVazia": "Nothing yet.",
       "Unico": "One only",
@@ -3061,7 +3059,7 @@
       "PrecoN": "Category {romano}",
       "PrecoDica": "A slot also fits a cheaper item.",
       "Trocas": "Swaps",
-      "TrocasDica": "No time: up to {n} items per agent. Returning doesn't count.",
+      "TrocasDica": "In a hurry: up to {n} items per agent. Undoing or returning frees the swap.",
       "Lento": "Over capacity: slowed.",
       "VaiFicarLento": "Over capacity: will be slowed.",
       "PerguntaLento": "With this item, {nome} goes over {limite} slots and becomes slowed (−2 steps on Acrobatics, Athletics and Fighting). Take it anyway?",
@@ -3098,7 +3096,90 @@
       "SemPasta": "There is no item folder named \"Arsenal da Van\" with items in this world.",
       "EspacoUm": "1 slot",
       "Tiros": "Shots: {n}",
-      "RegraAtual": "{regra}. Change it in the system settings: \"Count item categories in the inventory\"."
+      "Treino": {
+        "Rotulo": "Weapon class",
+        "simples": "Simple weapons",
+        "tatica": "Tactical weapons",
+        "historica": "Historical weapons",
+        "pesada": "Heavy weapons",
+        "outras": "Other weapons"
+      },
+      "Empunhadura": "Grip",
+      "Maos1": "One-handed",
+      "Maos2": "Two-handed",
+      "CorpoACorpo": "Melee",
+      "ADistancia": "Ranged",
+      "Coluna": {
+        "Arma": "Weapon",
+        "Espaco": "Slots",
+        "Dano": "Damage",
+        "Habilidades": "Properties"
+      },
+      "Ordem": {
+        "Rotulo": "Sort by",
+        "nome": "Name",
+        "categoria": "Category",
+        "espaco": "Slots",
+        "dano": "Highest damage"
+      },
+      "Faixa": {
+        "ate": "½ or less",
+        "um": "1",
+        "dois": "2"
+      },
+      "Mostrando": "{n} of {total} items",
+      "Filtro": {
+        "Posso": "I can take",
+        "PossoDica": "Hides what another agent has or what does not fit.",
+        "Leve": "Without slowing",
+        "LeveDica": "Only what fits your load without penalty.",
+        "Comigo": "Already taken",
+        "Categoria": "Category",
+        "Espaco": "Slots",
+        "Dano": "Deals or protects from",
+        "Pericia": "Helps with",
+        "Qualquer": "Any",
+        "Limpar": "Clear filters",
+        "Nada": "No item matches these filters."
+      },
+      "Nivel": "Group acquisition level",
+      "NivelSemLimite": "No category limit (this mission's rule)",
+      "NivelSemLimiteDica": "Only load slots are limited.",
+      "Grupo": "The Group",
+      "GrupoDica": "Everything carried",
+      "ComOGrupo": "With the group",
+      "FicouNaVan": "Left in the van",
+      "GrupoVazio": "Nobody has taken anything yet.",
+      "ForaDaVan": "Not from the van",
+      "AConfirmarN": "{n} to confirm",
+      "AConfirmar": "To confirm",
+      "NoInventario": "In the inventory",
+      "AindaNaoConfirmou": "Chosen, but not confirmed yet.",
+      "VaiVoltar": "Going back to the van",
+      "Desfazer": "Undo",
+      "DesfazerTudo": "Undo all",
+      "Confirmar": "Confirm ({n})",
+      "DevolverDica": "Marks it to go back to the van. Takes effect after Confirm.",
+      "SemTrocasAviso": "All {n} swaps are taken. You can still look at everything; to take another item, undo or return one.",
+      "FaltaConfirmar": "You have {n} unconfirmed item(s) in the van. Open the van and click Confirm.",
+      "Impede": {
+        "Trocas": "Over the {n} swaps: undo an item.",
+        "Espaco": "Does not fit: over twice the load.",
+        "Vaga": "Over the category limit: undo an item."
+      },
+      "PendentesPergunta": "There are chosen items not confirmed yet:",
+      "PendentesLinha": "{nome}: {n}",
+      "PendentesConfirmar": "Confirm for them and close",
+      "PendentesDescartar": "Discard and close"
+    },
+    "Arquivo": {
+      "emJogo": "In play",
+      "proximas": "Up next",
+      "arquivadas": "Archived",
+      "Arquivada": "Archived",
+      "Arquivar": "Archive",
+      "Desarquivar": "Unarchive",
+      "Dica": "For scenes already played: they go to the end of the list, under Archived. Nothing is deleted."
     }
   }
 }

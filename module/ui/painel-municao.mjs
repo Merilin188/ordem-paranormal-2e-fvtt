@@ -61,7 +61,7 @@ function desenhar() {
         <span class="op2-municao__tiros">${a.value ? `<strong>${a.value}</strong> / ${a.max}` : `<strong>${esc(L("SemTiros"))}</strong>`}</span>
       </div>
       <div class="op2-municao__reserva" data-tooltip="${esc(L("ReservaDica", { n: a.resta, municao: L(`Tipo.${a.tipo}`) }))}">
-        <img src="${iconeDaMunicao(a.tipo)}" alt=""><strong>${a.resta}</strong><small>${esc(L("NaReserva"))}</small></div>
+        <img src="${esc(iconeDaMunicao(a.tipo, ator))}" alt=""><strong>${a.resta}</strong><small>${esc(L("NaReserva"))}</small></div>
       <button type="button" class="op2-botao op2-botao--pequeno" data-recarregar="${a.id}" ${a.pode ? "" : "disabled"}>
         <i class="fa-solid fa-rotate" aria-hidden="true"></i> ${esc(L("Recarregar"))}</button>
     </div>`).join("")}`;

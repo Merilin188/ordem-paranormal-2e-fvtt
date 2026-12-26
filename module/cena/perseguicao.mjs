@@ -14,7 +14,7 @@ import { iconeDado } from "../ui/dice-icons.mjs";
 import { stepDie } from "../dice/escada.mjs";
 import { MAX_BONUS, folegoInicial, formulaDoEsforco, pontosDoAvanco, quemEAlcancado, proximoCorte, todosAbaixoDoCorte } from "./perseguicao-regras.mjs";
 import { animarSorteio, ligarVinheta, mostrarEncontrado } from "./furtividade.mjs";
-import { listarCenas, obterCena, novaCena, ConfigCenaApp, PERSEGUICAO_PADRAO, salvarCena, garantirPerseguicoesPadrao } from "./cenas-config.mjs";
+import { arquivarCena, cenasParaSeletor, listarCenas, obterCena, novaCena, ConfigCenaApp, PERSEGUICAO_PADRAO, salvarCena, garantirPerseguicoesPadrao } from "./cenas-config.mjs";
 import { enviarCaixasDeSussurro, jogadoresDe } from "../ui/sussurro.mjs";
 import { iniciarAmbientePerseguicao, pararAmbientePerseguicao, mostrarAlcancado, precarregarEfeitos } from "../ui/terror.mjs";
 
@@ -608,7 +608,7 @@ export class PerseguicaoApp extends HandlebarsApplicationMixin(ApplicationV2) {
     position: { width: 560, height: 640 },
     actions: {
       iniciar: PerseguicaoApp.#iniciar,
-      novaCena: PerseguicaoApp.#novaCena,
+      novaCena: PerseguicaoApp.#novaCena, arquivar: PerseguicaoApp.#arquivar,
       configurar: PerseguicaoApp.#configurar,
       encerrar: PerseguicaoApp.#encerrar,
       proxima: () => pedir("proxima"),
@@ -630,14 +630,14 @@ export class PerseguicaoApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const gm = game.user.isGM;
     const config = e.config;
     const corte = proximoCorte(e.rodada, config.marcos);
-    const cenas = listarCenas("perseguicao");
-    this.configId ??= cenas[0]?.id;
+    const seletor = cenasParaSeletor("perseguicao", this.configId);
+    this.configId = seletor.cenaEscolhida;
     return {
       gm, ativa: e.ativa, rodada: e.rodada, total: config.rodadas, dtAvanco: config.dtAvanco, fim: e.fim, cabecas: e.cabecas,
       nomeCena: config.nome,
       perseguidor: e.ativa ? config.perseguidor : (obterCena("perseguicao", this.configId)?.perseguidor ?? config.perseguidor),
       inicioNome: config.inicioRodada?.ataques?.length ? config.inicioRodada.nome : null,
-      cenas: cenas.map((c) => ({ id: c.id, nome: c.nome, sel: c.id === this.configId })),
+      ...seletor,
       corte,
       marcos: (config.marcos ?? []).map((m) => ({ ...m, pos: Math.min(100, (m.pa / Math.max(config.meta * 1.15, 1)) * 100).toFixed(2) })),
       criaturas: e.criaturas.map((c) => ({ uuid: c.uuid, nome: nomeDe(c.uuid), img: ator(c.uuid)?.img ?? ANONIMO })),
@@ -695,6 +695,15 @@ export class PerseguicaoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #iniciar() {
     await pedir("iniciar", { configId: this.configId });
+  }
+
+  /** Arquivou: o seletor volta para a próxima cena que ainda vai acontecer. */
+  static async #arquivar() {
+    const id = this.configId;
+    const arquivada = listarCenas("perseguicao").find((c) => c.id === id)?.arquivada;
+    await arquivarCena("perseguicao", id);
+    if (!arquivada) this.configId = null;
+    this.render();
   }
 
   static async #novaCena() {

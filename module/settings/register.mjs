@@ -34,8 +34,9 @@ const SETTINGS = {
     scope: "world", config: true, type: Boolean, default: false,
     onChange: () => Hooks.callAll("op2RegraDeCategorias"),
   },
+  // Escolhido na janela "Habilitar o Arsenal da Van" (pedido em uso real).
   nivelAquisicao: {
-    scope: "world", config: true, type: String, default: "humilde",
+    scope: "world", config: false, type: String, default: "humilde",
     choices: Object.fromEntries(Object.keys(RIQUEZAS).map((r) => [r, `OP2.Van.Riqueza.${r}`])),
     onChange: () => Hooks.callAll("op2RegraDeCategorias"),
   },

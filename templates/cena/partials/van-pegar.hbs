@@ -1,0 +1,7 @@
+{{!-- O botão Pegar, igual no cartão e na tabela. O motivo de não poder fica só na dica; sem
+      trocas, um aviso no topo vale por todos e o botão some. --}}
+{{#if @root.meu}}{{#unless @root.acabou}}
+  <button type="button" class="op2-botao op2-botao--pequeno op2-van__pegar" data-action="pegar" data-id="{{id}}" {{#if bloqueado}}disabled{{/if}}
+    data-tooltip="{{#if bloqueado}}{{motivo}}{{else if lento}}{{localize 'OP2.Van.VaiFicarLento'}}{{/if}}">
+    <i class="fa-solid {{#if bloqueado}}fa-ban{{else if lento}}fa-weight-hanging{{else}}fa-hand{{/if}}" aria-hidden="true"></i> {{localize "OP2.Van.Pegar"}}</button>
+{{/unless}}{{/if}}

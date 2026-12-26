@@ -2,7 +2,7 @@
   <header class="op2-van__topo">
     <span class="op2-tag op2-tag--pequena{{#if semTempo}} op2-van__pressa{{/if}}" data-tooltip="{{modoDica}}"><i class="fa-solid {{#if semTempo}}fa-stopwatch{{else}}fa-mug-hot{{/if}}" aria-hidden="true"></i> {{modo}}</span>
     <span class="op2-van__riqueza">{{riqueza}}</span>
-    <input type="search" name="busca" value="{{busca}}" placeholder="{{localize 'OP2.Van.Buscar'}}" aria-label="{{localize 'OP2.Van.Buscar'}}">
+    <span class="op2-van__vao"></span>
     {{#if gm}}
       <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="imagens"><i class="fa-solid fa-images"></i> {{localize "OP2.Van.Imagens"}}</button>
       <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="configurar"><i class="fa-solid fa-gear"></i> {{localize "OP2.Van.Configurar"}}</button>
@@ -11,9 +11,12 @@
 
   {{!-- Um agente por retrato, com a carga dele: a mesa inteira se enxerga. --}}
   <nav class="op2-van__agentes">
+    <button type="button" class="op2-van__agente op2-van__agente--grupo{{#if grupo}} op2-van__agente--atual{{/if}}" data-action="agente" data-id="grupo" aria-pressed="{{grupo}}">
+      <i class="fa-solid fa-users" aria-hidden="true"></i><span>{{localize "OP2.Van.Grupo"}}<small>{{localize "OP2.Van.GrupoDica"}}</small></span>
+    </button>
     {{#each agentes}}
       <button type="button" class="op2-van__agente op2-van--{{nivel}}{{#if atual}} op2-van__agente--atual{{/if}}" data-action="agente" data-id="{{id}}" aria-pressed="{{atual}}">
-        <img src="{{img}}" alt=""><span>{{nome}}<small><i class="fa-solid fa-box-open" aria-hidden="true"></i> {{carga}}</small></span>
+        <img src="{{img}}" alt=""><span>{{nome}}<small><i class="fa-solid fa-box-open" aria-hidden="true"></i> {{carga}}{{#if pendentes}} · <em>{{localize "OP2.Van.AConfirmarN" n=pendentes}}</em>{{/if}}</small></span>
       </button>
     {{/each}}
   </nav>
@@ -22,57 +25,154 @@
     <div class="op2-van__medidores">
       {{#each medidores}}
         <div class="op2-van__medidor op2-van--{{nivel}}" data-tooltip="{{dica}}">
-          <span><i class="fa-solid {{icone}}" aria-hidden="true"></i> {{rotulo}} <strong>{{usados}} / {{max}}</strong></span>
+          <span><i class="fa-solid {{icone}}" aria-hidden="true"></i> {{rotulo}} <strong>{{usadosTexto}} / {{max}}</strong></span>
           <div class="op2-van__barra"><i style="width: {{porcento}}%"></i></div>
           {{#if aviso}}<small>{{aviso}}</small>{{/if}}
         </div>
       {{/each}}
     </div>
+    {{#if acabou}}<p class="op2-van__aviso"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> {{localize "OP2.Van.SemTrocasAviso" n=nTrocas}}</p>{{/if}}
   {{/if}}
 
   <div class="op2-van__meio">
     <section class="op2-van__estoque">
-      <nav class="op2-van__abas">
-        {{#each abas}}<button type="button" data-action="categoria" data-id="{{id}}" aria-pressed="{{atual}}" class="{{#if atual}}atual{{/if}}">{{nome}}</button>{{/each}}
-      </nav>
-      {{#if semPasta}}<p class="op2-vazio">{{localize "OP2.Van.SemPasta"}}</p>{{/if}}
-      {{#each categorias}}
-        <div class="op2-van__grupo">
-          <h3>{{nome}}</h3>
-          <ul class="op2-van__grade">
-            {{#each itens}}
-              <li class="op2-van__item{{#if bloqueado}} op2-van__item--bloqueado{{/if}}{{#if comigo}} op2-van__item--comigo{{/if}}" data-busca="{{busca}}">
-                <button type="button" class="op2-van__foto" data-action="ver" data-id="{{id}}" data-tooltip="{{localize 'OP2.Van.Ver'}}" aria-label="{{nome}}"><img src="{{img}}" alt="" loading="lazy"></button>
-                <strong>{{nome}}</strong>
-                <small>{{#if preco}}{{preco}} · {{/if}}{{espacos}}</small>
-                {{#if resumo}}<small class="op2-van__resumo">{{resumo}}</small>{{/if}}
-                {{#if comigo}}<span class="op2-van__selo">{{comigo}}</span>{{else if comOutro}}<span class="op2-van__selo op2-van__selo--outro">{{comOutro}}</span>{{else if unico}}<span class="op2-van__selo op2-van__selo--unico">{{localize "OP2.Van.Unico"}}</span>{{/if}}
-                {{#if @root.meu}}
-                  <button type="button" class="op2-botao op2-botao--pequeno op2-van__pegar" data-action="pegar" data-id="{{id}}" {{#if bloqueado}}disabled{{/if}}
-                    data-tooltip="{{#if bloqueado}}{{motivo}}{{else if lento}}{{localize 'OP2.Van.VaiFicarLento'}}{{/if}}">
-                    <i class="fa-solid {{#if bloqueado}}fa-ban{{else if lento}}fa-weight-hanging{{else}}fa-hand{{/if}}" aria-hidden="true"></i> {{localize "OP2.Van.Pegar"}}</button>
-                  {{#if motivo}}<small class="op2-van__motivo">{{motivo}}</small>{{/if}}
-                {{/if}}
+      <div class="op2-van__filtros">
+        <div class="op2-van__linha">
+          <input type="search" name="busca" value="{{filtros.busca}}" placeholder="{{localize 'OP2.Van.Buscar'}}" aria-label="{{localize 'OP2.Van.Buscar'}}">
+          <label>{{localize "OP2.Van.Ordem.Rotulo"}} <select name="ordem">{{#each filtros.ordens}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{r}}</option>{{/each}}</select></label>
+          <span class="op2-van__contagem"><span data-contagem aria-live="polite"></span>
+            <button type="button" data-action="limpar" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i> {{localize "OP2.Van.Filtro.Limpar"}}</button></span>
+        </div>
+        <nav class="op2-van__abas">
+          {{#each abas}}<button type="button" data-action="pasta" data-id="{{id}}" aria-pressed="false">{{nome}} <small>{{n}}</small></button>{{/each}}
+        </nav>
+        <div class="op2-van__linha">
+          {{#if ator}}
+            <span class="op2-van__chips">
+              <button type="button" data-action="filtro" data-campo="posso" data-tooltip="{{localize 'OP2.Van.Filtro.PossoDica'}}"><i class="fa-solid fa-hand" aria-hidden="true"></i> {{localize "OP2.Van.Filtro.Posso"}}</button>
+              <button type="button" data-action="filtro" data-campo="leve" data-tooltip="{{localize 'OP2.Van.Filtro.LeveDica'}}"><i class="fa-solid fa-feather" aria-hidden="true"></i> {{localize "OP2.Van.Filtro.Leve"}}</button>
+              <button type="button" data-action="filtro" data-campo="comigo"><i class="fa-solid fa-box-open" aria-hidden="true"></i> {{localize "OP2.Van.Filtro.Comigo"}}</button>
+            </span>
+          {{/if}}
+          <span class="op2-van__chips"><em>{{localize "OP2.Van.Filtro.Categoria"}}</em>
+            {{#each filtros.categorias}}<button type="button" data-action="filtro" data-campo="categorias" data-valor="{{v}}" aria-label="{{dica}}">{{r}}</button>{{/each}}</span>
+          <span class="op2-van__chips"><em>{{localize "OP2.Van.Filtro.Espaco"}}</em>
+            {{#each filtros.espacos}}<button type="button" data-action="filtro" data-campo="espacos" data-valor="{{v}}">{{r}}</button>{{/each}}</span>
+          <label>{{localize "OP2.Van.Filtro.Dano"}} <select name="dano"><option value="">{{localize "OP2.Van.Filtro.Qualquer"}}</option>{{#each filtros.danos}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{r}}</option>{{/each}}</select></label>
+          <label>{{localize "OP2.Van.Filtro.Pericia"}} <select name="pericia"><option value="">{{localize "OP2.Van.Filtro.Qualquer"}}</option>{{#each filtros.pericias}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{r}}</option>{{/each}}</select></label>
+        </div>
+      </div>
+      <div class="op2-van__lista">
+        {{#if semPasta}}<p class="op2-vazio">{{localize "OP2.Van.SemPasta"}}</p>{{/if}}
+        <p class="op2-vazio" data-nada hidden>{{localize "OP2.Van.Filtro.Nada"}}</p>
+        {{#if grupo}}
+          <section data-grupo>
+            <h2 class="op2-van__secao"><i class="fa-solid fa-users" aria-hidden="true"></i> {{localize "OP2.Van.ComOGrupo"}}</h2>
+            {{#each comGrupo}}
+              <div class="op2-van__grupo" data-grupo>
+                <h3>{{nome}}</h3>
+                <ul class="op2-van__grade">
+                  {{#each itens}}
+                    <li class="op2-van__item" data-item="{{id}}">
+                      <button type="button" class="op2-van__foto" data-action="ver" data-id="{{id}}" data-tooltip="{{localize 'OP2.Van.Ver'}}" aria-label="{{nome}}"><img src="{{img}}" alt="" loading="lazy"></button>
+                      <strong>{{nome}}</strong>
+                      <small>{{#if preco}}{{preco}} · {{/if}}{{espacos}}</small>
+                      {{#if resumo}}<small class="op2-van__resumo">{{resumo}}</small>{{/if}}
+                      <span class="op2-van__donos">{{#each donos}}<span {{#if pendente}}class="op2-van__dono--pendente" data-tooltip="{{localize 'OP2.Van.AindaNaoConfirmou'}}"{{/if}}><img src="{{img}}" alt="">{{nome}} {{q}}</span>{{/each}}</span>
+                    </li>
+                  {{/each}}
+                </ul>
+              </div>
+            {{/each}}
+          </section>
+          {{#unless comGrupo}}<p class="op2-vazio">{{localize "OP2.Van.GrupoVazio"}}</p>{{/unless}}
+          <h2 class="op2-van__secao"><i class="fa-solid fa-van-shuttle" aria-hidden="true"></i> {{localize "OP2.Van.FicouNaVan"}}</h2>
+        {{/if}}
+        {{#each categorias}}
+          <div class="op2-van__grupo" data-grupo>
+            <h3>{{nome}}</h3>
+            {{!-- Armas nas tabelas do livro: treinamento, propósito e empunhadura. --}}
+            {{#each classes}}
+              <section class="op2-van__classe" data-grupo>
+                <h4>{{nome}}</h4>
+                {{#each tabelas}}
+                  <table class="op2-van__tabela" data-grupo>
+                    <caption><span class="op2-van__proposito"><i class="fa-solid {{#if distancia}}fa-crosshairs{{else}}fa-hand-fist{{/if}}" aria-hidden="true"></i> {{proposito}}</span>{{#if maos}}<span class="op2-van__maos">{{maos}}</span>{{/if}}</caption>
+                    <colgroup><col class="op2-van__c-foto"><col><col class="op2-van__c-espaco"><col class="op2-van__c-dano"><col class="op2-van__c-hab"><col class="op2-van__c-acao"></colgroup>
+                    <thead><tr><th colspan="2">{{localize "OP2.Van.Coluna.Arma"}}</th><th>{{localize "OP2.Van.Coluna.Espaco"}}</th><th>{{localize "OP2.Van.Coluna.Dano"}}</th><th>{{localize "OP2.Van.Coluna.Habilidades"}}</th><th></th></tr></thead>
+                    <tbody>
+                      {{#each itens}}
+                        <tr data-item="{{id}}" class="{{#if comOutro}}op2-van__item--bloqueado{{/if}}{{#if comigo}} op2-van__item--comigo{{/if}}">
+                          <td class="op2-van__mini"><button type="button" class="op2-van__foto" data-action="ver" data-id="{{id}}" data-tooltip="{{localize 'OP2.Van.Ver'}}" aria-label="{{nome}}"><img src="{{img}}" alt="" loading="lazy"></button></td>
+                          <td><strong>{{nome}}</strong> {{#if romano}}<span class="op2-van__preco" data-tooltip="{{preco}}">{{romano}}</span>{{/if}}
+                            {{#if comigo}}<small class="op2-van__com">{{comigo}}</small>{{/if}}</td>
+                          <td class="op2-van__losangos" data-tooltip="{{espacos}}" aria-label="{{espacos}}">{{losangos}}</td>
+                          <td>{{#if dano}}<strong>{{dano}}</strong> {{danoTipo}}{{else if efeito}}{{efeito}}{{else}}—{{/if}}</td>
+                          <td class="op2-van__habilidades">{{#each habilidades}}<span data-tooltip="{{dica}}">{{nome}}</span>{{else}}—{{/each}}</td>
+                          <td class="op2-van__acao">{{> (op2Caminho "cena/partials/van-pegar")}}</td>
+                        </tr>
+                      {{/each}}
+                    </tbody>
+                  </table>
+                {{/each}}
+              </section>
+            {{/each}}
+            {{#if itens.length}}
+              <ul class="op2-van__grade">
+                {{#each itens}}
+                  <li class="op2-van__item{{#if comOutro}} op2-van__item--bloqueado{{/if}}{{#if comigo}} op2-van__item--comigo{{/if}}" data-item="{{id}}">
+                    <button type="button" class="op2-van__foto" data-action="ver" data-id="{{id}}" data-tooltip="{{localize 'OP2.Van.Ver'}}" aria-label="{{nome}}"><img src="{{img}}" alt="" loading="lazy"></button>
+                    <strong>{{nome}}</strong>
+                    <small>{{#if preco}}{{preco}} · {{/if}}{{espacos}}</small>
+                    {{#if resumo}}<small class="op2-van__resumo">{{resumo}}</small>{{/if}}
+                    {{#if comigo}}<span class="op2-van__selo">{{comigo}}</span>{{else if comOutro}}<span class="op2-van__selo op2-van__selo--outro">{{comOutro}}</span>{{else if unico}}<span class="op2-van__selo op2-van__selo--unico">{{localize "OP2.Van.Unico"}}</span>{{/if}}
+                    {{> (op2Caminho "cena/partials/van-pegar")}}
+                  </li>
+                {{/each}}
+              </ul>
+            {{/if}}
+          </div>
+        {{/each}}
+      </div>
+    </section>
+
+    {{#if ator}}
+      <aside class="op2-van__mochila">
+        <h3>{{localize "OP2.Van.Inventario" nome=ator.name}}</h3>
+        <div class="op2-van__mochila-lista">
+          {{#if rascunho}}
+            <h4>{{localize "OP2.Van.AConfirmar"}}</h4>
+            <ul class="op2-van__rascunho">
+              {{#each rascunho}}
+                <li class="{{#if volta}}op2-van__volta{{/if}}">
+                  <img src="{{img}}" alt="" data-action="ver" data-id="{{id}}">
+                  <span>{{nome}} {{q}}<small>{{#if volta}}{{localize "OP2.Van.VaiVoltar"}}{{else}}{{meta}}{{/if}}</small></span>
+                  {{#if @root.meu}}<button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="desfazer" data-tipo="{{tipo}}" data-id="{{id}}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{localize "OP2.Van.Desfazer"}}</button>{{/if}}
+                </li>
+              {{/each}}
+            </ul>
+            <h4>{{localize "OP2.Van.NoInventario"}}</h4>
+          {{/if}}
+          <ul>
+            {{#each mochila}}
+              <li>
+                <img src="{{img}}" alt="" data-action="ver" data-id="{{id}}">
+                <span>{{nome}} {{q}}<small>{{meta}}</small>{{#if semBeneficio}}<small class="op2-van__motivo">{{localize "OP2.Equipamento.SemBeneficio"}}</small>{{/if}}</span>
+                {{#if @root.meu}}<button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="devolver" data-id="{{id}}" data-tooltip="{{localize 'OP2.Van.DevolverDica'}}"><i class="fa-solid fa-van-shuttle" aria-hidden="true"></i> {{localize "OP2.Van.Devolver"}}</button>{{/if}}
               </li>
+            {{else}}
+              <li class="op2-vazio">{{localize "OP2.Van.MochilaVazia"}}</li>
             {{/each}}
           </ul>
         </div>
-      {{/each}}
-    </section>
-
-    <aside class="op2-van__mochila">
-      <h3>{{#if ator}}{{localize "OP2.Van.Inventario" nome=ator.name}}{{/if}}</h3>
-      <ul>
-        {{#each mochila}}
-          <li>
-            <img src="{{img}}" alt="" data-action="ver" data-id="{{id}}">
-            <span>{{nome}} {{q}}<small>{{meta}}</small>{{#if semBeneficio}}<small class="op2-van__motivo">{{localize "OP2.Equipamento.SemBeneficio"}}</small>{{/if}}</span>
-            {{#if @root.meu}}<button type="button" class="op2-botao-icone" data-action="devolver" data-id="{{id}}" data-tooltip="{{localize 'OP2.Van.Devolver'}}" aria-label="{{localize 'OP2.Van.Devolver'}}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>{{/if}}
-          </li>
-        {{else}}
-          <li class="op2-vazio">{{localize "OP2.Van.MochilaVazia"}}</li>
-        {{/each}}
-      </ul>
-    </aside>
+        {{#if pendentes}}{{#if meu}}
+          <footer class="op2-van__confirmar">
+            {{#if impede}}<small class="op2-van__motivo">{{impede}}</small>{{/if}}
+            <button type="button" class="op2-botao op2-van__ok" data-action="confirmar" {{#if impede}}disabled{{/if}}><i class="fa-solid fa-check" aria-hidden="true"></i> {{localize "OP2.Van.Confirmar" n=pendentes}}</button>
+            <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="descartar"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{localize "OP2.Van.DesfazerTudo"}}</button>
+          </footer>
+        {{/if}}{{/if}}
+      </aside>
+    {{/if}}
   </div>
 </div>

@@ -15,10 +15,25 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { lerConfig } from "../settings/register.mjs";
+import { ordenarCenas } from "./arquivo-cenas.mjs";
 
-/** @returns {Actor[]} todas as investigações do mundo, mais recente primeiro. */
+export const estaArquivada = (investigacao) => Boolean(investigacao?.getFlag?.(SYSTEM_ID, "arquivada"));
+
+/** @returns {Actor[]} todas as investigações do mundo: em jogo, as próximas e, no fim, as arquivadas. */
 export function todasInvestigacoes() {
-  return game.actors.filter((a) => a.type === "investigacao").sort((a, b) => b.sort - a.sort);
+  const uuids = lerConfig("investigacoesAtivasUuids") ?? [];
+  return ordenarCenas(game.actors.filter((a) => a.type === "investigacao")
+    .map((doc) => ({ doc, nome: doc.name, emJogo: uuids.includes(doc.uuid), arquivada: estaArquivada(doc) }))).map((c) => c.doc);
+}
+
+/** Arquiva (e tira de jogo) ou traz de volta. Só o mestre. */
+export async function alternarArquivada(investigacao) {
+  if (!game.user.isGM || !investigacao) return;
+  const arquivar = !estaArquivada(investigacao);
+  // Arquivou a que estava vendo: o painel passa para a próxima cena.
+  if (arquivar) arquivadaAberta = null;
+  if (arquivar && estaAtiva(investigacao)) await alternarAtiva(investigacao);
+  await investigacao.setFlag(SYSTEM_ID, "arquivada", arquivar);
 }
 
 /** @returns {Actor[]} as marcadas "em jogo" pelo mestre — todas, ativas ou não, seguem em `todasInvestigacoes()`. */
@@ -39,6 +54,8 @@ export async function alternarAtiva(investigacao) {
   const novo = uuids.includes(investigacao.uuid)
     ? uuids.filter((uuid) => uuid !== investigacao.uuid)
     : [...uuids, investigacao.uuid];
+  // Pôr em jogo tira do arquivo.
+  if (novo.includes(investigacao.uuid) && estaArquivada(investigacao)) await investigacao.setFlag(SYSTEM_ID, "arquivada", false);
   await game.settings.set(SYSTEM_ID, "investigacoesAtivasUuids", novo);
 }
 
@@ -65,16 +82,21 @@ export function investigacoesDasAcoes() {
   return game.user.isGM ? investigacoesAtivas() : investigacoesVisiveis();
 }
 
+/** A arquivada que o mestre abriu de propósito nesta sessão: só ela pode ser a mostrada. */
+let arquivadaAberta = null;
+
 /** @returns {Actor|null} a investigação que o usuário atual está vendo agora no painel. */
 export function investigacaoAtiva() {
   const visiveis = investigacoesVisiveis();
   const uuid = lerConfig("investigacaoVisualizandoUuid");
   const escolhida = visiveis.find((investigacao) => investigacao.uuid === uuid);
+  if (escolhida && estaArquivada(escolhida) && escolhida.uuid !== arquivadaAberta) return visiveis[0] ?? null;
   return escolhida ?? visiveis[0] ?? null;
 }
 
 /** Define qual investigação O USUÁRIO ATUAL está vendo — ponteiro de cliente, não de mundo. */
 export async function definirInvestigacaoAtiva(uuid) {
+  arquivadaAberta = uuid ?? null;
   await game.settings.set(SYSTEM_ID, "investigacaoVisualizandoUuid", uuid ?? "");
 }
 

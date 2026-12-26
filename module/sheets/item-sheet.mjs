@@ -2,7 +2,7 @@
 import { posicionarMenuDeDado } from "./menu-dado.mjs";
 import { AUTOMACOES } from "../cena/poderes.mjs";
 import { ESCADA, ATRIBUTOS, PERICIAS, FERRAMENTAS_ORDO } from "../config.mjs";
-import { TIPOS_DANO, PROTECOES, PROPRIEDADES_ARMA } from "../cena/tipos-dano.mjs";
+import { TIPOS_DANO, PROTECOES, PROPRIEDADES_ARMA, TREINOS_ARMA } from "../cena/tipos-dano.mjs";
 import { ORIGENS_HABILIDADE, EFEITOS_HABILIDADE, TIPOS_DE_TESTE } from "../data/item-habilidade.mjs";
 import { iconeDado } from "../ui/dice-icons.mjs";
 import { CONDICOES } from "../cena/condicoes.mjs";
@@ -62,6 +62,8 @@ export class OP2ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         ...Object.keys(PERICIAS).map((c) => ({ c, rotulo: game.i18n.localize(`OP2.Pericia.${c}`) })),
       ].map((o) => ({ ...o, marcada: this.item.system.efeito?.chaves?.has?.(o.c) ?? false, bonus: this.item.system.bonusFixo?.alvo === o.c })),
       tiposDeDano: TIPOS_DANO.map((v) => ({ v, rotulo: game.i18n.localize(`OP2.TipoDano.${v}`), sel: v === this.item.system.danoTipo })),
+      treinos: TREINOS_ARMA.map((v) => ({ v, rotulo: game.i18n.localize(`OP2.Van.Treino.${v}`), sel: v === this.item.system.treino })),
+      empunhaduras: [1, 2].map((v) => ({ v, rotulo: game.i18n.localize(`OP2.Van.Maos${v}`), sel: v === this.item.system.maos })),
       precos: ["—", "I", "II", "III", "IV", "V", "VI"].map((rotulo, v) => ({ v, rotulo, sel: v === (this.item.system.preco ?? 0) })),
       condicoesAcerto: CONDICOES.map((c) => ({ v: c.id, rotulo: game.i18n.localize(c.name), sel: c.id === this.item.system.aoAcertar?.condicao })),
       protecoes: PROTECOES.map((v) => ({ v, rotulo: game.i18n.localize(`OP2.TipoDano.${v}`), sel: v === this.item.system.armaduraTipo })),

@@ -12,6 +12,10 @@
       <input type="checkbox" data-action="alternarAtiva" {{#if investigacaoEstaEmJogo}}checked{{/if}}>
       <span>{{localize "OP2.Investigacao.EmJogo"}}</span>
     </label>
+    <label class="op2-campo op2-campo--inline" data-tooltip="{{localize 'OP2.Arquivo.Dica'}}">
+      <input type="checkbox" data-action="alternarArquivada" {{#if arquivada}}checked{{/if}}>
+      <span>{{localize "OP2.Arquivo.Arquivada"}}</span>
+    </label>
     <div class="op2-painel-topo__acoes">
       <button type="button" class="op2-botao op2-botao--pequeno" data-action="novaRodada">
         <i class="fa-solid fa-forward-step" aria-hidden="true"></i> {{localize "OP2.Painel.NovaRodada"}}

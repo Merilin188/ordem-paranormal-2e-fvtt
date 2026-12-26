@@ -1,5 +1,5 @@
 import { TIPOS_MUNICAO } from "../cena/municao-regras.mjs";
-import { TIPOS_DANO, PROTECOES, PROPRIEDADES_ARMA } from "../cena/tipos-dano.mjs";
+import { TIPOS_DANO, PROTECOES, PROPRIEDADES_ARMA, TREINOS_ARMA } from "../cena/tipos-dano.mjs";
 
 /**
  * Equipamento genérico.
@@ -49,6 +49,9 @@ export class EquipamentoData extends foundry.abstract.TypeDataModel {
 
       /** Tipo do dano da arma e as habilidades dela (Gamma, Arsenal da Van). */
       danoTipo: new StringField({ required: true, initial: "", blank: true, choices: ["", ...TIPOS_DANO] }),
+      /** Classe da arma nas tabelas do livro: treinamento e empunhadura (0 = não informada). */
+      treino: new StringField({ required: true, initial: "", blank: true, choices: ["", ...TREINOS_ARMA] }),
+      maos: new NumberField({ required: true, initial: 0, min: 0, max: 2, integer: true, nullable: false }),
       propriedades: new SetField(new StringField({ choices: PROPRIEDADES_ARMA }), { initial: [] }),
 
       /** Armas mudam o dano de RB para RA no combate corpo a corpo (spec §8.1). */

@@ -29,7 +29,7 @@ import { personagensDaCenaAtiva, npcsDaCenaAtiva, encerrarCena, resetarCena } fr
 import {
   estaAtiva, alternarAtiva,
   adicionarParticipante, removerParticipante, definirOrdemParticipantes, alternarJaAgiu,
-  vincularPoi, removerPoi, vincularDesafio, removerDesafio, alternarOculto, moverParticipante, pontoDoDesafio,
+  alternarArquivada, estaArquivada, vincularPoi, removerPoi, vincularDesafio, removerDesafio, alternarOculto, moverParticipante, pontoDoDesafio,
   vincularEvento, removerEvento, eventosDaInvestigacao, dispararEvento, reiniciarEvento,
 } from "./investigacao-ativa.mjs";
 import { ambienteDaTabela, escolherAmbiente } from "./sobrecarga-ambiente.mjs";
@@ -108,6 +108,7 @@ export function PainelInvestigacaoMixin(Base) {
         dispararEvento: PainelInvestigacaoComum.#dispararEvento,
         reiniciarEvento: PainelInvestigacaoComum.#reiniciarEvento,
         alternarAtiva: PainelInvestigacaoComum.#alternarAtiva,
+        alternarArquivada: PainelInvestigacaoComum.#alternarArquivada,
         alternarTrava: PainelInvestigacaoComum.#alternarTrava,
         removerParticipante: PainelInvestigacaoComum.#removerParticipante,
         alternarJaAgiu: PainelInvestigacaoComum.#alternarJaAgiu,
@@ -217,6 +218,7 @@ export function PainelInvestigacaoMixin(Base) {
         pois: [],
         nomeInvestigacao: investigacao?.name ?? "",
         investigacaoEstaEmJogo: investigacao ? estaAtiva(investigacao) : false,
+        arquivada: estaArquivada(investigacao),
         rodada,
         ehGM,
         travas,
@@ -972,11 +974,15 @@ export function PainelInvestigacaoMixin(Base) {
       if (item?.type === "evento") await reiniciarEvento(item);
     }
 
-    /** Liga/desliga se a investigação sendo vista agora está "em jogo" pros jogadores. */
     static async #alternarTrava(_evento, alvo) {
       if (game.user.isGM && this.investigacao) await alternarTravaDeCena(this.investigacao, alvo.dataset.trava);
     }
 
+    static async #alternarArquivada() {
+      await alternarArquivada(this.investigacao);
+    }
+
+    /** Liga/desliga se a investigação sendo vista agora está "em jogo" pros jogadores. */
     static async #alternarAtiva() {
       if (!game.user.isGM) return;
       const investigacao = this.investigacao;

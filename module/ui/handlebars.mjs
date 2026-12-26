@@ -46,6 +46,8 @@ const TEMPLATES = [
   `${RAIZ}/cena/partials/investigacao-lateral.hbs`,
   `${RAIZ}/cena/partials/investigacao-abas.hbs`,
   `${RAIZ}/cena/partials/painel-filtros.hbs`,
+  `${RAIZ}/cena/partials/seletor-cenas.hbs`,
+  `${RAIZ}/cena/partials/van-pegar.hbs`,
   `${RAIZ}/cena/destrancar.hbs`,
   `${RAIZ}/cena/laboratorio.hbs`,
   `${RAIZ}/cena/radio.hbs`,

@@ -7,9 +7,10 @@
  * Nada aqui depende de Scene, token ou canvas: uma investigação pode atravessar
  * vários mapas (achado em uso real).
  */
+import { gruposDeCenas } from "./arquivo-cenas.mjs";
 import { PainelInvestigacaoMixin, rerrenderizarJanelasDeInvestigacao } from "./painel-comum.mjs";
 import {
-  investigacaoAtiva, todasInvestigacoes, investigacoesVisiveis, definirInvestigacaoAtiva, criarInvestigacao,
+  estaAtiva, estaArquivada, investigacaoAtiva, todasInvestigacoes, investigacoesVisiveis, definirInvestigacaoAtiva, criarInvestigacao,
 } from "./investigacao-ativa.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -51,6 +52,8 @@ export class PainelInvestigacao extends PainelInvestigacaoMixin(HandlebarsApplic
       // marcou em jogo e onde o personagem dele participa (spec: grupo pode se
       // dividir em investigações diferentes ao mesmo tempo).
       investigacoes: (ehGM ? todasInvestigacoes() : investigacoesVisiveis()).map((i) => ({ uuid: i.uuid, nome: i.name })),
+      grupos: ehGM ? gruposDeCenas(todasInvestigacoes().map((i) => ({ id: i.uuid, nome: i.name, emJogo: estaAtiva(i), arquivada: estaArquivada(i) }))) : [],
+      cenaEscolhida: this.investigacao?.uuid ?? "",
       investigacaoAtivaUuid: this.investigacao?.uuid ?? "",
     };
   }

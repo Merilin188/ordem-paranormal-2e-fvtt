@@ -8,7 +8,7 @@
 import { resetarUsos } from "../cena/efeitos-mundo.mjs";
 import { usarItem, temUso, itemGasto } from "../cena/usar-item.mjs";
 import { semBeneficio } from "../cena/itens-regras.mjs";
-import { municaoDaArma, reserva } from "../cena/municao-regras.mjs";
+import { municaoDaArma, municaoDoPacote, reserva } from "../cena/municao-regras.mjs";
 import { iconeDaMunicao } from "../cena/recarga.mjs";
 import { vanAberta, abrirVan, medidoresDeCategoria } from "../cena/arsenal-van.mjs";
 import { posicionarMenuDeDado } from "./menu-dado.mjs";
@@ -50,6 +50,9 @@ function resumoDaProtecao(item) {
   const tipo = game.i18n.localize(s.armaduraTipo ? `OP2.TipoDano.${s.armaduraTipo}` : "OP2.Armadura.Qualquer");
   return `${Math.max(0, s.armadura - (s.armaduraGastos ?? 0))}/${s.armadura} PA (${tipo})`;
 }
+
+/** Clicar no nome da arma ataca com ela, a não ser que ela tenha um efeito próprio de uso. */
+const atacaComClique = (item) => item.type === "equipamento" && item.system.arma && !temUso(item);
 
 export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
@@ -184,7 +187,7 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           semBeneficio: semBeneficio(item, this.actor.items),
           // Arma de disparo: o botão de recarga com o que resta nos pacotes.
           municao: municaoDaArma(item) ? {
-            pacote: iconeDaMunicao(municaoDaArma(item)),
+            pacote: iconeDaMunicao(municaoDaArma(item), this.actor),
             dica: game.i18n.format("OP2.Municao.Dica", { n: reserva(this.actor.items, municaoDaArma(item)) }),
             reserva: reserva(this.actor.items, municaoDaArma(item)),
             pode: item.system.cargas.value < item.system.cargas.max && reserva(this.actor.items, municaoDaArma(item)) > 0,
@@ -194,7 +197,8 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           gasto,
           dicaUsar: gasto && temUso(item)
             ? (item.system.mensagemGasto?.trim() || game.i18n.localize("OP2.Uso.JaGastoCurto"))
-            : game.i18n.localize(temUso(item) ? "OP2.Uso.UsarDica" : "OP2.Item.UsarDica"),
+            : game.i18n.localize(temUso(item) ? "OP2.Uso.UsarDica" : atacaComClique(item) ? "OP2.Equipamento.AtacarDica"
+              : municaoDoPacote(item) ? "OP2.Municao.PacoteDica" : "OP2.Item.UsarDica"),
           dicaSimbolo: gasto ? (item.system.mensagemGasto?.trim() || game.i18n.localize("OP2.Uso.PassivaApagada"))
             : game.i18n.localize("OP2.Uso.PassivaAtiva"),
         };
@@ -537,6 +541,15 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #usarLinha(_evento, alvo) {
     const item = this.#itemDe(alvo);
     if (!item) return;
+    // Arma: ataca com ela (alvo, situação, munição). Pacote de munição: recarrega.
+    if (atacaComClique(item)) {
+      const { atacar } = await import("../cena/acoes-combate.mjs");
+      return void await atacar(this.actor, { armaId: item.id });
+    }
+    if (municaoDoPacote(item)) {
+      const { acaoRecarregar } = await import("../cena/recarga.mjs");
+      return void await acaoRecarregar(this.actor, { tipo: municaoDoPacote(item) });
+    }
     const { usarRecurso } = await import("../cena/acoes-recurso.mjs");
     await usarRecurso(this.actor, item);
   }

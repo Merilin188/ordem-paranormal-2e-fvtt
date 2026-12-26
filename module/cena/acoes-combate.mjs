@@ -39,13 +39,13 @@ export function limparAlvos() {
   }
 }
 
-async function atacarSemLimpar(ator, { alvoUuid, armado, rapido = false } = {}) {
+async function atacarSemLimpar(ator, { alvoUuid, armado, armaId = null, rapido = false } = {}) {
   const alvo = alvoUuid ? await fromUuid(alvoUuid) : await escolherAlvo(ator);
   if (!alvo) return null;
 
   // Com qual arma (ou desarmado) e qual perícia: à distância sugere Pontaria.
   const outraZona = emZonasDiferentes(ator, alvo);
-  const escolha = armado === false ? { arma: null, pericia: "luta" } : await escolherArma(ator, { alvo, outraZona });
+  const escolha = armado === false ? { arma: null, pericia: "luta" } : await escolherArma(ator, { alvo, outraZona, armaId });
   if (!escolha) return null;
   const { arma, pericia } = escolha;
   const distancia = pericia === "pontaria";
@@ -573,11 +573,11 @@ export function armaADistancia(item) {
  * Agredir: escolhe a arma (ou desarmado) e a perícia. Corpo a corpo sugere Luta; à
  * distância, Pontaria — o jogador pode trocar. Devolve `{ arma, pericia }` ou null.
  */
-async function escolherArma(ator, { alvo = null, outraZona = false } = {}) {
+async function escolherArma(ator, { alvo = null, outraZona = false, armaId: pedida = null } = {}) {
   const armas = (ator.items?.filter((i) => i.type === "equipamento" && i.system.arma) ?? [])
     .sort((a, b) => Number(b.system.equipado) - Number(a.system.equipado));
   const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
-  const padrao = armas.find((a) => a.system.equipado) ?? armas[0] ?? null;
+  const padrao = armas.find((a) => a.id === pedida) ?? armas.find((a) => a.system.equipado) ?? armas[0] ?? null;
   const opcoes = [
     ...armas.map((a) => `<option value="${a.id}" data-distancia="${armaADistancia(a)}" data-props="${[...(a.system.propriedades ?? [])].join(" ")}" ${a === padrao ? "selected" : ""}>${esc(a.name)}${
       a.system.danoBonus ? ` (RA+${a.system.danoBonus})` : " (RA)"}${a.system.cargas?.usa ? ` · ${a.system.cargas.value}/${a.system.cargas.max}` : ""}${a.system.equipado ? "" : ` — ${esc(game.i18n.localize("OP2.Equipamento.NaoEquipado"))}`}</option>`),
@@ -616,7 +616,7 @@ async function escolherArma(ator, { alvo = null, outraZona = false } = {}) {
       pericia?.addEventListener("change", ajustar);
       if (arma) ajustar();
     },
-    ok: { callback: (_e, botao) => {
+    ok: { label: game.i18n.localize("OP2.Combate.Atacar"), icon: "fa-solid fa-crosshairs", callback: (_e, botao) => {
       const f = botao.form.elements;
       return {
         armaId: f.arma.value, pericia: f.pericia.value, ...lerSituacao(botao.form),
@@ -694,7 +694,7 @@ export async function escolherAlvo(ator, titulo = game.i18n.localize("OP2.Combat
         <label>${game.i18n.localize("OP2.Combate.Alvo")}</label>
         <select name="alvo">${opcoes}</select>
       </div>`,
-    ok: { callback: (_evento, botao) => botao.form.elements.alvo.value },
+    ok: { label: titulo, callback: (_evento, botao) => botao.form.elements.alvo.value },
     rejectClose: false,
   });
   return uuid ? fromUuid(uuid) : null;

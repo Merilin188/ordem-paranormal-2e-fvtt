@@ -18,7 +18,7 @@ import {
   TABELA_CRIATURAS, dtPorUsos, formulaPeloMaiorDado, dadosAtivos, encontrado,
   aplicarBusca, perderDado, limparPerdidos, facesDe, dadosAoSair,
 } from "./furtividade-regras.mjs";
-import { listarCenas, obterCena, novaCena, ConfigCenaApp, linhaDaTabela, garantirFurtividadesPadrao } from "./cenas-config.mjs";
+import { arquivarCena, cenasParaSeletor, listarCenas, obterCena, novaCena, ConfigCenaApp, linhaDaTabela, garantirFurtividadesPadrao } from "./cenas-config.mjs";
 import {
   areaAtual, areasDaCena, resultadoDaAcao, somarAvancos, concluiu, todosConcluiram, acoesDisponiveis, passosNaArea,
   danoDoSalto, formulaPorAvanco,
@@ -793,6 +793,7 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       iniciar: FurtividadeApp.#iniciar,
       novaCena: FurtividadeApp.#novaCena,
+      arquivar: FurtividadeApp.#arquivar,
       configurar: FurtividadeApp.#configurar,
       encerrar: FurtividadeApp.#encerrar,
       avancar: () => pedir("avancar"),
@@ -821,13 +822,23 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** O seletor abre na cena que ficou preparada (a última gravada), não na primeira da lista. */
   #cenas(estado) {
-    const lista = listarCenas("furtividade");
-    this.configId ??= lista.find((c) => c.id === estado.config?.id)?.id ?? lista[0]?.id;
-    return lista.map((c) => ({ id: c.id, nome: c.nome, sel: c.id === this.configId }));
+    this.configId ??= listarCenas("furtividade").find((c) => c.id === estado.config?.id && !c.arquivada)?.id ?? null;
+    const seletor = cenasParaSeletor("furtividade", this.configId);
+    this.configId = seletor.cenaEscolhida;
+    return seletor;
   }
 
   static async #iniciar() {
     await pedir("iniciar", { configId: this.configId });
+  }
+
+  /** Arquivou: o seletor volta para a próxima cena que ainda vai acontecer. */
+  static async #arquivar() {
+    const id = this.configId;
+    const arquivada = listarCenas("furtividade").find((c) => c.id === id)?.arquivada;
+    await arquivarCena("furtividade", id);
+    if (!arquivada) this.configId = null;
+    this.render();
   }
 
   static async #novaCena() {
@@ -903,7 +914,7 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
         penalidade: area.penalidade.aPartir > 0
           ? L("Travessia.PenalidadeRotulo", { nome: area.penalidade.nome || "", n: area.penalidade.aPartir, passos: area.penalidade.passos }) : "",
       } : null,
-      cenas: this.#cenas(e),
+      ...this.#cenas(e),
       vazio: !criaturas.length && !participantes.length,
     };
   }
@@ -921,6 +932,7 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this._dragDrop.bind(this.element);
     this.element.querySelector("[data-seletor-cena]")?.addEventListener("change", (ev) => {
       this.configId = ev.target.value;
+      this.render();
     });
     const eventoId = estadoFurtividade().evento?.id;
     if (eventoId && this.element.querySelector(".op2-furt__dado--sumindo")) {

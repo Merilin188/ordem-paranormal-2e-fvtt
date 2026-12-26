@@ -199,7 +199,8 @@
       "Preco": "Categoria (preço)",
       "Vestuario": "Peça de vestir (só duas valem ao mesmo tempo)",
       "AoAcertar": "Ao acertar, o alvo resiste ou fica",
-      "SemBeneficio": "Sem benefício: já há dois itens vestidos"
+      "SemBeneficio": "Sem benefício: já há dois itens vestidos",
+      "AtacarDica": "Atacar com esta arma: escolha o alvo e confirme. A munição é descontada sozinha."
     },
     "Item": {
       "Novo": "Novo {tipo}",
@@ -652,11 +653,7 @@
       },
       "contarCategorias": {
         "name": "Contabilizar categoria de itens do inventário",
-        "hint": "Ligado, cada personagem tem um número de itens por categoria (preço I, II, III…), conforme o nível de aquisição, na van e no inventário. Desligado, só a carga limita. Vale para todos."
-      },
-      "nivelAquisicao": {
-        "name": "Nível de aquisição do grupo",
-        "hint": "Quantos itens de cada categoria cabem quando a contagem acima está ligada. Humilde: 4 da categoria I e 2 da II."
+        "hint": "Ligado, cada personagem tem um número de itens por categoria (I, II, III…), na van e no inventário. O nível de aquisição se escolhe em \"Habilitar o Arsenal da Van\". Desligado, só a carga limita. Vale para todos."
       }
     },
     "Desafio": {
@@ -1469,7 +1466,7 @@
       "Beneficios": "Benefícios por grau",
       "Beneficio1": "+1d6 em um teste ligado à pessoa; ao ajudá-la, fornece +1d6 além do aumento de passo.",
       "Beneficio2": "+1d8 em um teste ligado à pessoa; ao ajudá-la, +1d8; gastar uma ação para motivá-la: ela recupera 2d4 PD.",
-      "Beneficio3": "+1d12 em um teste ligado à pessoa; ao ajudá-la, +1d12; motivá-la recupera 2d6 PD; se ela estiver em perigo, uma ação extra no turno para ajudá-la.",
+      "Beneficio3": "+1d12 em um teste ligado à pessoa; ao ajudá-la, +1d12; motivá-la recupera 2d8 PD; se ela estiver em perigo, uma ação extra no turno para ajudá-la.",
       "Invocada": "Invocada",
       "InvocadaDica": "Cada relação só pode ser invocada uma vez por missão. Desmarque ao começar uma missão nova.",
       "Invocar": "Invocar uma relação: descreva o que sente pela pessoa e como isso o ajuda a perseverar, e escolha um benefício do grau. Cada relação, uma vez por missão.",
@@ -3030,7 +3027,8 @@
       "ReservaDica": "{n} {municao} nos pacotes do inventário",
       "NoCard": "{arma}: {tem} de {max} tiros, {n} na reserva.",
       "ResumoTitulo": "Munição da cena",
-      "ResumoLinha": "Gastou {n} ({municao}). Restam {resta} na reserva."
+      "ResumoLinha": "Gastou {n} ({municao}). Restam {resta} na reserva.",
+      "PacoteDica": "Recarregar a arma com este pacote."
     },
     "Van": {
       "Titulo": "Arsenal da Van",
@@ -3047,7 +3045,7 @@
       "Outros": "Outros",
       "Ver": "Ver o item",
       "Pegar": "Pegar",
-      "Devolver": "Devolver à van",
+      "Devolver": "Devolver",
       "Inventario": "Com {nome}",
       "MochilaVazia": "Nada ainda.",
       "Unico": "Peça única",
@@ -3061,7 +3059,7 @@
       "PrecoN": "Categoria {romano}",
       "PrecoDica": "Uma vaga também serve para um item mais barato.",
       "Trocas": "Trocas",
-      "TrocasDica": "Sem tempo: até {n} itens por agente. Devolver não conta.",
+      "TrocasDica": "Sem tempo: até {n} itens por agente. Desfazer ou devolver libera a troca.",
       "Lento": "Acima da carga: fica lento.",
       "VaiFicarLento": "Passa da carga: vai ficar lento.",
       "PerguntaLento": "Com este item, {nome} passa de {limite} espaços e fica lento (−2 passos em Acrobacia, Atletismo e Luta). Pegar mesmo assim?",
@@ -3098,7 +3096,90 @@
       "SemPasta": "Não há uma pasta de itens chamada \"Arsenal da Van\" com itens neste mundo.",
       "EspacoUm": "1 espaço",
       "Tiros": "Tiros: {n}",
-      "RegraAtual": "{regra}. Muda em Configurações do sistema: \"Contabilizar categoria de itens do inventário\"."
+      "Treino": {
+        "Rotulo": "Classe da arma",
+        "simples": "Armas simples",
+        "tatica": "Armas táticas",
+        "historica": "Armas históricas",
+        "pesada": "Armas pesadas",
+        "outras": "Outras armas"
+      },
+      "Empunhadura": "Empunhadura",
+      "Maos1": "Uma mão",
+      "Maos2": "Duas mãos",
+      "CorpoACorpo": "Corpo a corpo",
+      "ADistancia": "À distância",
+      "Coluna": {
+        "Arma": "Arma",
+        "Espaco": "Espaço",
+        "Dano": "Dano",
+        "Habilidades": "Habilidades"
+      },
+      "Ordem": {
+        "Rotulo": "Ordenar por",
+        "nome": "Nome",
+        "categoria": "Categoria",
+        "espaco": "Espaço",
+        "dano": "Maior dano"
+      },
+      "Faixa": {
+        "ate": "½ ou menos",
+        "um": "1",
+        "dois": "2"
+      },
+      "Mostrando": "{n} de {total} itens",
+      "Filtro": {
+        "Posso": "Posso pegar",
+        "PossoDica": "Esconde o que está com outro agente ou não cabe.",
+        "Leve": "Sem ficar lento",
+        "LeveDica": "Só o que cabe na carga sem penalidade.",
+        "Comigo": "Já peguei",
+        "Categoria": "Categoria",
+        "Espaco": "Espaço",
+        "Dano": "Causa ou protege de",
+        "Pericia": "Ajuda em",
+        "Qualquer": "Qualquer",
+        "Limpar": "Limpar filtros",
+        "Nada": "Nenhum item passa nesses filtros."
+      },
+      "Nivel": "Nível de aquisição do grupo",
+      "NivelSemLimite": "Sem limite de categoria (regra desta missão)",
+      "NivelSemLimiteDica": "Só os espaços da carga limitam.",
+      "Grupo": "O Grupo",
+      "GrupoDica": "Tudo que levam",
+      "ComOGrupo": "Com o grupo",
+      "FicouNaVan": "Ficou na van",
+      "GrupoVazio": "Ninguém pegou nada ainda.",
+      "ForaDaVan": "De fora da van",
+      "AConfirmarN": "{n} a confirmar",
+      "AConfirmar": "A confirmar",
+      "NoInventario": "No inventário",
+      "AindaNaoConfirmou": "Escolhido, mas ainda não confirmado.",
+      "VaiVoltar": "Vai voltar para a van",
+      "Desfazer": "Desfazer",
+      "DesfazerTudo": "Desfazer tudo",
+      "Confirmar": "Confirmar ({n})",
+      "DevolverDica": "Marca para voltar à van. Só vale depois de Confirmar.",
+      "SemTrocasAviso": "As {n} trocas já foram escolhidas. Dá para olhar tudo; para pegar outro item, desfaça ou devolva um.",
+      "FaltaConfirmar": "Você ainda não confirmou {n} item(ns) na van. Abra a van e clique em Confirmar.",
+      "Impede": {
+        "Trocas": "Passa das {n} trocas: desfaça um item.",
+        "Espaco": "Não cabe: passa do dobro da carga.",
+        "Vaga": "Passa do limite de categoria: desfaça um item."
+      },
+      "PendentesPergunta": "Ainda há itens escolhidos e não confirmados:",
+      "PendentesLinha": "{nome}: {n}",
+      "PendentesConfirmar": "Confirmar por eles e fechar",
+      "PendentesDescartar": "Descartar e fechar"
+    },
+    "Arquivo": {
+      "emJogo": "Em jogo",
+      "proximas": "A seguir",
+      "arquivadas": "Arquivadas",
+      "Arquivada": "Arquivada",
+      "Arquivar": "Arquivar",
+      "Desarquivar": "Desarquivar",
+      "Dica": "Para cenas que já foram: vão para o fim da lista, no grupo Arquivadas. Nada é apagado."
     }
   }
 }

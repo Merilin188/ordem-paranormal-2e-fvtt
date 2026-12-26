@@ -12,9 +12,7 @@
           <span>{{localize "OP2.Investigacao.Visualizando"}}</span>
           <select data-seletor-investigacao>
             <option value=""></option>
-            {{#each investigacoes}}
-              <option value="{{uuid}}" {{#if (op2Eq uuid @root.investigacaoAtivaUuid)}}selected{{/if}}>{{nome}}</option>
-            {{/each}}
+            {{> (op2Caminho "cena/partials/seletor-cenas")}}
           </select>
         </label>
         <div class="op2-painel-lateral__botoes">

@@ -43,3 +43,6 @@ export function ignoraReducao(excecoes, dano = {}) {
 export function reduzirDano(quantidade, reducao, { pungente = false } = {}) {
   return Math.max(0, quantidade - Math.max(0, (reducao ?? 0) - (pungente ? 5 : 0)));
 }
+
+/** Treinamento da arma, na ordem das tabelas do Arsenal. */
+export const TREINOS_ARMA = ["simples", "tatica", "historica", "pesada"];

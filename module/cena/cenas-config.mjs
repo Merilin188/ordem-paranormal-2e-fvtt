@@ -5,6 +5,7 @@
  * escolhe uma e, ao iniciar, guarda uma cópia dela no estado da cena (mudar a
  * configuração depois não mexe na cena em andamento).
  */
+import { gruposDeCenas } from "./arquivo-cenas.mjs";
 import { AREAS_MISSAO_1, areasDaCena } from "./travessia-regras.mjs";
 import { SYSTEM_ID, PERICIAS } from "../config.mjs";
 import { TABELA_CRIATURAS, formulasDaLinha } from "./furtividade-regras.mjs";
@@ -172,6 +173,22 @@ export function obterCena(tipo, id) {
   return lista.find((c) => c.id === id) ?? lista[0];
 }
 
+/** Os grupos do seletor de cenas preparadas (as arquivadas no fim) e a que abre escolhida. */
+export function cenasParaSeletor(tipo, escolhida) {
+  const lista = listarCenas(tipo);
+  const atual = lista.find((c) => c.id === escolhida) ?? lista.find((c) => !c.arquivada) ?? lista[0];
+  return {
+    cenaEscolhida: atual?.id, cenaArquivada: Boolean(atual?.arquivada),
+    grupos: gruposDeCenas(lista.map((c) => ({ id: c.id, nome: c.nome, arquivada: Boolean(c.arquivada) })), { ordenar: false }),
+  };
+}
+
+/** Arquiva a cena preparada, ou a traz de volta. */
+export async function arquivarCena(tipo, id) {
+  const cena = listarCenas(tipo).find((c) => c.id === id);
+  if (game.user.isGM && cena) await salvarCena(tipo, { ...cena, arquivada: !cena.arquivada });
+}
+
 async function gravarLista(tipo, lista) {
   await game.settings.set(SYSTEM_ID, CHAVES[tipo], { lista });
 }
@@ -179,7 +196,7 @@ async function gravarLista(tipo, lista) {
 export async function salvarCena(tipo, cena) {
   const lista = listarCenas(tipo);
   const i = lista.findIndex((c) => c.id === cena.id);
-  if (i >= 0) lista[i] = cena;
+  if (i >= 0) lista[i] = { arquivada: lista[i].arquivada, ...cena };
   else lista.push(cena);
   await gravarLista(tipo, lista);
 }

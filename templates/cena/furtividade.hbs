@@ -44,10 +44,11 @@
       {{#if gm}}
         <div class="op2-cena-escolha">
           <label>{{localize "OP2.CenaConfig.Visualizando"}}
-            <select data-seletor-cena>{{#each cenas}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+            <select data-seletor-cena>{{> (op2Caminho "cena/partials/seletor-cenas")}}</select></label>
           <div class="op2-furt__botoes">
             <button type="button" class="op2-botao op2-botao--fantasma" data-action="novaCena"><i class="fa-solid fa-plus"></i> {{localize "OP2.CenaConfig.NovaFurtividade"}}</button>
             <button type="button" class="op2-botao op2-botao--fantasma" data-action="configurar"><i class="fa-solid fa-sliders"></i> {{localize "OP2.CenaConfig.Preparacao"}}</button>
+            <button type="button" class="op2-botao op2-botao--fantasma" data-action="arquivar" data-tooltip="{{localize 'OP2.Arquivo.Dica'}}"><i class="fa-solid fa-box-archive"></i> {{#if cenaArquivada}}{{localize "OP2.Arquivo.Desarquivar"}}{{else}}{{localize "OP2.Arquivo.Arquivar"}}{{/if}}</button>
             <button type="button" class="op2-botao" data-action="iniciar"><i class="fa-solid fa-eye-slash"></i> {{localize "OP2.Furtividade.Iniciar"}}</button>
           </div>
         </div>

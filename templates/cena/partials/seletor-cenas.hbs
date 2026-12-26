@@ -1,0 +1,6 @@
+{{!-- As opções de um seletor de cenas: em jogo, próximas e, no fim, as arquivadas. --}}
+{{#each grupos}}
+  {{#if rotulo}}<optgroup label="{{localize rotulo}}">{{/if}}
+  {{#each cenas}}<option value="{{id}}" {{#if (op2Eq id @root.cenaEscolhida)}}selected{{/if}}>{{nome}}</option>{{/each}}
+  {{#if rotulo}}</optgroup>{{/if}}
+{{/each}}
