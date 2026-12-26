@@ -44,16 +44,20 @@
 {{!-- Ação nenhuma aqui, nem pro mestre: esta é a mesa de controle da investigação
       (quem participa, o que está revelado, rodada, sobrecarga). Quem age é sempre um
       personagem, e é na ficha dele que as ações moram — aqui não dá pra saber por
-      qual personagem o botão agiria (achado em uso real). As travas de
-      1×-por-investigação aparecem como estado, não como botão. --}}
-{{#if ehGM}}
-  {{#if travas.length}}
-    <section class="op2-painel-secao op2-painel-travas">
-      {{#each travas}}
-        <span class="op2-painel-trava">{{rotulo}} · {{nome}}</span>
-      {{/each}}
-    </section>
-  {{/if}}
+      qual personagem o botão agiria (achado em uso real). As ações de
+      uma vez por cena aparecem como estado, para todos; o mestre marca e libera. --}}
+{{#if travas.length}}
+  <section class="op2-painel-secao op2-painel-travas" aria-label="{{localize 'OP2.Investigacao.UmaVezPorCena'}}">
+    <h3 class="op2-painel-titulo">{{localize "OP2.Investigacao.UmaVezPorCena"}}</h3>
+    {{#each travas}}
+      <button type="button" class="op2-painel-acao-unica{{#if usado}} op2-painel-acao-unica--usada{{/if}}" data-action="alternarTrava"
+        data-trava="{{campo}}" data-tooltip="{{dica}}" aria-pressed="{{usado}}" {{#unless @root.ehGM}}disabled{{/unless}}>
+        <i class="fa-solid {{icone}}" aria-hidden="true"></i>
+        <span><strong>{{rotulo}}</strong><small>{{estado}}</small></span>
+        <i class="fa-solid {{#if usado}}fa-lock{{else}}fa-check{{/if}}" aria-hidden="true"></i>
+      </button>
+    {{/each}}
+  </section>
 {{/if}}
 
 <section class="op2-painel-secao op2-painel-secao--ordem">

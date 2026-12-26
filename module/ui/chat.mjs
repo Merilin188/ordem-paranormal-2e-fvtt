@@ -122,11 +122,11 @@ const ACOES = {
     await testarCompartilhamento(ator, dataset.compartilhadorId);
   },
   // As travas de 1×-por-cena são registradas pelo mestre, que julga a interpretação.
-  async "registrar-recapitular"(ator) {
-    await registrarTravaDeCena("recapitularUsado", ator);
+  async "registrar-recapitular"(ator, dataset) {
+    await registrarTravaDeCena("recapitularUsado", ator, await fromUuid(dataset.investigacaoUuid || null) ?? undefined);
   },
-  async "registrar-compartilhar"(ator) {
-    await registrarTravaDeCena("compartilharUsado", ator);
+  async "registrar-compartilhar"(ator, dataset) {
+    await registrarTravaDeCena("compartilharUsado", ator, await fromUuid(dataset.investigacaoUuid || null) ?? undefined);
   },
   // Sobrecarga mental: cada jogador rola o próprio dano; o mestre cobre ausentes.
   async "rolar-sobrecarga"(ator, dataset) {

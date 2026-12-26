@@ -10,6 +10,7 @@
  * (`OP2Roll.aplicarPavor`). O mestre aplica e remove por uma janela própria; o
  * trauma "Pânico" aplica sozinho.
  */
+import { custoReal } from "./gasto-pd.mjs";
 import { SYSTEM_ID, ESCADA } from "../config.mjs";
 import { definirCondicao } from "./ferimentos.mjs";
 import { stepDie } from "../dice/escada.mjs";
@@ -101,8 +102,8 @@ export async function pedirDadoDePavor(roll, ator, dado) {
 /** Pergunta, antes do teste, se quer controlar ou abraçar o pavor. null = cancelou. */
 export async function escolherUsoDoPavor(ator, dado) {
   const pd = ator.system.recursos?.pd?.value ?? 0;
-  const podeControlar = pd >= 1 && dado !== "d4";
-  const podeAbracar = pd >= 5;
+  const podeControlar = pd >= custoReal(ator, 1) && dado !== "d4";
+  const podeAbracar = pd >= custoReal(ator, 5);
   const opcao = (acao, icone, titulo, texto, pode, motivo) => `
     <button type="button" class="op2-pavor-opcao" data-escolha="${acao}" ${pode ? "" : "disabled"}>
       <i class="fa-solid ${icone}"></i><strong>${titulo}</strong><span>${pode ? texto : motivo}</span>
@@ -138,7 +139,7 @@ export async function controlarPavor(ator) {
   const novo = stepDie(ator.system.estado.pavor, -1);
   await ator.update({
     "system.estado.pavor": novo,
-    "system.recursos.pd.value": Math.max(0, ator.system.recursos.pd.value - 1),
+    "system.recursos.pd.value": Math.max(0, ator.system.recursos.pd.value - custoReal(ator, 1)),
   });
   await cardPavor(ator, game.i18n.format("OP2.Pavor.Controlou", { nome: esc(ator.name), dado: novo }), novo);
   return novo;
@@ -149,7 +150,7 @@ export async function abracarPavor(ator) {
   const dado = ator.system.estado.pavor;
   await ator.update({
     "system.estado.pavor": "",
-    "system.recursos.pd.value": Math.max(0, ator.system.recursos.pd.value - 5),
+    "system.recursos.pd.value": Math.max(0, ator.system.recursos.pd.value - custoReal(ator, 5)),
   });
   await definirCondicao(ator, "apavorado", false);
   await cardPavor(ator, game.i18n.format("OP2.Pavor.Abracou", { nome: esc(ator.name), dado }), null);

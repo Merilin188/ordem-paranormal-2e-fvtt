@@ -52,7 +52,7 @@ export class DesafioAcessoData extends foundry.abstract.TypeDataModel {
 
       /** Alcançar: a DT do obstáculo e se alguém já alcançou. */
       alcancar: new SchemaField({
-        dt: new NumberField({ required: true, initial: 7, min: 0, integer: true, nullable: false }),
+        dt: new NumberField({ required: true, initial: 10, min: 0, integer: true, nullable: false }),
         // O livro diz Acrobacia, mas o obstáculo pode pedir outra (a Plataforma Elevada
         // da Caverna de Cruachan é escalada com Atletismo).
         pericia: new StringField({ required: true, initial: "acrobacia", blank: false }),
@@ -85,7 +85,7 @@ export class DesafioAcessoData extends foundry.abstract.TypeDataModel {
         resolvido: new BooleanField({ required: true, initial: false }),
       }),
 
-      dtObjeto: new NumberField({ required: true, initial: 7, min: 0, integer: true, nullable: false }),
+      dtObjeto: new NumberField({ required: true, initial: 10, min: 0, integer: true, nullable: false }),
       pontuacaoAlvo: new NumberField({ required: true, initial: 10, min: 1, integer: true, nullable: false }),
       pontuacaoAtual: new NumberField({ required: true, initial: 0, min: 0, integer: true, nullable: false }),
       maxTentativas: new NumberField({ required: true, initial: 0, min: 0, integer: true, nullable: false }),
@@ -137,7 +137,7 @@ export class DesafioAcessoData extends foundry.abstract.TypeDataModel {
 
       /** Sustentar contra este obstáculo (spec §7.5): a DT do ambiente e o que custa falhar. */
       sustentar: new SchemaField({
-        dt: new NumberField({ required: true, initial: 7, min: 0, integer: true, nullable: false }),
+        dt: new NumberField({ required: true, initial: 10, min: 0, integer: true, nullable: false }),
         // "1d4 PV em quem estiver passando", no caso da estante — texto porque o efeito
         // é da mesa, não do sistema.
         aoFalhar: new StringField({ required: true, initial: "", blank: true }),

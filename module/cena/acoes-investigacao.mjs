@@ -214,7 +214,7 @@ async function enviarCard(ator, template, contexto, { whisper } = {}) {
     speaker: ChatMessage.getSpeaker({ actor: ator }),
     content: conteudo,
     whisper,
-    flags: { [SYSTEM_ID]: { tipo: "investigacao", atorId: ator.id } },
+    flags: { [SYSTEM_ID]: { tipo: "investigacao", atorId: ator?.id ?? "" } },
   });
 }
 
@@ -478,6 +478,7 @@ export async function recapitular(ator, { confirmar = true, rapido = false } = {
     texto: game.i18n.format("OP2.Investigacao.RecapitularSucesso", { ator: ator.name }),
     atorId: ator.id,
     acaoGM: "registrar-recapitular",
+    investigacaoUuid: investigacaoAtiva()?.uuid ?? "",
     rotuloGM: game.i18n.localize("OP2.Investigacao.RegistrarPista"),
   });
   return roll;
@@ -558,23 +559,63 @@ export async function testarCompartilhamento(aliado, compartilhadorId) {
     }),
     atorId: aliado.id,
     acaoGM: "registrar-compartilhar",
+    investigacaoUuid: investigacaoAtiva()?.uuid ?? "",
     rotuloGM: game.i18n.localize("OP2.Investigacao.RegistrarPista"),
   });
   return roll;
 }
 
+/** As ações que o grupo só usa uma vez por cena (spec §6.4/§6.5). */
+export const TRAVAS_DE_CENA = [
+  { campo: "recapitularUsado", chave: "OP2.Investigacao.Recapitular", icone: "fa-clock-rotate-left" },
+  { campo: "compartilharUsado", chave: "OP2.Investigacao.Compartilhar", icone: "fa-share-nodes" },
+];
+
 /**
- * Trava de 1×-por-cena. Só o mestre chega aqui — o botão do card é dele, porque é
- * ele quem julga se a interpretação valeu a pista (spec §6.4/§6.5).
+ * Trava de 1×-por-cena. Só o mestre chega aqui, porque é ele quem julga se a
+ * interpretação valeu a pista (spec §6.4/§6.5): pelo botão do card ou pelo painel.
+ * O card público deixa claro para a mesa que a ação já foi.
+ * @param {Actor|null} ator  sem ator, quem usou foi "o grupo"
+ * @param {Actor} [investigacao] a cena do card; o mestre pode estar olhando outra
  */
-export async function registrarTravaDeCena(trava, ator) {
-  const investigacao = investigacaoAtiva();
-  if (!investigacao) return;
-  await investigacao.update({ [`system.${trava}`]: { usado: true, atorId: ator.id, nome: ator.name } });
-  ui.notifications.info(game.i18n.format("OP2.Investigacao.TravaRegistrada", {
-    acao: game.i18n.localize(trava === "recapitularUsado"
-      ? "OP2.Investigacao.Recapitular" : "OP2.Investigacao.Compartilhar"),
-  }));
+export async function registrarTravaDeCena(trava, ator, investigacao = investigacaoAtiva()) {
+  if (!game.user.isGM || !investigacao || investigacao.system[trava]?.usado) return;
+  await investigacao.update({ [`system.${trava}`]: { usado: true, atorId: ator?.id ?? "", nome: ator?.name ?? "" } });
+  const acao = game.i18n.localize(TRAVAS_DE_CENA.find((t) => t.campo === trava).chave);
+  await enviarCard(ator, "acao-cena", {
+    titulo: acao,
+    texto: game.i18n.format("OP2.Investigacao.TravaCard", {
+      acao, nome: ator?.name ?? game.i18n.localize("OP2.Investigacao.OGrupo"),
+    }),
+    atorId: ator?.id ?? "",
+  });
+}
+
+/** O clique do mestre no painel: marca (perguntando quem usou) ou libera de novo. */
+export async function alternarTravaDeCena(investigacao, trava) {
+  const definicao = TRAVAS_DE_CENA.find((t) => t.campo === trava);
+  if (!game.user.isGM || !definicao) return;
+  if (investigacao.system[trava]?.usado) {
+    await investigacao.update({ [`system.${trava}`]: { usado: false, atorId: "", nome: "" } });
+    return;
+  }
+  const esc = foundry.utils.escapeHTML;
+  const { personagensDaCenaAtiva } = await import("./encerrar-investigacao.mjs");
+  const acao = game.i18n.localize(definicao.chave);
+  const id = await foundry.applications.api.DialogV2.prompt({
+    window: { title: game.i18n.format("OP2.Investigacao.MarcarUsada", { acao }), icon: `fa-solid ${definicao.icone}` },
+    classes: ["op2", "op2-dlg"],
+    content: `<label>${esc(game.i18n.localize("OP2.Investigacao.QuemUsou"))}
+      <select name="ator"><option value="">${esc(game.i18n.localize("OP2.Investigacao.OGrupo"))}</option>${
+        personagensDaCenaAtiva(investigacao).map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select></label>`,
+    ok: {
+      label: game.i18n.localize("OP2.Investigacao.MarcarUsadaBotao"), icon: "fa-solid fa-lock",
+      callback: (_evento, botao) => botao.form.elements.ator.value,
+    },
+    rejectClose: false,
+  });
+  if (typeof id !== "string") return;
+  await registrarTravaDeCena(trava, game.actors.get(id) ?? null, investigacao);
 }
 
 /**

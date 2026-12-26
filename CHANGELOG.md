@@ -21,6 +21,24 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
   - Furtividade pela Percepção da criatura, ação discreta, marcadores, e a cena
     "Fase 3 — O Dobre de Finados (Krampus)" já configurada.
   - "Aguardar pra agir" (Prontidão) desligado; o código fica para uma melhoria futura.
+- **Arsenal da Van:** botão do mestre na barra de ferramentas, com "Com tempo suficiente" e
+  "Sem tempo" (até 2 itens por agente). A janela abre para todos e volta pelo botão "Abrir a
+  Van" no inventário. Mostra espaços, trocas e peças únicas (paranormais e ferramentas).
+- **Contabilizar categoria de itens do inventário:** opção nas configurações do sistema, para
+  a mesa toda, com o nível de aquisição. Desligada por padrão.
+- **Munição:** ação Recarregar, reserva em pacotes, um painel na tela com os tiros
+  da arma e a reserva em números, e o resumo do que cada um gastou no fim da cena (metade
+  das flechas volta).
+- **Itens nos testes:** gazua, maleta, decodificador, estojo, luz da cena, Óculos Escuros,
+  jaqueta, kit que acaba e o limite de duas peças vestidas. O card diz o motivo.
+- **Medicamentos:** escolhem em quem, somam o bônus de cura do Curandeiro sozinhos, e os de
+  proteção e o Coagulante valem até o fim da cena.
+- **Criaturas:** fases com PV e dado próprios, teste de resistência com botão por alvo,
+  habilidade de graça quando o ataque acerta, condição que acaba na virada da rodada.
+- **Recapitular e Compartilhar:** o painel mostra a todos se já foram usadas na cena e por
+  quem; o mestre marca e libera com um clique, e sai um aviso no chat.
+- **Correção:** registrar a pista pelo card trava a cena de quem usou a ação, não a que o
+  mestre estiver olhando.
 - **Home de Natal:** cena com neve e pisca-pisca, no ajuste "Cenas de Natal".
 - **Home sem barras pretas:** as Homes cobrem a tela inteira para todos, em qualquer tamanho de janela.
 - **Sentenciado (Krampus):** some da ficha do personagem até a habilidade ser aplicada; só o mestre tira.

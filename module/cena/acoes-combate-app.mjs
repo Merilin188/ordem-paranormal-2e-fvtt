@@ -263,6 +263,10 @@ export async function executarAcaoDeCombate(ator, titulo, texto) {
     }
     return declarar(ator, titulo, texto, null, modo === "livre" ? L("ErguerNotaLivre", { nome: ator.name }) : "");
   }
+  if (titulo === "Recarregar") {
+    const { acaoRecarregar } = await import("./recarga.mjs");
+    return acaoRecarregar(ator);
+  }
   if (titulo === "Agredir") {
     const { atacar } = await import("./acoes-combate.mjs");
     return atacar(ator);

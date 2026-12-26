@@ -26,11 +26,27 @@
     <button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="ataque-rajada" data-op2-so-dono="{{atacanteId}}"
       data-ator-id="{{atacanteId}}"><i class="fa-solid fa-gun" aria-hidden="true"></i> {{localize "OP2.Combate.RajadaRolar"}}</button>
     {{/if}}
+    {{#if danoBase}}
     <button type="button" class="op2-botao op2-botao--pequeno op2-botao--perigo" data-op2-acao="dano-ataque"
       data-tipo="{{info.tipo}}" data-fogo="{{#if info.fogo}}1{{/if}}" data-pungente="{{#if info.pungente}}1{{/if}}" data-elemento="{{info.elemento}}"
       data-ator-id="{{alvoId}}" data-ator-uuid="{{alvoUuid}}" data-quantidade="{{dano}}">
       {{localize "OP2.Combate.AplicarDano" nome=alvoNome dano=dano}}
     </button>
+    {{/if}}
+    {{!-- Arma que pede teste ao acertar (Taser) e habilidade que o ataque da criatura traz. --}}
+    {{#if aoAcertar}}
+    <button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="resistir-habilidade" data-op2-so-dono="{{alvoId}}"
+      data-ator-id="{{alvoId}}" data-ator-uuid="{{alvoUuid}}" data-nome="{{aoAcertar.nome}}" data-pericia="{{aoAcertar.pericia}}"
+      data-dt="{{aoAcertar.dt}}" data-condicao="{{aoAcertar.condicao}}" data-por-rodada="1">
+      <i class="fa-solid fa-bolt" aria-hidden="true"></i> {{localize "OP2.Resistir.AoAcertar" nome=alvoNome pericia=aoAcertar.periciaNome dt=aoAcertar.dt condicao=aoAcertar.condicaoNome}}
+    </button>
+    {{/if}}
+    {{#if habilidade}}
+    <button type="button" class="op2-botao op2-botao--pequeno" data-op2-gm data-op2-acao="habilidade-ao-acertar"
+      data-ator-id="{{atacanteId}}" data-alvo-uuid="{{alvoUuid}}" data-habilidade="{{habilidade.id}}">
+      <i class="fa-solid fa-link" aria-hidden="true"></i> {{localize "OP2.Criatura.UsarNoAlvo" habilidade=habilidade.nome alvo=alvoNome}}
+    </button>
+    {{/if}}
   </div>
   {{/if}}
 </div>

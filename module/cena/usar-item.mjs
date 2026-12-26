@@ -12,12 +12,19 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { CONDICOES } from "./condicoes.mjs";
+import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
 
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
 const L = (k, d) => (d ? game.i18n.format(`OP2.Uso.${k}`, d) : game.i18n.localize(`OP2.Uso.${k}`));
 
 /** Os tipos de efeito que um item pode ter, na ordem do seletor. */
-export const TIPOS_DE_USO = ["danoFisico", "danoMental", "curaPV", "curaPD", "esconderijo", "texto"];
+export const TIPOS_DE_USO = ["danoFisico", "danoMental", "curaPV", "curaPD", "protecao", "coagulante", "condicao", "esconderijo", "texto"];
+
+/** Efeitos sem dado para rolar. */
+const SEM_FORMULA = new Set(["texto", "protecao", "coagulante"]);
+const vale = (u) => Boolean(u.formula?.trim()) || SEM_FORMULA.has(u.tipo);
+/** Remédios: dá para aplicar em outra pessoa. A runa (que tem passiva) é só de quem a leva. */
+const EM_ALGUEM = new Set(["curaPV", "curaPD", "protecao", "coagulante"]);
 
 /** O item já foi gasto? (sem cargas, ou sem unidades quando gasta ao usar). Pura. */
 export function itemGasto(system = {}) {
@@ -41,7 +48,7 @@ export function opcoesDePassiva() {
 
 /** O item tem algo para usar? */
 export function temUso(item) {
-  return item?.type === "equipamento" && (item.system.usos ?? []).some((u) => u.formula?.trim() || u.tipo === "texto");
+  return item?.type === "equipamento" && (item.system.usos ?? []).some(vale);
 }
 
 /** Usa o item: escolhe o efeito (se for "um OU outro"), rola, aplica e gasta. */
@@ -51,7 +58,7 @@ export async function usarItem(ator, item) {
     ui.notifications.warn(item.system.mensagemGasto?.trim() || L("JaGasto", { item: item.name }));
     return null;
   }
-  const usos = item.system.usos.filter((u) => u.formula?.trim() || u.tipo === "texto");
+  const usos = item.system.usos.filter(vale);
   let escolhidos = usos;
   if (item.system.escolhaUnica && usos.length > 1) {
     const i = await foundry.applications.api.DialogV2.wait({
@@ -65,9 +72,19 @@ export async function usarItem(ator, item) {
     escolhidos = [usos[Number(i)]];
   }
 
+  let alvo = ator;
+  if (!item.system.passiva?.status && escolhidos.some((u) => EM_ALGUEM.has(u.tipo))) {
+    alvo = await emQuem(ator, item);
+    if (!alvo) return null;
+    // Injeção de proteção não funciona de novo na mesma cena; o Coagulante também espera.
+    const repetido = escolhidos.some((u) => u.tipo === "protecao") && alvo.items.some((i) => i.system?.temporario && i.name === item.name)
+      || escolhidos.some((u) => u.tipo === "coagulante") && alvo.getFlag(SYSTEM_ID, "coagulante");
+    if (repetido) return void ui.notifications.warn(L("JaNaCena", { item: item.name, alvo: alvo.name }));
+  }
+
   const linhas = [];
   for (const uso of escolhidos) {
-    const r = await aplicarUso(ator, uso);
+    const r = await aplicarUso(ator, uso, { alvo, item });
     if (r?.linha) linhas.push(r.linha);
   }
 
@@ -80,7 +97,7 @@ export async function usarItem(ator, item) {
     speaker: ChatMessage.getSpeaker({ actor: ator }),
     content: `<div class="op2 op2-card op2-uso-card">
       <header class="op2-card__topo"><span class="op2-tag op2-tag--pequena"><img src="${esc(item.img)}" alt=""> ${esc(item.name)}</span></header>
-      <p class="op2-card__texto">${esc(L("Usou", { ator: ator.name, item: item.name }))}</p>
+      <p class="op2-card__texto">${esc(alvo === ator ? L("Usou", { ator: ator.name, item: item.name }) : L("UsouEm", { ator: ator.name, item: item.name, alvo: alvo.name }))}</p>
       ${linhas.join("")}</div>`,
     // Sem `rolls`: os dados já rolaram em 3D (com eles na mensagem, o Dice So Nice
     // rolava tudo DE NOVO — achado em uso real com a Runa de Brenna).
@@ -91,7 +108,7 @@ export async function usarItem(ator, item) {
 
 const ICONE = {
   danoFisico: "fa-heart-crack", danoMental: "fa-brain", curaPV: "fa-heart-pulse", curaPD: "fa-head-side-heart",
-  esconderijo: "fa-eye-slash", texto: "fa-scroll",
+  protecao: "fa-shield-heart", coagulante: "fa-droplet-slash", condicao: "fa-circle-exclamation", esconderijo: "fa-eye-slash", texto: "fa-scroll",
 };
 
 /** "1d10 — Cura de PV". Pura o bastante para os botões. */
@@ -119,9 +136,49 @@ async function rolarFormula(formula) {
 
 const iconesDoRoll = (roll) => roll.dice.flatMap((d) => d.results.map((r) => `<span class="op2-card__dado" data-tooltip="d${d.faces}">${r.result}</span>`)).join("");
 
-async function aplicarUso(ator, uso) {
+/** Em quem usar o remédio: o personagem marcado (T) já vem escolhido; senão, em si mesmo. */
+async function emQuem(ator, item) {
+  const { alvosDisponiveis } = await import("./encerrar-investigacao.mjs");
+  const outros = alvosDisponiveis({ exceto: ator, tipos: ["personagem", "npc"] });
+  if (!outros.length) return ator;
+  const marcado = [...(game.user.targets ?? [])].map((t) => t.actor).find((a) => outros.some((o) => o.uuid === a?.uuid));
+  const opcoes = [ator, ...outros].map((a) => `<option value="${esc(a.uuid)}" ${a.uuid === (marcado ?? ator).uuid ? "selected" : ""}>${esc(a.name)}${a === ator ? ` (${esc(L("VoceMesmo"))})` : ""}</option>`).join("");
+  const uuid = await foundry.applications.api.DialogV2.prompt({
+    window: { title: item.name, icon: "fa-solid fa-syringe" },
+    classes: ["op2", "op2-ferr-dialogo"],
+    content: `<div class="form-group"><label>${esc(L("EmQuem"))}</label><select name="alvo" autofocus>${opcoes}</select></div>`,
+    ok: { label: L("Usar"), icon: "fa-solid fa-syringe", callback: (_e, b) => b.form.elements.alvo.value },
+    rejectClose: false,
+  });
+  if (!uuid) return null;
+  return uuid === ator.uuid ? ator : [...outros].find((a) => a.uuid === uuid) ?? null;
+}
+
+async function aplicarUso(ator, uso, { alvo = ator, item = null } = {}) {
   const nota = uso.texto?.trim() && uso.tipo !== "texto" ? ` <span class="op2-ajuda">${esc(uso.texto)}</span>` : "";
   if (uso.tipo === "texto") return { linha: `<p><i class="fa-solid fa-scroll"></i> ${esc(uso.texto || "")}</p>` };
+  if (uso.tipo === "protecao") {
+    const pontos = Number.parseInt(uso.formula, 10) || item?.system.armadura || 2;
+    const tipo = item?.system.armaduraTipo ?? "";
+    await comoMestre("op2ItemProtecao", { alvoUuid: alvo.uuid, nome: item?.name ?? "", img: item?.img ?? "", pontos, tipo });
+    return { linha: `<div class="op2-uso__linha"><i class="fa-solid ${ICONE.protecao}"></i> <span>${esc(L("Protegido", {
+      alvo: alvo.name, n: pontos, tipo: game.i18n.localize(tipo ? `OP2.TipoDano.${tipo}` : "OP2.Armadura.Qualquer") }))}</span>${nota}</div>` };
+  }
+  // "atordoado 1": a condição nos alvos marcados; com o 1, passa sozinha uma rodada depois.
+  if (uso.tipo === "condicao") {
+    const partes = uso.formula.trim().split(/\s+/);
+    const porRodada = partes.at(-1) === "1";
+    const ids = partes.filter((p) => CONDICOES.some((c) => c.id === p));
+    const alvos = [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean);
+    for (const a of alvos) await comoMestre("op2ResistirEfeitos", { uuid: a.uuid, condicao: ids.join(" "), porRodada });
+    const condicoes = ids.map((id) => game.i18n.localize(`OP2.Condicao.${id}`)).join(" + ");
+    return { linha: `<div class="op2-uso__linha"><i class="fa-solid ${ICONE.condicao}"></i> <span>${esc(alvos.length
+      ? L("CondicaoEm", { condicoes, alvos: alvos.map((a) => a.name).join(", ") }) : L("CondicaoSemAlvo", { condicoes }))}</span>${nota}</div>` };
+  }
+  if (uso.tipo === "coagulante") {
+    await comoMestre("op2ItemCoagulante", { alvoUuid: alvo.uuid });
+    return { linha: `<div class="op2-uso__linha"><i class="fa-solid ${ICONE.coagulante}"></i> <span>${esc(L("Coagulou", { alvo: alvo.name }))}</span>${nota}</div>` };
+  }
   const roll = await rolarFormula(uso.formula);
   if (!roll) return null;
   const valor = roll.total;
@@ -129,11 +186,18 @@ async function aplicarUso(ator, uso) {
 
   if (uso.tipo === "curaPV" || uso.tipo === "curaPD") {
     const chave = uso.tipo === "curaPV" ? "pv" : "pd";
-    const r = ator.system.recursos[chave];
-    const novo = Math.min(r.max, r.value + Math.max(0, valor));
-    await ator.update({ [`system.recursos.${chave}.value`]: novo });
+    // Curandeiro (a vocação da Val): todo efeito de cura de quem a tem cura mais, sem custo.
+    const { bonusDeCura } = await import("./poderes.mjs");
+    const bonus = bonusDeCura(ator);
+    const r = alvo.system.recursos[chave];
+    const antes = r.value;
+    const novo = Math.min(r.max, antes + Math.max(0, valor + bonus.valor));
+    const mudou = { [`system.recursos.${chave}.value`]: novo };
+    if (alvo.isOwner) await alvo.update(mudou);
+    else await comoMestre("op2ItemCura", { alvoUuid: alvo.uuid, recurso: chave, quantidade: valor + bonus.valor });
+    const porque = bonus.valor ? `<p class="op2-prontidao-nota"><i class="fa-solid fa-hand-holding-medical"></i> ${esc(L("BonusDeCura", { habilidade: bonus.nome, dados: valor, bonus: bonus.valor, total: valor + bonus.valor }))}</p>` : "";
     return { roll, linha: `<div class="op2-uso__linha"><i class="fa-solid ${ICONE[uso.tipo]}"></i> ${dados}
-      <span>${esc(L("Curou", { ator: ator.name, n: novo - r.value, recurso: chave.toUpperCase(), de: r.value, para: novo }))}</span>${nota}</div>` };
+      <span>${esc(L("Curou", { ator: alvo.name, n: novo - antes, recurso: chave.toUpperCase(), de: antes, para: novo }))}</span>${nota}</div>${porque}` };
   }
 
   if (uso.tipo === "esconderijo") {
@@ -186,6 +250,23 @@ export async function sincronizarPassivas(ator) {
 /** Chamado no init. */
 export function registrarUsoDeItens() {
   game.settings.register(SYSTEM_ID, "runaBrennaCriada", { scope: "world", config: false, type: Boolean, default: false });
+  registrarAcaoDeMestre("op2ItemCura", async ({ alvoUuid, recurso, quantidade }) => {
+    const alvo = await fromUuid(alvoUuid);
+    const r = alvo?.system?.recursos?.[recurso];
+    if (r) await alvo.update({ [`system.recursos.${recurso}.value`]: Math.min(r.max, r.value + Math.max(0, quantidade)) });
+  });
+  // A proteção injetada é um item que não pesa, já vestido, e some no fim da cena.
+  registrarAcaoDeMestre("op2ItemProtecao", async ({ alvoUuid, nome, img, pontos, tipo }) => {
+    const alvo = await fromUuid(alvoUuid);
+    if (!alvo || alvo.items.some((i) => i.system?.temporario && i.name === nome)) return;
+    await alvo.createEmbeddedDocuments("Item", [{
+      name: nome, type: "equipamento", img,
+      system: { espacos: 0, equipado: true, temporario: true, armadura: pontos, armaduraTipo: tipo, descricao: `<p>${L("AteFimDaCena")}</p>` },
+    }]);
+  });
+  registrarAcaoDeMestre("op2ItemCoagulante", async ({ alvoUuid }) => {
+    await (await fromUuid(alvoUuid))?.setFlag(SYSTEM_ID, "coagulante", true);
+  });
   const aoMudar = (item) => {
     if (item.type === "equipamento" && item.parent?.type === "personagem") void sincronizarPassivas(item.parent);
   };

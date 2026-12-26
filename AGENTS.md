@@ -90,6 +90,12 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   decide a visão é o nosso `isVisible`: acende quando o ponto não está oculto na
   investigação. (3) `Note#_canView` devolve `false` sem diário, e aí o gerente de mouse
   **nem chama o duplo clique** — sem sobrescrever isso, o marcador fica inerte no mapa.
+- **O inventário entra no teste pelo papel do item** (`cena/itens-regras.mjs`: gazua, maleta,
+  óculos… reconhecidos pelo nome). A regra é pura; quem rola passa `uso` ao `rolarTeste`.
+- **Arsenal da Van** (`cena/arsenal-van.mjs`): o estoque é a pasta de itens "Arsenal da Van"
+  do mundo; o estado é um setting e só o mestre escreve, em fila (peça única não duplica).
+- **Munição se lê, não se conta:** número no painel da tela (`ui/painel-municao.mjs`) e no
+  card do ataque. Nada em cima do token (testado em uso real e recusado).
 - **"Aguardar pra agir" está desligado, não apagado.** No Gamma a Prontidão é só a troca de
   um dado; `AGUARDAR_ATIVO` (`poderes-regras.mjs`) religa a fila, a janela e a declaração.
 - **Zona é região da cena com nome "Zona: X"** ("Zona do mestre: X" não aparece para o

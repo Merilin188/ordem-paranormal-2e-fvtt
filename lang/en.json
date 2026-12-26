@@ -195,7 +195,11 @@
       "ArmaduraGastos": "Armor points spent",
       "BonusPericia": "Skill bonus",
       "DadoPericia": "Skill die",
-      "SaqueLivre": "Bandolier: once per round, draw an item as a free action"
+      "SaqueLivre": "Bandolier: once per round, draw an item as a free action",
+      "Preco": "Category (price)",
+      "Vestuario": "Worn item (only two work at a time)",
+      "AoAcertar": "On hit, the target resists or becomes",
+      "SemBeneficio": "No benefit: two items already worn"
     },
     "Item": {
       "Novo": "New {tipo}",
@@ -317,7 +321,6 @@
       "TestarCompartilhar": "Roll {pericia} (DT {dt})",
       "CompartilharSucesso": "{aliado} understood {ator}'s explanation and may deduce a new clue — registering locks Share for the group in this scene.",
       "RegistrarPista": "Register clue",
-      "TravaRegistrada": "{acao} is locked for the group until the end of the scene.",
       "AcaoTravada": "This action already succeeded in this scene.",
       "SemAliados": "No other character in the scene to receive the clue.",
       "Visualizando": "Viewing",
@@ -363,7 +366,19 @@
       "InteragirSolicitarTeste": "Request a test",
       "Descontar": "Remove from group",
       "DescontarDica": "Remove from everyone's panel: the line is no longer told to the group. Whoever found it still knows it.",
-      "Descontada": "The line left the group's panel."
+      "Descontada": "The line left the group's panel.",
+      "UmaVezPorCena": "Once per scene",
+      "Disponivel": "Available",
+      "UsadaPor": "Already used by {nome}",
+      "OGrupo": "the group",
+      "DisponivelDica": "The group can still use this action in this scene.",
+      "UsadaDica": "Already used in this scene: nobody repeats it until the next one.",
+      "DisponivelDicaMestre": "Click to mark it as used.",
+      "UsadaDicaMestre": "Click to make it available again.",
+      "MarcarUsada": "{acao}: mark as used",
+      "MarcarUsadaBotao": "Mark as used",
+      "QuemUsou": "Who used it",
+      "TravaCard": "{acao} was already used in this scene by {nome}. Nobody repeats it until the next scene."
     },
     "Dialog": {
       "Teste": {
@@ -624,6 +639,14 @@
       "boasVindas": {
         "name": "Welcome on entering",
         "hint": "Shows the welcome screen (what the system brings, playtest adventures, license) to the GM when entering the world. \"About and license\" opens the same screen anytime."
+      },
+      "contarCategorias": {
+        "name": "Count item categories in the inventory",
+        "hint": "When on, each character has a number of items per category (price I, II, III…), based on the wealth level, in the van and the inventory. When off, only capacity limits. Applies to everyone."
+      },
+      "nivelAquisicao": {
+        "name": "Group wealth level",
+        "hint": "How many items of each category fit when the count above is on. Humble: 4 of category I and 2 of II."
       }
     },
     "Desafio": {
@@ -1914,7 +1937,19 @@
       "AplicadoEm": "On {alvos}: {efeito}.",
       "RdPergunta": "{nome} has damage reduction {rd}, except against {excecoes}. Apply it to this damage?",
       "RdExcecoes": "Except",
-      "RdExcecoesAjuda": "What bypasses the reduction, comma separated: a damage type, an element or “perfuracao-sem-fogo”."
+      "RdExcecoesAjuda": "What bypasses the reduction, comma separated: a damage type, an element or “perfuracao-sem-fogo”.",
+      "UsarNoAlvo": "{habilidade} on {alvo}",
+      "AoAcertar": "On hit: uses",
+      "Resista": "{pericia} test, DC {dt}.",
+      "ResistaOposto": "{pericia} test against {contra}: needs {dt} or more.",
+      "ResistaMetade": "Half on a pass.",
+      "Fases": "Phases",
+      "FasesDica": "HP and extra die of each phase, in order: 70+d4, 60+d6, 50+d8.",
+      "FaseAtual": "Phase {n} of {total}",
+      "ProximaFase": "Next phase",
+      "FaseComecou": "Phase {n} of {total}: {pv} HP. Leftover damage doesn't carry over; anyone held is freed.",
+      "FasePergunta": "Phase {n} is over. Start phase {proxima} with {pv} HP?",
+      "DadoDaFase": "Phase {n}: +{dado} on the creature's tests."
     },
     "Perseguicao": {
       "Titulo": "Chase",
@@ -2288,7 +2323,10 @@
       "AjusteDaMesa": "GM adjustment",
       "LimiteBonus": "Bonus capped at +2 per test.",
       "LimitePassos": "Increases capped at two steps per test.",
-      "DadoItem": "+{dado} from the item: {habilidade}."
+      "DadoItem": "+{dado} from the item: {habilidade}.",
+      "AlquebradoGasto": "{nome} is Broken: spent {custo} DP instead of {preco}.",
+      "AlquebradoTeste": "Broken: each spending costs +1 DP (total spent: {custo} DP).",
+      "CargaLento": "Over capacity, counts as Slowed: {passos} steps on {pericia}."
     },
     "Acesso": {
       "Titulo": "Access challenge",
@@ -2398,7 +2436,10 @@
         "curaPV": "Heal HP",
         "curaPD": "Heal MP",
         "esconderijo": "Hiding die",
-        "texto": "Text only (free effect)"
+        "texto": "Text only (free effect)",
+        "protecao": "Armor until the end of the scene",
+        "coagulante": "Holds the injury DC (once)",
+        "condicao": "Condition on targets (e.g. atordoado 1)"
       },
       "TextoEfeito": "Describe the effect",
       "Nota": "Note (optional)",
@@ -2426,7 +2467,18 @@
       "EsconderijoCena": "{ator} gains a {dado} hiding die (its value is hidden from the GM).",
       "EsconderijoGuardado": "{ator} gains a {dado} hiding die: it is stored and joins the next hiding test.",
       "DanoAplicadoEm": "{n} damage ({recurso}) to {alvos}.",
-      "DanoRolado": "{n} damage ({recurso}). The GM applies it to the targets."
+      "DanoRolado": "{n} damage ({recurso}). The GM applies it to the targets.",
+      "VoceMesmo": "you",
+      "EmQuem": "Use on whom?",
+      "UsouEm": "{ator} uses {item} on {alvo}.",
+      "JaNaCena": "{alvo} already received {item} this scene: it has no further effect.",
+      "BonusDeCura": "{habilidade}: {dados} + {bonus} = {total} healing.",
+      "Protegido": "{alvo} gains {n} armor points against {tipo} until the end of the scene.",
+      "Coagulou": "The next increase of {alvo}'s injury test DC this scene doesn't happen.",
+      "AteFimDaCena": "Lasts until the end of the scene and disappears by itself.",
+      "CoagulanteNota": "Coagulant: the next injury test DC did not increase.",
+      "CondicaoEm": "{alvos}: {condicoes}.",
+      "CondicaoSemAlvo": "Condition: {condicoes}. No target marked (T), the GM applies it."
     },
     "Teste": {
       "ModificadorFixo": "Fixed modifier added to the total (injuries, traumas, weapon): the reason is in the notes below."
@@ -2877,7 +2929,166 @@
       "FimDaRodada": "End of round",
       "Encerrar": "Finish",
       "Desfazer": "Undo last",
-      "Fechar": "Close for everyone"
+      "Fechar": "Close for everyone",
+      "JaquetaPergunta": "Once per scene, the Jacket adds one more roll when you pass a social test: +{n}. Use it now?",
+      "JaquetaNota": "{item}: +{n}, from the next highest roll."
+    },
+    "Exigencia": {
+      "Titulo": "Items and light",
+      "Nota": "{motivo}: {passos} steps on the skill.",
+      "Item": {
+        "gazua": "Opening a lock without lockpicks",
+        "decodificador": "Disabling a device without a decoder",
+        "estojo": "Disguising yourself without a disguise kit",
+        "maleta": "No medicine case",
+        "penumbra": "Dim light, no flashlight",
+        "escuridao": "Darkness, no flashlight"
+      },
+      "SemGazuaCurto": "No lockpicks: −2 steps on Crime",
+      "LuzBotao": "Scene light",
+      "LuzTitulo": "Light: {cena}",
+      "LuzAjuda": "Dim light costs 1 step and darkness costs 2 on tests that rely on sight. A flashlight cancels it; a phone improves it one level.",
+      "LuzAgora": "Now: {luz}.",
+      "Luz": {
+        "clara": "bright",
+        "penumbra": "dim (−1 step)",
+        "escuridao": "dark (−2 steps)"
+      },
+      "LuzOpcao": {
+        "clara": "Bright",
+        "penumbra": "Dim (−1 step)",
+        "escuridao": "Dark (−2 steps)",
+        "mapa": "Follow the map darkness"
+      },
+      "OculosPergunta": "Once per scene, you may reroll one die of this social test. The new result stands.",
+      "OculosDado": "Reroll {rotulo} (d{faces}): rolled {valor}",
+      "OculosManter": "Keep it",
+      "OculosNota": "{item}: one die was rerolled ({de} → {para}).",
+      "KitAcabou": "{item}: its die rolled 1, the supplies ran out and the item was discarded.",
+      "Flechas": "Arrows",
+      "FlechasDeVolta": "{nome} recovers {n} arrow(s) at the end of the scene (half of those shot).",
+      "Passos": "{n} steps"
+    },
+    "Resistir": {
+      "Botao": "{nome}: resist",
+      "JaRolou": "{nome} has already made this test.",
+      "Contexto": "Resist {nome}",
+      "CegoImune": "{nome} is blind: not affected.",
+      "Oculos": "{item}: +2 steps to resist the gaze.",
+      "DadoDePavor": "dread die",
+      "Passou": "{nome} resisted ({total} vs DC {dt}).",
+      "Falhou": "{nome} failed to resist ({total} vs DC {dt}).",
+      "Sofre": "{nome} suffers: {efeito}.",
+      "NadaSofre": "{nome} suffers nothing.",
+      "AoAcertar": "{nome}: {pericia} DC {dt} or becomes {condicao}",
+      "Com": "Resists with",
+      "SemTeste": "No test",
+      "Contra": "DC 0: opposed by",
+      "CondicaoExtra": "And also",
+      "Metade": "Half on a pass",
+      "Pavor": "Dread on a failure",
+      "Visual": "By gaze (blind is immune, sunglasses help)",
+      "PorRodada": "The condition lasts one round"
+    },
+    "Municao": {
+      "Titulo": "Reload",
+      "Recarregar": "Reload",
+      "AgoraNao": "Not now",
+      "Cheia": "{arma} is already full.",
+      "SemReserva": "{arma}: there are no {municao} in the inventory to reload.",
+      "Tipo": {
+        "curta": "short rounds",
+        "longa": "long rounds",
+        "cartucho": "shells",
+        "flecha": "arrows"
+      },
+      "Recarregou": "{nome} reloads {arma}: +{n} ({atual}/{max}).",
+      "CustoAcao": "Uses the action.",
+      "CustoLivre": "Free reload: doesn't use the action.",
+      "Reserva": "{n} left in reserve.",
+      "NadaARecarregar": "{nome} has no firearm to reload.",
+      "QualArma": "Which weapon?",
+      "Vazia": "Out of ammo: {arma}",
+      "PerguntaRecarga": "{arma} is at {tem}/{max} and you have {n} in reserve. Reloading uses this round's action: the attack waits for the next one.",
+      "Config": "Ammunition panel",
+      "ConfigDica": "On your screen: shots left in the equipped weapon, the reserve and the reload button. The GM sees the selected token's.",
+      "Dica": "Reload ({n} in reserve)",
+      "Painel": "Ammunition",
+      "Mover": "Drag to move",
+      "SemTiros": "EMPTY",
+      "NaReserva": "in reserve",
+      "ReservaDica": "{n} {municao} in the inventory's packs",
+      "NoCard": "{arma}: {tem} of {max} shots, {n} in reserve.",
+      "ResumoTitulo": "Scene ammunition",
+      "ResumoLinha": "Spent {n} ({municao}). {resta} left in reserve."
+    },
+    "Van": {
+      "Titulo": "Van Arsenal",
+      "Botao": "Enable the Van Arsenal",
+      "Abrir": "Open the Van",
+      "Buscar": "Search item",
+      "Imagens": "Swap images",
+      "ImagensAjuda": "Put the images in a Foundry folder named after each item (Taser.png…). Accents and case don't matter.",
+      "ImagensPasta": "Folder (inside Data)",
+      "ImagensSemPasta": "Folder {pasta} not found.",
+      "ImagensTrocadas": "{n} of {total} items now use the folder's image.",
+      "Configurar": "Configure",
+      "Tudo": "All",
+      "Outros": "Other",
+      "Ver": "View item",
+      "Pegar": "Take",
+      "Devolver": "Return to the van",
+      "Inventario": "Carried by {nome}",
+      "MochilaVazia": "Nothing yet.",
+      "Unico": "One only",
+      "Comigo": "Taken: {n}",
+      "ComOutro": "With {nome}",
+      "Espacos": "Slots",
+      "EspacosN": "{n} slots",
+      "EspacosDica": "Up to {limite} without penalty; from there to {maximo}, slowed; beyond that, not allowed.",
+      "MaisEspacos": "+{n} slots",
+      "Cargas": "Charges: {n}",
+      "PrecoN": "Category {romano}",
+      "PrecoDica": "A slot also fits a cheaper item.",
+      "Trocas": "Swaps",
+      "TrocasDica": "No time: up to {n} items per agent. Returning doesn't count.",
+      "Lento": "Over capacity: slowed.",
+      "VaiFicarLento": "Over capacity: will be slowed.",
+      "PerguntaLento": "With this item, {nome} goes over {limite} slots and becomes slowed (−2 steps on Acrobatics, Athletics and Fighting). Take it anyway?",
+      "Motivo": {
+        "ComOutro": "There is only one in the van, and {nome} has it.",
+        "SemTrocas": "No time: the {n} swaps are used.",
+        "SemVaga": "No category {romano} slot left ({riqueza}).",
+        "SemEspaco": "Doesn't fit: over twice the capacity."
+      },
+      "ModoCalma": "Enough time",
+      "ModoCalmaDica": "Take and return freely, within each agent's limits.",
+      "ModoSemTempo": "No time",
+      "ModoSemTempoDica": "Everything can be consulted, but each agent only swaps or takes up to {n} items.",
+      "Tempo": "Time at the van",
+      "RiquezaAtual": "Wealth: {nome}",
+      "SoCarga": "Limit: capacity only",
+      "Riqueza": {
+        "peRapado": "Broke",
+        "humilde": "Humble",
+        "classeMedia": "Middle class",
+        "confortavel": "Comfortable",
+        "abastado": "Well-off",
+        "rico": "Rich",
+        "magnata": "Tycoon"
+      },
+      "ConfigAjuda": "The window opens for everyone, and an \"Open the Van\" button appears in each character's inventory.",
+      "JaAberta": "The van is open. Change the rules or close it.",
+      "Habilitar": "Enable",
+      "Atualizar": "Update and open",
+      "Encerrar": "Close the van",
+      "Encerrada": "The van is now closed to players.",
+      "Habilitada": "The team reached the van.",
+      "Fechada": "The van is out of reach right now.",
+      "SemPasta": "There is no item folder named \"Arsenal da Van\" with items in this world.",
+      "EspacoUm": "1 slot",
+      "Tiros": "Shots: {n}",
+      "RegraAtual": "{regra}. Change it in the system settings: \"Count item categories in the inventory\"."
     }
   }
 }

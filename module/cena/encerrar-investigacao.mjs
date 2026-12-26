@@ -46,6 +46,8 @@ export async function encerrarCena({ atores, avisar = true, investigacao = inves
   await encerrarCenaDosPoderes(alvos);
   const { encerrarCenaDosEfeitos } = await import("./efeitos-mundo.mjs");
   await encerrarCenaDosEfeitos(alvos);
+  const { encerrarCenaDosItens } = await import("./itens-exigidos.mjs");
+  await encerrarCenaDosItens(alvos);
 
   // O contador de rodadas alimenta a sobrecarga mental (spec §7.6) e reinicia junto.
   // Travas de 1×-por-investigação e a ordem das rodadas também são da sessão que

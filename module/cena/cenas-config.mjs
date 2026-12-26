@@ -125,7 +125,7 @@ export const FURTIVIDADE_KRAMPUS = () => ({
 });
 
 const NOVA_ACAO = () => ({
-  id: foundry.utils.randomID(), nome: L("NovaAcaoArea"), tipo: "teste", estado: "", pericia: "acrobacia", dt: 7,
+  id: foundry.utils.randomID(), nome: L("NovaAcaoArea"), tipo: "teste", estado: "", pericia: "acrobacia", dt: 10,
   avancos: 1, quando: "sucesso", danoFalha: "", porAvanco: "", periciaBonus: "",
 });
 const NOVA_AREA = () => ({

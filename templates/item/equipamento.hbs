@@ -21,10 +21,18 @@
       <input type="number" name="system.espacos" value="{{sistema.espacos}}" min="0" step="0.5" {{#unless editavel}}disabled{{/unless}}>
     </label>
     <label class="op2-campo">
+      <span>{{localize "OP2.Equipamento.Preco"}}</span>
+      <select name="system.preco" data-dtype="Number" {{#unless editavel}}disabled{{/unless}}>{{#each precos}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{rotulo}}</option>{{/each}}</select>
+    </label>
+    <label class="op2-campo">
       <span>{{localize "OP2.Equipamento.CargaExtra"}}</span>
       <input type="number" name="system.cargaExtra" value="{{sistema.cargaExtra}}" min="0" step="1" {{#unless editavel}}disabled{{/unless}}>
     </label>
 
+    <label class="op2-campo op2-campo--inline">
+      <input type="checkbox" name="system.vestuario" {{#if sistema.vestuario}}checked{{/if}} {{#unless editavel}}disabled{{/unless}}>
+      <span>{{localize "OP2.Equipamento.Vestuario"}}</span>
+    </label>
     <label class="op2-campo op2-campo--inline">
       <input type="checkbox" name="system.arma" {{#if sistema.arma}}checked{{/if}}
         {{#unless editavel}}disabled{{/unless}}>
@@ -110,6 +118,12 @@
           <option value="">—</option>
           {{#each tiposDeDano}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{rotulo}}</option>{{/each}}
         </select>
+      </label>
+      <label class="op2-campo">
+        <span>{{localize "OP2.Equipamento.AoAcertar"}}</span>
+        <select name="system.aoAcertar.condicao" {{#unless editavel}}disabled{{/unless}}><option value="">—</option>{{#each condicoesAcerto}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{rotulo}}</option>{{/each}}</select>
+        <select name="system.aoAcertar.pericia" {{#unless editavel}}disabled{{/unless}}>{{#each periciasLista}}<option value="{{c}}" {{#if (op2Eq c @root.sistema.aoAcertar.pericia)}}selected{{/if}}>{{rotulo}}</option>{{/each}}</select>
+        <input type="number" name="system.aoAcertar.dt" value="{{sistema.aoAcertar.dt}}" min="0" aria-label="{{localize 'OP2.DT'}}" {{#unless editavel}}disabled{{/unless}}>
       </label>
       <div class="op2-caixas">
         {{#each propriedadesArma}}

@@ -13,6 +13,8 @@ import { iconeDado } from "../ui/dice-icons.mjs";
 import { lerConfig } from "../settings/register.mjs";
 import { impetoDisponivel, impetoTemD10, DADO_DO_IMPETO } from "../cena/impeto.mjs";
 import { SEMPRE_LIGADAS } from "../cena/poderes.mjs";
+import { somarExigencias } from "../cena/itens-regras.mjs";
+import { custoReal } from "../cena/gasto-pd.mjs";
 import { vestirPerfil } from "../ui/perfil.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -29,6 +31,7 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       passo: TesteDialog.#ajustarPasso,
       alternarExtra: TesteDialog.#alternarExtra,
       alternarImpeto: TesteDialog.#alternarImpeto,
+      alternarExigencia: TesteDialog.#alternarExigencia,
     },
   };
 
@@ -60,6 +63,8 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       impetoD10: impetoTemD10(ator),
       // Bônus ou penalidade combinados na mesa (Traje Social +1 etc.).
       ajusteNumerico: 0,
+      // Item que falta e luz da cena: o que já é certo vem marcado; o resto, a mesa marca.
+      exigencias: (base.exigencias ?? []).map((e) => ({ ...e })),
       passos: {
         pericia: (ajuda?.alvo === "pericia" ? ajuda.passos : 0) + (base.passos?.pericia ?? 0),
         atributo: (ajuda?.alvo === "atributo" ? ajuda.passos : 0) + (base.passos?.atributo ?? 0),
@@ -114,10 +119,10 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         tipo: i.system.efeito.tipo,
         passos: i.system.efeito.passos,
         dado: i.system.efeito.dado,
-        custoPD: i.system.custoEmPD ?? 0,
+        custoPD: custoReal(this.ator, i.system.custoEmPD),
         // Sem PD suficiente a habilidade aparece, mas não deixa marcar: esconder
         // faria parecer que ela não existe naquele teste.
-        semPD: (i.system.custoEmPD ?? 0) > pd,
+        semPD: custoReal(this.ator, i.system.custoEmPD) > pd,
         ativo: this.estado.extras.has(i.id),
       })).concat(itens);
   }
@@ -125,7 +130,7 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
   /** PD que as habilidades marcadas vão cobrar nesta rolagem. */
   get custoDeExtras() {
     let total = 0;
-    for (const id of this.estado.extras) total += this.ator.items.get(id)?.system.custoEmPD ?? 0;
+    for (const id of this.estado.extras) total += custoReal(this.ator, this.ator.items.get(id)?.system.custoEmPD);
     return total;
   }
 
@@ -149,7 +154,7 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     // Gamma: até 2 aumentos por teste, contando os que a ficha já traz (Ímpeto, passo
     // concedido). Redução não tem limite — por isso a da rodada entra depois do corte.
     const limite = limitarPassos(passosPericia, this.estado.passos.atributo, this.base.aumentosDaFicha);
-    const passos = { pericia: limite.pericia + (this.base.reducaoPassos ?? 0), atributo: limite.atributo };
+    const passos = { pericia: limite.pericia + (this.base.reducaoPassos ?? 0) + somarExigencias(this.estado.exigencias), atributo: limite.atributo };
     this.passosCortados = limite.cortados;
 
     const lista = [
@@ -268,10 +273,16 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
+  static #alternarExigencia(_evento, alvo) {
+    const e = this.estado.exigencias.find((x) => x.id === alvo.dataset.id);
+    if (e) e.ativa = !e.ativa;
+    this.render();
+  }
+
   static #alternarExtra(_evento, alvo) {
     const id = alvo.dataset.itemId;
     const item = this.ator.items.get(id);
-    const custo = item?.system.custoEmPD ?? 0;
+    const custo = custoReal(this.ator, item?.system.custoEmPD);
     if (this.estado.extras.has(id)) this.estado.extras.delete(id);
     else if (custo > (this.ator.system.recursos?.pd?.value ?? 0) - this.custoDeExtras) {
       ui.notifications.warn(game.i18n.format("OP2.Aviso.SemPD", { nome: item.name, custo }));
@@ -293,6 +304,7 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       ajusteNumerico: Number(ajusteNumerico) || 0,
       passosCortados: this.passosCortados ?? 0,
       habilidades: [...this.estado.extras],
+      exigencias: this.estado.exigencias,
     });
     this.#resolver = null;
   }

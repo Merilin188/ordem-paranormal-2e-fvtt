@@ -16,6 +16,7 @@
       <span class="op2-dt__status op2-dt__status--falha">{{localize "OP2.Ferramentas.Desfecho.falha"}}</span>
     {{else}}
       <span class="op2-dt__info"><i class="fa-solid fa-dice"></i> {{localize "OP2.Ferramentas.Destrancar.PorRodada" teto=tetoRodada}}</span>
+      {{#if semGazua}}<span class="op2-dt__info op2-dt__info--falta"><i class="fa-solid fa-triangle-exclamation"></i> {{localize "OP2.Exigencia.SemGazuaCurto"}}</span>{{/if}}
     {{/if}}
   </header>
 

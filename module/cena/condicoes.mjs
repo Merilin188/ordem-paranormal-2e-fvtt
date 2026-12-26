@@ -114,6 +114,8 @@ export function criarClasseDeCombate(Base) {
         _id: c.id, initiative: null, [`flags.${SYSTEM_ID}.aguardar`]: null, [`flags.${SYSTEM_ID}.ordem`]: 0,
       })));
       await tirarDefendendo(this);
+      const { virarRodadaDasCondicoes } = await import("./condicao-temporaria.mjs");
+      await virarRodadaDasCondicoes(this);
       await iniciarDeclaracao(this);
     }
   };

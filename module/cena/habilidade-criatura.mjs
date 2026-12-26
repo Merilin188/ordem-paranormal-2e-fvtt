@@ -8,9 +8,12 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { CONDICOES } from "./condicoes.mjs";
+import { condicaoPorRodada } from "./condicao-temporaria.mjs";
+import { receberPavor } from "./pavor.mjs";
 import { definirCondicao } from "./ferimentos.mjs";
 import { aplicarDano } from "../dice/falha-critica.mjs";
-import { mostrarDados3D } from "../dice/teste.mjs";
+import { mostrarDados3D, rotuloDePericia } from "../dice/teste.mjs";
+import { botoesDeResistir } from "./resistir-habilidade.mjs";
 import { registrarAcaoDeChat } from "../ui/chat.mjs";
 
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
@@ -31,11 +34,12 @@ export function danoValido(formula) {
 }
 
 /** Mostra a habilidade no chat, rolando o dano se houver. */
-export async function mostrarHabilidadeNoChat(ator, id, { aplicar = false } = {}) {
+export async function mostrarHabilidadeNoChat(ator, id, { aplicar = false, em = null } = {}) {
   const h = ator?.system.habilidades?.[id];
   if (!h) return null;
   // Usar a habilidade com alvos marcados já aplica o dano e a condição neles.
-  const alvos = aplicar && game.user.isGM ? alvosDoMestre(ator) : [];
+  const alvos = em ?? (aplicar && game.user.isGM ? alvosDoMestre(ator) : []);
+  const resiste = Boolean(h.resistePericia);
 
   let roll = null;
   if (danoValido(h.dano)) {
@@ -45,7 +49,8 @@ export async function mostrarHabilidadeNoChat(ator, id, { aplicar = false } = {}
   const recurso = h.danoRecurso === "pd" ? "pd" : "pv";
   const info = { tipo: h.danoTipo ?? "", elemento: h.elemento ?? "" };
   const condicao = CONDICOES.find((c) => c.id === h.condicao);
-  const condicaoNome = condicao ? game.i18n.localize(condicao.name) : "";
+  const extra = CONDICOES.find((c) => c.id === h.condicaoExtra);
+  const condicaoNome = [condicao, extra].filter(Boolean).map((c) => game.i18n.localize(c.name)).join(" + ");
   const efeito = String(h.efeito ?? "").trim();
 
   const partes = [`<h3>${esc(h.nome)}</h3>`];
@@ -58,7 +63,21 @@ export async function mostrarHabilidadeNoChat(ator, id, { aplicar = false } = {}
   }
   if (condicaoNome) partes.push(`<p class="op2-criatura-card__efeito"><i class="fa-solid fa-circle-exclamation"></i> ${L("CondicaoNoCard", { condicao: esc(condicaoNome) })}</p>`);
   if (efeito) partes.push(`<p class="op2-criatura-card__efeito"><i class="fa-solid fa-wand-sparkles"></i> ${L("EfeitoNoCard", { efeito: esc(efeito) })}</p>`);
-  const aplica = alvos.length > 0 && ((roll && roll.total > 0) || condicao);
+  // Com teste de resistência, nada se aplica na hora: cada alvo rola no próprio botão.
+  // Sem ninguém marcado, vale para todos os personagens da cena.
+  if (resiste) {
+    const { rolagem, dt } = await dtDaResistencia(ator, h);
+    const quem = alvos.length ? alvos : personagensDaCena();
+    const pericia = rotuloDePericia(h.resistePericia);
+    partes.push(`<p class="op2-criatura-card__efeito"><i class="fa-solid fa-shield-heart"></i> ${esc(rolagem
+      ? L("ResistaOposto", { pericia, contra: rotuloDePericia(h.resisteContra), dt })
+      : L("Resista", { pericia, dt }))}${h.metade ? ` ${esc(L("ResistaMetade"))}` : ""}</p>`);
+    partes.push(botoesDeResistir(quem, {
+      nome: h.nome, pericia: h.resistePericia, dt, quantidade: roll?.total ?? 0, recurso, tipo: info.tipo, elemento: info.elemento,
+      condicao: [condicao?.id, extra?.id].filter(Boolean).join(" "), pavor: h.pavor ? 1 : 0, metade: h.metade ? 1 : 0, visual: h.visual ? 1 : 0, porRodada: h.porRodada ? 1 : 0,
+    }));
+  }
+  const aplica = !resiste && alvos.length > 0 && (h.pavor || (roll && roll.total > 0) || condicao);
   if (aplica) {
     const oQue = [roll && roll.total > 0 ? `${roll.total} ${game.i18n.localize(`OP2.Recurso.${recurso}`)}` : "", condicaoNome]
       .filter(Boolean).join(" + ");
@@ -78,7 +97,7 @@ export async function mostrarHabilidadeNoChat(ator, id, { aplicar = false } = {}
   }
   if (condicao) {
     botoes.push(`<button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="habilidade-condicao" ${base}
-      data-condicao="${esc(condicao.id)}"><i class="fa-solid fa-circle-exclamation"></i> ${L("AplicarCondicaoAlvos", { condicao: esc(condicaoNome) })}</button>`);
+      data-condicao="${esc([condicao.id, extra?.id].filter(Boolean).join(" "))}"><i class="fa-solid fa-circle-exclamation"></i> ${L("AplicarCondicaoAlvos", { condicao: esc(condicaoNome) })}</button>`);
   }
   // Já aplicado nos alvos: os botões ficam para quem não estava marcado.
   if (botoes.length) {
@@ -100,11 +119,25 @@ export async function mostrarHabilidadeNoChat(ator, id, { aplicar = false } = {}
   if (aplica) {
     for (const alvo of alvos) {
       if (roll && roll.total > 0) await aplicarDano(alvo, roll.total, recurso, info);
-      if (condicao) await definirCondicao(alvo, condicao.id, true);
+      for (const c of [condicao, extra].filter(Boolean)) {
+        if (h.porRodada) await condicaoPorRodada(alvo, c.id);
+        else await definirCondicao(alvo, c.id, true);
+      }
+      if (h.pavor && alvo.type === "personagem") await receberPavor(alvo);
     }
   }
   return mensagem;
 }
+
+/** A DT do teste: fixa ou, com DT 0 e uma perícia da criatura, o total que ela rola agora. */
+async function dtDaResistencia(ator, h) {
+  if (h.resisteDt || !h.resisteContra) return { rolagem: false, dt: h.resisteDt || 10 };
+  const { rolarTeste } = await import("../dice/teste.mjs");
+  const roll = await rolarTeste(ator, { chavePericia: h.resisteContra, oposto: true, rapido: true, contexto: h.nome });
+  return { rolagem: true, dt: (roll?.total ?? 9) + 1 };
+}
+
+const personagensDaCena = () => [...new Set((globalThis.canvas?.scene?.tokens ?? []).map((t) => t.actor).filter((a) => a?.type === "personagem"))];
 
 /** Os alvos do mestre: os marcados (T); sem marca, os tokens selecionados (menos a criatura). */
 function alvosDoMestre(criatura) {
@@ -127,8 +160,9 @@ async function aplicarCondicaoNosAlvos(criatura, dataset) {
   if (!game.user.isGM) return;
   const alvos = alvosDoMestre(criatura);
   if (!alvos.length) return void ui.notifications.warn(L("SemAlvos"));
-  for (const alvo of alvos) await definirCondicao(alvo, dataset.condicao, true);
-  const condicao = CONDICOES.find((c) => c.id === dataset.condicao);
+  const ids = String(dataset.condicao ?? "").split(" ").filter(Boolean);
+  for (const alvo of alvos) for (const id of ids) await definirCondicao(alvo, id, true);
+  const condicao = CONDICOES.find((c) => c.id === ids[0]);
   ui.notifications.info(L("CondicaoAplicada", {
     condicao: condicao ? game.i18n.localize(condicao.name) : dataset.condicao,
     alvos: alvos.map((a) => a.name).join(", "),
@@ -138,5 +172,10 @@ async function aplicarCondicaoNosAlvos(criatura, dataset) {
 /** Chamado no init. */
 export function registrarHabilidadeDeCriatura() {
   registrarAcaoDeChat("habilidade-dano", aplicarDanoNosAlvos);
+  // O ataque acertou e traz uma habilidade de graça (Chicotear → Acorrentar).
+  registrarAcaoDeChat("habilidade-ao-acertar", async (criatura, dataset) => {
+    const alvo = await fromUuid(dataset.alvoUuid);
+    if (game.user.isGM && alvo) await mostrarHabilidadeNoChat(criatura, dataset.habilidade, { aplicar: true, em: [alvo] });
+  });
   registrarAcaoDeChat("habilidade-condicao", aplicarCondicaoNosAlvos);
 }

@@ -8,6 +8,9 @@
     {{/if}}
   </div>
 
+  {{#if vanAberta}}
+    <button type="button" class="op2-botao op2-inv-van" data-action="abrirVan"><i class="fa-solid fa-van-shuttle" aria-hidden="true"></i> {{localize "OP2.Van.Abrir"}}</button>
+  {{/if}}
   <div class="op2-armadura-inv">
     <div class="op2-armadura">
       <span>{{localize "OP2.Armadura.Pontos"}}</span>
@@ -25,6 +28,17 @@
     <strong>{{sistema.carga.usados}} / {{sistema.carga.limite}}</strong>
     <small>{{#if sistema.carga.estourou}}{{localize "OP2.Carga.Estourou" maximo=sistema.carga.maximo}}{{else if sistema.carga.acima}}{{localize "OP2.Carga.Acima"}}{{else}}{{localize "OP2.Carga.Regra" maximo=sistema.carga.maximo}}{{/if}}</small>
   </div>
+
+  {{#if categoriasDeItem.length}}
+    <div class="op2-van__medidores op2-inv-categorias">
+      {{#each categoriasDeItem}}
+        <div class="op2-van__medidor op2-van--{{nivel}}" data-tooltip="{{dica}}">
+          <span><i class="fa-solid {{icone}}" aria-hidden="true"></i> {{rotulo}} <strong>{{usados}} / {{max}}</strong></span>
+          <div class="op2-van__barra"><i style="width: {{porcento}}%"></i></div>
+        </div>
+      {{/each}}
+    </div>
+  {{/if}}
 
   {{#if equipamentos.length}}
     <ul class="op2-lista-itens">
@@ -60,6 +74,12 @@
                 </button>
               </span>
             {{/if}}
+            {{#if municao}}
+              <button type="button" class="op2-botao op2-botao--pequeno op2-item__recarga" data-action="recarregar" data-tooltip="{{municao.dica}}"
+                aria-label="{{localize 'OP2.Municao.Recarregar'}}" {{#unless municao.pode}}disabled{{/unless}}>
+                <img src="{{municao.pacote}}" alt=""> {{municao.reserva}}
+              </button>
+            {{/if}}
               {{#if @root.editavel}}
                 <button type="button" class="op2-botao-icone op2-linha__acao" data-action="editarItem"
                   data-tooltip="{{localize 'OP2.Item.Editar'}}" aria-label="{{localize 'OP2.Item.Editar'}}">
@@ -72,6 +92,7 @@
               {{/if}}
             </div>
             {{#if meta}}<span class="op2-item__meta">{{meta}}</span>{{/if}}
+            {{#if semBeneficio}}<span class="op2-item__meta op2-item__meta--aviso">{{localize "OP2.Equipamento.SemBeneficio"}}</span>{{/if}}
             {{#if descricao}}<div class="op2-item__descricao">{{{descricao}}}</div>{{/if}}
           </div>
         </li>

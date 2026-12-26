@@ -66,5 +66,5 @@ export const SO_DO_MESTRE = new Set(["sentenciado"]);
 export const apareceNaFicha = (id, ativa) => Boolean(ativa) || !SO_DO_MESTRE.has(id);
 
 /** Condições que tiram as ações (reações continuam). */
-export const SEM_ACAO = ["atordoado", "inconsciente", "distraido", "morto"];
+export const SEM_ACAO = ["morto", "inconsciente", "moribundo", "paralisado", "atordoado", "distraido"];
 export const semAcao = (statuses) => SEM_ACAO.find((id) => statuses?.has?.(id)) ?? null;

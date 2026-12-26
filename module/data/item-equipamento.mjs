@@ -1,3 +1,4 @@
+import { TIPOS_MUNICAO } from "../cena/municao-regras.mjs";
 import { TIPOS_DANO, PROTECOES, PROPRIEDADES_ARMA } from "../cena/tipos-dano.mjs";
 
 /**
@@ -17,6 +18,22 @@ export class EquipamentoData extends foundry.abstract.TypeDataModel {
       /** Espaços que cada unidade ocupa, e quantos ela acrescenta à carga (Mochila: +2). */
       espacos: new NumberField({ required: true, initial: 1, min: 0, nullable: false }),
       cargaExtra: new NumberField({ required: true, initial: 0, min: 0, integer: true, nullable: false }),
+      /** Preço de I a VI (0 = sem preço); só conta na van (Arsenal da Van). */
+      preco: new NumberField({ required: true, initial: 0, min: 0, max: 6, integer: true, nullable: false }),
+      /** Peça de vestir: só duas dão benefício ao mesmo tempo. */
+      vestuario: new BooleanField({ required: true, initial: false }),
+      /** Remédio injetado: vale até o fim da cena e some sozinho. */
+      temporario: new BooleanField({ required: true, initial: false }),
+      /** "Uma vez por cena" já usado (Óculos Escuros, Jaqueta de Couro). */
+      usadoNaCena: new BooleanField({ required: true, initial: false }),
+      /** Munição que a arma usa ou que o pacote traz (vazio = pelo nome). */
+      municao: new StringField({ required: true, initial: "", blank: true, choices: ["", ...TIPOS_MUNICAO] }),
+      /** Acertou com a arma: condição por uma rodada, com o teste que evita (Taser). */
+      aoAcertar: new SchemaField({
+        condicao: new StringField({ required: true, initial: "", blank: true }),
+        pericia: new StringField({ required: true, initial: "vigor", blank: true }),
+        dt: new NumberField({ required: true, initial: 13, min: 0, integer: true, nullable: false }),
+      }),
       /** Bônus numérico numa perícia enquanto equipado (Coturno: +1 em Atletismo). */
       bonusPericia: new SchemaField({
         pericia: new StringField({ required: true, initial: "", blank: true }),
@@ -72,7 +89,7 @@ export class EquipamentoData extends foundry.abstract.TypeDataModel {
       usos: new ArrayField(new SchemaField({
         formula: new StringField({ required: true, initial: "", blank: true }),
         tipo: new StringField({ required: true, initial: "curaPV", blank: false,
-          choices: ["danoFisico", "danoMental", "curaPV", "curaPD", "esconderijo", "texto"] }),
+          choices: ["danoFisico", "danoMental", "curaPV", "curaPD", "protecao", "coagulante", "condicao", "esconderijo", "texto"] }),
         texto: new StringField({ required: true, initial: "", blank: true }),
       }), { initial: [] }),
       /** Com mais de um efeito: quem usa escolhe UM (um OU outro). */

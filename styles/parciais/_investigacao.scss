@@ -195,14 +195,27 @@ details[open] > summary.op2-painel-titulo::before { transform: rotate(45deg); }
 
 .op2-painel-trava { color: var(--op2-texto-fraco); }
 
-// Travas de 1×-por-investigação como estado, não botão — quem usa Recapitular /
-// Compartilhar é um personagem, pela ficha dele.
+// As ações de uma vez por cena: verde disponível, vermelho e riscada depois de usada.
 .op2-painel-travas {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--op2-e2);
-  font-size: 0.8rem;
+  flex-direction: column;
+  gap: var(--op2-e1, 0.25rem);
 }
+.op2 .op2-painel-acao-unica {
+  display: flex; align-items: center; gap: 0.5rem; width: 100%; height: auto; min-height: 0; padding: 0.3rem 0.5rem; text-align: left; line-height: 1.2;
+  border: 1px solid var(--op2-linha-forte); border-left: 3px solid var(--op2-sucesso); border-radius: 0; background: rgb(0 0 0 / 15%); color: var(--op2-texto);
+  > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  small { color: var(--op2-sucesso); }
+  > i:last-child { color: var(--op2-sucesso); }
+  &:disabled { opacity: 1; cursor: default; }
+  &--usada {
+    border-left-color: var(--op2-perigo);
+    strong { text-decoration: line-through; opacity: 0.7; }
+    small, > i:last-child { color: var(--op2-vermelho-claro); }
+  }
+}
+.op2 .op2-acoes__usada:disabled { opacity: 1; background: rgb(0 0 0 / 20%); border-color: #a33a30; s { opacity: 0.6; } i { color: #e0564a; } }
+.op2-acoes__usada-por { display: block; color: #e0564a; }
 
 .op2-painel-pois,
 .op2-painel-eventos__lista {

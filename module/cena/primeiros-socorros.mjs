@@ -78,7 +78,7 @@ export async function primeirosSocorros(ator) {
   const roll = await rolarTeste(ator, {
     chavePericia: "medicina", chaveAtributo: "mente", dt,
     passos: reducao ? { pericia: -reducao } : null, notas,
-    contexto: L("Contexto", { alvo: alvo.name }),
+    contexto: L("Contexto", { alvo: alvo.name }), uso: "primeiros-socorros",
   });
   if (!roll) return null;
 

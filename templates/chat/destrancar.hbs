@@ -26,7 +26,7 @@
   {{else}}
     <p class="op2-ajuda">
       {{#unless ocultarTentativas}}{{localize "OP2.Desafio.Tentativas"}}: {{tentativas}}{{#if maxTentativas}} / {{maxTentativas}}{{/if}}
-      · {{/unless}}{{localize "OP2.Desafio.DestrancarNaRodada" usadas=naRodada teto=tetoRodada dado=dadoCrime}}
+      · {{/unless}}{{localize "OP2.Desafio.DestrancarNaRodada" usadas=naRodada teto=tetoRodada dado=dadoCrime}}{{#if semGazua}} · {{localize "OP2.Exigencia.SemGazuaCurto"}}{{/if}}
     </p>
   {{/if}}
 </div>

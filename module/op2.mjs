@@ -2,6 +2,12 @@
  * Ordem Paranormal 2 (Playtest Alpha) — sistema não-oficial para Foundry VTT.
  * Compatível com v13 e v14.
  */
+import { registrarArsenalDaVan } from "./cena/arsenal-van.mjs";
+import { registrarItensExigidos } from "./cena/itens-exigidos.mjs";
+import { registrarCondicaoTemporaria } from "./cena/condicao-temporaria.mjs";
+import { registrarResistirHabilidade } from "./cena/resistir-habilidade.mjs";
+import { registrarFasesDeCriatura } from "./cena/fases-criatura.mjs";
+import { registrarPainelDeMunicao } from "./ui/painel-municao.mjs";
 import { registrarEfeitosDoMundo } from "./cena/efeitos-mundo.mjs";
 import { registrarFurtividade, abrirFurtividade } from "./cena/furtividade.mjs";
 import { registrarCenasConfig } from "./cena/cenas-config.mjs";
@@ -148,6 +154,12 @@ Hooks.once("init", () => {
   registrarBarrasDeToken();
   registrarHabilidadeDeCriatura();
   registrarUsoDeItens();
+  registrarItensExigidos();
+  registrarArsenalDaVan();
+  registrarCondicaoTemporaria();
+  registrarResistirHabilidade();
+  registrarFasesDeCriatura();
+  registrarPainelDeMunicao();
   registrarSocket();
   registrarPainelInvestigacao();
   registrarMarcadores();

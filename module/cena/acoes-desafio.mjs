@@ -10,6 +10,7 @@
  * respostas (social) exigem input humano, a spec é explícita sobre isso
  * (docs/LACUNAS.md).
  */
+import { itemCom } from "./itens-regras.mjs";
 import { SYSTEM_ID, CUSTO_PV_ARROMBAR, CUSTO_PV_SUSTENTAR, BONUS_DT_ALCANCAR_ARRISCADO } from "../config.mjs";
 import {
   etapaDoAlcancarSeguro, passoDaEscalada, acumularArrombar, arrombou, excedeuTentativas, danoDeAlcancar, avaliarPalpite, venceuDestrancar,
@@ -250,7 +251,7 @@ export async function alcancarDesafio(ator, desafioUuid, { rapido = false } = {}
   if (ator.getFlag(SYSTEM_ID, "alcancar")?.desafioUuid === desafio.uuid) return alcancar(ator, { modo: "seguro", rapido });
   await marcarQuemTenta(desafio, ator);
   // Abordagem Alcançar ligada: a DT dela; categoria Alcançar sem a abordagem: a do objeto.
-  const dt = desafio.system.abordagens?.alcancar ? (desafio.system.alcancar?.dt ?? 7) : (desafio.system.dtObjeto ?? 7);
+  const dt = desafio.system.abordagens?.alcancar ? (desafio.system.alcancar?.dt ?? 10) : (desafio.system.dtObjeto ?? 10);
   const pericia = (desafio.system.abordagens?.alcancar && desafio.system.alcancar?.pericia) || "acrobacia";
   const nomePericia = rotuloDePericia(pericia);
   const modo = await foundry.applications.api.DialogV2.wait({
@@ -341,7 +342,7 @@ async function pedirDtAmbiente() {
     content: `
       <div class="form-group">
         <label>${game.i18n.localize("OP2.Desafio.DtAmbiente")}</label>
-        <input type="number" name="dt" value="7" min="0">
+        <input type="number" name="dt" value="${lerConfig("dtPadrao")}" min="0">
       </div>`,
     ok: { callback: (_evento, botao) => Number(botao.form.elements.dt.value) },
     rejectClose: false,
@@ -469,6 +470,11 @@ export async function pararDeSustentar(ator) {
  * O teste de fadiga que vem a seguir, explicado: DT, o dado de Atletismo antes e
  * depois da redução e o do atributo. A caixa do jogador e o card leem daqui.
  */
+function dtDoSustentado(estado) {
+  const desafio = estado?.desafioUuid ? fromUuidSync(estado.desafioUuid) : null;
+  return desafio?.system?.sustentar?.dt ?? lerConfig("dtPadrao");
+}
+
 export function previaDaFadiga(ator) {
   const estado = ator.system.estado.sustentando;
   const fadiga = (estado?.fadiga ?? 0) + 1;
@@ -482,7 +488,8 @@ export function previaDaFadiga(ator) {
     rotuloPericia: rotuloDePericia("atletismo"),
     rotuloAtributo: game.i18n.localize(`OP2.Atributo.${pericia.atributo}`),
     dadoAtributo: atributo.dadoEfetivo,
-    dt: lerConfig("dtPadrao"),
+    // A DT é a do objeto sustentado; sem desafio vinculado, a padrão.
+    dt: dtDoSustentado(estado),
     nome: estado?.nome || game.i18n.localize("OP2.Desafio.Algo"),
   };
 }
@@ -505,7 +512,7 @@ export async function testarFadigaDeSustentar(ator) {
     { chave: "pericia.atletismo", rotulo: rotuloDePericia("atletismo"), tipo: "pericia", dado: para },
     { chave: `atributo.${pericia.atributo}`, rotulo: game.i18n.localize(`OP2.Atributo.${pericia.atributo}`), tipo: "atributo", dado: atributo.dadoEfetivo },
   ], {
-    dt: lerConfig("dtPadrao"), rotulo, atorId: ator.id,
+    dt: previa.dt, rotulo, atorId: ator.id,
     ajustes: [{ tipo: "texto", texto: nota }],
   });
   await roll.evaluate();
@@ -553,6 +560,13 @@ export async function gerarSenhaDestrancar(desafioUuid, { tamanho, facesSenha } 
   return senha;
 }
 
+/** O dado de Crime que conta as tentativas: sem gazua, desce dois passos (Gamma). */
+export function dadoDeDestrancar(ator) {
+  const dado = ator?.system?.pericias?.crime?.dadoEfetivo ?? "d4";
+  const semGazua = ator?.type === "personagem" && !itemCom(ator, "gazua");
+  return { dado: semGazua ? stepDie(dado, -2) : dado, semGazua };
+}
+
 /**
  * DESTRANCAR — tentar (spec §7.1): um palpite por chamada. Resposta posição a
  * posição (exato/alto/baixo), nunca a contagem agregada — o jogador deduz sozinho.
@@ -587,7 +601,7 @@ export async function tentarDestrancar(ator, desafioUuid, palpite) {
   // Teto por rodada pelo dado de Crime (spec §7.1): d4 = 1 … d12 = 5. O histórico do
   // desafio guarda quem tentou em que rodada, então a contagem é ele mesmo.
   const rodada = rodadaDoDesafio(desafio);
-  const dadoCrime = ator?.system?.pericias?.crime?.dadoEfetivo ?? "d4";
+  const { dado: dadoCrime, semGazua } = dadoDeDestrancar(ator);
   const tetoRodada = tentativasPorRodadaDeDestrancar(dadoCrime);
   const naRodada = tentativasDeDestrancarNaRodada(desafio.system.historicoDestrancar, ator?.id, rodada);
   if (naRodada >= tetoRodada) {
@@ -627,7 +641,7 @@ export async function tentarDestrancar(ator, desafioUuid, palpite) {
     maxTentativas: desafio.system.maxTentativas,
     naRodada: naRodada + 1,
     tetoRodada,
-    dadoCrime,
+    dadoCrime, semGazua,
   }, { whisper: sussurroPara(ator) });
 
   return { resultado, venceu, quebrado, naRodada: naRodada + 1, tetoRodada };
@@ -673,7 +687,7 @@ export async function hackTecnico(ator, desafioUuid, { rapido = false } = {}) {
   }
 
   const roll = await rolarTeste(ator, {
-    chavePericia: "tecnologia",
+    chavePericia: "tecnologia", uso: "dispositivo",
     dt: desafio.system.dtObjeto,
     rapido,
     // Um card só, sussurrado, com os dados dentro: o card genérico saía PÚBLICO —

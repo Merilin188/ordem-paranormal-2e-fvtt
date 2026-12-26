@@ -195,7 +195,11 @@
       "ArmaduraGastos": "Pontos de armadura gastos",
       "BonusPericia": "Bônus em perícia",
       "DadoPericia": "Dado em perícia",
-      "SaqueLivre": "Bandoleira: uma vez por rodada, saca um item como ação livre"
+      "SaqueLivre": "Bandoleira: uma vez por rodada, saca um item como ação livre",
+      "Preco": "Categoria (preço)",
+      "Vestuario": "Peça de vestir (só duas valem ao mesmo tempo)",
+      "AoAcertar": "Ao acertar, o alvo resiste ou fica",
+      "SemBeneficio": "Sem benefício: já há dois itens vestidos"
     },
     "Item": {
       "Novo": "Novo {tipo}",
@@ -317,7 +321,6 @@
       "TestarCompartilhar": "Testar {pericia} (DT {dt})",
       "CompartilharSucesso": "{aliado} entendeu a explicação de {ator} e pode deduzir uma nova pista — registrar trava Compartilhar para o grupo nesta cena.",
       "RegistrarPista": "Registrar pista",
-      "TravaRegistrada": "{acao} fica bloqueada para o grupo até o fim da cena.",
       "AcaoTravada": "Esta ação já foi usada com sucesso nesta cena.",
       "SemAliados": "Nenhum outro personagem na cena para receber a pista.",
       "Visualizando": "Visualizando",
@@ -363,7 +366,19 @@
       "InteragirSolicitarTeste": "Solicitar teste",
       "Descontar": "Tirar do grupo",
       "DescontarDica": "Tirar do painel de todos: a linha deixa de estar contada ao grupo. Quem achou continua sabendo.",
-      "Descontada": "A linha saiu do painel do grupo."
+      "Descontada": "A linha saiu do painel do grupo.",
+      "UmaVezPorCena": "Uma vez por cena",
+      "Disponivel": "Disponível",
+      "UsadaPor": "Já usada por {nome}",
+      "OGrupo": "o grupo",
+      "DisponivelDica": "O grupo ainda pode usar esta ação nesta cena.",
+      "UsadaDica": "Já foi usada nesta cena: ninguém repete até a próxima.",
+      "DisponivelDicaMestre": "Clique para marcar como usada.",
+      "UsadaDicaMestre": "Clique para liberar de novo.",
+      "MarcarUsada": "{acao}: marcar como usada",
+      "MarcarUsadaBotao": "Marcar como usada",
+      "QuemUsou": "Quem usou",
+      "TravaCard": "{acao} já foi usada nesta cena por {nome}. Ninguém repete até a próxima cena."
     },
     "Dialog": {
       "Teste": {
@@ -624,6 +639,14 @@
       "boasVindas": {
         "name": "Boas-vindas ao entrar",
         "hint": "Mostra a tela de boas-vindas (o que o sistema traz, aventuras do playtest, licença) ao mestre ao entrar no mundo. \"Sobre e licença\" abre a mesma tela a qualquer hora."
+      },
+      "contarCategorias": {
+        "name": "Contabilizar categoria de itens do inventário",
+        "hint": "Ligado, cada personagem tem um número de itens por categoria (preço I, II, III…), conforme o nível de aquisição, na van e no inventário. Desligado, só a carga limita. Vale para todos."
+      },
+      "nivelAquisicao": {
+        "name": "Nível de aquisição do grupo",
+        "hint": "Quantos itens de cada categoria cabem quando a contagem acima está ligada. Humilde: 4 da categoria I e 2 da II."
       }
     },
     "Desafio": {
@@ -1914,7 +1937,19 @@
       "AplicadoEm": "Em {alvos}: {efeito}.",
       "RdPergunta": "{nome} tem redução de dano {rd}, exceto contra {excecoes}. Aplicar a redução neste dano?",
       "RdExcecoes": "Exceto",
-      "RdExcecoesAjuda": "O que ignora a redução, separado por vírgula: um tipo de dano, um elemento ou “perfuracao-sem-fogo”."
+      "RdExcecoesAjuda": "O que ignora a redução, separado por vírgula: um tipo de dano, um elemento ou “perfuracao-sem-fogo”.",
+      "UsarNoAlvo": "{habilidade} em {alvo}",
+      "AoAcertar": "Acertou: usa",
+      "Resista": "Teste de {pericia}, DT {dt}.",
+      "ResistaOposto": "Teste de {pericia} contra {contra}: precisa de {dt} ou mais.",
+      "ResistaMetade": "Quem passa sofre metade.",
+      "Fases": "Fases",
+      "FasesDica": "Os PV e o dado extra de cada fase, em ordem: 70+d4, 60+d6, 50+d8.",
+      "FaseAtual": "Fase {n} de {total}",
+      "ProximaFase": "Próxima fase",
+      "FaseComecou": "Fase {n} de {total}: {pv} PV. O dano que sobrou não passa; quem estava preso é solto.",
+      "FasePergunta": "A fase {n} acabou. Começar a fase {proxima} com {pv} PV?",
+      "DadoDaFase": "Fase {n}: +{dado} nos testes da criatura."
     },
     "Perseguicao": {
       "Titulo": "Perseguição",
@@ -2288,7 +2323,10 @@
       "AjusteDaMesa": "Ajuste do mestre",
       "LimiteBonus": "Bônus limitado a +2 por teste.",
       "LimitePassos": "Aumentos limitados a dois passos por teste.",
-      "DadoItem": "+{dado} do item: {habilidade}."
+      "DadoItem": "+{dado} do item: {habilidade}.",
+      "AlquebradoGasto": "{nome} está Alquebrado: gastou {custo} PD em vez de {preco}.",
+      "AlquebradoTeste": "Alquebrado: cada gasto custa +1 PD (total gasto: {custo} PD).",
+      "CargaLento": "Acima da carga, conta como Lento: {passos} passos em {pericia}."
     },
     "Acesso": {
       "Titulo": "Desafio de acesso",
@@ -2398,7 +2436,10 @@
         "curaPV": "Cura de PV",
         "curaPD": "Cura de PD",
         "esconderijo": "Dado de esconderijo",
-        "texto": "Só texto (efeito livre)"
+        "texto": "Só texto (efeito livre)",
+        "protecao": "Armadura até o fim da cena",
+        "coagulante": "Segura a DT de lesão (uma vez)",
+        "condicao": "Condição nos alvos (ex.: atordoado 1)"
       },
       "TextoEfeito": "Descreva o efeito",
       "Nota": "Nota (opcional)",
@@ -2426,7 +2467,18 @@
       "EsconderijoCena": "{ator} ganha um dado de esconderijo {dado} (o valor fica oculto do mestre).",
       "EsconderijoGuardado": "{ator} ganha um dado de esconderijo {dado}: fica guardado e entra no próximo teste de esconderijo.",
       "DanoAplicadoEm": "{n} de dano ({recurso}) em {alvos}.",
-      "DanoRolado": "{n} de dano ({recurso}). O mestre aplica nos alvos."
+      "DanoRolado": "{n} de dano ({recurso}). O mestre aplica nos alvos.",
+      "VoceMesmo": "você",
+      "EmQuem": "Usar em quem?",
+      "UsouEm": "{ator} usa {item} em {alvo}.",
+      "JaNaCena": "{alvo} já recebeu {item} nesta cena: não faz efeito de novo.",
+      "BonusDeCura": "{habilidade}: {dados} + {bonus} = {total} de cura.",
+      "Protegido": "{alvo} ganha {n} pontos de armadura contra {tipo} até o fim da cena.",
+      "Coagulou": "O próximo aumento da DT do teste de lesão de {alvo} nesta cena não acontece.",
+      "AteFimDaCena": "Vale até o fim da cena e some sozinho.",
+      "CoagulanteNota": "Coagulante: a DT do próximo teste de lesão não aumentou.",
+      "CondicaoEm": "{alvos}: {condicoes}.",
+      "CondicaoSemAlvo": "Condição: {condicoes}. Sem alvo marcado (T), o mestre aplica."
     },
     "Teste": {
       "ModificadorFixo": "Modificador fixo somado ao total (lesões, traumas, arma): o motivo está nas notas abaixo."
@@ -2877,7 +2929,166 @@
       "FimDaRodada": "Fim da rodada",
       "Encerrar": "Encerrar",
       "Desfazer": "Desfazer o último",
-      "Fechar": "Fechar para todos"
+      "Fechar": "Fechar para todos",
+      "JaquetaPergunta": "Uma vez por cena, a Jaqueta soma mais uma rolagem ao passar num teste social: +{n}. Usar agora?",
+      "JaquetaNota": "{item}: +{n}, da rolagem seguinte mais alta."
+    },
+    "Exigencia": {
+      "Titulo": "Itens e luz",
+      "Nota": "{motivo}: {passos} passos na perícia.",
+      "Item": {
+        "gazua": "É para abrir fechadura, sem gazua",
+        "decodificador": "É para desabilitar dispositivo, sem decodificador",
+        "estojo": "É para se disfarçar, sem estojo de disfarces",
+        "maleta": "Sem maleta de medicamentos",
+        "penumbra": "Penumbra, sem lanterna",
+        "escuridao": "Escuridão, sem lanterna"
+      },
+      "SemGazuaCurto": "Sem gazua: −2 passos em Crime",
+      "LuzBotao": "Luz da cena",
+      "LuzTitulo": "Luz: {cena}",
+      "LuzAjuda": "Penumbra tira 1 passo e escuridão tira 2 dos testes que dependem de enxergar. Quem tem lanterna não sofre; com celular, melhora um nível.",
+      "LuzAgora": "Agora: {luz}.",
+      "Luz": {
+        "clara": "claridade",
+        "penumbra": "penumbra (−1 passo)",
+        "escuridao": "escuridão (−2 passos)"
+      },
+      "LuzOpcao": {
+        "clara": "Claridade",
+        "penumbra": "Penumbra (−1 passo)",
+        "escuridao": "Escuridão (−2 passos)",
+        "mapa": "Seguir a escuridão do mapa"
+      },
+      "OculosPergunta": "Uma vez por cena, você pode rolar de novo um dos dados deste teste social. Fica o resultado novo.",
+      "OculosDado": "Rolar de novo {rotulo} (d{faces}): tirou {valor}",
+      "OculosManter": "Manter como está",
+      "OculosNota": "{item}: um dado foi rolado de novo ({de} → {para}).",
+      "KitAcabou": "{item}: o dado dele tirou 1, os insumos acabaram e o item foi descartado.",
+      "Flechas": "Flechas",
+      "FlechasDeVolta": "{nome} recolhe {n} flecha(s) no fim da cena (metade das disparadas).",
+      "Passos": "{n} passos"
+    },
+    "Resistir": {
+      "Botao": "{nome}: resistir",
+      "JaRolou": "{nome} já fez este teste.",
+      "Contexto": "Resistir a {nome}",
+      "CegoImune": "{nome} está cego: não é afetado.",
+      "Oculos": "{item}: +2 passos para resistir ao olhar.",
+      "DadoDePavor": "dado de pavor",
+      "Passou": "{nome} resistiu ({total} contra DT {dt}).",
+      "Falhou": "{nome} não resistiu ({total} contra DT {dt}).",
+      "Sofre": "{nome} sofre: {efeito}.",
+      "NadaSofre": "{nome} não sofre nada.",
+      "AoAcertar": "{nome}: {pericia} DT {dt} ou fica {condicao}",
+      "Com": "Resiste com",
+      "SemTeste": "Sem teste",
+      "Contra": "DT 0: oposto a",
+      "CondicaoExtra": "E também",
+      "Metade": "Quem passa sofre metade",
+      "Pavor": "Quem falha recebe pavor",
+      "Visual": "É pelo olhar (cego é imune, óculos ajudam)",
+      "PorRodada": "A condição dura uma rodada"
+    },
+    "Municao": {
+      "Titulo": "Recarregar",
+      "Recarregar": "Recarregar",
+      "AgoraNao": "Agora não",
+      "Cheia": "{arma} já está cheia.",
+      "SemReserva": "{arma}: não há {municao} no inventário para recarregar.",
+      "Tipo": {
+        "curta": "balas curtas",
+        "longa": "balas longas",
+        "cartucho": "cartuchos",
+        "flecha": "flechas"
+      },
+      "Recarregou": "{nome} recarrega {arma}: +{n} ({atual}/{max}).",
+      "CustoAcao": "Gasta a ação.",
+      "CustoLivre": "Recarga livre: não gasta a ação.",
+      "Reserva": "Restam {n} na reserva.",
+      "NadaARecarregar": "{nome} não tem arma de disparo para recarregar.",
+      "QualArma": "Qual arma?",
+      "Vazia": "Sem munição: {arma}",
+      "PerguntaRecarga": "{arma} está com {tem}/{max} e você tem {n} na reserva. Recarregar gasta a ação desta rodada: o ataque fica para a próxima.",
+      "Config": "Painel de munição",
+      "ConfigDica": "Na sua tela: quantos tiros há na arma equipada, quantos na reserva e o botão de recarregar. O mestre vê o do token selecionado.",
+      "Dica": "Recarregar ({n} na reserva)",
+      "Painel": "Munição",
+      "Mover": "Arraste para mover",
+      "SemTiros": "SEM TIROS",
+      "NaReserva": "na reserva",
+      "ReservaDica": "{n} {municao} nos pacotes do inventário",
+      "NoCard": "{arma}: {tem} de {max} tiros, {n} na reserva.",
+      "ResumoTitulo": "Munição da cena",
+      "ResumoLinha": "Gastou {n} ({municao}). Restam {resta} na reserva."
+    },
+    "Van": {
+      "Titulo": "Arsenal da Van",
+      "Botao": "Habilitar o Arsenal da Van",
+      "Abrir": "Abrir a Van",
+      "Buscar": "Buscar item",
+      "Imagens": "Trocar imagens",
+      "ImagensAjuda": "Coloque as imagens numa pasta do Foundry com o nome do item (Óculos Escuros.webp, taser.png…). Acentos e maiúsculas não importam.",
+      "ImagensPasta": "Pasta (dentro de Data)",
+      "ImagensSemPasta": "Não achei a pasta {pasta}.",
+      "ImagensTrocadas": "{n} de {total} itens com a imagem da pasta.",
+      "Configurar": "Configurar",
+      "Tudo": "Tudo",
+      "Outros": "Outros",
+      "Ver": "Ver o item",
+      "Pegar": "Pegar",
+      "Devolver": "Devolver à van",
+      "Inventario": "Com {nome}",
+      "MochilaVazia": "Nada ainda.",
+      "Unico": "Peça única",
+      "Comigo": "Pego: {n}",
+      "ComOutro": "Com {nome}",
+      "Espacos": "Espaços",
+      "EspacosN": "{n} espaços",
+      "EspacosDica": "Até {limite} sem penalidade; de lá até {maximo}, fica lento; além disso, não dá.",
+      "MaisEspacos": "+{n} espaços",
+      "Cargas": "Cargas: {n}",
+      "PrecoN": "Categoria {romano}",
+      "PrecoDica": "Uma vaga também serve para um item mais barato.",
+      "Trocas": "Trocas",
+      "TrocasDica": "Sem tempo: até {n} itens por agente. Devolver não conta.",
+      "Lento": "Acima da carga: fica lento.",
+      "VaiFicarLento": "Passa da carga: vai ficar lento.",
+      "PerguntaLento": "Com este item, {nome} passa de {limite} espaços e fica lento (−2 passos em Acrobacia, Atletismo e Luta). Pegar mesmo assim?",
+      "Motivo": {
+        "ComOutro": "Só há um na van, e está com {nome}.",
+        "SemTrocas": "Sem tempo: as {n} trocas já foram.",
+        "SemVaga": "Sem vaga de categoria {romano} ({riqueza}).",
+        "SemEspaco": "Não cabe: passa do dobro da carga."
+      },
+      "ModoCalma": "Com tempo suficiente",
+      "ModoCalmaDica": "Pegar e devolver à vontade, dentro dos limites de cada agente.",
+      "ModoSemTempo": "Sem tempo",
+      "ModoSemTempoDica": "Dá para consultar tudo, mas cada agente só troca ou pega até {n} itens.",
+      "Tempo": "Tempo na van",
+      "RiquezaAtual": "Aquisição: {nome}",
+      "SoCarga": "Limite: só a carga",
+      "Riqueza": {
+        "peRapado": "Pé-rapado",
+        "humilde": "Humilde",
+        "classeMedia": "Classe média",
+        "confortavel": "Confortável",
+        "abastado": "Abastado",
+        "rico": "Rico",
+        "magnata": "Magnata"
+      },
+      "ConfigAjuda": "A janela abre para todos, e o botão \"Abrir a Van\" aparece no inventário de cada personagem.",
+      "JaAberta": "A van está aberta. Mude as regras ou feche.",
+      "Habilitar": "Habilitar",
+      "Atualizar": "Atualizar e abrir",
+      "Encerrar": "Fechar a van",
+      "Encerrada": "A van foi fechada para os jogadores.",
+      "Habilitada": "A equipe chegou à van.",
+      "Fechada": "A van não está ao alcance agora.",
+      "SemPasta": "Não há uma pasta de itens chamada \"Arsenal da Van\" com itens neste mundo.",
+      "EspacoUm": "1 espaço",
+      "Tiros": "Tiros: {n}",
+      "RegraAtual": "{regra}. Muda em Configurações do sistema: \"Contabilizar categoria de itens do inventário\"."
     }
   }
 }

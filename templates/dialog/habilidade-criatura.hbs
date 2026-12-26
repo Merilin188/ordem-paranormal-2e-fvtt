@@ -57,5 +57,38 @@
       <input type="text" name="efeito" value="{{h.efeito}}" placeholder="{{localize 'OP2.Criatura.EfeitoManualExemplo'}}">
     </label>
   </div>
+  <div class="op2-criatura-habilidade__linha">
+    <label>
+      <span>{{localize "OP2.Resistir.Com"}}</span>
+      <select name="resistePericia">
+        <option value="">{{localize "OP2.Resistir.SemTeste"}}</option>
+        {{#each resistePericias}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{rotulo}}</option>{{/each}}
+      </select>
+    </label>
+    <label>
+      <span>{{localize "OP2.DT"}}</span>
+      <input type="number" name="resisteDt" value="{{h.resisteDt}}" min="0">
+    </label>
+    <label>
+      <span>{{localize "OP2.Resistir.Contra"}}</span>
+      <select name="resisteContra">
+        <option value="">—</option>
+        {{#each resisteContra}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{rotulo}}</option>{{/each}}
+      </select>
+    </label>
+    <label>
+      <span>{{localize "OP2.Resistir.CondicaoExtra"}}</span>
+      <select name="condicaoExtra">
+        <option value="">{{localize "OP2.Criatura.SemCondicao"}}</option>
+        {{#each condicoes}}<option value="{{id}}" {{#if (op2Eq id ../h.condicaoExtra)}}selected{{/if}}>{{rotulo}}</option>{{/each}}
+      </select>
+    </label>
+  </div>
+  <div class="op2-caixas">
+    <label><input type="checkbox" name="metade" {{#if h.metade}}checked{{/if}}> <span>{{localize "OP2.Resistir.Metade"}}</span></label>
+    <label><input type="checkbox" name="pavor" {{#if h.pavor}}checked{{/if}}> <span>{{localize "OP2.Resistir.Pavor"}}</span></label>
+    <label><input type="checkbox" name="visual" {{#if h.visual}}checked{{/if}}> <span>{{localize "OP2.Resistir.Visual"}}</span></label>
+    <label><input type="checkbox" name="porRodada" {{#if h.porRodada}}checked{{/if}}> <span>{{localize "OP2.Resistir.PorRodada"}}</span></label>
+  </div>
   <p class="op2-ajuda">{{localize "OP2.Criatura.UsarAjuda"}}</p>
 </div>

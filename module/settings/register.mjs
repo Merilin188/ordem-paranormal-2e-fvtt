@@ -5,6 +5,7 @@
  * (spec §11). O default é sempre a leitura recomendada; a mesa ajusta se discordar.
  */
 import { SYSTEM_ID, DT_PADRAO } from "../config.mjs";
+import { RIQUEZAS } from "../cena/arsenal-van-regras.mjs";
 
 /** @type {Record<string, object>} */
 const SETTINGS = {
@@ -26,6 +27,17 @@ const SETTINGS = {
   falhaTrauma: {
     scope: "world", config: true, type: String, default: "morte",
     choices: { morte: "OP2.Config.falhaTrauma.morte", colapso: "OP2.Config.falhaTrauma.colapso" },
+  },
+  // Limitar itens pela categoria (preço) conforme a riqueza do grupo. Desligado: no
+  // playtest da van só a carga limita. Vale para a mesa toda, na hora.
+  contarCategorias: {
+    scope: "world", config: true, type: Boolean, default: false,
+    onChange: () => Hooks.callAll("op2RegraDeCategorias"),
+  },
+  nivelAquisicao: {
+    scope: "world", config: true, type: String, default: "humilde",
+    choices: Object.fromEntries(Object.keys(RIQUEZAS).map((r) => [r, `OP2.Van.Riqueza.${r}`])),
+    onChange: () => Hooks.callAll("op2RegraDeCategorias"),
   },
   // Ordem Paranormal é um jogo brasileiro; o Foundry nasce em inglês.
   idiomaPadraoPtBR: {

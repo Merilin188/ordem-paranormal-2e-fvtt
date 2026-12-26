@@ -7,6 +7,7 @@
  * jogador vira botão (Usar), janela antes/depois do teste ou botão no card do chat;
  * o que é passivo entra sozinho no cálculo (armadura, passo, crítico com 5…).
  */
+import { custoReal } from "./gasto-pd.mjs";
 import { estadoFurtividade } from "./furtividade.mjs";
 import { ajustesDoTeste, dadosDoPlano } from "./poderes-regras.mjs";
 import { estadoPerseguicao } from "./perseguicao.mjs";
@@ -47,13 +48,15 @@ async function card(ator, titulo, texto, extra = "") {
   });
 }
 
-async function pagarPD(ator, custo) {
+async function pagarPD(ator, preco) {
   const pd = ator.system.recursos.pd.value;
+  const custo = custoReal(ator, preco);
   if (pd < custo) {
     ui.notifications.warn(P("SemPD", { custo }));
     return false;
   }
   await ator.update({ "system.recursos.pd.value": pd - custo });
+  if (custo > preco) ui.notifications.info(game.i18n.format("OP2.Motivo.AlquebradoGasto", { nome: ator.name, custo, preco }));
   return true;
 }
 

@@ -7,6 +7,10 @@
  */
 import { resetarUsos } from "../cena/efeitos-mundo.mjs";
 import { usarItem, temUso, itemGasto } from "../cena/usar-item.mjs";
+import { semBeneficio } from "../cena/itens-regras.mjs";
+import { municaoDaArma, reserva } from "../cena/municao-regras.mjs";
+import { iconeDaMunicao } from "../cena/recarga.mjs";
+import { vanAberta, abrirVan, medidoresDeCategoria } from "../cena/arsenal-van.mjs";
 import { posicionarMenuDeDado } from "./menu-dado.mjs";
 import { ESCADA, ATRIBUTOS, PERICIAS, PERFIS, APTIDOES_PADRAO } from "../config.mjs";
 import { periciaVisivel, aptidaoVisivel } from "../settings/pericias.mjs";
@@ -67,6 +71,8 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       usarItem: PersonagemSheet.#usarItem,
       usarLinha: PersonagemSheet.#usarLinha,
       ajustarCarga: PersonagemSheet.#ajustarCarga,
+      recarregar: PersonagemSheet.#recarregar,
+      abrirVan: PersonagemSheet.#abrirVan,
       editarItem: PersonagemSheet.#editarItem,
       apagarItem: PersonagemSheet.#apagarItem,
       adicionarAptidao: PersonagemSheet.#adicionarAptidao,
@@ -159,6 +165,8 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       }))),
       // Inventário e ferramentas na mesma linha das habilidades: clicar no nome usa,
       // a descrição fica embaixo, lápis edita e lixeira apaga.
+      vanAberta: vanAberta(),
+      categoriasDeItem: medidoresDeCategoria(this.actor),
       equipamentos: await Promise.all(this.actor.items.filter((i) => i.type === "equipamento").map(async (item) => {
         const gasto = itemGasto(item.system);
         return {
@@ -173,6 +181,14 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             game.i18n.format("OP2.Carga.Espacos", { n: (item.system.espacos ?? 0) * (item.system.quantidade ?? 1) }),
           ].filter(Boolean).join(" · "),
           equipado: item.system.equipado,
+          semBeneficio: semBeneficio(item, this.actor.items),
+          // Arma de disparo: o botão de recarga com o que resta nos pacotes.
+          municao: municaoDaArma(item) ? {
+            pacote: iconeDaMunicao(municaoDaArma(item)),
+            dica: game.i18n.format("OP2.Municao.Dica", { n: reserva(this.actor.items, municaoDaArma(item)) }),
+            reserva: reserva(this.actor.items, municaoDaArma(item)),
+            pode: item.system.cargas.value < item.system.cargas.max && reserva(this.actor.items, municaoDaArma(item)) > 0,
+          } : null,
           cargas: item.system.cargas.usa ? item.system.cargas : null,
           simbolo: Boolean(item.system.passiva?.simbolo),
           gasto,
@@ -542,6 +558,17 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const { value, max } = item.system.cargas;
     const novo = Math.min(max, Math.max(0, value + Number(alvo.dataset.delta)));
     await item.update({ "system.cargas.value": novo });
+  }
+
+  static async #recarregar(_evento, alvo) {
+    const item = this.#itemDe(alvo);
+    if (!item) return;
+    const { recarregar } = await import("../cena/recarga.mjs");
+    await recarregar(this.actor, item);
+  }
+
+  static #abrirVan() {
+    abrirVan({ atorId: this.actor.id });
   }
 
   #itemDe(alvo) {

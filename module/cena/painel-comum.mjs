@@ -33,7 +33,7 @@ import {
   vincularEvento, removerEvento, eventosDaInvestigacao, dispararEvento, reiniciarEvento,
 } from "./investigacao-ativa.mjs";
 import { rodadaAtual, sobrecargaDaCena, definirSobrecarga, avancarRodada, publicarLinhaDoEvento } from "./rodada.mjs";
-import { cicloVisibilidadeInfo, limparRevelacao, contarAoGrupo, descontarDoGrupo } from "./acoes-investigacao.mjs";
+import { TRAVAS_DE_CENA, alternarTravaDeCena, cicloVisibilidadeInfo, limparRevelacao, contarAoGrupo, descontarDoGrupo } from "./acoes-investigacao.mjs";
 import { rotuloDePericia } from "../dice/teste.mjs";
 import { filtrosVazios, filtrando, progressoDoPonto } from "./filtros-painel.mjs";
 import {
@@ -108,6 +108,7 @@ export function PainelInvestigacaoMixin(Base) {
         dispararEvento: PainelInvestigacaoComum.#dispararEvento,
         reiniciarEvento: PainelInvestigacaoComum.#reiniciarEvento,
         alternarAtiva: PainelInvestigacaoComum.#alternarAtiva,
+        alternarTrava: PainelInvestigacaoComum.#alternarTrava,
         removerParticipante: PainelInvestigacaoComum.#removerParticipante,
         alternarJaAgiu: PainelInvestigacaoComum.#alternarJaAgiu,
         alternarOculto: PainelInvestigacaoComum.#alternarOculto,
@@ -190,15 +191,19 @@ export function PainelInvestigacaoMixin(Base) {
       const sobrecarga = sobrecargaDaCena(investigacao);
       const rodada = rodadaAtual(investigacao);
 
-      // Travas de 1×-por-investigação (spec §6.4/§6.5) aparecem como estado, não
-      // como botão: quem usa Recapitular/Compartilhar é um personagem, pela ficha.
-      const travas = [
-        ["recapitularUsado", "OP2.Investigacao.Recapitular"],
-        ["compartilharUsado", "OP2.Investigacao.Compartilhar"],
-      ]
-        .map(([campo, chave]) => ({ trava: investigacao?.system[campo], rotulo: game.i18n.localize(chave) }))
-        .filter(({ trava }) => trava?.usado)
-        .map(({ trava, rotulo }) => ({ rotulo, nome: trava.nome }));
+      // As ações de uma vez por cena (spec §6.4/§6.5), sempre à vista de todos:
+      // disponível ou já usada, e por quem. O mestre marca e libera clicando.
+      const travas = !investigacao ? [] : TRAVAS_DE_CENA.map(({ campo, chave, icone }) => {
+        const { usado = false, nome = "" } = investigacao.system[campo] ?? {};
+        return {
+          campo, icone, usado, rotulo: game.i18n.localize(chave),
+          estado: usado
+            ? game.i18n.format("OP2.Investigacao.UsadaPor", { nome: nome || game.i18n.localize("OP2.Investigacao.OGrupo") })
+            : game.i18n.localize("OP2.Investigacao.Disponivel"),
+          dica: game.i18n.localize(`OP2.Investigacao.${usado ? "UsadaDica" : "DisponivelDica"}`)
+            + (ehGM ? ` ${game.i18n.localize(`OP2.Investigacao.${usado ? "UsadaDicaMestre" : "DisponivelDicaMestre"}`)}` : ""),
+        };
+      });
 
       // Os eventos com roteiro próprio (só o mestre): cada um conta as rodadas a
       // partir do gatilho, então o que importa aqui é se já foi disparado e o que vem
@@ -962,6 +967,10 @@ export function PainelInvestigacaoMixin(Base) {
     }
 
     /** Liga/desliga se a investigação sendo vista agora está "em jogo" pros jogadores. */
+    static async #alternarTrava(_evento, alvo) {
+      if (game.user.isGM && this.investigacao) await alternarTravaDeCena(this.investigacao, alvo.dataset.trava);
+    }
+
     static async #alternarAtiva() {
       if (!game.user.isGM) return;
       const investigacao = this.investigacao;

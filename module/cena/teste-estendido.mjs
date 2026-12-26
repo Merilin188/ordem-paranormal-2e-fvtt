@@ -8,6 +8,7 @@ import {
   MODELOS_ESTENDIDO, ESTENDIDO_VAZIO, ganhoDoTeste, pontosDo, falhasDo, periciaLivre, podeTestar,
   situacaoDo, faixaDo, fecharRodada,
 } from "./teste-estendido-regras.mjs";
+import { SOCIAIS, itemCom, rolagemAMais } from "./itens-regras.mjs";
 import { duasMaisAltas } from "../dice/analise.mjs";
 import { rolarTeste } from "../dice/teste.mjs";
 import { aplicarDano } from "../dice/falha-critica.mjs";
@@ -40,7 +41,7 @@ const OPS = {
     const agora = situacaoDo(e);
     await gravar(e);
     await card(`<p class="op2-card__texto"><strong>${esc(teste.nome)}</strong> · ${esc(teste.rotulo)}: ${esc(teste.sucesso ? L("Somou", { n: teste.ganho }) : L("UmaFalha"))}</p>
-      <p class="op2-ajuda">${esc(placar(e))}</p>`);
+      ${teste.nota ? `<p class="op2-prontidao-nota"><i class="fa-solid fa-vest" aria-hidden="true"></i> ${esc(teste.nota)}</p>` : ""}<p class="op2-ajuda">${esc(placar(e))}</p>`);
     if (!agora || antes) return;
     if (e.porRodada) return void await card(`<p class="op2-card__desfecho op2-card__desfecho--sucesso"><i class="fa-solid fa-eye"></i> ${esc(L("AlcancouRodada", { nome: e.nome }))}</p>`);
     await encerrar(e, agora);
@@ -72,10 +73,10 @@ async function encerrar(e, fim) {
   await card(`<p class="op2-card__desfecho op2-card__desfecho--${fim === "sucesso" ? "sucesso" : "falha"}"><i class="fa-solid ${fim === "sucesso" ? "fa-flag-checkered" : "fa-xmark"}"></i> ${esc(L(`Fim.${fim}`, { nome: e.nome }))}</p>
     <p class="op2-ajuda">${esc(placar(e))}</p>${texto ? `<p class="op2-card__texto">${esc(texto)}</p>` : ""}`);
   if (!faixa?.pd) return;
-  const atores = (await Promise.all(e.participantes.map((u) => fromUuid(u)))).filter((a) => a?.system?.pd);
+  const atores = (await Promise.all(e.participantes.map((u) => fromUuid(u)))).filter((a) => a?.system?.recursos?.pd);
   for (const ator of atores) {
-    const { value, max } = ator.system.pd;
-    await ator.update({ "system.pd.value": Math.min(max ?? value + faixa.pd, value + faixa.pd) });
+    const { value, max } = ator.system.recursos.pd;
+    await ator.update({ "system.recursos.pd.value": Math.min(max ?? value + faixa.pd, value + faixa.pd) });
   }
   await card(`<p class="op2-card__texto">${esc(L("RecuperouPD", { n: faixa.pd, nomes: atores.map((a) => a.name).join(", ") }))}</p>`);
 }
@@ -150,13 +151,33 @@ class EstendidoApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const roll = await rolarTeste(ator, { chavePericia: chave, dt: e.dt, contexto: `${L("Titulo")} — ${e.nome}` });
     if (!roll) return;
     const contados = roll.dados.filter((d) => !d.pavor && !d.consumido);
+    const ganho = ganhoDoTeste({ sucesso: roll.sucesso, critico: roll.critico, ra: roll.ra, duas: roll.critico ? duasMaisAltas(contados) : [] });
+    const jaqueta = ganho ? await usarJaqueta(ator, chave, contados, roll.critico ? 2 : 1) : null;
     await pedir("registrar", {
-      uuid, nome: ator.name, chave, rotulo: rotuloDeChave(chave, ator),
+      uuid, nome: ator.name, chave, rotulo: rotuloDeChave(chave, ator), nota: jaqueta?.nota ?? "",
       sucesso: Boolean(roll.sucesso || roll.critico),
       critico: Boolean(roll.critico),
-      ganho: ganhoDoTeste({ sucesso: roll.sucesso, critico: roll.critico, ra: roll.ra, duas: roll.critico ? duasMaisAltas(contados) : [] }),
+      ganho: ganho + (jaqueta?.valor ?? 0),
     });
   }
+}
+
+/**
+ * Jaqueta de Couro: uma vez por cena, ao passar num teste social do estendido, soma mais
+ * uma rolagem (a próxima mais alta) na pontuação.
+ */
+async function usarJaqueta(ator, chave, dados, jaContados) {
+  if (!SOCIAIS.has(chave)) return null;
+  const item = itemCom(ator, "jaqueta", { vestido: true });
+  const valor = rolagemAMais(dados.map((d) => d.resultado), jaContados);
+  if (!item || item.system.usadoNaCena || !valor) return null;
+  const sim = await DialogV2.confirm({
+    window: { title: item.name, icon: "fa-solid fa-vest" }, classes: ["op2", "op2-dlg"], rejectClose: false,
+    content: `<p>${esc(L("JaquetaPergunta", { n: valor }))}</p>`,
+  });
+  if (!sim) return null;
+  await item.update({ "system.usadoNaCena": true });
+  return { valor, nota: L("JaquetaNota", { item: item.name, n: valor }) };
 }
 
 let app = null;

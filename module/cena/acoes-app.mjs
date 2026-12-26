@@ -82,7 +82,7 @@ function contextoDoDesafio(desafio, investigacao, indice, ator = null) {
         passos: (a.system.estado.sustentando.fadiga ?? 0) + 1,
         ehEste: a.id === ator?.id,
       })),
-    alcancarDt: desafio.system.alcancar?.dt ?? 7,
+    alcancarDt: desafio.system.alcancar?.dt ?? 10,
     equilibrarSucessos: desafio.system.equilibrar.ocultarSucessos && !game.user.isGM ? "?" : desafio.system.equilibrar.sucessos,
     sustentarDt: desafio.system.sustentar.dt,
     genericoRotulo: desafio.system.generico.rotulo?.trim() || game.i18n.localize("OP2.Desafio.Generico"),
@@ -419,8 +419,10 @@ export class AcoesInvestigacaoApp extends HandlebarsApplicationMixin(Application
         || alvosDaCenaAtiva({ exceto: ator, comNpcs: true }).length > 0,
       temRecursos: ator.items.some((i) => ["habilidade", "equipamento", "ferramenta"].includes(i.type)),
       temLaser: temFerramenta(ator.items, "laser"),
-      recapitularUsado: investigacao?.system.recapitularUsado ?? null,
-      compartilharUsado: investigacao?.system.compartilharUsado ?? null,
+      ...Object.fromEntries(["recapitularUsado", "compartilharUsado"].map((campo) => {
+        const { usado = false, nome = "" } = investigacao?.system[campo] ?? {};
+        return [campo, { usado, estado: game.i18n.format("OP2.Investigacao.UsadaPor", { nome: nome || game.i18n.localize("OP2.Investigacao.OGrupo") }) }];
+      })),
       pois,
       tabs: this._prepareTabs("principal"),
       contagens: { pontos: pois.length, desafios: desafios.length },

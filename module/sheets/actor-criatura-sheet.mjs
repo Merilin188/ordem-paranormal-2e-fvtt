@@ -2,10 +2,13 @@
 import { NpcSheet } from "./actor-npc-sheet.mjs";
 import { dadosDoAtaque, danoDoAtaque } from "../data/actor-criatura.mjs";
 import { OP2Roll } from "../dice/op2-roll.mjs";
-import { mostrarDados3D, enviarParaChat } from "../dice/teste.mjs";
+import { mostrarDados3D, enviarParaChat, rotuloDePericia } from "../dice/teste.mjs";
 import { iconeDado } from "../ui/dice-icons.mjs";
 import { enriquecerHtml } from "../ui/enriquecer.mjs";
 import { TIPOS_DANO, ELEMENTOS } from "../cena/tipos-dano.mjs";
+import { faseDaCriatura } from "../data/ataque-criatura.mjs";
+import { proximaFase } from "../cena/fases-criatura.mjs";
+import { PERICIAS } from "../config.mjs";
 import { mostrarHabilidadeNoChat, opcoesDeCondicao } from "../cena/habilidade-criatura.mjs";
 
 const L = (k, d) => (d ? game.i18n.format(`OP2.Criatura.${k}`, d) : game.i18n.localize(`OP2.Criatura.${k}`));
@@ -13,6 +16,8 @@ const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
 /** Opções de tipo de dano e de elemento, já com a escolhida. */
 const opcoesDeTipo = (atual) => TIPOS_DANO.map((v) => ({ v, rotulo: game.i18n.localize(`OP2.TipoDano.${v}`), sel: v === atual }));
 const opcoesDeElemento = (atual) => ELEMENTOS.map((v) => ({ v, rotulo: game.i18n.localize(`OP2.Elemento.${v}`), sel: v === atual }));
+const opcoesDePericia = (atual) => Object.keys(PERICIAS).map((v) => ({ v, rotulo: rotuloDePericia(v), sel: v === atual }))
+  .sort((a, b) => a.rotulo.localeCompare(b.rotulo, "pt-BR"));
 const ordenar = (obj) => Object.entries(obj ?? {}).sort(([, a], [, b]) => (a.ordem ?? 0) - (b.ordem ?? 0));
 
 export class CriaturaSheet extends NpcSheet {
@@ -29,6 +34,7 @@ export class CriaturaSheet extends NpcSheet {
       usarHabilidade: CriaturaSheet.#usarHabilidade,
       editarHabilidade: CriaturaSheet.#editarHabilidade,
       importarFicha: CriaturaSheet.#importarFicha,
+      proximaFase: CriaturaSheet.#proximaFase,
     },
   };
 
@@ -41,6 +47,7 @@ export class CriaturaSheet extends NpcSheet {
     const sistema = this.actor.system;
     return {
       ...contexto,
+      fase: faseDaCriatura(sistema),
       estrategiaEnriquecida: await enriquecerHtml(sistema.estrategia, this.actor),
       ataques: ordenar(sistema.ataques).map(([id, a]) => ({
         id, ...a,
@@ -48,12 +55,17 @@ export class CriaturaSheet extends NpcSheet {
         invalido: !dadosDoAtaque(a.dados).length,
         corpo: a.alcance === "corpo",
         tipos: opcoesDeTipo(a.danoTipo), elementos: opcoesDeElemento(a.elemento),
+        aoAcertarOpcoes: ordenar(sistema.habilidades).map(([v, h]) => ({ v, rotulo: h.nome, sel: v === a.aoAcertar })),
       })),
       habilidades: ordenar(sistema.habilidades).map(([id, h]) => ({
         id, ...h,
         condicaoRotulo: opcoesDeCondicao().find((c) => c.id === h.condicao)?.rotulo ?? "",
       })),
     };
+  }
+
+  static async #proximaFase() {
+    await proximaFase(this.actor);
   }
 
   static async #adicionarAtaque() {
@@ -92,6 +104,7 @@ export class CriaturaSheet extends NpcSheet {
       dano,
       distancia: ataque.alcance === "distancia",
       ataqueId: alvo.dataset.id,
+      habilidade: ator.system.habilidades?.[ataque.aoAcertar] ? { id: ataque.aoAcertar, nome: ator.system.habilidades[ataque.aoAcertar].nome } : null,
       info: { tipo: ataque.danoTipo ?? "", elemento: ataque.elemento ?? "" },
       rolar: (opcoes = {}) => rolarAtaqueDeCriatura(ator, alvo.dataset.id, opcoes),
     });
@@ -141,7 +154,8 @@ export class CriaturaSheet extends NpcSheet {
     if (!h) return;
     const content = await foundry.applications.handlebars.renderTemplate(
       "systems/ordem-paranormal-2e/templates/dialog/habilidade-criatura.hbs",
-      { h, condicoes: opcoesDeCondicao(), tipos: opcoesDeTipo(h.danoTipo), elementos: opcoesDeElemento(h.elemento) },
+      { h, condicoes: opcoesDeCondicao(), tipos: opcoesDeTipo(h.danoTipo), elementos: opcoesDeElemento(h.elemento),
+        resistePericias: opcoesDePericia(h.resistePericia), resisteContra: opcoesDePericia(h.resisteContra) },
     );
     const dados = await foundry.applications.api.DialogV2.prompt({
       window: { title: L("EditarHabilidadeTitulo", { nome: h.nome || L("NovaHabilidade") }), icon: "fa-solid fa-pen" },
@@ -155,6 +169,8 @@ export class CriaturaSheet extends NpcSheet {
           return {
             nome: f.nome.value.trim() || h.nome, texto: f.texto.value, textoMestre: f.textoMestre.value,
             dano: f.dano.value.trim(), danoRecurso: f.danoRecurso.value, danoTipo: f.danoTipo.value, elemento: f.elemento.value, condicao: f.condicao.value, efeito: f.efeito.value.trim(),
+            resistePericia: f.resistePericia.value, resisteDt: Number(f.resisteDt.value) || 0, resisteContra: f.resisteContra.value,
+            metade: f.metade.checked, pavor: f.pavor.checked, visual: f.visual.checked, porRodada: f.porRodada.checked, condicaoExtra: f.condicaoExtra.value,
           };
         },
       },
@@ -180,7 +196,8 @@ function escolherArquivo(aceitar) {
  * Rola o ataque do bloco da criatura ("2d10", "d8+d6"), com as reduções da rodada e os
  * passos da situação no maior dado, e os dados que o alvo dá (indefeso: +d10). Usado pelo botão da ficha e pelo desempate do Defender-se.
  */
-export async function rolarAtaqueDeCriatura(ator, ataqueId, { dt = null, passos = 0, dados: extras = [], notas = [] } = {}) {
+export async function rolarAtaqueDeCriatura(ator, ataqueId, { dt = null, passos = 0, dados: doAlvo = [], notas = [] } = {}) {
+  const extras = [...doAlvo];
   const ataque = ator.system.ataques?.[ataqueId];
   if (!ataque) return null;
   const dados = dadosDoAtaque(ataque.dados);
@@ -198,6 +215,12 @@ export async function rolarAtaqueDeCriatura(ator, ataqueId, { dt = null, passos 
     for (const n of reducao.notas) {
       ajustes.push({ tipo: "texto", texto: game.i18n.format("OP2.Motivo.ReducaoAtaque", { passos: n.passos, motivo: n.motivo, de: antes, para: usados[i] }) });
     }
+  }
+  // A fase em que ela está dá um dado aos testes dela.
+  const fase = faseDaCriatura(ator.system);
+  if (fase?.dado) {
+    extras.push(fase.dado);
+    ajustes.push({ tipo: "texto", texto: L("DadoDaFase", { n: fase.n, dado: fase.dado }) });
   }
   for (const texto of notas) ajustes.push({ tipo: "texto", texto });
   const roll = OP2Roll.paraComponentes(

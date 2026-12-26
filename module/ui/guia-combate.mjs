@@ -22,6 +22,7 @@ export const GUIA = [
     ["Movimentar-se", "Vá para um lugar específico (atrás de um muro, uma posição elevada) ou para a zona ao lado. Você só muda de zona no fim da rodada; até lá, ainda é atingido na zona em que começou. Se o lugar for de difícil acesso, o mestre pode pedir Acrobacia ou Atletismo. Se sofrer um ataque corpo a corpo nesta rodada, pode evitá-lo com Acrobacia ou Atletismo oposto ao ataque. Agarrado, a ação falha."],
     ["Preparar", "Declare uma ação e o evento que a dispara. Ela acontece como reação, antes do evento se resolver. Se o evento não ocorrer até o fim da rodada, perde a ação."],
     ["Primeiros Socorros", "Mente + Medicina contra DT 7 num personagem moribundo (você mesmo ou um aliado); +3 na DT a cada uso de primeiros socorros nele na cena. Se passar, ele deixa de estar moribundo, recupera 1 PV e acorda. Sem maleta de medicamentos, duas reduções de passo; em si mesmo, outras duas."],
+    ["Recarregar", "Enche a arma de disparo com a munição dos seus pacotes. Gasta a ação; com Recarga Livre (arco), é ação livre."],
     ["Sacar ou guardar item", "Saca ou guarda um item. Como ação livre, sofre uma redução de passo em todos os testes da rodada."],
     ["Usar habilidade ou item", "Usa uma habilidade ou item que precise ser ativado. Veja o texto dele."],
   ] },

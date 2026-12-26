@@ -499,19 +499,23 @@ continua como estava. Decisões:
 
 - **Prontidão.** No Gamma a habilidade é só a troca de um dado. O "Aguardar pra agir" fica
   no código, desligado por `AGUARDAR_ATIVO` (`module/cena/poderes-regras.mjs`).
-- **Óculos Escuros.** O texto do Arsenal e o da ficha não batem no valor. Entra como dado
-  de texto no item: o mestre aplica.
+- **Óculos Escuros.** O texto do Arsenal e o da ficha não batem no valor. Entra como
+  um dado rolado de novo por cena em teste social, e +2 passos contra o que é pelo olhar.
 - **"Punição"** é citada e não é descrita em lugar nenhum. Fica fora.
 - **Sobrecarga "10" (ambiente abominável, rodada 3).** Lida como 1d10: a coluna sobe
   1d4, 1d6, 1d10, 2d4.
 - **Exausto e Fatigado repetidos.** O escalonamento (fatigado → exausto → inconsciente) é
   da mesa; o sistema aplica só a redução de Físico.
-- **Carga acima da capacidade.** O sistema avisa; o Lento é marcado pela mesa.
+- **Carga acima da capacidade.** O personagem fica lento sozinho; além do dobro, a van não
+  deixa pegar.
 - **Zonas.** São regiões da cena com o nome "Zona: X" ("Zona do mestre: X" some para os
   jogadores). Trocar de zona só acontece na virada da rodada. Dentro da zona, é na hora.
 - **Furtividade.** As fórmulas da tabela saem da Percepção do algoz. O que o mestre editou
   na configuração não é recalculado. "Mesmo esconderijo: −1 passo" é marcado no diálogo.
 - **Teste estendido por rodada (Fase 2 do Krampus).** A pontuação que passa da meta não
   sobra para a rodada seguinte: ela recomeça em 0.
-- **Medicamentos em um aliado.** O item cura quem usa. Para curar outro, a mesa ajusta os
-  PV ou usa Socorrista e Primeiros Socorros.
+- **Medicamentos em um aliado.** O item pergunta em quem. O bônus é da habilidade de quem usa.
+- **Limite de itens na van.** O handout só limita pela carga; o livro dá vagas por preço
+  conforme a riqueza. Vale o handout; a riqueza é a opção "Contabilizar categoria de itens
+  do inventário".
+- **Sem tempo na van.** Só pegar conta nas 2 trocas; devolver não.

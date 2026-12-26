@@ -18,7 +18,11 @@ import {
   escolherUsoDoPavor, controlarPavor, abracarPavor, vencerPavor, pedirDadoDePavor, vestirDadoDePavor,
 } from "../cena/pavor.mjs";
 import { duasMaisAltas } from "./analise.mjs";
-import { passosDasCondicoes } from "../cena/condicoes-regras.mjs";
+import { passosDasCondicoes, PASSOS_CONDICAO } from "../cena/condicoes-regras.mjs";
+import { faseDaCriatura } from "../data/ataque-criatura.mjs";
+import { exigenciasDoAtor, gastarKit, usarOculosEscuros } from "../cena/itens-exigidos.mjs";
+import { somarExigencias, valendo } from "../cena/itens-regras.mjs";
+import { estaAlquebrado } from "../cena/gasto-pd.mjs";
 
 /**
  * @param {Actor} ator
@@ -31,12 +35,14 @@ import { passosDasCondicoes } from "../cena/condicoes-regras.mjs";
  *                                       compara o total contra várias DTs (spec §6.3.1)
  * @param {string} [opcoes.contexto]     título do card (default: nome da perícia)
  * @param {boolean} [opcoes.rapido]      pula o diálogo e usa os defaults
+ * @param {string} [opcoes.uso]          para que é o teste ("fechadura", "dispositivo",
+ *                                       "disfarce"): liga a falta do item que ele pede
  * @returns {Promise<OP2Roll|null>}
  */
 export async function rolarTeste(ator, {
   chavePericia, chaveAtributo, dt, oposto = false, semDT = false, contexto, rapido = false,
   semCard = false, dadosExtras = [], ocultoDoMestre = false, passos = null, arma = undefined, notas = [],
-  tipoDeTeste = "", bonus = [],
+  tipoDeTeste = "", bonus = [], uso = "",
 } = {}) {
   const sistema = ator.system;
   // Redução até o fim da rodada (Erguer-se livre, Atrapalhar): desce o dado da perícia.
@@ -53,6 +59,13 @@ export async function rolarTeste(ator, {
   // mesmo. `atributoDe()` só sabe o pareamento de perícias; para um atributo puro o
   // teste é o dado dele sozinho, sem segundo componente automático.
   const somenteAtributo = pericia.tipo === "atributo";
+
+  // Criatura em fases (Krampus): o dado da fase entra em todo teste dela.
+  const fase = ator.type === "criatura" ? faseDaCriatura(sistema) : null;
+  if (fase?.dado) {
+    dadosExtras = [...dadosExtras, { chave: "fase", rotulo: game.i18n.format("OP2.Criatura.FaseAtual", { n: fase.n, total: fase.total }), tipo: "extra", dado: fase.dado }];
+    notas = [...notas, game.i18n.format("OP2.Criatura.DadoDaFase", { n: fase.n, dado: fase.dado })];
+  }
 
   const base = {
     chavePericia,
@@ -72,6 +85,8 @@ export async function rolarTeste(ator, {
     // Passos que a cena impõe (perseguição: esforço extra, vala oculta).
     passos,
     reducaoPassos: -reducao.passos,
+    // O que falta no inventário (gazua, maleta…) e a luz da cena: o diálogo mostra e deixa mudar.
+    exigencias: exigenciasDoAtor(ator, { pericia: chavePericia, uso, tipoDeTeste }),
     aumentosDaFicha: aumentosDaFicha(ator, chavePericia, somenteAtributo ? chavePericia : chaveAtributo ?? sistema.atributoDe(chavePericia)),
     // Bônus numéricos que valem neste teste (item, habilidade); somam até +2.
     bonus: [...bonusDaFicha(ator, chavePericia, tipoDeTeste), ...bonus],
@@ -93,12 +108,14 @@ export async function rolarTeste(ator, {
   // Quem chamou já sabe de outro motivo (Fintar, Mirar, defesa).
   for (const texto of notas) notasDeHabilidade.push({ tipo: "texto", texto });
   notasDeHabilidade.push(...reducao.notas);
+  for (const e of config.exigencias ?? []) if (e.ativa) notasDeHabilidade.push({ tipo: "texto", texto: e.nota });
   // Ajuda do aliado usada neste teste: o card diz de quem veio (Mentoria, se ele tem).
   if (base.ajuda?.passos) notasDeHabilidade.push(notaDaAjuda(base.ajuda));
 
   // Habilidade com custo em PD ("gaste 2 PD para receber +d4"): cobra ao confirmar,
   // não ao marcar — desmarcar ou fechar o diálogo não pode custar nada.
   if (config.custoPD > 0) {
+    if (estaAlquebrado(ator)) notasDeHabilidade.push({ tipo: "texto", texto: game.i18n.format("OP2.Motivo.AlquebradoTeste", { custo: config.custoPD }) });
     await ator.update({
       "system.recursos.pd.value": Math.max(0, (ator.system.recursos?.pd?.value ?? 0) - config.custoPD),
     });
@@ -175,6 +192,9 @@ export async function rolarTeste(ator, {
     await ajustarDepoisDaRolagem(ator, roll);
     roll._total = roll.resultado.total;
     await conferirLobo(ator, roll);
+    await usarOculosEscuros(ator, roll, chavePericia);
+    roll._total = roll.resultado.total;
+    await gastarKit(ator, roll, config.habilidades);
   }
 
   // 2) Com pavor: depois de ver os próprios dados, o jogador é obrigado a rolar o
@@ -223,6 +243,11 @@ function motivosDosDados(ator, componentes, chavePericia) {
   const nomePericia = rotuloDePericia(pericia);
   const s = ator.system;
   if (ator.type === "personagem") {
+    // Acima da carga, a ficha conta como Lento mesmo sem a condição marcada.
+    if (s.carga?.lento) {
+      const passos = PASSOS_CONDICAO.lento[pericia];
+      if (passos) notas.push(M("CargaLento", { passos: sinal(passos), pericia: nomePericia }));
+    }
     for (const c of passosDasCondicoes(ator.statuses)) {
       if (c.alvo !== atributo && c.alvo !== pericia) continue;
       notas.push(M("Condicao", {
@@ -235,7 +260,7 @@ function motivosDosDados(ator, componentes, chavePericia) {
     const aum = atributo ? s.estado?.aumentosTemporarios?.[atributo] : 0;
     if (aum) notas.push(M("Aumento", { passos: aum, atributo: nomeAtributo }));
     for (const item of ator.items ?? []) {
-      const p = item.type === "equipamento" && item.system.equipado ? item.system.penalidade : null;
+      const p = item.type === "equipamento" && valendo(item, ator.items) ? item.system.penalidade : null;
       if (p?.passos && p.pericia === pericia) notas.push(M("Item", { item: item.name, passos: p.passos, pericia: nomePericia }));
     }
     const concedido = s.pericias?.[pericia]?.stepMod;
@@ -273,7 +298,7 @@ function aumentosDaFicha(ator, pericia, atributo) {
 export function bonusDaFicha(ator, pericia, tipoDeTeste = "") {
   const lista = [];
   for (const item of ator.items ?? []) {
-    if (item.type === "equipamento" && item.system.equipado) {
+    if (item.type === "equipamento" && valendo(item, ator.items)) {
       const b = item.system.bonusPericia;
       if (b?.valor && b.pericia === pericia) lista.push({ nome: item.name, valor: b.valor });
     } else if (item.type === "habilidade") {
@@ -321,7 +346,7 @@ function configuracaoRapida(ator, base) {
       chave: `pericia.${base.chavePericia}`,
       rotulo: base.rotuloPericia,
       tipo: "pericia",
-      dado: stepDie(base.pericia.dado, limite.pericia + (base.reducaoPassos ?? 0)),
+      dado: stepDie(base.pericia.dado, limite.pericia + (base.reducaoPassos ?? 0) + somarExigencias(base.exigencias)),
     },
   ];
 
@@ -341,6 +366,7 @@ function configuracaoRapida(ator, base) {
     dt: (base.oposto || base.semDT) ? null : base.dt,
     oposto: base.oposto,
     passosCortados: limite.cortados,
+    exigencias: base.exigencias ?? [],
     componentes,
   };
 }
@@ -373,7 +399,9 @@ export async function mostrarDados3D(roll, { ocultoDoMestre = false } = {}) {
  */
 /** Arma equipada com o maior modificador de dano. */
 export function melhorArma(ator) {
-  const armas = ator?.items?.filter((i) => i.type === "equipamento" && i.system.arma && i.system.equipado) ?? [];
+  const armas = ator?.items?.filter((i) => i.type === "equipamento" && i.system.arma && i.system.equipado
+    // A que só dá condição (Taser) não tem dano para oferecer.
+    && !(i.system.aoAcertar?.condicao && !i.system.danoTipo)) ?? [];
   return armas.sort((a, b) => (b.system.danoBonus ?? 0) - (a.system.danoBonus ?? 0))[0] ?? null;
 }
 

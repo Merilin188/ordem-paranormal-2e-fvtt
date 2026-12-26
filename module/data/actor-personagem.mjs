@@ -5,6 +5,7 @@
  * paranormal (NEX) e os contadores de ferimento/trauma já existem porque são citados,
  * mesmo com a mecânica ainda não publicada.
  */
+import { valendo } from "../cena/itens-regras.mjs";
 import { passosDosEfeitos } from "../cena/efeitos-mundo.mjs";
 import { aptidoesDoMundo } from "../settings/pericias.mjs";
 import { PERFIS, TIPOS_PERSONAGEM, PERICIAS, DT_FERIMENTO_BASE, DT_FERIMENTO_INCREMENTO } from "../config.mjs";
@@ -126,8 +127,21 @@ export class PersonagemData extends foundry.abstract.TypeDataModel {
     const reducoes = this.estado.reducoesTemporarias;
     const aumentos = this.estado.aumentosTemporarios;
 
+    // Carga (Gamma): espaços = o dado de Físico da ficha; acima disso, até o dobro, fica lento.
+    const levados = (this.parent?.items ?? []).filter?.((i) => ["equipamento", "ferramenta"].includes(i.type)) ?? [];
+    const usados = levados.reduce((t, i) => t + (i.system.espacos ?? 0) * (i.system.quantidade ?? 1), 0);
+    const limite = faces(this.atributos.fisico.die)
+      + levados.reduce((t, i) => t + (valendo(i, levados) ? i.system.cargaExtra ?? 0 : 0), 0);
+    const acima = usados > limite;
+    this.carga = {
+      usados, limite, maximo: limite * 2, acima, estourou: usados > limite * 2,
+      lento: acima && !this.parent?.statuses?.has?.("lento"),
+    };
+
     // Condições do Gamma (Cego, Lento, Fatigado…): passos por atributo e por perícia.
-    const condicoes = somarPassos(passosDasCondicoes(this.parent?.statuses));
+    const ativas = new Set(this.parent?.statuses ?? []);
+    if (acima) ativas.add("lento");
+    const condicoes = somarPassos(passosDasCondicoes(ativas));
     // Efeitos criados pelo mestre (Efeitos do mundo): passos em atributo, perícia ou todos.
     const efeitos = passosDosEfeitos(this.parent?.statuses);
     for (const [chave, atributo] of Object.entries(this.atributos)) {
@@ -142,7 +156,7 @@ export class PersonagemData extends foundry.abstract.TypeDataModel {
     // Itens equipados que pesam numa perícia (elmo → Percepção, cota de malha → Furtividade).
     const penalidades = {};
     for (const item of this.parent?.items ?? []) {
-      const p = item.type === "equipamento" && item.system.equipado ? item.system.penalidade : null;
+      const p = item.type === "equipamento" && valendo(item, this.parent.items) ? item.system.penalidade : null;
       if (p?.pericia && p.passos) penalidades[p.pericia] = (penalidades[p.pericia] ?? 0) + p.passos;
     }
     for (const [chave, pericia] of Object.entries(this.pericias)) {
@@ -161,7 +175,7 @@ export class PersonagemData extends foundry.abstract.TypeDataModel {
     }
 
     // Pontos de armadura fornecidos pelos itens equipados, menos os já gastos.
-    const itensDeArmadura = this.parent?.items?.filter((i) => i.type === "equipamento" && i.system.equipado && i.system.armadura > 0) ?? [];
+    const itensDeArmadura = this.parent?.items?.filter((i) => i.type === "equipamento" && i.system.armadura > 0 && valendo(i, this.parent.items)) ?? [];
     // Segredo do Aço: cada item que fornece armadura dá 1 ponto a mais.
     const segredoDoAco = this.parent?.items?.some((i) => i.type === "habilidade" && i.system.automacao === "segredoAco");
     const extra = segredoDoAco ? 1 : 0;
@@ -172,13 +186,6 @@ export class PersonagemData extends foundry.abstract.TypeDataModel {
     }));
     this.armadura.value = Math.max(0, this.armadura.itens.reduce((t, i) => t + i.resta, 0) - this.armadura.gastos);
     this.armadura.fontes = itensDeArmadura.map((i) => `${i.name} (${i.system.armadura})`).join(", ");
-
-    // Carga (Gamma): espaços = o dado de Físico da ficha; acima disso, até o dobro, fica lento.
-    const levados = (this.parent?.items ?? []).filter?.((i) => ["equipamento", "ferramenta"].includes(i.type)) ?? [];
-    const usados = levados.reduce((t, i) => t + (i.system.espacos ?? 0) * (i.system.quantidade ?? 1), 0);
-    const limite = faces(this.atributos.fisico.die)
-      + levados.reduce((t, i) => t + (i.system.equipado ? i.system.cargaExtra ?? 0 : 0), 0);
-    this.carga = { usados, limite, maximo: limite * 2, acima: usados > limite, estourou: usados > limite * 2 };
 
     // Lesões e traumas: modificadores fixos por perícia/atributo e ajustes de PV/PD.
     this.modificadores = modificadoresDasMarcas(this.lesoes, this.traumas);

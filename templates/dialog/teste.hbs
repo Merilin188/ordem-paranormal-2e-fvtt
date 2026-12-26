@@ -46,6 +46,19 @@
     </label>
   {{/unless}}
 
+  {{!-- O que falta no inventário e a luz da cena: marcado = já está valendo no dado. --}}
+  {{#if estado.exigencias.length}}
+    <fieldset class="op2-extras op2-exigencias">
+      <legend>{{localize "OP2.Exigencia.Titulo"}}</legend>
+      {{#each estado.exigencias}}
+        <label class="op2-campo op2-campo--inline">
+          <input type="checkbox" data-action="alternarExigencia" data-id="{{id}}" {{#if ativa}}checked{{/if}}>
+          <span>{{rotulo}} <strong>({{localize "OP2.Exigencia.Passos" n=passos}})</strong></span>
+        </label>
+      {{/each}}
+    </fieldset>
+  {{/if}}
+
   {{#if temExtras}}
     <fieldset class="op2-extras">
       <legend>{{localize "OP2.Dialog.Teste.Extras"}}</legend>

@@ -60,4 +60,97 @@
   .op2-carga--acima { border-left-color: var(--op2-perigo); color: var(--op2-vermelho-claro); }
   .op2-pecado { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 0.6rem; textarea { min-height: 3.2rem; resize: vertical; } }
   .op2-habilidade-onde { display: flex; flex-direction: column; gap: 0.35rem; }
+
+  /* -- Arsenal da Van -- */
+  .op2-van .window-content { padding: 0; overflow: hidden; display: flex; }
+  .op2-van__corpo { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; gap: 0.5rem; padding: 0.6rem; h3 { margin: 0; } p { margin: 0; } button { border-radius: 0; } }
+  .op2-van__topo {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+    input[type="search"] { flex: 1 1 9rem; min-width: 7rem; width: auto; }
+    button { flex: none; width: auto; }
+  }
+  .op2-van__riqueza { color: var(--op2-texto-fraco); font-size: 0.92em; }
+  .op2-van__pressa { background: var(--op2-perigo); }
+  .op2-van__agentes { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .op2-van .op2-van__agente {
+    display: flex; align-items: center; gap: 0.4rem; flex: 1 1 8rem; width: auto; height: auto; min-height: 0; padding: 0.25rem 0.5rem; text-align: left; line-height: 1.15;
+    border: 1px solid var(--op2-linha-forte); background: rgb(0 0 0 / 20%); color: var(--op2-texto);
+    img { width: 34px; height: 34px; flex: none; border: 0; border-radius: 50%; object-fit: cover; }
+    span { display: flex; flex-direction: column; min-width: 0; }
+    small { color: var(--op2-van-cor, var(--op2-texto-fraco)); }
+    &--atual { border-color: var(--op2-acento-claro); background: rgb(0 0 0 / 40%); box-shadow: inset 0 -3px 0 var(--op2-acento); }
+  }
+  .op2-van--quase { --op2-van-cor: #e8b53a; }
+  .op2-van--cheio { --op2-van-cor: #e0564a; }
+  .op2-van__medidores { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; padding: 0.4rem 0.6rem; border-left: 3px solid var(--op2-acento); background: rgb(0 0 0 / 22%); }
+  .op2-van__medidor {
+    flex: 1 1 8rem; display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.92em;
+    strong { color: var(--op2-van-cor, inherit); }
+    small { color: var(--op2-van-cor); }
+  }
+  .op2-van__barra { height: 7px; border: 1px solid var(--op2-linha-forte); background: rgb(0 0 0 / 35%); i { display: block; height: 100%; background: var(--op2-van-cor, var(--op2-sucesso)); transition: width 0.3s; } }
+  .op2-van__meio { display: flex; flex: 1; min-height: 0; gap: 0.6rem; }
+  .op2-van__estoque { flex: 1; min-width: 0; overflow-y: auto; padding-right: 0.3rem; h3 { margin: 0.5rem 0 0.35rem; } }
+  .op2-van__abas {
+    display: flex; flex-wrap: wrap; gap: 0.25rem;
+    button { flex: none; width: auto; height: auto; min-height: 0; padding: 0.15rem 0.6rem; border: 1px solid var(--op2-linha-forte); background: none; color: var(--op2-texto); }
+    button.atual { background: var(--op2-acento); color: #fff; }
+  }
+  .op2-van__grade { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: 0.45rem; }
+  .op2-van__item {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; margin: 0; padding: 0.45rem; text-align: center; line-height: 1.2;
+    border: 1px solid var(--op2-linha-forte); background: rgb(0 0 0 / 20%);
+    small { color: var(--op2-texto-fraco); }
+    &--comigo { border-color: var(--op2-sucesso); }
+    &--bloqueado .op2-van__foto img { opacity: 0.45; }
+  }
+  .op2-van .op2-van__foto { width: 100%; height: 5.2rem; min-height: 0; padding: 0; border: 0; background: rgb(0 0 0 / 25%); img { width: 100%; height: 100%; border: 0; object-fit: contain; } }
+  .op2-van__resumo { font-size: 0.82em; }
+  .op2-van .op2-van__pegar { width: 100%; margin-top: auto; }
+  .op2-van__corpo .op2-van__motivo { color: var(--op2-vermelho-claro); font-size: 0.8em; }
+  .op2-van__selo { position: absolute; top: 0.3rem; right: 0.3rem; max-width: calc(100% - 0.6rem); padding: 0 0.35rem; background: var(--op2-sucesso); color: #fff; font-size: 0.78em; &--outro { background: var(--op2-perigo); } &--unico { background: #6b4fa0; } }
+  .op2-van__mochila {
+    flex: 0 0 15rem; overflow-y: auto; padding: 0.4rem 0.5rem; border-left: 1px solid var(--op2-linha-forte); background: rgb(0 0 0 / 15%);
+    ul { list-style: none; margin: 0.4rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+    li { display: flex; align-items: center; gap: 0.4rem; margin: 0; line-height: 1.15; }
+    img { width: 34px; height: 34px; flex: none; border: 0; object-fit: contain; cursor: pointer; }
+    span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    small { color: var(--op2-texto-fraco); }
+    button { flex: none; width: 24px; height: 24px; }
+  }
+  .op2-van-config {
+    .op2-van-config__opcao { display: flex; flex-direction: row; align-items: flex-start; gap: 0.5rem; margin: 0.2rem 0; cursor: pointer; input { flex: none; width: auto; margin: 0.2rem 0 0; } span { display: flex; flex-direction: column; } small { color: var(--op2-texto-fraco); } }
+  }
+
+  /* -- Painel de munição: na tela do jogador, acima da barra de macros -- */
+  #op2-municao.op2-municao {
+    position: fixed; left: 50%; bottom: 92px; z-index: 65; transform: translateX(-50%); display: flex; align-items: stretch; gap: 0.5rem; padding: 0.35rem 0.5rem 0.35rem 0.25rem;
+    border: 1px solid var(--op2-linha-forte); border-left: 3px solid var(--op2-acento); background: rgb(14 11 10 / 94%); color: var(--op2-texto); pointer-events: auto;
+    img { border: 0; object-fit: cover; }
+  }
+  .op2-municao__alca { flex: none; width: 10px; background: radial-gradient(circle, rgb(241 242 244 / 58%) 1px, transparent 1.5px) center / 5px 5px; cursor: grab; touch-action: none; }
+  .op2-municao__arma {
+    --op2-mun-cor: #f2ede6;
+    display: flex; align-items: center; gap: 0.6rem;
+    > img { width: 46px; height: 46px; flex: none; }
+    & + & { padding-left: 0.6rem; border-left: 1px solid var(--op2-linha-forte); }
+    button { flex: none; width: auto; border-radius: 0; }
+  }
+  .op2-municao--pouca { --op2-mun-cor: #e8b53a; }
+  .op2-municao--vazia { --op2-mun-cor: #e0564a; }
+  .op2-municao__conta { display: flex; flex-direction: column; line-height: 1.1; }
+  .op2-municao__nome { font-size: 0.8em; color: var(--op2-texto-fraco); white-space: nowrap; }
+  .op2-municao__tiros { font-size: 1.05em; white-space: nowrap; strong { font-size: 1.75em; line-height: 1; color: var(--op2-mun-cor); } }
+  .op2-municao--vazia .op2-municao__tiros strong { font-size: 1.15em; }
+  .op2-municao__reserva { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 0.35rem; line-height: 1.1; img { width: 32px; height: 32px; grid-row: 1 / 3; } strong { font-size: 1.2em; } small { color: var(--op2-texto-fraco); } }
+
+  /* -- Recarga, exigências do teste e fases da criatura -- */
+  .op2-recarga-card__linha { display: flex; align-items: center; gap: 0.6rem; img { width: 40px; height: 40px; flex: none; border: 0; } p { margin: 0; } }
+  .op2-exigencias { display: flex; flex-direction: column; gap: 0.25rem; }
+  .op2-dt__info--falta { color: var(--op2-vermelho-claro); }
+  .op2-criatura-fases { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; label { display: flex; align-items: center; gap: 0.4rem; flex: 1 1 12rem; } input { flex: 1; min-width: 0; } button { flex: none; width: auto; } }
+  .op2-ficha .op2-item__recarga { display: inline-flex; align-items: center; gap: 0.2rem; flex: none; width: auto; padding: 0 0.35rem; img { width: 20px; height: 20px; border: 0; } }
+  .op2-item__meta--aviso { color: var(--op2-vermelho-claro); }
+  .op2-inv-categorias { margin: 0 0 0.4rem; }
+  .op2-inv-van { display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; margin: 0 0 0.4rem; }
 }

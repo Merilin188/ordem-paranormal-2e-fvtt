@@ -6,6 +6,7 @@
  *
  * "Alcance curto" fica com a mesa: a janela lembra a condição, não mede no mapa.
  */
+import { custoReal } from "./gasto-pd.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import { comoMestre, registrarAcaoDeMestre, responsavelPor } from "../ui/socket.mjs";
 
@@ -61,9 +62,10 @@ async function perguntar(mensagem, guardia, alvo, ataque) {
   const atual = game.messages.get(mensagem.id)?.flags?.[SYSTEM_ID];
   if (atual?.respondido || atual?.guardia) return void ui.notifications.warn(P("GuardiaTarde", { alvo: alvo.name }));
   const pd = guardia.system.recursos?.pd?.value ?? 0;
-  if (pd < CUSTO) return void ui.notifications.warn(game.i18n.format("OP2.Aviso.SemPD", { nome: item?.name ?? "", custo: CUSTO }));
+  const custo = custoReal(guardia, CUSTO);
+  if (pd < custo) return void ui.notifications.warn(game.i18n.format("OP2.Aviso.SemPD", { nome: item?.name ?? "", custo }));
   const { chaveDaRodada } = await import("./poderes.mjs");
-  await guardia.update({ "system.recursos.pd.value": pd - CUSTO, [`flags.${SYSTEM_ID}.guardiaRodada`]: chaveDaRodada() });
+  await guardia.update({ "system.recursos.pd.value": pd - custo, [`flags.${SYSTEM_ID}.guardiaRodada`]: chaveDaRodada() });
   await comoMestre("op2GuardiaTrocar", { mensagemId: mensagem.id, guardiaId: guardia.id });
 }
 

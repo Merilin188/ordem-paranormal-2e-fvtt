@@ -12,6 +12,7 @@
   {{!-- A escalada é por teste feito, não por falha (spec §8.2): quem passou hoje
         enfrenta uma DT maior da próxima vez. --}}
   <p class="op2-ajuda">{{localize "OP2.Ferimento.ProximaDT" dt=proximaDt}}</p>
+  {{#if notaCoagulante}}<p class="op2-prontidao-nota"><i class="fa-solid fa-droplet-slash" aria-hidden="true"></i> {{notaCoagulante}}</p>{{/if}}
   {{#if tabela}}
     <div class="op2-card__acoes">
       <button type="button" class="op2-botao op2-botao--pequeno op2-botao--perigo"

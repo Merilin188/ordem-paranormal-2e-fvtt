@@ -97,7 +97,11 @@ export async function rolarTesteDeQueda(ator, tipo, { rapido = false, naoLetal =
   });
   if (!roll) return null;
 
-  await ator.update({ [`system.estado.${config.contador}`]: testes + 1 });
+  // Coagulante: este aumento da DT do teste de lesão não acontece (e o efeito acaba).
+  const coagulou = tipo !== "trauma" && Boolean(ator.getFlag?.(SYSTEM_ID, "coagulante"));
+  if (coagulou) await ator.unsetFlag(SYSTEM_ID, "coagulante");
+  const proximos = coagulou ? testes : testes + 1;
+  await ator.update({ [`system.estado.${config.contador}`]: proximos });
 
   // Resultado pela tabela do teste (lesão/morte: Físico + Vigor; trauma: Emoção + Disciplina).
   const desfecho = roll.desfecho;
@@ -132,7 +136,8 @@ export async function rolarTesteDeQueda(ator, tipo, { rapido = false, naoLetal =
     dt,
     total: roll.total,
     texto: game.i18n.format(`${config.i18n}.Resultado.${chaveTexto}`, { ator: ator.name }),
-    proximaDt: dtDaQueda(testes + 1),
+    proximaDt: dtDaQueda(proximos),
+    notaCoagulante: coagulou ? game.i18n.localize("OP2.Uso.CoagulanteNota") : "",
     tabela,
     rotuloTabela: tabela ? game.i18n.localize(`OP2.Tabela.Abrir.${tabela}`) : "",
     melhorDeDois: Boolean(tabela === "lesoes" && naoLetal),

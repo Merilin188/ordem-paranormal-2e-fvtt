@@ -16,7 +16,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import {
-  gerarSenhaDestrancar, tentarDestrancar, carregarDesafio, posicoesDoPalpite, rodadaDoDesafio,
+  dadoDeDestrancar, gerarSenhaDestrancar, tentarDestrancar, carregarDesafio, posicoesDoPalpite, rodadaDoDesafio,
 } from "./acoes-desafio.mjs";
 import { tentativasPorRodadaDeDestrancar, tentativasDeDestrancarNaRodada, facesDasPosicoes } from "./desafios.mjs";
 import { vestirPerfil } from "../ui/perfil.mjs";
@@ -92,7 +92,7 @@ export class DestrancarApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const ator = this.atorDaVez(sessao);
     const rodada = rodadaDoDesafio(desafio);
-    const dadoCrime = ator?.system?.pericias?.crime?.dadoEfetivo ?? "d4";
+    const { dado: dadoCrime, semGazua } = dadoDeDestrancar(ator);
     const tetoRodada = tentativasPorRodadaDeDestrancar(dadoCrime);
     const naRodada = tentativasDeDestrancarNaRodada(sistema.historicoDestrancar, ator?.id, rodada);
     const esgotouRodada = naRodada >= tetoRodada;
@@ -134,7 +134,7 @@ export class DestrancarApp extends HandlebarsApplicationMixin(ApplicationV2) {
       senha: sistema.senha,
       sessaoAtiva: Boolean(sessao?.ativa),
       rodada, proximaRodada: rodada + 1,
-      naRodada, tetoRodada, dadoCrime, esgotouRodada,
+      naRodada, tetoRodada, dadoCrime, semGazua, esgotouRodada,
       tentativas: sistema.destrancarTentativas,
       maxTentativas: sistema.maxTentativas || "∞",
       quebrado: sistema.quebrado,

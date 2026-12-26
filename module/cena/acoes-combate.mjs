@@ -15,6 +15,8 @@ import { situacaoDoAtaque } from "./situacao-ataque.mjs";
 import { emZonasDiferentes, movimentoDaRodada } from "./zonas.mjs";
 import { maiorDado, resolverOposto } from "../dice/desempate.mjs";
 import { comoMestre, perguntarA, registrarAcaoDeMestre, registrarPergunta, responsavelPor } from "../ui/socket.mjs";
+import { municaoDaArma, reserva } from "./municao-regras.mjs";
+import { semMunicaoNoAtaque } from "./recarga.mjs";
 import { alvosDisponiveis, alvosMarcados } from "./encerrar-investigacao.mjs";
 
 /**
@@ -54,8 +56,10 @@ async function atacarSemLimpar(ator, { alvoUuid, armado, rapido = false } = {}) 
   const vantagens = await vantagensContra(ator, alvo);
   // Corpo a corpo só alcança a própria zona (Gamma, Zonas e Movimentação).
   if (outraZona && !distancia) return void ui.notifications.warn(game.i18n.format("OP2.Zonas.ForaDeAlcance", { alvo: alvo.name }));
-  const municao = arma?.system.cargas?.usa && distancia ? (escolha.rajada ? 10 : 1) : 0;
-  if (municao && !(await gastarMunicao(arma, municao))) return null;
+  // A arma de disparo gasta munição atirando; a que tem carga sem ser de disparo (Taser), a cada golpe.
+  const dispara = Boolean(municaoDaArma(arma));
+  const municao = arma?.system.cargas?.usa && (distancia || !dispara) ? (escolha.rajada ? 10 : 1) : 0;
+  if (municao && !(await gastarMunicao(ator, arma, municao))) return null;
   const propriedades = [...(arma?.system.propriedades ?? [])];
   const situacao = situacaoDoAtaque({ ...escolha, distancia, propriedades, statusAlvo: alvo.statuses });
   const notas = situacao.motivos.map(textoDaSituacao);
@@ -79,21 +83,24 @@ async function atacarSemLimpar(ator, { alvoUuid, armado, rapido = false } = {}) 
     arma,
     passos,
     dadosExtras,
-    notas,
+    notas: dispara && municao ? [...notas, notaDaMunicao(ator, arma)] : notas,
     contexto: game.i18n.format("OP2.Combate.AtaqueContexto", { alvo: alvo.name }),
   });
   if (!roll) {
     // Cancelou o teste: a munição volta.
     if (municao) await arma.update({ "system.cargas.value": arma.system.cargas.value + municao });
+    if (municao) await contarDisparos(ator, arma, -municao);
     return null;
   }
   if (vantagens.finta) await consumirVantagem(ator, vantagens.finta.id);
   await publicarAtaque(ator, alvo, roll, {
     armado: Boolean(arma), defesa, distancia, nome,
-    dano: arma
+    // Arma que só dá condição (Taser): sem tipo de dano, não machuca.
+    dano: arma?.system.aoAcertar?.condicao && !arma.system.danoTipo ? null : arma
       ? { base: "ra", bonus: (arma.system.danoBonus ?? 0) + (escolha.duasMaos && propriedades.includes("adaptavel") ? 1 : 0) + bonusDeDano(ator, arma) }
       : { base: "rb", bonus: 0 },
     info: { tipo: arma ? arma.system.danoTipo ?? "" : "impacto", fogo: propriedades.includes("fogo"), pungente: propriedades.includes("pungente"), elemento: "" },
+    aoAcertar: arma?.system.aoAcertar?.condicao ? { ...arma.system.aoAcertar, nome: arma.name } : null,
     cruel: propriedades.includes("cruel"), rajada: Boolean(escolha.rajada), dt: situacao.dt,
     // Empate com a defesa: o ataque se repete com a mesma composição (Finta e Mira inclusas).
     repetir: { tipo: "personagem", armaId: arma?.id ?? null, pericia, passos, dadosExtras, notas },
@@ -107,7 +114,7 @@ async function atacarSemLimpar(ator, { alvoUuid, armado, rapido = false } = {}) 
  * defende só tem Acrobacia.
  * `rolar({ dt })` rola e publica o teste; devolve o roll.
  */
-export async function atacarComCriatura(ator, { rolar, dano = null, distancia = false, nome = "", ataqueId = null, info = {} }) {
+export async function atacarComCriatura(ator, { rolar, dano = null, distancia = false, nome = "", ataqueId = null, info = {}, habilidade = null }) {
   try {
     const alvo = await escolherAlvo(ator);
     if (!alvo) return null;
@@ -123,7 +130,7 @@ export async function atacarComCriatura(ator, { rolar, dano = null, distancia = 
     const extras = { passos: situacao.passos, dados: situacao.dados, notas: situacao.motivos.map(textoDaSituacao) };
     const roll = await rolar({ dt: defesa ? null : situacao.dt, ...extras });
     if (!roll) return null;
-    await publicarAtaque(ator, alvo, roll, { armado: true, dano, distancia, nome, defesa, info, dt: situacao.dt, repetir: ataqueId ? { tipo: "criatura", ataqueId, ...extras } : null });
+    await publicarAtaque(ator, alvo, roll, { armado: true, dano, distancia, nome, defesa, info, habilidade, dt: situacao.dt, repetir: ataqueId ? { tipo: "criatura", ataqueId, ...extras } : null });
     return roll;
   } finally {
     limparAlvos();
@@ -147,14 +154,26 @@ function bonusDeDano(ator, arma) {
 }
 
 /** Gasta a munição da arma de disparo; sem munição, avisa e não ataca. */
-async function gastarMunicao(arma, quantas) {
+async function gastarMunicao(ator, arma, quantas) {
   const c = arma.system.cargas;
   if (c.value < quantas) {
-    ui.notifications.warn(game.i18n.format("OP2.Combate.SemMunicao", { arma: arma.name, tem: c.value, precisa: quantas }));
-    return false;
+    if (!(await semMunicaoNoAtaque(ator, arma, quantas))) return false;
   }
-  await arma.update({ "system.cargas.value": c.value - quantas });
+  await arma.update({ "system.cargas.value": arma.system.cargas.value - quantas });
+  await contarDisparos(ator, arma, quantas);
   return true;
+}
+
+/** "Revólver: 5/6 tiros, 15 na reserva": a mesa inteira vê no card. */
+const notaDaMunicao = (ator, arma) => game.i18n.format("OP2.Municao.NoCard", {
+  arma: arma.name, tem: arma.system.cargas.value, max: arma.system.cargas.max, n: reserva(ator.items, municaoDaArma(arma)),
+});
+
+/** O que se disparou na cena, por tipo: vira o resumo no fim (e metade das flechas volta). */
+async function contarDisparos(ator, arma, n) {
+  const tipo = municaoDaArma(arma);
+  if (!tipo) return;
+  await ator.setFlag(SYSTEM_ID, "disparos", { [tipo]: Math.max(0, (ator.getFlag(SYSTEM_ID, "disparos")?.[tipo] ?? 0) + n) });
 }
 
 /** Os campos de distância, cobertura, ocultação e vantagem, iguais para personagem e criatura. */
@@ -264,7 +283,7 @@ async function responderDefesa({ atacanteId, alvoUuid, distancia, nome }) {
 
 /* ---------------- card do ataque ---------------- */
 
-async function publicarAtaque(ator, alvo, roll, { armado, dano = null, distancia = false, nome = "", defesa = null, repetir = null, info = {}, cruel = false, rajada = false, dt = 7 }) {
+async function publicarAtaque(ator, alvo, roll, { armado, dano = null, distancia = false, nome = "", defesa = null, repetir = null, info = {}, cruel = false, rajada = false, dt = 7, aoAcertar = null, habilidade = null }) {
   const acertou = defesa ? null : acertaContraDT(roll, dt);
   const esquiva = defesa ? (await import("./poderes.mjs")).poderDe(alvo, "esquiva") : null;
   // Os dados do card ficam na flag: a Guardiã e o dado do crítico re-renderizam o card.
@@ -292,6 +311,8 @@ async function publicarAtaque(ator, alvo, roll, { armado, dano = null, distancia
     // O maior dado do ataque decide o empate do teste oposto (depois da RA).
     maiorDado: maiorDado(roll.dados),
     dadoCruel: null,
+    aoAcertar: aoAcertar ? { ...aoAcertar, periciaNome: rotuloDePericia(aoAcertar.pericia), condicaoNome: game.i18n.localize(`OP2.Condicao.${aoAcertar.condicao}`) } : null,
+    habilidade,
     rajada: rajada ? { aberta: true, valores: [] } : null,
     notaAgarrado: distancia && alvo.statuses?.has("agarrado") && (roll.dados ?? []).some((d) => !d.pavor && d.resultado <= 2)
       ? game.i18n.format("OP2.Situacao.Agarrado", { alvo: alvo.name }) : "",
