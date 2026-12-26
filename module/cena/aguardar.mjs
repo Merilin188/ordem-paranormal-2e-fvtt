@@ -9,10 +9,13 @@
  * o turno seguir e a pergunta volta no próximo. Se ninguém disser sim, quem aguardava
  * age no fim da rodada.
  *
+ * DESLIGADO no playtest Gamma (`AGUARDAR_ATIVO`, em poderes-regras.mjs): lá a Prontidão é
+ * só a troca de um dado. O código fica pronto para voltar.
+ *
  * Quem decide a fila é o mestre (`op2AgirAgora`): só ele escreve no Combat.
  */
 import { SYSTEM_ID } from "../config.mjs";
-import { INICIATIVA_AGUARDANDO, encaixarAntes } from "./poderes-regras.mjs";
+import { INICIATIVA_AGUARDANDO, encaixarAntes, AGUARDAR_ATIVO } from "./poderes-regras.mjs";
 import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -163,6 +166,8 @@ async function agirAgora({ combateId, esperaId }) {
 }
 
 export function registrarAguardar() {
+  // Desligado no Gamma: nada é registrado, e a janela nunca abre (ver `AGUARDAR_ATIVO`).
+  if (!AGUARDAR_ATIVO) return;
   verificarLogo = foundry.utils.debounce(verificar, 60);
   registrarAcaoDeMestre("op2AgirAgora", agirAgora);
   for (const gancho of ["updateCombat", "updateCombatant", "createCombatant", "deleteCombatant", "deleteCombat", "combatStart"]) {

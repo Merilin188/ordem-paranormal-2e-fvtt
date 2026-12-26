@@ -51,7 +51,7 @@
       "medicina": "Medicina",
       "ocultismo": "Ocultismo",
       "percepcao": "Percepção",
-      "persuasao": "Persuasão",
+      "persuasao": "Carisma",
       "pesquisar": "Inspecionar",
       "pontaria": "Pontaria",
       "sobrevivencia": "Sobrevivência",
@@ -160,7 +160,12 @@
       "ImpetoAjuda": "A barra aparece no card desta habilidade, na ficha. Apagar a habilidade apaga a barra junto.",
       "PdAoDescobrir": "PD recuperados ao descobrir",
       "PdAoDescobrirAjuda": "Quando Examinar revela informação nova, o personagem recupera esta quantidade de PD (\"Amor pela Descoberta\"). Zero = não faz isso.",
-      "PdRecuperado": "{ator} recupera {pd} PD ({habilidade})."
+      "PdRecuperado": "{ator} recupera {pd} PD ({habilidade}).",
+      "OndeVale": "Onde vale",
+      "OndeValeAjuda": "Marque os testes em que o efeito vale. Nada marcado: vale em qualquer teste.",
+      "BonusFixo": "Bônus no total",
+      "DanoBonus": "Bônus de dano",
+      "DanoSoFogo": "Só com arma de fogo"
     },
     "Equipamento": {
       "Adicionar": "Novo item",
@@ -183,7 +188,14 @@
       "Escudo": "Escudo (reduz a RB do dano quando perde com 7+)",
       "Penalidade": "Reduz a perícia (passos)",
       "Distancia": "Arma à distância (Pontaria)",
-      "AtaqueBonus": "Bônus no teste de ataque (+N)"
+      "AtaqueBonus": "Bônus no teste de ataque (+N)",
+      "Espacos": "Espaços",
+      "CargaExtra": "Carga extra",
+      "ArmaduraTipo": "Protege contra",
+      "ArmaduraGastos": "Pontos de armadura gastos",
+      "BonusPericia": "Bônus em perícia",
+      "DadoPericia": "Dado em perícia",
+      "SaqueLivre": "Bandoleira: uma vez por rodada, saca um item como ação livre"
     },
     "Item": {
       "Novo": "Novo {tipo}",
@@ -364,7 +376,11 @@
         "Oposto": "Teste oposto (sem DT)",
         "AvisoSelecao": "Você vai rolar mais dados do que pode somar — escolherá quais 3 contam.",
         "NoTeto": "Teto de 4 dados rolados atingido.",
-        "CustoPD": "Custa {custo} PD, cobrados ao rolar."
+        "CustoPD": "Custa {custo} PD, cobrados ao rolar.",
+        "AjusteNumerico": "Bônus ou penalidade do mestre",
+        "BonusTotal": "Bônus no total: {total}.",
+        "BonusCortado": "O limite é +2 por teste: o que passou não conta.",
+        "PassosCortados": "Um teste recebe no máximo dois aumentos de passo: o que passou não conta."
       },
       "Selecao": {
         "Titulo": "Escolha os dados",
@@ -542,7 +558,15 @@
       "CriarDesafio": "Criar desafio",
       "NovoPoi": "Novo ponto de interesse",
       "NovoDesafio": "Novo desafio de acesso",
-      "SemPOIsMestre": "Nenhum ponto de interesse nesta investigação. Use \"Criar ponto de interesse\" acima, ou arraste um Item de ponto de interesse da aba Itens para cá."
+      "SemPOIsMestre": "Nenhum ponto de interesse nesta investigação. Use \"Criar ponto de interesse\" acima, ou arraste um Item de ponto de interesse da aba Itens para cá.",
+      "SobrecargaAmbiente": "Ambiente",
+      "Ambiente": {
+        "normal": "Normal",
+        "desagradavel": "Desagradável",
+        "perturbador": "Perturbador",
+        "abominavel": "Abominável",
+        "personalizado": "Personalizado"
+      }
     },
     "Rodada": {
       "Titulo": "Rodada {rodada}",
@@ -655,7 +679,7 @@
       "HackJaResolvido": "Este hack já foi resolvido.",
       "HackEsperaRodada": "Já tentou nesta rodada — espere a próxima.",
       "HackTecnicoAjudaMestre": "O teste passou. Sem tabela neste painel: dite um problema, revele com o contador ou marque resolvido.",
-      "HackSocialChances": "{chances} chance(s) de errar · {necessarias} resposta(s) certa(s) necessárias.",
+      "HackSocialChances": "Intuição {dado}: {tentativas} tentativa(s) de resposta · {necessarias} resposta(s) certa(s) necessárias. Errou todas, este personagem não tenta de novo.",
       "HackMarcarResolvido": "Marcar resolvido",
       "HackRespostasNecessarias": "Respostas corretas necessárias",
       "HackPerguntas": "Banco de perguntas",
@@ -680,7 +704,7 @@
       "HackTabelaFaixa": "Faixa",
       "HackTabelaProblema": "O que o painel devolve",
       "HackTabelaAdicionar": "Nova faixa",
-      "HackTabelaAjuda": "Com a tabela preenchida, o teste não abre nada: o total escolhe a faixa, você recebe a conta e a resposta, revela para a mesa e dá o veredito.",
+      "HackTabelaAjuda": "Sem tabela, vale a sequência de dados do hack técnico (cada dado igual ou maior que o anterior). Com a tabela preenchida, o total do teste escolhe a faixa, você recebe a conta e a resposta, revela para a mesa e dá o veredito.",
       "SustentarAoFalhar": "O que acontece ao falhar",
       "HackTecnicoSegundos": "{segundos} segundos",
       "HackTabelaSegundos": "Segundos",
@@ -759,7 +783,7 @@
       "EquilibrarResumo": "{n} sucesso(s)",
       "EquilibrarOcultar": "Ocultar dos jogadores quantos sucessos são necessários",
       "Escalar": "Escalar",
-      "EscalarAjuda": "Cada ação, o jogador escolhe: rápida (soma a RA se passar) ou cautelosa (soma a RB). Falhou: cai, sofre dano igual aos pontos acumulados e recomeça. Chegou à meta: o desafio é vencido.",
+      "EscalarAjuda": "Cada ação, o jogador escolhe: cautelosa (soma a RB) ou rápida (DT +3, soma a RA). Falhou: não avança. Falhou por 3 ou mais: cai, sofre dano igual aos pontos acumulados e recomeça. Chegou à meta: o desafio é vencido.",
       "EscalarMeta": "Pontos para chegar ao topo",
       "EscalarDtRapida": "DT da forma rápida",
       "EscalarDtCautelosa": "DT da forma cautelosa",
@@ -767,21 +791,24 @@
       "EscalarEscolha": "Pontos acumulados: {pontos} de {meta}. Como você sobe?",
       "EscalarRapidaRegra": "Rápida: {pericia} DT {dt}; passou, soma a RA",
       "EscalarCautelosaRegra": "Cautelosa: {pericia} DT {dt}; passou, soma a RB",
-      "EscalarModo": {"rapida": "Forma rápida", "cautelosa": "Forma cautelosa"},
+      "EscalarModo": {
+        "rapida": "Forma rápida",
+        "cautelosa": "Forma cautelosa"
+      },
       "EscalarGanhoRa": "Sobe {ganho} (a RA).",
       "EscalarGanhoRb": "Sobe {ganho} (a RB).",
       "EscalarGanhoCritico": "Crítico: soma as duas rolagens mais altas ({dados}) e sobe {ganho}.",
       "EscalarProgresso": "Escalada: {pontos} de {meta}.",
-      "EscalarCaiu": "Caiu! Sofre {dano} de dano (os pontos acumulados) e recomeça do zero.",
+      "EscalarCaiu": "Falhou por 3 ou mais e caiu! Sofre {dano} de dano (os pontos acumulados) e recomeça do zero.",
       "EscalarChegou": "Chegou ao topo!",
-      "EscalarDica": "Escalar: {pontos} de {meta} pontos. Rápida soma a RA, cautelosa soma a RB; cair dá dano igual ao acumulado.",
+      "EscalarDica": "Escalar: {pontos} de {meta} pontos. Rápida soma a RA, cautelosa soma a RB; falhar por 3 ou mais derruba.",
       "EscalarResumo": "meta de {meta} pontos",
       "Pericia": "Perícia",
-      "AlcancarAjuda": "O jogador escolhe na hora: seguro (duas ações em sequência na DT; falhou, sofre dano igual ao RB e recomeça) ou arriscado (uma ação só, DT +3; falhou, sofre dano igual ao RA). Alcançou: o desafio é vencido.",
+      "AlcancarAjuda": "O jogador escolhe na hora: seguro (duas ações em sequência e um teste no fim da segunda; falhou, sofre dano igual ao RB e recomeça) ou arriscado (uma ação só, DT +3; falhou, sofre dano igual ao RA). Alcançou: o desafio é vencido.",
       "AlcancarDt": "DT para alcançar",
       "AlcancarVencido": "Já vencido (alguém alcançou)",
       "AlcancarEscolha": "Como você vai tentar alcançar?",
-      "AlcancarSeguroRegra": "Seguro: 2 ações de {pericia}, DT {dt}; falha = dano RB e recomeça",
+      "AlcancarSeguroRegra": "Seguro: duas ações e um teste de {pericia} no fim, DT {dt}; falha = dano RB",
       "AlcancarArriscadoRegra": "Arriscado: 1 ação de {pericia}, DT {dt}; falha = dano RA",
       "AlcancarDica": "Alcançar (DT {dt}): escolha entre seguro e arriscado.",
       "SustentandoAgora": "{nome} está sustentando! Próximo teste: −{passos} passo(s) em Atletismo.",
@@ -792,18 +819,30 @@
       "FadigaAntes": "Antes da fadiga: {de}",
       "AlcancarJanela": {
         "Titulo": "Alcançar (seguro)",
-        "Parcial": "1ª ação: passou. A 2ª vem na próxima ação deste personagem.",
-        "Passo1": "1ª ação: passou (Acrobacia DT {dt} → {total}).",
+        "Parcial": "1ª ação: preparou. O teste vem na próxima ação deste personagem.",
+        "Passo1": "1ª ação: preparou, sem teste.",
         "Passo2Espera": "2ª ação: na próxima ação deste personagem (próximo turno ou próxima rodada).",
         "Passo2Agora": "2ª ação: agora — teste de Acrobacia (DT {dt}).",
-        "Regra": "Passando nos dois, alcança. Falhando, dano igual à RB e recomeça do zero.",
+        "Regra": "Passando, alcança. Falhando, dano igual à RB e recomeça do zero.",
         "Segunda": "Fazer a 2ª ação (DT {dt})",
         "Aguarde": "A 2ª ação do Alcançar é na próxima ação deste personagem.",
         "AdiantarDica": "Mestre: ainda é a mesma rodada. Clicar adianta a 2ª ação mesmo assim.",
         "Desistir": "Desistir",
         "DesistirPergunta": "Desistir do Alcançar? A 1ª ação se perde e, numa próxima tentativa, começa do zero.",
         "Desistiu": "{nome} desistiu de alcançar."
-      }
+      },
+      "EscalarParado": "Não conseguiu avançar, mas se segura onde está.",
+      "HackSocialJogador": "Intuição {dado}: {tentativas} tentativa(s) de adivinhar a resposta. O mestre faz a pergunta.",
+      "HackSocialJaTentou": "{nome} já tentou este hack social. Outro personagem pode tentar.",
+      "HackDados": "Dados da sequência",
+      "HackDadosDica": "4 para segurança baixa, 5 média, 6 alta, 7 muito alta. Só vale sem tabela.",
+      "HackSequenciaAjuda": "Role {total} dados em sequência. O primeiro é um d4; depois mantenha ou suba o dado, até {mente} (Mente). Cada resultado precisa ser igual ou maior que o anterior.",
+      "HackSequenciaQuebrou": "Saiu menor que o anterior. Role de novo ou desista.",
+      "HackSequenciaProximo": "Próximo dado:",
+      "HackSequenciaDeNovo": "Rolar o último de novo",
+      "HackSequenciaDesistir": "Desistir",
+      "HackSequenciaSucesso": "Sequência completa: invadiu o dispositivo.",
+      "HackSequenciaFalha": "A sequência quebrou: não conseguiu invadir."
     },
     "Ferramenta": {
       "Rotulo": "Ferramenta",
@@ -923,8 +962,8 @@
       "FaseAjuda": "Em que fase cada um age nesta rodada? Geral (qualquer ação, exceto ataques) → Ataques à distância → Ataques corpo a corpo. Quem age numa fase não age nas seguintes.",
       "Declarar": "Declarar",
       "FasesDeclaradas": "Fases declaradas",
-      "Acertou": "{atacante} acerta {alvo} (total {total} contra DT 7).",
-      "Errou": "{atacante} erra {alvo} (total {total} contra DT 7).",
+      "Acertou": "{atacante} acerta {alvo} (total {total} contra DT {dt}).",
+      "Errou": "{atacante} erra {alvo} (total {total} contra DT {dt}).",
       "AtaqueDefendido": "{atacante} ataca {alvo} (total {total}). {alvo} se defende: {defesa}.",
       "DefendeuTexto": "{defensor} se defende: não sofre nem causa dano.",
       "CliqueAlvo": "Clique contra quem quer realizar sua ação (Esc cancela).",
@@ -932,7 +971,12 @@
       "Arma": "Arma",
       "PericiaAtaque": "Perícia do ataque",
       "ArmaAjuda": "Com arma, o dano é a RA (+ o modificador dela); desarmado, a RB. Corpo a corpo usa Luta, à distância usa Pontaria — dá para trocar.",
-      "DanoCritico": "Crítico: dano com as duas rolagens mais altas ({dados}) + {bonus} = {dano}."
+      "DanoCritico": "Crítico: dano com as duas rolagens mais altas ({dados}) + {bonus} = {dano}.",
+      "SemMunicao": "{arma} tem {tem} munição(ões) e precisa de {precisa}. Recarregue.",
+      "DanoCruel": "+{n} do +d6 da arma cruel",
+      "RajadaErrou": "{atacante} erra a rajada ({valores}).",
+      "RajadaSoma": "Rajada: {valores} = +{total}.",
+      "RajadaRolar": "Rolar a rajada"
     },
     "Impeto": {
       "Titulo": "Ímpeto",
@@ -944,9 +988,9 @@
       "Preencher": "Preencher ímpeto",
       "Preenchido": "{ator} preencheu um espaço de ímpeto ({preenchidos}/{espacos}).",
       "Cheia": "A barra de ímpeto já está cheia.",
-      "Gastar": "Gastar 1 ímpeto: +d4",
       "AcaoExtra": "Ação extra (3)",
-      "AcaoExtraUsada": "{nome} gasta 3 espaços de ímpeto: faz uma ação extra nesta cena de conflito."
+      "AcaoExtraUsada": "{nome} gasta 3 espaços de ímpeto: faz uma ação extra nesta cena de conflito.",
+      "GastarN": "Gastar {n}: +{dado} (tem {tem})"
     },
     "Ocupacao": {
       "Ajuda": "Vocação (antes chamada ocupação) é texto livre na ficha e concede uma habilidade (spec §2.1). Arraste esta vocação para um personagem: ela preenche o campo e traz a habilidade junto.",
@@ -1300,7 +1344,8 @@
       "NotaEmSiMesmo": "Em si mesmo: Medicina desce dois passos.",
       "Sucesso": "{nome} estabiliza {alvo}: deixa de estar moribundo, recupera 1 PV e acorda.",
       "Falha": "{nome} não consegue estabilizar {alvo}, que segue moribundo.",
-      "Proxima": "O próximo uso de primeiros socorros em {alvo} nesta cena será contra DT {dt}."
+      "Proxima": "O próximo uso de primeiros socorros em {alvo} nesta cena será contra DT {dt}.",
+      "BonusDeCura": "Recupera {n} PV: 1 + {bonus} de {habilidade}."
     },
     "Morte": {
       "Titulo": "Teste de lesão (moribundo)",
@@ -1321,12 +1366,29 @@
       "morto": "Morto",
       "agarrado": "Agarrado",
       "sobrecarregado": "Sobrecarregado",
-      "atordoado": "Perde a próxima ação",
+      "atordoado": "Atordoado",
       "apavorado": "Apavorado (dado de pavor)",
       "cego": "Cego",
       "sangrando": "Sangrando",
       "defendendo": "Defendendo-se",
-      "runa": "Runa de proteção"
+      "runa": "Runa de proteção",
+      "alquebrado": "Alquebrado",
+      "confuso": "Confuso",
+      "distraido": "Distraído",
+      "doente": "Doente",
+      "dominado": "Dominado",
+      "envenenado": "Envenenado",
+      "exausto": "Exausto",
+      "fatigado": "Fatigado",
+      "fustigado": "Fustigado",
+      "indefeso": "Indefeso",
+      "influenciado": "Influenciado",
+      "invisivel": "Invisível",
+      "lento": "Lento",
+      "ofuscado": "Ofuscado",
+      "paralisado": "Paralisado",
+      "surdo": "Surdo",
+      "sentenciado": "Sentenciado (Krampus)"
     },
     "Guia": {
       "Titulo": "Guia rápido de combate",
@@ -1388,7 +1450,12 @@
       "Gastos": "Gastos",
       "Fontes": "Vêm de",
       "SemItens": "Nenhum item equipado fornece armadura.",
-      "Regra": "Os itens equipados fornecem pontos de armadura. Ao sofrer dano, gaste 1 ponto (ação livre) para reduzir esse dano em 10. Pontos gastos não voltam neste playtest."
+      "Regra": "Os itens equipados fornecem pontos de armadura. Ao sofrer dano, gaste 1 ponto (ação livre) para reduzir esse dano em 10. Pontos gastos não voltam neste playtest.",
+      "PerguntaTipo": "{nome} vai sofrer {dano} de dano{tipo}. Gastar pontos de armadura para reduzir?",
+      "SemTipo": "Este dano não tem tipo definido: confira se a proteção serve.",
+      "Qualquer": "Qualquer dano",
+      "NaoGastar": "Não gastar",
+      "Gastou": "{nome} gasta armadura de {item}: dano de {de} para {para}."
     },
     "Declaracao": {
       "Titulo": "Defina a sua ação para o próximo turno",
@@ -1428,7 +1495,15 @@
         "instinto": "Instinto de Sobrevivência",
         "heranca": "Herança",
         "plano": "Plano Estratégico",
-        "arsenal": "Arsenal de Herborista"
+        "arsenal": "Arsenal de Herborista",
+        "observador": "Observador",
+        "olharInfalivel": "Olhar Infalível",
+        "obcecado": "Obcecado por Detalhes",
+        "estoico": "Estoico",
+        "incansavel": "Incansável",
+        "sextoSentido": "Sexto Sentido",
+        "socorrista": "Socorrista",
+        "bonusDeCura": "Curandeiro (bônus de cura)"
       },
       "Automacao": "Automação",
       "Usar": "Usar",
@@ -1506,7 +1581,24 @@
       "AjudaNota": "Passo de dados aumentado (+{passos}) devido à ajuda de {nome}.",
       "AjudaNotaMentoria": "Passo de dados aumentado (+{passos}) devido à {mentoria} de {nome}.",
       "ReducaoNota": "Redução de {passos} passo(s) até o fim da rodada: {motivo}.",
-      "UsarDica": "Usar: roda a automação da habilidade."
+      "UsarDica": "Usar: roda a automação da habilidade.",
+      "Olhar": "Olhar Infalível",
+      "OlharDica": "Role de novo um dado deste Examinar (Olhar Infalível).",
+      "OlharPergunta": "{nome} usa Olhar Infalível em {alvo}. Qual dado rolar de novo?",
+      "OlharNota": "Olhar Infalível de {nome}: um dado foi de {antes} para {depois}.",
+      "BonusDeCuraNota": "RA {ra} + {bonus} de {habilidade}.",
+      "SocorristaParado": "{nome} não pode agir na próxima ação enquanto é atendido.",
+      "JaUsadoNaCena": "{habilidade} já foi usada nesta cena.",
+      "IncansavelSemPV": "Precisa de mais de 5 PV para usar Incansável.",
+      "IncansavelPergunta": "{nome} sofre 5 pontos de dano e faz uma ação adicional. Continuar?",
+      "IncansavelUso": "{nome} sofre 5 pontos de dano e faz uma ação adicional.",
+      "SextoFalhou": "{nome} não percebe nada fora do lugar.",
+      "SextoSucesso": "{nome} tem um pressentimento. O mestre escolhe: um dado bônus ou uma dica.",
+      "SextoDado": "Dar o dado bônus (+d10)",
+      "SextoDica": "Dar uma dica",
+      "SextoDadoFeito": "{nome} guarda um +d10 para usar em um teste até o fim da cena.",
+      "SextoDicaFeito": "{nome} recebe uma dica do mestre.",
+      "EstoicoRecupera": "{nome} recupera {n} PD antes do teste de trauma."
     },
     "PericiasMundo": {
       "MenuNome": "Perícias do mundo",
@@ -1622,9 +1714,9 @@
       "TesteEsconderijo": "Teste de esconderijo",
       "TesteEsconderijoAjuda": "Normalmente Furtividade, mas a descrição pode pedir outra perícia (Acrobacia, Vigor, Sobrevivência…). Os dados rolados viram seus dados de esconderijo.",
       "Esconder": "Esconder-se",
-      "EsconderDica": "Furtividade. Se passar, um dado rolado vira dado de esconderijo. A DT sobe +3 a cada uso seu.",
+      "EsconderDica": "Furtividade. Passou: um dado rolado vira dado de esconderijo. Falhou: descarta um dos seus. A DT sobe +3 a cada uso seu; insistir no mesmo esconderijo é −1 passo.",
       "Distrair": "Distrair",
-      "DistrairDica": "Enganação. Se vencer, um dado rolado vira esconderijo seu ou de um aliado. A DT sobe +3 a cada uso do grupo.",
+      "DistrairDica": "Enganação contra a Intuição da criatura. Venceu: um dado rolado vira esconderijo seu ou de um aliado. Perdeu: descarta um dos seus. A cada uso do grupo, +3 para a criatura.",
       "Chamar": "Chamar atenção",
       "ChamarDica": "Transfere um dado seu para um aliado e descarta outro.",
       "Chamativa": "Ação chamativa",
@@ -1644,22 +1736,22 @@
       "AcaoTitulo": "Ações das criaturas: {valor}",
       "Tabela": {
         "1": "O mestre fala dois números. Os personagens descartam os dados de esconderijo desses números.",
-        "2": "Sopro na nuca! Uma criatura chega muito perto de um personagem.",
-        "3": "As criaturas procuram todos os personagens, rolando 1d10.",
-        "4": "As criaturas procuram todos os personagens, rolando 2d8.",
-        "5": "As criaturas procuram todos os personagens, rolando 3d6.",
-        "6": "As criaturas procuram todos os personagens, rolando 1d8.",
-        "7": "As criaturas procuram todos os personagens, rolando 2d6.",
-        "8": "Uma criatura salta na direção de um personagem: 1d12, 2d10 ou 3d8, pelo maior dado de esconderijo dele.",
-        "9": "Uma criatura procura um personagem: 1d10, 2d8 ou 3d6, pelo maior dado de esconderijo dele.",
+        "2": "Sopro na nuca! Uma criatura chega muito perto de um personagem: ficar parado custa {dano} PD; sair de perto deixa só um dado de esconderijo.",
+        "3": "As criaturas procuram todos os personagens, rolando {formula}.",
+        "4": "As criaturas procuram todos os personagens, rolando {formula}.",
+        "5": "As criaturas procuram todos os personagens, rolando {formula}.",
+        "6": "As criaturas procuram todos os personagens, rolando {formula}.",
+        "7": "As criaturas procuram todos os personagens, rolando {formula}.",
+        "8": "Uma criatura salta na direção de um personagem: {a}, {b} ou {c}, pelo maior dado de esconderijo dele (d12, d10 ou menor).",
+        "9": "Uma criatura procura um personagem: {a}, {b} ou {c}, pelo maior dado de esconderijo dele (d12, d10 ou menor).",
         "10": "As criaturas param por um momento. Ninguém é procurado nesta rodada."
       },
       "DoisNumeros": "Dois números",
       "DoisNumerosAjuda": "Escolha dois números. Quem tiver dados de esconderijo com esses valores os descarta.",
       "SoproTitulo": "Sopro na nuca: {nome}",
-      "SoproAjuda": "Ficar parado sem fazer barulho (perde 2d6 PD) ou sair de perto (perde um dado de esconderijo)?",
-      "SoproParado": "Ficar parado (2d6 PD)",
-      "SoproSair": "Sair de perto (−1 dado)",
+      "SoproAjuda": "Ficar parado sem fazer barulho (perde {dano} PD) ou sair de perto (fica só com um dado de esconderijo; quem só tem um é encontrado)?",
+      "SoproParado": "Ficar parado ({dano} PD)",
+      "SoproSair": "Sair de perto (fica com 1 dado)",
       "SoproPerdeuPD": "{nome} fica imóvel e perde {n} PD de tensão.",
       "ProcurarTitulo": "{nome} procura",
       "Dados": "Dados",
@@ -1747,7 +1839,22 @@
           "equilibrio": "teste de equilíbrio (2d10): equilibrou, +{n} avanço(s); caindo, salva com dado de equilíbrio ou cai na água ({dano})",
           "salto": "{porAvanco} por avanço que falta; passar reduz pela RB; chega do outro lado"
         }
-      }
+      },
+      "Oposto": "oposto",
+      "Discreta": "Ação discreta",
+      "DiscretaDica": "Falar baixo, mexer em algo com cuidado: não perde dado, mas sofre −1 passo em todos os testes nesta rodada.",
+      "DiscretaCard": "{nome} faz uma ação discreta: −1 passo em todos os testes nesta rodada.",
+      "DiscretaJa": "Já está agindo com discrição nesta rodada.",
+      "FalhouDescarta": "{nome} falhou em {acao}: descarta um dado de esconderijo.",
+      "FalhouSemDado": "{nome} falhou em {acao}. Não tem dado de esconderijo para descartar.",
+      "DistrairOposto": "{nome} {total} × {resistencia} {algoz}. Usos anteriores do grupo: {usos} (+3 cada).",
+      "Marcadores": "Marcadores",
+      "MarcadoresDica": "Sai um sempre que a fase da criatura termina sem ninguém encontrado. Enquanto houver marcador, ela não sofre dano.",
+      "MarcadorFica": "Alguém foi encontrado: {nome} continua em {n}.",
+      "MarcadorSai": "Ninguém foi encontrado: {nome} cai para {n}.",
+      "MarcadoresAcabaram": "Ninguém foi encontrado e {nome} acabou: a criatura volta a sofrer dano. Encerre a cena de furtividade.",
+      "MarcadorMais": "Mais um marcador",
+      "MarcadorMenos": "Tirar um marcador"
     },
     "Loucura": {
       "Nome": "Vinheta de loucura (PD baixo)",
@@ -1804,7 +1911,10 @@
       "NomeHabilidade": "Nome",
       "Salvar": "Salvar",
       "UsarAjuda": "Na ficha, clicar no nome usa a habilidade: o card vai ao chat, o dano é rolado e, se houver alvos marcados (tecla T), dano e condição já são aplicados neles.",
-      "AplicadoEm": "Em {alvos}: {efeito}."
+      "AplicadoEm": "Em {alvos}: {efeito}.",
+      "RdPergunta": "{nome} tem redução de dano {rd}, exceto contra {excecoes}. Aplicar a redução neste dano?",
+      "RdExcecoes": "Exceto",
+      "RdExcecoesAjuda": "O que ignora a redução, separado por vírgula: um tipo de dano, um elemento ou “perfuracao-sem-fogo”."
     },
     "Perseguicao": {
       "Titulo": "Perseguição",
@@ -1957,7 +2067,7 @@
       "DtBaseDica": "Esconder-se e Distrair começam nesta DT.",
       "DtPasso": "Aumento da DT a cada uso",
       "DanoEncontrado": "Dano em quem foi encontrado",
-      "DanoEncontradoDica": "Rolado no fim de cada rodada para cada personagem encontrado.",
+      "DanoEncontradoDica": "Rolado no fim de cada rodada para cada personagem encontrado. Use 0 quando a criatura ataca como em combate.",
       "TabelaCriaturas": "Tabela Ações das Criaturas (d10)",
       "TabelaAjuda": "Escolha o que cada resultado faz. Texto vazio usa o texto padrão.",
       "FormulaDica": "Procurar todos: uma fórmula (2d8). Procurar um: três fórmulas, para maior dado d12, d10 e d8 ou menor (1d12, 2d10, 3d8).",
@@ -2031,7 +2141,15 @@
       "AreaCenaDica": "Cena do mundo para onde a mesa vai ao entrar nesta área (ao iniciar a furtividade e no Próxima área). Vazio: fica onde está.",
       "CarregarMissao1": "Carregar as áreas da Missão 1",
       "CarregarMissao1Dica": "Preenche Bosque dos Espinheiros, Rio de Brumas e Encosta Escura com as ações e os números da Missão 1. As descrições e as cenas ficam com você.",
-      "CarregarMissao1Troca": "Esta cena já tem áreas. Trocar todas pelas da Missão 1?"
+      "CarregarMissao1Troca": "Esta cena já tem áreas. Trocar todas pelas da Missão 1?",
+      "DanoParado": "PD para ficar parado",
+      "DanoParadoDica": "Sopro na nuca: 2d6, ou o dano da Presença da criatura, se for maior.",
+      "Percepcao": "Percepção da criatura",
+      "PercepcaoDica": "Os dados da tabela saem desta Percepção. Fórmulas que você editou ficam como estão.",
+      "PercepcaoDaFicha": "Da ficha",
+      "MarcadoresNome": "Nome dos marcadores",
+      "MarcadoresTotal": "Quantos marcadores",
+      "MarcadoresDica": "Opcional. A cena acaba quando os marcadores acabam. 0 = sem marcadores."
     },
     "Sussurro": {
       "Titulo": "Enviar caixa de sussurro",
@@ -2123,7 +2241,12 @@
       "ErguerLivre": "Ação livre (−1 passo nos testes da rodada)",
       "ErguerNotaPadrao": "{nome} se levanta como ação padrão e não age mais neste turno.",
       "ErguerNotaLivre": "{nome} se levanta como ação livre: −1 passo em todos os testes até o fim da rodada.",
-      "MiraNota": "Na próxima rodada, os ataques à distância contra {alvo} ganham +1d6 (já preparado)."
+      "MiraNota": "Na próxima rodada, os ataques à distância contra {alvo} ganham +1d6 (já preparado).",
+      "SemAcao": "{nome} está {condicao} e não pode fazer ações. Continuar mesmo assim?",
+      "SacarTitulo": "Sacar ou trocar de item",
+      "SacarPergunta": "Como vai pegar o item?",
+      "SacarBandoleira": "Bandoleira (livre)",
+      "MotivoSacar": "Sacou um item como ação livre"
     },
     "Defesa": {
       "Titulo": "Defender-se",
@@ -2136,10 +2259,10 @@
       "Nao": "Não se defender",
       "Aguardando": "Esperando {nome} decidir se vai se defender…",
       "Rolar": "Rolar a defesa",
-      "JaRolou": "A defesa deste ataque já foi rolada."
+      "JaRolou": "A defesa deste ataque já foi rolada.",
+      "OpcaoMovimento": "Movimento: {pericia} (já se movimentou nesta rodada)"
     },
     "Motivo": {
-      "Caido": "Caído: −1 passo em {atributo}.",
       "FalhaCritica": "Falha crítica: −{passos} passo(s) em {atributo} até o fim da cena.",
       "Aumento": "Aumento temporário: +{passos} passo(s) em {atributo} até o fim da cena.",
       "Item": "{item}: −{passos} passo(s) em {pericia} (item equipado).",
@@ -2157,7 +2280,13 @@
       "ReducaoAtaque": "Redução de {passos} passo(s) até o fim da rodada ({motivo}): {de} → {para}.",
       "Fadiga": "Fadiga de {passos} rodada(s) sustentando: −{passos} passo(s) em {pericia}, {de} → {para}.",
       "FadigaPiso": "Fadiga de {passos} rodada(s) sustentando: {pericia} já está no {de}, o menor dado, e não desce mais.",
-      "AtaqueArma": "{arma}: {bonus} no teste de ataque (somado ao total)."
+      "AtaqueArma": "{arma}: {bonus} no teste de ataque (somado ao total).",
+      "Condicao": "{condicao}: {passos} passo(s) em {alvo}.",
+      "BonusFixo": "{fonte}: {bonus} no total.",
+      "AjusteDaMesa": "Ajuste do mestre",
+      "LimiteBonus": "Bônus limitado a +2 por teste.",
+      "LimitePassos": "Aumentos limitados a dois passos por teste.",
+      "DadoItem": "+{dado} do item: {habilidade}."
     },
     "Acesso": {
       "Titulo": "Desafio de acesso",
@@ -2483,11 +2612,14 @@
         "Marcadas": "{n} para enviar",
         "Enviar": "Enviar para {ator} no chat",
         "EnviarNada": "Enviar \"nada encontrado\" para {ator}",
-        "JaEnviado": "Já enviado ao jogador."
+        "JaEnviado": "Já enviado ao jogador.",
+        "ModoSegunda": "Passo 2 · segunda perícia (Observador)"
       },
       "JaDescoberto": "Já descoberto",
       "Provocacao": "Parece que {ator} descobriu alguma coisa…",
-      "ProvocacaoNadaNovo": "{ator} não descobriu nada novo."
+      "ProvocacaoNadaNovo": "{ator} não descobriu nada novo.",
+      "EscolhaSegunda": "Observador — investigue também com outra perícia:",
+      "PularSegunda": "Seguir sem a segunda"
     },
     "RegrasInvestigacao": {
       "Titulo": "Como investigar",
@@ -2511,6 +2643,239 @@
       "Recurso": "O mestre decide se a habilidade ou o item serve na investigação e qual o efeito — normalmente, um passo a mais no teste.",
       "Rodape": "As outras ações desta janela (Ajudar, Atacar, desafios, ferramentas) seguem as regras delas.",
       "AbrirJunto": "Abrir junto com as Ações de investigação"
+    },
+    "TipoDeTeste": {
+      "examinar": "Examinar (investigação)",
+      "ataque": "Ataque",
+      "trauma": "Teste de trauma"
+    },
+    "Desempate": {
+      "PorRA": "Empate no total: vence a maior RA ({a} {ra} × {rb} {b}).",
+      "PorDado": "Empate no total e na RA: cada um rolou de novo o seu maior dado ({a} × {b}): {placares}."
+    },
+    "Zonas": {
+      "Titulo": "Movimentar-se",
+      "Agarrado": "{nome} está agarrado: não pode se movimentar.",
+      "MesmaZona": "Ficar na mesma zona",
+      "SoMestre": "só o mestre",
+      "OndeEsta": "Está em {zona}.",
+      "Destino": "Zona de destino",
+      "Lugar": "Lugar na zona",
+      "LugarExemplo": "atrás da barraca, perto do pinheiro…",
+      "Acesso": "Acesso",
+      "AcessoFacil": "Livre (sem teste)",
+      "Ajuda": "Na mesma zona, chega na hora. Outra zona: só chega no fim da rodada, se nada impedir. Acesso difícil pede um teste.",
+      "Ir": "Movimentar",
+      "OutroLugar": "outro ponto da zona",
+      "Contexto": "Movimentar-se até {destino}",
+      "Perna": "Perna comprometida: duas reduções de passo.",
+      "Falhou": "{nome} tenta chegar a {destino} e não consegue.",
+      "Declarou": "{nome} corre para {destino}.",
+      "DeclarouPerto": "{nome} se movimenta: {destino}.",
+      "SoNoFim": "Chega no fim da rodada.",
+      "PodeEvitar": "Quem estiver perto pode reagir ou tentar impedir.",
+      "SemEspaco": "Não há espaço livre para {nome} em {zona}: mova o token à mão.",
+      "Chegou": "{nome} chega a {destino}.",
+      "Impedido": "{nome} foi impedido de chegar a {destino}.",
+      "ForaDeAlcance": "{alvo} está em outra zona: fora do alcance corpo a corpo."
+    },
+    "Situacao": {
+      "Titulo": "Situação do ataque",
+      "Contra": "Ataque contra {alvo}",
+      "CampoLonge": "Alcance longo (outra zona): DT +3",
+      "CampoCobertura": "Alvo com cobertura leve: DT +3",
+      "CampoVantagem": "Vantagem tática: +1 passo",
+      "CampoOcultacao": "Ocultação do alvo",
+      "OcultacaoNenhuma": "Nenhuma",
+      "CampoOcultacaoLeve": "Leve: −1 passo",
+      "CampoOcultacaoTotal": "Total: −2 passos",
+      "CampoDuasMaos": "Empunhar com as duas mãos",
+      "CampoPrimeiro": "Primeiro ataque contra quem ainda não atacou você (alongada): +1 passo",
+      "CampoRajada": "Rajada (10 munições): role d4s para somar dano; no 1, erra",
+      "Dado": "Situação do ataque",
+      "Longe": "Alcance longo: DT +3.",
+      "Cobertura": "Cobertura leve do alvo: DT +3.",
+      "OcultacaoLeve": "Ocultação leve: {passos} passo no ataque.",
+      "OcultacaoTotal": "Ocultação total: {passos} passos no ataque.",
+      "Vantagem": "Vantagem tática: {passos} passo no ataque.",
+      "Desbalanceada": "Arma desbalanceada: {passos} passo no ataque.",
+      "Alongada": "Arma alongada, primeiro ataque: {passos} passo no ataque.",
+      "CurtaMelhor": "Melhor de perto (alcance curto): {passos} passo no ataque.",
+      "AlvoDado": "Alvo {condicao}: +{dado} no ataque.",
+      "AlvoPasso": "Alvo {condicao}: {passos} passo(s) no ataque.",
+      "Agarrado": "{alvo} fica agarrado.",
+      "Funcional": "{arma} (funcional): +1 passo."
+    },
+    "TipoDano": {
+      "Rotulo": "Tipo de dano",
+      "Paranormal": "{tipo} ({elemento})",
+      "DeFogo": "{tipo} (arma de fogo)",
+      "absorcao": "Absorção",
+      "corte": "Corte",
+      "eletricidade": "Eletricidade",
+      "emocional": "Emocional",
+      "fogo": "Fogo",
+      "frio": "Frio",
+      "hemorragia": "Hemorragia",
+      "impacto": "Impacto",
+      "perfuracao": "Perfuração",
+      "quimico": "Químico",
+      "radiacao": "Radiação",
+      "balistica": "Balística (armas de fogo)"
+    },
+    "Elemento": {
+      "Rotulo": "Elemento",
+      "conhecimento": "Conhecimento",
+      "energia": "Energia",
+      "medo": "Medo",
+      "morte": "Morte",
+      "sangue": "Sangue"
+    },
+    "Confuso": {
+      "1": "fica parado, murmurando palavras desconexas.",
+      "2": "gasta a próxima ação ajudando um inimigo; sem inimigos, atrapalha um aliado.",
+      "3": "derruba um objeto: o empunhado, senão um vestido, senão um carregado.",
+      "4": "se movimenta em uma direção aleatória.",
+      "5": "ataca alguém próximo, sorteado; sozinho, ataca a si mesmo.",
+      "6": "a confusão passa: pode agir normalmente."
+    },
+    "PropriedadeArma": {
+      "Titulo": "Arma",
+      "adaptavel": {
+        "nome": "Adaptável",
+        "texto": "Uma ou duas mãos; com as duas, +1 de dano."
+      },
+      "agil": {
+        "nome": "Ágil",
+        "texto": "Não tem efeito sozinha; ativa outros efeitos."
+      },
+      "alongada": {
+        "nome": "Alongada",
+        "texto": "+1 passo no primeiro ataque contra um inimigo que ainda não atacou você em corpo a corpo na cena."
+      },
+      "arremessavel": {
+        "nome": "Arremessável",
+        "texto": "Pode ser arremessada em alcance curto."
+      },
+      "cruel": {
+        "nome": "Cruel",
+        "texto": "No sucesso crítico, +1d6 de dano."
+      },
+      "desbalanceada": {
+        "nome": "Desbalanceada",
+        "texto": "−1 passo no ataque."
+      },
+      "disparo": {
+        "nome": "Disparo",
+        "texto": "Gasta munição a cada ataque; vazia, precisa recarregar."
+      },
+      "dupla": {
+        "nome": "Dupla",
+        "texto": "Duas extremidades de ataque. Não tem efeito sozinha; ativa outros efeitos."
+      },
+      "fogo": {
+        "nome": "Arma de fogo",
+        "texto": "Arma de pólvora. O dano conta como balístico."
+      },
+      "funcional": {
+        "nome": "Funcional",
+        "texto": "+1 passo em testes de manobras de combate."
+      },
+      "pequena": {
+        "nome": "Pequena",
+        "texto": "+d6 para ocultar a arma; pode ser usada agarrando ou agarrado."
+      },
+      "pungente": {
+        "nome": "Pungente",
+        "texto": "Ignora 5 pontos da redução de dano do alvo."
+      },
+      "rajada": {
+        "nome": "Rajada",
+        "texto": "Gaste 10 munições: se acertar, role d4s um a um. 2 ou mais soma ao dano; no 1, o ataque erra."
+      },
+      "recargaLivre": {
+        "nome": "Recarga livre",
+        "texto": "Recarregar não gasta a ação."
+      },
+      "certeira": {
+        "nome": "Certeira",
+        "texto": "Sucesso crítico com dois valores iguais ou maiores que 5."
+      },
+      "curtaMelhor": {
+        "nome": "Melhor de perto",
+        "texto": "+1 passo em alcance curto."
+      }
+    },
+    "Carga": {
+      "Titulo": "Carga",
+      "Estourou": "Passou do máximo ({maximo}): não consegue carregar tudo.",
+      "Acima": "Acima da capacidade: fica lento.",
+      "Regra": "Acima disso fica lento; máximo {maximo}.",
+      "Espacos": "{n} espaço(s)"
+    },
+    "Pecado": {
+      "Titulo": "Pecado",
+      "Exemplo": "O que o personagem fez de errado e prefere esconder. Só o dono e o mestre veem esta ficha."
+    },
+    "Estendido": {
+      "Titulo": "Teste estendido",
+      "ModeloRotulo": "Modelo",
+      "Modelo": {
+        "curto": "Curto",
+        "medio": "Médio",
+        "longo": "Longo",
+        "cancelemNatal": "Cancelem o Natal!",
+        "silencioSinos": "O Silêncio dos Sinos"
+      },
+      "Nome": "Nome",
+      "Dt": "DT",
+      "Meta": "Meta de pontuação",
+      "MaxFalhas": "Falhas até o fracasso",
+      "MaxFalhasDica": "0 = as falhas não encerram o teste.",
+      "DanoFalha": "Dano por rodada com falha",
+      "DanoFalhaDica": "Dano emocional em todos no fim da rodada em que alguém falhou (1d4). Só no modo por rodada; vazio = sem dano.",
+      "Aberto": "Aberto: cada perícia só entra uma vez, somando todos",
+      "PorRodada": "Por rodada: um teste por personagem, e a contagem recomeça depois da meta",
+      "Participantes": "Participantes",
+      "SemParticipantes": "Marque quem participa.",
+      "Comecar": "Começar",
+      "Abrir": "Abrir o teste",
+      "Comecou": "teste estendido, DT {dt}, meta {meta}.",
+      "Somou": "passou, soma {n}.",
+      "UmaFalha": "falhou.",
+      "Falha": "falha",
+      "Placar": "{pontos} de {meta} pontos",
+      "PlacarFalhas": "{falhas} de {max} falhas",
+      "AlcancouRodada": "{nome}: alcançaram a meta! Joguem a rodada; no fim dela, a contagem recomeça.",
+      "Recomecou": "{nome}: a contagem recomeça do zero.",
+      "DanoDaRodada": "Houve falha na rodada: {n} de dano emocional em {nomes}.",
+      "RecuperouPD": "Recuperam {n} PD: {nomes}.",
+      "Fim": {
+        "sucesso": "{nome}: conseguiram!",
+        "fracasso": "{nome}: as falhas acabaram com a tentativa.",
+        "parou": "{nome}: o grupo encerrou os esforços."
+      },
+      "Faixa": {
+        "civis3": "Três grupos de civis ficam na praça.",
+        "civis2": "Dois grupos de civis ficam na praça.",
+        "civis1": "Um grupo de civis fica na praça.",
+        "civis0": "Praça evacuada!"
+      },
+      "Rodada": "Rodada",
+      "Falhas": "Falhas",
+      "Menos": "Tirar um ponto",
+      "Mais": "Somar um ponto",
+      "Ajuda": "Um teste por ação. Passou: soma a RA (no crítico, as duas maiores). Falhou: conta uma falha.",
+      "AjudaAberto": "Escolha a perícia e diga ao mestre como vai usá-la. Cada perícia só entra uma vez no grupo, inclusive para ajudar.",
+      "AjudaRodada": "Cada um testa uma vez por rodada; a perícia pode repetir. Uma falha na rodada machuca todos no fim dela.",
+      "Pericia": "Perícia",
+      "Testar": "Testar",
+      "JaTestou": "Já testou nesta rodada",
+      "Novo": "Novo teste",
+      "FimDaRodada": "Fim da rodada",
+      "Encerrar": "Encerrar",
+      "Desfazer": "Desfazer o último",
+      "Fechar": "Fechar para todos"
     }
   }
 }

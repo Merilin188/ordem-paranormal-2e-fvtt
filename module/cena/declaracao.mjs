@@ -12,7 +12,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { FASES_COMBATE, faseDoValor } from "./tabelas-dados.mjs";
-import { INICIATIVA_AGUARDANDO } from "./poderes-regras.mjs";
+import { INICIATIVA_AGUARDANDO, AGUARDAR_ATIVO } from "./poderes-regras.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const FLAG = "declaracao";
@@ -108,7 +108,8 @@ class DeclaracaoApp extends HandlebarsApplicationMixin(ApplicationV2) {
           fases: Object.keys(FASES_COMBATE).map((f) => ({ chave: f, rotulo: game.i18n.localize(`OP2.Combate.Fase.${f}`), ativa: f === fase })),
           declarado: Boolean(fase) || aguardando,
           // Prontidão: "Aguardar pra agir" aparece acima das fases, só para quem tem a habilidade.
-          aguardar: poderDe(c.actor, "prontidao") ? { ativa: aguardando } : null,
+          // Desligado no Gamma (`AGUARDAR_ATIVO` em poderes-regras.mjs).
+          aguardar: AGUARDAR_ATIVO && poderDe(c.actor, "prontidao") ? { ativa: aguardando } : null,
           antecipacao: {
             img: poderDe(c.actor, "antecipacao")?.img ?? "",
             usada: antecipados.includes(c.actorId),

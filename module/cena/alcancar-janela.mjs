@@ -46,7 +46,6 @@ class AlcancarApp extends HandlebarsApplicationMixin(ApplicationV2) {
       img: ator?.img, nome: ator?.name ?? "?",
       desafio: p?.desafioNome ?? "",
       dt: p?.dt ?? 7,
-      primeira: p?.primeira ?? null,
       aguardando: etapa === "aguardando",
       podeAgir: Boolean(ator?.isOwner),
       ehGM: game.user.isGM,

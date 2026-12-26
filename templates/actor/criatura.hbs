@@ -90,6 +90,12 @@
             <span class="op2-criatura-ataque__icones">{{{icones}}}</span>
             <label>{{localize "OP2.Criatura.Dano"}} <input type="text" name="system.ataques.{{id}}.dano" value="{{dano}}" placeholder="RA+1" {{#unless @root.editavel}}disabled{{/unless}}></label>
           </div>
+          <div class="op2-criatura-ataque__linha">
+            <label>{{localize "OP2.TipoDano.Rotulo"}} <select name="system.ataques.{{id}}.danoTipo" {{#unless @root.editavel}}disabled{{/unless}}><option value="">—</option>
+              {{#each tipos}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{rotulo}}</option>{{/each}}</select></label>
+            <label>{{localize "OP2.Elemento.Rotulo"}} <select name="system.ataques.{{id}}.elemento" {{#unless @root.editavel}}disabled{{/unless}}><option value="">—</option>
+              {{#each elementos}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{rotulo}}</option>{{/each}}</select></label>
+          </div>
           <input type="text" name="system.ataques.{{id}}.nota" value="{{nota}}" placeholder="{{localize 'OP2.Criatura.Nota'}}" {{#unless @root.editavel}}disabled{{/unless}}>
         </div>
       </div>
@@ -128,6 +134,11 @@
     {{/each}}
     <label class="op2-criatura-rd">{{localize "OP2.Criatura.ReducaoDano"}}
       <input type="number" name="system.reducaoDano" value="{{sistema.reducaoDano}}" min="0" step="1" {{#unless editavel}}disabled{{/unless}}></label>
+    {{#if sistema.reducaoDano}}
+      <label class="op2-criatura-rd">{{localize "OP2.Criatura.RdExcecoes"}}
+        <input type="text" name="system.rdExcecoes" value="{{sistema.rdExcecoes}}" placeholder="sangue, perfuracao-sem-fogo" {{#unless editavel}}disabled{{/unless}}></label>
+      <p class="op2-ajuda">{{localize "OP2.Criatura.RdExcecoesAjuda"}}</p>
+    {{/if}}
   </section>
 
   <section class="op2-npc-secao op2-moldura">

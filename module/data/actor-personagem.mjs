@@ -9,6 +9,7 @@ import { passosDosEfeitos } from "../cena/efeitos-mundo.mjs";
 import { aptidoesDoMundo } from "../settings/pericias.mjs";
 import { PERFIS, TIPOS_PERSONAGEM, PERICIAS, DT_FERIMENTO_BASE, DT_FERIMENTO_INCREMENTO } from "../config.mjs";
 import { stepDie, faces } from "../dice/escada.mjs";
+import { passosDasCondicoes, somarPassos } from "../cena/condicoes-regras.mjs";
 import { campoAtributos, campoPericias, campoAptidoes, campoRecurso, campoContador } from "./campos.mjs";
 import { modificadoresDasMarcas } from "../cena/tabelas-dados.mjs";
 
@@ -112,6 +113,8 @@ export class PersonagemData extends foundry.abstract.TypeDataModel {
       }),
 
       biografia: new HTMLField({ required: true, initial: "", blank: true }),
+      // O pecado que o jogador criou (verso da ficha do Gamma).
+      pecado: new StringField({ required: true, initial: "", blank: true }),
     };
   }
 
@@ -123,12 +126,12 @@ export class PersonagemData extends foundry.abstract.TypeDataModel {
     const reducoes = this.estado.reducoesTemporarias;
     const aumentos = this.estado.aumentosTemporarios;
 
-    // Caído: redução de passo em testes físicos (inclui Luta).
-    const caido = this.parent?.statuses?.has?.("caido") ? 1 : 0;
+    // Condições do Gamma (Cego, Lento, Fatigado…): passos por atributo e por perícia.
+    const condicoes = somarPassos(passosDasCondicoes(this.parent?.statuses));
     // Efeitos criados pelo mestre (Efeitos do mundo): passos em atributo, perícia ou todos.
     const efeitos = passosDosEfeitos(this.parent?.statuses);
     for (const [chave, atributo] of Object.entries(this.atributos)) {
-      const passos = (aumentos[chave] ?? 0) - (reducoes[chave] ?? 0) - (chave === "fisico" ? caido : 0)
+      const passos = (aumentos[chave] ?? 0) - (reducoes[chave] ?? 0) + (condicoes.atributo[chave] ?? 0)
         + (efeitos.atributo[chave] ?? 0) + efeitos.todos;
       atributo.dadoEfetivo = stepDie(atributo.die, passos);
       atributo.valor = faces(atributo.dadoEfetivo);
@@ -143,7 +146,8 @@ export class PersonagemData extends foundry.abstract.TypeDataModel {
       if (p?.pericia && p.passos) penalidades[p.pericia] = (penalidades[p.pericia] ?? 0) + p.passos;
     }
     for (const [chave, pericia] of Object.entries(this.pericias)) {
-      pericia.dadoEfetivo = stepDie(pericia.die, (pericia.stepMod ?? 0) - (penalidades[chave] ?? 0) + (efeitos.pericia[chave] ?? 0));
+      pericia.dadoEfetivo = stepDie(pericia.die, (pericia.stepMod ?? 0) - (penalidades[chave] ?? 0)
+        + (efeitos.pericia[chave] ?? 0) + (condicoes.pericia[chave] ?? 0));
       // O tamanho do dado é comparado direto contra a DT ao Investigar, sem rolagem (spec §6.3).
       pericia.valor = faces(pericia.dadoEfetivo);
       pericia.especializada = PERICIAS[chave]?.especializada ?? false;
@@ -160,9 +164,21 @@ export class PersonagemData extends foundry.abstract.TypeDataModel {
     const itensDeArmadura = this.parent?.items?.filter((i) => i.type === "equipamento" && i.system.equipado && i.system.armadura > 0) ?? [];
     // Segredo do Aço: cada item que fornece armadura dá 1 ponto a mais.
     const segredoDoAco = this.parent?.items?.some((i) => i.type === "habilidade" && i.system.automacao === "segredoAco");
-    this.armadura.max = itensDeArmadura.reduce((t, i) => t + i.system.armadura + (segredoDoAco ? 1 : 0), 0);
-    this.armadura.value = Math.max(0, this.armadura.max - this.armadura.gastos);
+    const extra = segredoDoAco ? 1 : 0;
+    this.armadura.max = itensDeArmadura.reduce((t, i) => t + i.system.armadura + extra, 0);
+    // Cada proteção tem os próprios pontos (Gamma); `gastos` é o desconto geral da ficha.
+    this.armadura.itens = itensDeArmadura.map((i) => ({
+      id: i.id, nome: i.name, tipo: i.system.armaduraTipo ?? "", resta: Math.max(0, i.system.armadura + extra - (i.system.armaduraGastos ?? 0)),
+    }));
+    this.armadura.value = Math.max(0, this.armadura.itens.reduce((t, i) => t + i.resta, 0) - this.armadura.gastos);
     this.armadura.fontes = itensDeArmadura.map((i) => `${i.name} (${i.system.armadura})`).join(", ");
+
+    // Carga (Gamma): espaços = o dado de Físico da ficha; acima disso, até o dobro, fica lento.
+    const levados = (this.parent?.items ?? []).filter?.((i) => ["equipamento", "ferramenta"].includes(i.type)) ?? [];
+    const usados = levados.reduce((t, i) => t + (i.system.espacos ?? 0) * (i.system.quantidade ?? 1), 0);
+    const limite = faces(this.atributos.fisico.die)
+      + levados.reduce((t, i) => t + (i.system.equipado ? i.system.cargaExtra ?? 0 : 0), 0);
+    this.carga = { usados, limite, maximo: limite * 2, acima: usados > limite, estourou: usados > limite * 2 };
 
     // Lesões e traumas: modificadores fixos por perícia/atributo e ajustes de PV/PD.
     this.modificadores = modificadoresDasMarcas(this.lesoes, this.traumas);

@@ -8,9 +8,10 @@ import { facesDasPosicoes } from "../cena/desafios.mjs";
 
 test("faixas das tabelas", () => {
   assert.equal(linhaDaTabela("lesoes", 3).chave, "morteSubita");
-  assert.equal(linhaDaTabela("lesoes", 14).chave, "tendao");
+  assert.equal(linhaDaTabela("lesoes", 15).chave, "tendao");
   assert.equal(linhaDaTabela("lesoes", 23).chave, "surto");
-  assert.equal(linhaDaTabela("traumas", 16).chave, "panico");
+  assert.equal(linhaDaTabela("traumas", 12).chave, "panico");
+  assert.equal(linhaDaTabela("traumas", 16).condicao, "confuso");
   assert.equal(linhaDaTabela("falhaCritica", 5).chave, "acidente");
 });
 
@@ -23,8 +24,8 @@ test("modificadores somam lesões e traumas", () => {
 });
 
 test("marca repetida rola de novo, laceração acumula", () => {
-  assert.equal(marcaRepetida("lesoes", linhaDaTabela("lesoes", 14), [{ chave: "tendao" }]), true);
-  assert.equal(marcaRepetida("lesoes", linhaDaTabela("lesoes", 10), [{ chave: "laceracao" }]), false);
+  assert.equal(marcaRepetida("lesoes", linhaDaTabela("lesoes", 15), [{ chave: "tendao" }]), true);
+  assert.equal(marcaRepetida("lesoes", linhaDaTabela("lesoes", 11), [{ chave: "laceracao" }]), false);
 });
 
 test("pavor consome dados menores", () => {

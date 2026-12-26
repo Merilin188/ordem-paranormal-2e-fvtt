@@ -6,7 +6,7 @@
  * sincronizado) e a linha sorteada acende em todas as telas. O efeito é aplicado
  * automaticamente e um card resume o resultado no chat.
  */
-import { SYSTEM_ID } from "../config.mjs";
+import { SYSTEM_ID, patamarDoNivel } from "../config.mjs";
 import { TABELAS, linhaDaTabela, rotuloDaFaixa, marcaRepetida, descreverMarca } from "./tabelas-dados.mjs";
 import { paraTodos, registrarAcaoDeTodos } from "../ui/socket.mjs";
 import { registrarAcaoDeChat } from "../ui/chat.mjs";
@@ -46,10 +46,16 @@ class TabelaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     return game.actors.get(this.atorId);
   }
 
-  /** Dano não letal: na tabela de Lesões rola 2d20 e fica com o melhor (v1.2). */
+  /**
+   * Dano não letal: na tabela de Lesões rola 2d20 e fica com o melhor. Lesões e
+   * traumas somam o patamar (Gamma): +1 veterano, +2 elite, +3 lenda.
+   */
   get formula() {
-    const base = TABELAS[this.tabela]?.formula ?? "1d20";
-    return this.melhorDeDois ? base.replace(/^1?d20/, "2d20kh") : base;
+    const def = TABELAS[this.tabela];
+    const base = def?.formula ?? "1d20";
+    const dados = this.melhorDeDois ? base.replace(/^1?d20/, "2d20kh") : base;
+    const patamar = def?.bonusDePatamar ? patamarDoNivel(this.ator?.system?.nivel ?? 1) : 0;
+    return patamar ? `${dados} + ${patamar}` : dados;
   }
 
   podeRolar() {
@@ -139,6 +145,9 @@ async function aplicarLinha(ator, tabela, linha, resultado) {
       break;
     case "pavor":
       await receberPavor(ator);
+      break;
+    case "condicao":
+      await definirCondicao(ator, linha.condicao, true);
       break;
     case "narrativo":
       if (linha.chave === "estupor") await definirCondicao(ator, "atordoado", true);

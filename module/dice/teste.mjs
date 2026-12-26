@@ -3,20 +3,22 @@
  * dos dados contabilizados e publica o card no chat.
  */
 import { definicaoDoEfeito } from "../cena/efeitos-mundo.mjs";
-import { SYSTEM_ID } from "../config.mjs";
+import { SYSTEM_ID, MAX_DADOS_BONUS, MAX_DADOS_ROLADOS } from "../config.mjs";
 import { OP2Roll } from "./op2-roll.mjs";
 import { TesteDialog } from "./teste-dialog.mjs";
 import { SelecaoDados } from "./selecao-dados.mjs";
 import { lerConfig } from "../settings/register.mjs";
 import { stepDie } from "./escada.mjs";
+import { limitarPassos, somarBonus } from "./limites.mjs";
 import { consumirAjuda } from "../cena/acoes-ajuda.mjs";
 import { gastarImpeto, podePreencherImpeto } from "../cena/impeto.mjs";
 import { modificadorDoTeste } from "../cena/tabelas-dados.mjs";
-import { ajustarDepoisDaRolagem, conferirLobo, escolherBonusPlano } from "../cena/poderes.mjs";
+import { ajustarDepoisDaRolagem, conferirLobo, escolherBonusPlano, gastarSextoSentido } from "../cena/poderes.mjs";
 import {
   escolherUsoDoPavor, controlarPavor, abracarPavor, vencerPavor, pedirDadoDePavor, vestirDadoDePavor,
 } from "../cena/pavor.mjs";
 import { duasMaisAltas } from "./analise.mjs";
+import { passosDasCondicoes } from "../cena/condicoes-regras.mjs";
 
 /**
  * @param {Actor} ator
@@ -34,12 +36,12 @@ import { duasMaisAltas } from "./analise.mjs";
 export async function rolarTeste(ator, {
   chavePericia, chaveAtributo, dt, oposto = false, semDT = false, contexto, rapido = false,
   semCard = false, dadosExtras = [], ocultoDoMestre = false, passos = null, arma = undefined, notas = [],
+  tipoDeTeste = "", bonus = [],
 } = {}) {
   const sistema = ator.system;
   // Redução até o fim da rodada (Erguer-se livre, Atrapalhar): desce o dado da perícia.
   const { reducaoDoTeste } = await import("../cena/reducoes.mjs");
   const reducao = await reducaoDoTeste(ator);
-  if (reducao.passos) passos = { ...(passos ?? {}), pericia: (passos?.pericia ?? 0) - reducao.passos };
   const pericia = sistema.resolverChave(chavePericia);
   if (!pericia) {
     ui.notifications.error(game.i18n.format("OP2.Aviso.PericiaDesconhecida", { chave: chavePericia }));
@@ -54,6 +56,7 @@ export async function rolarTeste(ator, {
 
   const base = {
     chavePericia,
+    tipoDeTeste,
     rotuloPericia: rotuloDePericia(chavePericia),
     pericia: { ...pericia, dadoEfetivo: pericia.dado },
     chaveAtributo: somenteAtributo ? null : (chaveAtributo ?? sistema.atributoDe(chavePericia) ?? "fisico"),
@@ -68,6 +71,10 @@ export async function rolarTeste(ator, {
     // no dado que o setting `ajudaAlvo` indica, e some depois desta rolagem.
     // Passos que a cena impõe (perseguição: esforço extra, vala oculta).
     passos,
+    reducaoPassos: -reducao.passos,
+    aumentosDaFicha: aumentosDaFicha(ator, chavePericia, somenteAtributo ? chavePericia : chaveAtributo ?? sistema.atributoDe(chavePericia)),
+    // Bônus numéricos que valem neste teste (item, habilidade); somam até +2.
+    bonus: [...bonusDaFicha(ator, chavePericia, tipoDeTeste), ...bonus],
     ajuda: ator.system.estado?.ajuda?.passos
       ? { ...ator.system.estado.ajuda, alvo: lerConfig("ajudaAlvo") }
       : null,
@@ -79,9 +86,9 @@ export async function rolarTeste(ator, {
   // Habilidades marcadas que mudaram o dado: passo (Instinto e outras) ou dado extra.
   const notasDeHabilidade = (rapido ? [instintoAtivo(ator)?.id] : config.habilidades ?? [])
     .map((id) => ator.items?.get(id)).filter((i) => i && (i.system?.automacao === "instinto"
-      || ["passo", "dado-extra"].includes(i.system?.efeito?.tipo)))
-    .map((i) => (i.system.efeito?.tipo === "dado-extra"
-      ? { tipo: "texto", texto: game.i18n.format("OP2.Motivo.DadoHabilidade", { dado: i.system.efeito.dado, habilidade: i.name }) }
+      || i.type === "equipamento" || ["passo", "dado-extra"].includes(i.system?.efeito?.tipo)))
+    .map((i) => (i.type === "equipamento" || i.system.efeito?.tipo === "dado-extra"
+      ? { tipo: "texto", texto: game.i18n.format(i.type === "equipamento" ? "OP2.Motivo.DadoItem" : "OP2.Motivo.DadoHabilidade", { dado: i.system.efeito?.dado ?? i.system.dadoPericia?.dado, habilidade: i.name }) }
       : { tipo: "instinto", habilidade: i.name }));
   // Quem chamou já sabe de outro motivo (Fintar, Mirar, defesa).
   for (const texto of notas) notasDeHabilidade.push({ tipo: "texto", texto });
@@ -97,12 +104,14 @@ export async function rolarTeste(ator, {
     });
   }
 
+  await gastarSextoSentido(ator, config.habilidades);
+
   // O espaço de ímpeto só some depois de a rolagem ser confirmada.
-  if (config.gastarImpeto) await gastarImpeto(ator, 1);
+  if (config.gastarImpeto) await gastarImpeto(ator, Number(config.gastarImpeto));
 
   // Lesões/traumas dão modificador fixo; o dado de pavor rola junto e consome os menores.
   const atributoUsado = config.componentes.find((c) => c.tipo === "atributo")?.chave?.split(".")[1] ?? null;
-  const modificador = modificadorDoTeste(sistema.modificadores, chavePericia, atributoUsado);
+  const modificadorDasMarcas = modificadorDoTeste(sistema.modificadores, chavePericia, atributoUsado);
   const componentes = [...config.componentes];
   // Dado de pavor: antes do teste dá para controlá-lo (1 PD, −1 passo) ou abraçá-lo
   // (5 PD, vira dado bônus e o pavor acaba). Sem isso, rola junto e anula os menores.
@@ -120,7 +129,7 @@ export async function rolarTeste(ator, {
     }
   }
   // Plano Estratégico: d6 bônus guardados entram agora, se o jogador quiser.
-  const bonusPlano = await escolherBonusPlano(ator, 4 - componentes.length);
+  const bonusPlano = await escolherBonusPlano(ator, Math.min(MAX_DADOS_ROLADOS - componentes.length, MAX_DADOS_BONUS - componentes.filter((c) => c.tipo === "extra").length));
   for (let i = 0; i < bonusPlano; i++) {
     componentes.push({ chave: `plano.${i}`, rotulo: game.i18n.localize("OP2.Poder.PlanoTitulo"), tipo: "extra", dado: "d6" });
   }
@@ -137,6 +146,13 @@ export async function rolarTeste(ator, {
       arma: armaDoAtaque.name, bonus: `${bonusAtaque > 0 ? "+" : ""}${bonusAtaque}`,
     }) });
   }
+  // Todos os bônus numéricos juntos, no limite de +2 (penalidade não tem limite).
+  const somaBonus = somarBonus([modificadorDasMarcas, bonusAtaque, config.ajusteNumerico ?? 0, ...base.bonus.map((b) => b.valor)]);
+  const nota = (texto) => notasDeHabilidade.push({ tipo: "texto", texto });
+  for (const b of base.bonus) nota(game.i18n.format("OP2.Motivo.BonusFixo", { fonte: b.nome, bonus: sinal(b.valor) }));
+  if (config.ajusteNumerico) nota(game.i18n.format("OP2.Motivo.BonusFixo", { fonte: game.i18n.localize("OP2.Motivo.AjusteDaMesa"), bonus: sinal(config.ajusteNumerico) }));
+  if (somaBonus.cortados) nota(game.i18n.localize("OP2.Motivo.LimiteBonus"));
+  if (config.passosCortados) nota(game.i18n.localize("OP2.Motivo.LimitePassos"));
 
   const roll = OP2Roll.paraComponentes(componentes, {
     criticoMinimo: armaCritico || 0,
@@ -145,7 +161,7 @@ export async function rolarTeste(ator, {
     rotulo: contexto ?? base.rotuloPericia,
     atorId: ator.id,
     chavePericia,
-    modificador: modificador + bonusAtaque,
+    modificador: somaBonus.total,
   });
   if (notasDeHabilidade.length) roll.options.ajustes = [...(roll.options.ajustes ?? []), ...notasDeHabilidade];
 
@@ -207,7 +223,13 @@ function motivosDosDados(ator, componentes, chavePericia) {
   const nomePericia = rotuloDePericia(pericia);
   const s = ator.system;
   if (ator.type === "personagem") {
-    if (atributo === "fisico" && ator.statuses?.has?.("caido")) notas.push(M("Caido", { atributo: nomeAtributo }));
+    for (const c of passosDasCondicoes(ator.statuses)) {
+      if (c.alvo !== atributo && c.alvo !== pericia) continue;
+      notas.push(M("Condicao", {
+        condicao: game.i18n.localize(`OP2.Condicao.${c.id}`), passos: sinal(c.valor),
+        alvo: c.alvo === atributo ? nomeAtributo : nomePericia,
+      }));
+    }
     const red = atributo ? s.estado?.reducoesTemporarias?.[atributo] : 0;
     if (red) notas.push(M("FalhaCritica", { passos: red, atributo: nomeAtributo }));
     const aum = atributo ? s.estado?.aumentosTemporarios?.[atributo] : 0;
@@ -233,6 +255,33 @@ function motivosDosDados(ator, componentes, chavePericia) {
     else if (chave.startsWith("plano.")) notas.push(M("Plano", { dado: c.dado }));
   }
   return notas.map((texto) => ({ tipo: "texto", texto }));
+}
+
+/** Aumentos de passo que os dados da ficha já trazem para este teste (contam no limite de 2). */
+function aumentosDaFicha(ator, pericia, atributo) {
+  const s = ator.system;
+  if (ator.type !== "personagem") return 0;
+  const positivos = [s.estado?.aumentosTemporarios?.[atributo], s.pericias?.[pericia]?.stepMod,
+    ...efeitosComPasso(ator).filter((e) => ["todos", atributo, pericia].includes(e.passos.alvo)).map((e) => e.passos.valor)];
+  return positivos.reduce((t, v) => t + Math.max(0, Number(v) || 0), 0);
+}
+
+/**
+ * Bônus numéricos da ficha para este teste: item equipado com `bonusPericia` e
+ * habilidade com `bonusFixo` (na perícia, no atributo ou num tipo de teste, como "examinar").
+ */
+export function bonusDaFicha(ator, pericia, tipoDeTeste = "") {
+  const lista = [];
+  for (const item of ator.items ?? []) {
+    if (item.type === "equipamento" && item.system.equipado) {
+      const b = item.system.bonusPericia;
+      if (b?.valor && b.pericia === pericia) lista.push({ nome: item.name, valor: b.valor });
+    } else if (item.type === "habilidade") {
+      const b = item.system.bonusFixo;
+      if (b?.valor && b.alvo && [pericia, tipoDeTeste].includes(b.alvo)) lista.push({ nome: item.name, valor: b.valor });
+    }
+  }
+  return lista;
 }
 
 /** Efeitos do mundo ativos no ator que mexem em passo. */
@@ -263,15 +312,16 @@ function configuracaoRapida(ator, base) {
   // Sem diálogo, a ajuda pendente precisa entrar aqui — senão o modo rápido
   // (macros, cards, testes) ignoraria silenciosamente o passo do aliado.
   const instinto = instintoAtivo(ator);
-  const passosDaAjuda = (tipo) => (base.ajuda && base.ajuda.alvo === tipo ? base.ajuda.passos : 0) + (base.passos?.[tipo] ?? 0)
+  const passosPedidos = (tipo) => (base.ajuda && base.ajuda.alvo === tipo ? base.ajuda.passos : 0) + (base.passos?.[tipo] ?? 0)
     + (tipo === "pericia" && instinto ? instinto.system.efeito?.passos ?? 1 : 0);
+  const limite = limitarPassos(passosPedidos("pericia"), passosPedidos("atributo"), base.aumentosDaFicha);
 
   const componentes = [
     {
       chave: `pericia.${base.chavePericia}`,
       rotulo: base.rotuloPericia,
       tipo: "pericia",
-      dado: stepDie(base.pericia.dado, passosDaAjuda("pericia")),
+      dado: stepDie(base.pericia.dado, limite.pericia + (base.reducaoPassos ?? 0)),
     },
   ];
 
@@ -281,7 +331,7 @@ function configuracaoRapida(ator, base) {
       chave: `atributo.${base.chaveAtributo}`,
       rotulo: game.i18n.localize(`OP2.Atributo.${base.chaveAtributo}`),
       tipo: "atributo",
-      dado: stepDie(atributo.dadoEfetivo, passosDaAjuda("atributo")),
+      dado: stepDie(atributo.dadoEfetivo, limite.atributo),
     });
   }
 
@@ -290,6 +340,7 @@ function configuracaoRapida(ator, base) {
   return {
     dt: (base.oposto || base.semDT) ? null : base.dt,
     oposto: base.oposto,
+    passosCortados: limite.cortados,
     componentes,
   };
 }

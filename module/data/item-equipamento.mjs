@@ -1,17 +1,38 @@
+import { TIPOS_DANO, PROTECOES, PROPRIEDADES_ARMA } from "../cena/tipos-dano.mjs";
+
 /**
  * Equipamento genérico.
  *
- * O playtest não publicou regras de carga nem de compra — só cita "espaço de compra"
- * na tabela de falha crítica (spec §4.4). Os campos ficam livres até isso sair.
+ * No Gamma o item ocupa espaços (a carga é o dado de Físico), a arma tem tipo de dano
+ * e habilidades, e cada proteção vale para um tipo de dano.
  */
 export class EquipamentoData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
-    const { SchemaField, NumberField, BooleanField, HTMLField, StringField, ArrayField } = foundry.data.fields;
+    const { SchemaField, NumberField, BooleanField, HTMLField, StringField, ArrayField, SetField } = foundry.data.fields;
 
     return {
       quantidade: new NumberField({ required: true, initial: 1, min: 0, integer: true, nullable: false }),
       equipado: new BooleanField({ required: true, initial: false }),
       descricao: new HTMLField({ required: true, initial: "", blank: true }),
+      /** Espaços que cada unidade ocupa, e quantos ela acrescenta à carga (Mochila: +2). */
+      espacos: new NumberField({ required: true, initial: 1, min: 0, nullable: false }),
+      cargaExtra: new NumberField({ required: true, initial: 0, min: 0, integer: true, nullable: false }),
+      /** Bônus numérico numa perícia enquanto equipado (Coturno: +1 em Atletismo). */
+      bonusPericia: new SchemaField({
+        pericia: new StringField({ required: true, initial: "", blank: true }),
+        valor: new NumberField({ required: true, initial: 0, integer: true, nullable: false }),
+      }),
+      /** Dado que o item oferece nos testes de uma perícia (Kit de Primeiros Socorros: d6). */
+      dadoPericia: new SchemaField({
+        pericia: new StringField({ required: true, initial: "", blank: true }),
+        dado: new StringField({ required: true, initial: "d6", blank: false }),
+      }),
+      /** Bandoleira: sacar item é de graça. */
+      saqueLivre: new BooleanField({ required: true, initial: false }),
+
+      /** Tipo do dano da arma e as habilidades dela (Gamma, Arsenal da Van). */
+      danoTipo: new StringField({ required: true, initial: "", blank: true, choices: ["", ...TIPOS_DANO] }),
+      propriedades: new SetField(new StringField({ choices: PROPRIEDADES_ARMA }), { initial: [] }),
 
       /** Armas mudam o dano de RB para RA no combate corpo a corpo (spec §8.1). */
       arma: new BooleanField({ required: true, initial: false }),
@@ -32,6 +53,9 @@ export class EquipamentoData extends foundry.abstract.TypeDataModel {
       escudo: new BooleanField({ required: true, initial: false }),
       /** Pontos de armadura que o item fornece. */
       armadura: new NumberField({ required: true, initial: 0, min: 0, integer: true, nullable: false }),
+      /** Contra que dano a proteção vale (vazio = qualquer dano físico) e quantos pontos já gastou. */
+      armaduraTipo: new StringField({ required: true, initial: "", blank: true, choices: ["", ...PROTECOES] }),
+      armaduraGastos: new NumberField({ required: true, initial: 0, min: 0, integer: true, nullable: false }),
 
       /** Ferramentas com carga limitada: UV tem 3, Pó Revelador tem 5 (spec §9). */
       cargas: new SchemaField({

@@ -12,6 +12,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { dtDaQueda } from "./queda.mjs";
 import { rolarTeste, renderizar } from "../dice/teste.mjs";
+import { recuperacaoDoEstoico } from "./poderes.mjs";
 
 /** @typedef {"ferimento"|"trauma"} TipoDeQueda */
 
@@ -82,11 +83,13 @@ export async function rolarTesteDeQueda(ator, tipo, { rapido = false, naoLetal =
   const testes = ator.system.estado?.[config.contador] ?? 0;
   const dt = dtDaQueda(testes);
 
+  if (tipo === "trauma") await recuperacaoDoEstoico(ator);
   const roll = await rolarTeste(ator, {
     chavePericia: config.pericia,
     dt,
     rapido,
     contexto: game.i18n.localize(`${config.i18n}.Titulo`),
+    tipoDeTeste: tipo === "trauma" ? "trauma" : "",
     ...(naoLetal && tipo !== "trauma" ? {
       dadosExtras: [{ chave: "naoLetal", rotulo: game.i18n.localize("OP2.Ferimento.NaoLetalDado"), tipo: "extra", dado: "d6" }],
       notas: [game.i18n.localize("OP2.Ferimento.NaoLetalNota")],

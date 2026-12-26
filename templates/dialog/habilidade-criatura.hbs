@@ -28,6 +28,22 @@
   </div>
   <div class="op2-criatura-habilidade__linha">
     <label>
+      <span>{{localize "OP2.TipoDano.Rotulo"}}</span>
+      <select name="danoTipo">
+        <option value="">—</option>
+        {{#each tipos}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{rotulo}}</option>{{/each}}
+      </select>
+    </label>
+    <label>
+      <span>{{localize "OP2.Elemento.Rotulo"}}</span>
+      <select name="elemento">
+        <option value="">—</option>
+        {{#each elementos}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{rotulo}}</option>{{/each}}
+      </select>
+    </label>
+  </div>
+  <div class="op2-criatura-habilidade__linha">
+    <label>
       <span>{{localize "OP2.Criatura.Condicao"}}</span>
       <select name="condicao">
         <option value="">{{localize "OP2.Criatura.SemCondicao"}}</option>

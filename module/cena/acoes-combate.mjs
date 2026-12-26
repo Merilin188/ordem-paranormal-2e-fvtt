@@ -10,7 +10,10 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { rolarTeste, renderizar, rotuloDePericia } from "../dice/teste.mjs";
-import { vencedorDoOposto, resolverAtaque, opcoesDeDefesa, acertaContraDT } from "./combate.mjs";
+import { resolverAtaque, opcoesDeDefesa, acertaContraDT } from "./combate.mjs";
+import { situacaoDoAtaque } from "./situacao-ataque.mjs";
+import { emZonasDiferentes, movimentoDaRodada } from "./zonas.mjs";
+import { maiorDado, resolverOposto } from "../dice/desempate.mjs";
 import { comoMestre, perguntarA, registrarAcaoDeMestre, registrarPergunta, responsavelPor } from "../ui/socket.mjs";
 import { alvosDisponiveis, alvosMarcados } from "./encerrar-investigacao.mjs";
 
@@ -39,7 +42,8 @@ async function atacarSemLimpar(ator, { alvoUuid, armado, rapido = false } = {}) 
   if (!alvo) return null;
 
   // Com qual arma (ou desarmado) e qual perícia: à distância sugere Pontaria.
-  const escolha = armado === false ? { arma: null, pericia: "luta" } : await escolherArma(ator);
+  const outraZona = emZonasDiferentes(ator, alvo);
+  const escolha = armado === false ? { arma: null, pericia: "luta" } : await escolherArma(ator, { alvo, outraZona });
   if (!escolha) return null;
   const { arma, pericia } = escolha;
   const distancia = pericia === "pontaria";
@@ -48,11 +52,17 @@ async function atacarSemLimpar(ator, { alvoUuid, armado, rapido = false } = {}) 
   // Fintar vencido (+2 passos) e Mirar (+1d6 à distância) contra este alvo.
   const { vantagensContra, consumirVantagem } = await import("./reducoes.mjs");
   const vantagens = await vantagensContra(ator, alvo);
-  const notas = [];
-  const dadosExtras = [];
-  let passos = null;
+  // Corpo a corpo só alcança a própria zona (Gamma, Zonas e Movimentação).
+  if (outraZona && !distancia) return void ui.notifications.warn(game.i18n.format("OP2.Zonas.ForaDeAlcance", { alvo: alvo.name }));
+  const municao = arma?.system.cargas?.usa && distancia ? (escolha.rajada ? 10 : 1) : 0;
+  if (municao && !(await gastarMunicao(arma, municao))) return null;
+  const propriedades = [...(arma?.system.propriedades ?? [])];
+  const situacao = situacaoDoAtaque({ ...escolha, distancia, propriedades, statusAlvo: alvo.statuses });
+  const notas = situacao.motivos.map(textoDaSituacao);
+  const dadosExtras = situacao.dados.map((dado, i) => ({ chave: `situacao.${i}`, rotulo: game.i18n.localize("OP2.Situacao.Dado"), tipo: "extra", dado }));
+  let passos = situacao.passos ? { pericia: situacao.passos } : null;
   if (vantagens.finta) {
-    passos = { pericia: 2 };
+    passos = { pericia: situacao.passos + 2 };
     notas.push(game.i18n.format("OP2.Motivo.Finta", { alvo: alvo.name }));
   }
   if (vantagens.mira && distancia) {
@@ -63,7 +73,8 @@ async function atacarSemLimpar(ator, { alvoUuid, armado, rapido = false } = {}) 
   const defesa = await perguntarDefesa(ator, alvo, { distancia, nome });
   const roll = await rolarTeste(ator, {
     chavePericia: pericia,
-    ...(defesa ? { oposto: true } : { dt: 7 }),
+    ...(defesa ? { oposto: true } : { dt: situacao.dt }),
+    tipoDeTeste: "ataque",
     rapido,
     arma,
     passos,
@@ -71,11 +82,19 @@ async function atacarSemLimpar(ator, { alvoUuid, armado, rapido = false } = {}) 
     notas,
     contexto: game.i18n.format("OP2.Combate.AtaqueContexto", { alvo: alvo.name }),
   });
-  if (!roll) return null;
+  if (!roll) {
+    // Cancelou o teste: a munição volta.
+    if (municao) await arma.update({ "system.cargas.value": arma.system.cargas.value + municao });
+    return null;
+  }
   if (vantagens.finta) await consumirVantagem(ator, vantagens.finta.id);
   await publicarAtaque(ator, alvo, roll, {
     armado: Boolean(arma), defesa, distancia, nome,
-    dano: arma ? { base: "ra", bonus: arma.system.danoBonus ?? 0 } : { base: "rb", bonus: 0 },
+    dano: arma
+      ? { base: "ra", bonus: (arma.system.danoBonus ?? 0) + (escolha.duasMaos && propriedades.includes("adaptavel") ? 1 : 0) + bonusDeDano(ator, arma) }
+      : { base: "rb", bonus: 0 },
+    info: { tipo: arma ? arma.system.danoTipo ?? "" : "impacto", fogo: propriedades.includes("fogo"), pungente: propriedades.includes("pungente"), elemento: "" },
+    cruel: propriedades.includes("cruel"), rajada: Boolean(escolha.rajada), dt: situacao.dt,
     // Empate com a defesa: o ataque se repete com a mesma composição (Finta e Mira inclusas).
     repetir: { tipo: "personagem", armaId: arma?.id ?? null, pericia, passos, dadosExtras, notas },
   });
@@ -88,18 +107,86 @@ async function atacarSemLimpar(ator, { alvoUuid, armado, rapido = false } = {}) 
  * defende só tem Acrobacia.
  * `rolar({ dt })` rola e publica o teste; devolve o roll.
  */
-export async function atacarComCriatura(ator, { rolar, dano = null, distancia = false, nome = "", ataqueId = null }) {
+export async function atacarComCriatura(ator, { rolar, dano = null, distancia = false, nome = "", ataqueId = null, info = {} }) {
   try {
     const alvo = await escolherAlvo(ator);
     if (!alvo) return null;
+    const outraZona = emZonasDiferentes(ator, alvo);
+    if (outraZona && !distancia) ui.notifications.warn(game.i18n.format("OP2.Zonas.ForaDeAlcance", { alvo: alvo.name }));
+    const escolha = await perguntarSituacao(alvo, { distancia, outraZona });
+    if (!escolha) return null;
+    const statusAlvo = new Set(alvo.statuses ?? []);
+    // Sentenciado: indefeso só contra a criatura que o sentenciou.
+    if (statusAlvo.has("sentenciado")) statusAlvo.add("indefeso");
+    const situacao = situacaoDoAtaque({ ...escolha, distancia, statusAlvo });
     const defesa = await perguntarDefesa(ator, alvo, { distancia, nome });
-    const roll = await rolar({ dt: defesa ? null : 7 });
+    const extras = { passos: situacao.passos, dados: situacao.dados, notas: situacao.motivos.map(textoDaSituacao) };
+    const roll = await rolar({ dt: defesa ? null : situacao.dt, ...extras });
     if (!roll) return null;
-    await publicarAtaque(ator, alvo, roll, { armado: true, dano, distancia, nome, defesa, repetir: ataqueId ? { tipo: "criatura", ataqueId } : null });
+    await publicarAtaque(ator, alvo, roll, { armado: true, dano, distancia, nome, defesa, info, dt: situacao.dt, repetir: ataqueId ? { tipo: "criatura", ataqueId, ...extras } : null });
     return roll;
   } finally {
     limparAlvos();
   }
+}
+
+/* ---------------- situação do ataque ---------------- */
+
+/** Um motivo da situação ("Alvo caído: +1 passo") no idioma da mesa. */
+function textoDaSituacao({ chave, dados = {} }) {
+  const d = { ...dados };
+  if (d.condicao) d.condicao = game.i18n.localize(`OP2.Condicao.${d.condicao}`);
+  return game.i18n.format(`OP2.Situacao.${chave}`, d);
+}
+
+/** Para Bellum e parecidas: dano a mais da habilidade ("fogo" = só com arma de fogo). */
+function bonusDeDano(ator, arma) {
+  const fogo = arma?.system.propriedades?.has?.("fogo");
+  return (ator.items ?? []).filter((i) => i.type === "habilidade" && i.system.danoBonus?.valor
+    && (!i.system.danoBonus.soFogo || fogo)).reduce((t, i) => t + i.system.danoBonus.valor, 0);
+}
+
+/** Gasta a munição da arma de disparo; sem munição, avisa e não ataca. */
+async function gastarMunicao(arma, quantas) {
+  const c = arma.system.cargas;
+  if (c.value < quantas) {
+    ui.notifications.warn(game.i18n.format("OP2.Combate.SemMunicao", { arma: arma.name, tem: c.value, precisa: quantas }));
+    return false;
+  }
+  await arma.update({ "system.cargas.value": c.value - quantas });
+  return true;
+}
+
+/** Os campos de distância, cobertura, ocultação e vantagem, iguais para personagem e criatura. */
+function camposDaSituacao({ outraZona = false } = {}) {
+  const S = (c) => foundry.utils.escapeHTML(game.i18n.localize(`OP2.Situacao.${c}`));
+  return `<fieldset class="op2-situacao"><legend>${S("Titulo")}</legend>
+    <label class="op2-campo op2-campo--inline" data-so-distancia><input type="checkbox" name="longe" ${outraZona ? "checked" : ""}> <span>${S("CampoLonge")}</span></label>
+    <label class="op2-campo op2-campo--inline"><input type="checkbox" name="cobertura"> <span>${S("CampoCobertura")}</span></label>
+    <label class="op2-campo op2-campo--inline"><input type="checkbox" name="vantagem"> <span>${S("CampoVantagem")}</span></label>
+    <div class="form-group"><label>${S("CampoOcultacao")}</label><select name="ocultacao">
+      <option value="nenhuma">${S("OcultacaoNenhuma")}</option><option value="leve">${S("CampoOcultacaoLeve")}</option><option value="total">${S("CampoOcultacaoTotal")}</option></select></div>
+  </fieldset>`;
+}
+
+function lerSituacao(form) {
+  const f = form.elements;
+  return { longe: Boolean(f.longe?.checked), cobertura: f.cobertura.checked, vantagem: f.vantagem.checked, ocultacao: f.ocultacao.value };
+}
+
+/** Criatura: o mestre confirma a situação antes de rolar (Enter segue com o padrão). */
+function perguntarSituacao(alvo, { distancia, outraZona }) {
+  return foundry.applications.api.DialogV2.prompt({
+    window: { title: game.i18n.format("OP2.Situacao.Contra", { alvo: alvo.name }), icon: "fa-solid fa-hand-back-fist" },
+    classes: ["op2", "op2-ferr-dialogo"],
+    content: camposDaSituacao({ outraZona }),
+    render: (_e, dialogo) => {
+      const linha = (dialogo.element ?? dialogo).querySelector?.("[data-so-distancia]");
+      if (linha) linha.hidden = !distancia;
+    },
+    ok: { label: game.i18n.localize("OP2.Combate.Atacar"), callback: (_e, b) => lerSituacao(b.form) },
+    rejectClose: false,
+  });
 }
 
 /* ---------------- defesa perguntada antes da rolagem ---------------- */
@@ -108,6 +195,7 @@ const PD = (chave, dados) => (dados ? game.i18n.format(`OP2.Defesa.${chave}`, da
 
 function rotuloDaDefesa({ modo, pericia }, itemEsquiva = null) {
   const per = rotuloDePericia(pericia);
+  if (modo === "movimento") return PD("OpcaoMovimento", { pericia: per });
   return modo === "habilidade"
     ? PD("OpcaoEsquiva", { pericia: per, habilidade: itemEsquiva?.name ?? "Esquiva" })
     : PD("OpcaoDefendendo", { pericia: per });
@@ -120,6 +208,7 @@ async function opcoesDoAlvo(alvo, distancia) {
     temEsquiva: Boolean(poderDe(alvo, "esquiva")),
     esquivaUsada: alvo.getFlag(SYSTEM_ID, "esquivaRodada") === chaveDaRodada(),
     distancia,
+    emMovimento: Boolean(movimentoDaRodada(alvo, chaveDaRodada())),
   });
 }
 
@@ -167,6 +256,7 @@ async function responderDefesa({ atacanteId, alvoUuid, distancia, nome }) {
   const opcao = opcoes[Number(escolha)];
   if (!opcao || escolha === "nao") return null;
   // A defesa se gasta na escolha: Defendendo-se sai; a Esquiva fica usada na rodada.
+  if (opcao.modo === "movimento") return opcao;
   if (opcao.modo === "declarada") await alvo.toggleStatusEffect("defendendo", { active: false });
   else await alvo.setFlag(SYSTEM_ID, "esquivaRodada", chaveDaRodada());
   return opcao;
@@ -174,8 +264,8 @@ async function responderDefesa({ atacanteId, alvoUuid, distancia, nome }) {
 
 /* ---------------- card do ataque ---------------- */
 
-async function publicarAtaque(ator, alvo, roll, { armado, dano = null, distancia = false, nome = "", defesa = null, repetir = null, desempate = 0 }) {
-  const acertou = defesa ? null : acertaContraDT(roll);
+async function publicarAtaque(ator, alvo, roll, { armado, dano = null, distancia = false, nome = "", defesa = null, repetir = null, info = {}, cruel = false, rajada = false, dt = 7 }) {
+  const acertou = defesa ? null : acertaContraDT(roll, dt);
   const esquiva = defesa ? (await import("./poderes.mjs")).poderDe(alvo, "esquiva") : null;
   // Os dados do card ficam na flag: a Guardiã e o dado do crítico re-renderizam o card.
   const dados = {
@@ -197,8 +287,22 @@ async function publicarAtaque(ator, alvo, roll, { armado, dano = null, distancia
     acertou,
     alvoUuid: alvo.uuid,
     repetir,
-    desempate,
+    dt,
+    info: { tipo: info.tipo ?? "", fogo: Boolean(info.fogo), pungente: Boolean(info.pungente), elemento: info.elemento ?? "" },
+    // O maior dado do ataque decide o empate do teste oposto (depois da RA).
+    maiorDado: maiorDado(roll.dados),
+    dadoCruel: null,
+    rajada: rajada ? { aberta: true, valores: [] } : null,
+    notaAgarrado: distancia && alvo.statuses?.has("agarrado") && (roll.dados ?? []).some((d) => !d.pavor && d.resultado <= 2)
+      ? game.i18n.format("OP2.Situacao.Agarrado", { alvo: alvo.name }) : "",
   };
+  // Arma cruel: crítico causa +d6 de dano.
+  if (cruel && roll.critico) {
+    const extra = await new Roll("1d6").evaluate();
+    const { mostrarDados3D } = await import("../dice/teste.mjs");
+    await mostrarDados3D(extra);
+    dados.dadoCruel = extra.total;
+  }
   Object.assign(dados, await calcularDanoDoAtaque(dados, roll));
   const conteudo = await renderizar(`systems/${SYSTEM_ID}/templates/chat/ataque.hbs`, dados);
 
@@ -215,17 +319,53 @@ async function publicarAtaque(ator, alvo, roll, { armado, dano = null, distancia
  */
 async function calcularDanoDoAtaque(d, roll) {
   const { danoBaseDoRoll, duasMaiores } = await import("../dice/teste.mjs");
-  const total = roll.total;
-  const base = d.danoBase ? danoBaseDoRoll(roll, d.danoBase) : 0;
-  const dano = d.acertou && d.danoBase ? Math.max(0, base + (d.danoBonus ?? 0)) : 0;
+  // Sem o roll (rajada, depois do card pronto): a base e os dados do crítico ficaram no card.
+  const total = roll ? roll.total : d.total;
+  const base = !d.danoBase ? 0 : roll ? danoBaseDoRoll(roll, d.danoBase) : d.baseDano ?? 0;
+  const doCritico = roll ? duasMaiores(roll) : d.doCritico ?? [];
+  const daRajada = d.rajada?.errou ? 0 : (d.rajada?.valores ?? []).reduce((t, v) => t + v, 0);
+  if (d.rajada?.errou) d = { ...d, acertou: false };
+  const dano = d.acertou && d.danoBase ? Math.max(0, base + (d.danoBonus ?? 0) + (d.dadoCruel ?? 0) + daRajada) : 0;
   let notaDano = "";
   if (d.critico && d.acertou) {
-    notaDano = game.i18n.format("OP2.Combate.DanoCritico", { dados: duasMaiores(roll).join(" + "), bonus: d.danoBonus ?? 0, dano });
+    notaDano = game.i18n.format("OP2.Combate.DanoCritico", { dados: doCritico.join(" + "), bonus: d.danoBonus ?? 0, dano });
   }
+  if (d.dadoCruel && d.acertou) notaDano += ` ${game.i18n.format("OP2.Combate.DanoCruel", { n: d.dadoCruel })}`;
+  const danoTipo = rotuloDoDano(d.info);
+  if (d.rajada?.errou) {
+    return { total, dano: 0, notaDano: "", danoTipo, acertou: false, texto: game.i18n.format("OP2.Combate.RajadaErrou", { atacante: d.atacanteNome, valores: d.rajada.valores.join(", ") }) };
+  }
+  const notaRajada = d.rajada?.valores?.length ? game.i18n.format("OP2.Combate.RajadaSoma", { valores: d.rajada.valores.join(" + "), total: daRajada }) : "";
   const texto = d.defesa
     ? game.i18n.format("OP2.Combate.AtaqueDefendido", { atacante: d.atacanteNome, alvo: d.alvoNome, total, defesa: d.defesa.rotulo })
-    : game.i18n.format(d.acertou ? "OP2.Combate.Acertou" : "OP2.Combate.Errou", { atacante: d.atacanteNome, alvo: d.alvoNome, total });
-  return { total, dano, notaDano, texto };
+    : game.i18n.format(d.acertou ? "OP2.Combate.Acertou" : "OP2.Combate.Errou", { atacante: d.atacanteNome, alvo: d.alvoNome, total, dt: d.dt ?? 7 });
+  return { total, dano, notaDano, notaRajada, danoTipo, texto, baseDano: base, doCritico };
+}
+
+/** "Corte", "Perfuração (arma de fogo)", "Impacto de Conhecimento"; vazio sem tipo. */
+export function rotuloDoDano(info = {}) {
+  if (!info?.tipo) return "";
+  const tipo = game.i18n.localize(`OP2.TipoDano.${info.tipo}`);
+  if (info.elemento) return game.i18n.format("OP2.TipoDano.Paranormal", { tipo, elemento: game.i18n.localize(`OP2.Elemento.${info.elemento}`) });
+  return info.fogo ? game.i18n.format("OP2.TipoDano.DeFogo", { tipo }) : tipo;
+}
+
+/** Rajada: um d4 por clique. 2 ou mais soma no dano; 1 e o ataque erra. */
+export async function rolarRajada(atacante, dataset) {
+  if (!game.user.isGM && !atacante.isOwner) return void ui.notifications.warn(game.i18n.localize("OP2.Aviso.SemPermissao"));
+  const mensagem = game.messages.get(dataset.mensagemId);
+  const f = mensagem?.flags?.[SYSTEM_ID];
+  const a = f?.ataque;
+  if (!a?.rajada?.aberta || f.respondido) return;
+  const d4 = await new Roll("1d4").evaluate();
+  const { mostrarDados3D } = await import("../dice/teste.mjs");
+  await mostrarDados3D(d4);
+  const errou = d4.total === 1;
+  const ataque = { ...a, rajada: { aberta: !errou, errou, valores: [...a.rajada.valores, d4.total] } };
+  if (errou) ataque.acertou = false;
+  Object.assign(ataque, await calcularDanoDoAtaque(ataque, null));
+  const content = await renderizar(`systems/${SYSTEM_ID}/templates/chat/ataque.hbs`, ataque);
+  await comoMestre("op2AtaqueAtualizar", { id: mensagem.id, content, ataque });
 }
 
 /** O dado do crítico rolou no card do teste: os cards de ataque daquele teste se refazem. */
@@ -245,7 +385,7 @@ export async function atualizarAtaquesDoTeste(roll) {
  * Teste oposto do alvo que escolheu se defender: Acrobacia (ou Luta) com +d6 — a
  * única exceção aditiva do playtest (spec §8.1). Vencendo, não sofre nem causa dano.
  */
-export async function defender(defensor, { atacanteId, totalAtaque, raAtaque, rbAtaque, pericia = "acrobacia", danoAtacante = null, rapido = false, mensagemAtaqueId = null }) {
+export async function defender(defensor, { atacanteId, totalAtaque, raAtaque, rbAtaque, pericia = "acrobacia", danoAtacante = null, rapido = false, mensagemAtaqueId = null, emMovimento = false }) {
   const atacante = game.actors.get(atacanteId);
   if (!atacante) return null;
 
@@ -253,13 +393,22 @@ export async function defender(defensor, { atacanteId, totalAtaque, raAtaque, rb
     chavePericia: pericia,
     oposto: true,
     rapido,
-    dadosExtras: [{ chave: "defesa", rotulo: game.i18n.localize("OP2.Defesa.Titulo"), tipo: "extra", dado: "d6" }],
+    // Quem está se movimentando evita o golpe sem o +d6 de Defender-se.
+    dadosExtras: emMovimento ? [] : [{ chave: "defesa", rotulo: game.i18n.localize("OP2.Defesa.Titulo"), tipo: "extra", dado: "d6" }],
     contexto: game.i18n.format("OP2.Combate.DefesaContexto", { atacante: atacante.name }),
   });
   if (!roll) return null;
 
   const danoInfo = danoAtacante ?? { base: "ra", bonus: 0 };
-  const vencedor = vencedorDoOposto(totalAtaque, roll.total);
+  const ataqueOriginal = game.messages.get(mensagemAtaqueId)?.getFlag(SYSTEM_ID, "ataque");
+  // Empate (Gamma): vence a maior RA; se também empatar, cada um rola o seu maior dado.
+  const { desempatar } = await import("../dice/desempate-app.mjs");
+  const oposto = await resolverOposto(
+    { total: totalAtaque, ra: raAtaque, dado: ataqueOriginal?.maiorDado ?? "d6" },
+    { total: roll.total, ra: roll.ra, dado: maiorDado(roll.dados) },
+    desempatar,
+  );
+  const vencedor = oposto.vencedor === "a" ? "atacante" : "defensor";
   const { dano, alvo } = resolverAtaque({
     vencedor,
     esquiva: true,
@@ -276,21 +425,17 @@ export async function defender(defensor, { atacanteId, totalAtaque, raAtaque, rb
   if (escudo && alvo === "defensor" && roll.total >= 7) danoFinal = Math.max(0, dano - roll.rb);
 
   const quemSofre = alvo === "defensor" ? defensor : null;
-  // Empate: os dois repetem os testes até haver vencedor (v1.2, Testes Opostos).
-  const ataqueOriginal = game.messages.get(mensagemAtaqueId)?.getFlag(SYSTEM_ID, "ataque");
-  const empate = vencedor === "empate";
+  const { notaDoDesempate } = await import("../dice/desempate-app.mjs");
+  const info = ataqueOriginal?.info ?? {};
   const conteudo = await renderizar(`systems/${SYSTEM_ID}/templates/chat/ataque-resultado.hbs`, {
     titulo: game.i18n.localize("OP2.Combate.Resultado"),
     totalAtaque,
     totalDefesa: roll.total,
     esquiva: true,
-    texto: empate
-      ? game.i18n.format("OP2.Combate.EmpateRepetir", { atacante: atacante.name, defensor: defensor.name, placar: `${totalAtaque} × ${roll.total}` })
-      : textoDoDesfecho({ vencedor, atacante, defensor, dano: danoFinal }),
-    repetir: empate && ataqueOriginal?.repetir ? {
-      atacanteId: atacante.id, atacanteUuid: atacante.uuid, mensagemAtaqueId,
-      rotulo: game.i18n.format("OP2.Combate.RepetirAtaque", { atacante: atacante.name }),
-    } : null,
+    texto: textoDoDesfecho({ vencedor, atacante, defensor, dano: danoFinal }),
+    notaEmpate: notaDoDesempate(oposto, { a: { nome: atacante.name, ra: raAtaque }, b: { nome: defensor.name, ra: roll.ra } }),
+    repetir: null,
+    info, danoTipo: rotuloDoDano(info),
     danosMutuos: [],
     temDano: danoFinal > 0 && Boolean(quemSofre),
     dano: danoFinal,
@@ -326,6 +471,7 @@ export async function rolarDefesaDoCard(defensor, dataset) {
       pericia: dataset.pericia || "acrobacia",
       danoAtacante: dataset.danoBase ? { base: dataset.danoBase, bonus: Number(dataset.danoBonus) || 0 } : null,
       mensagemAtaqueId: id,
+      emMovimento: mensagem?.getFlag(SYSTEM_ID, "ataque")?.defesa?.modo === "movimento",
     });
     if (r) {
       const { marcarAtaqueRespondido } = await import("./guardia.mjs");
@@ -373,7 +519,7 @@ export async function repetirAtaqueEmpatado(atacante, dataset) {
   let roll;
   if (r.tipo === "criatura") {
     const { rolarAtaqueDeCriatura } = await import("../sheets/actor-criatura-sheet.mjs");
-    roll = await rolarAtaqueDeCriatura(atacante, r.ataqueId, { dt: null });
+    roll = await rolarAtaqueDeCriatura(atacante, r.ataqueId, { dt: null, passos: r.passos ?? 0, dados: r.dados ?? [], notas: r.notas ?? [] });
   } else {
     roll = await rolarTeste(atacante, {
       chavePericia: r.pericia, oposto: true, arma: r.armaId ? atacante.items.get(r.armaId) ?? null : null,
@@ -386,7 +532,7 @@ export async function repetirAtaqueEmpatado(atacante, dataset) {
   await publicarAtaque(atacante, alvo, roll, {
     armado: a.armado, distancia: a.distancia, nome: a.titulo, defesa,
     dano: a.danoBase ? { base: a.danoBase, bonus: a.danoBonus ?? 0 } : null,
-    repetir: r, desempate: (a.desempate ?? 0) + 1,
+    repetir: r, info: a.info ?? {}, dt: a.dt ?? 7,
   });
   return roll;
 }
@@ -406,37 +552,61 @@ export function armaADistancia(item) {
  * Agredir: escolhe a arma (ou desarmado) e a perícia. Corpo a corpo sugere Luta; à
  * distância, Pontaria — o jogador pode trocar. Devolve `{ arma, pericia }` ou null.
  */
-async function escolherArma(ator) {
+async function escolherArma(ator, { alvo = null, outraZona = false } = {}) {
   const armas = (ator.items?.filter((i) => i.type === "equipamento" && i.system.arma) ?? [])
     .sort((a, b) => Number(b.system.equipado) - Number(a.system.equipado));
   const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
   const padrao = armas.find((a) => a.system.equipado) ?? armas[0] ?? null;
   const opcoes = [
-    ...armas.map((a) => `<option value="${a.id}" data-distancia="${armaADistancia(a)}" ${a === padrao ? "selected" : ""}>${esc(a.name)}${
-      a.system.danoBonus ? ` (RA+${a.system.danoBonus})` : " (RA)"}${a.system.equipado ? "" : ` — ${esc(game.i18n.localize("OP2.Equipamento.NaoEquipado"))}`}</option>`),
-    `<option value="" data-distancia="false" ${padrao ? "" : "selected"}>${esc(game.i18n.localize("OP2.Combate.Desarmado"))}</option>`,
+    ...armas.map((a) => `<option value="${a.id}" data-distancia="${armaADistancia(a)}" data-props="${[...(a.system.propriedades ?? [])].join(" ")}" ${a === padrao ? "selected" : ""}>${esc(a.name)}${
+      a.system.danoBonus ? ` (RA+${a.system.danoBonus})` : " (RA)"}${a.system.cargas?.usa ? ` · ${a.system.cargas.value}/${a.system.cargas.max}` : ""}${a.system.equipado ? "" : ` — ${esc(game.i18n.localize("OP2.Equipamento.NaoEquipado"))}`}</option>`),
+    `<option value="" data-distancia="false" data-props="" ${padrao ? "" : "selected"}>${esc(game.i18n.localize("OP2.Combate.Desarmado"))}</option>`,
   ].join("");
   const periciaPadrao = armaADistancia(padrao) ? "pontaria" : "luta";
   const pericias = ["luta", "pontaria"].map((p) => `<option value="${p}" ${p === periciaPadrao ? "selected" : ""}>${esc(rotuloDePericia(p))}</option>`).join("");
   const resposta = await foundry.applications.api.DialogV2.prompt({
-    window: { title: game.i18n.localize("OP2.Combate.Atacar"), icon: "fa-solid fa-hand-fist" },
+    window: { title: alvo ? game.i18n.format("OP2.Situacao.Contra", { alvo: alvo.name }) : game.i18n.localize("OP2.Combate.Atacar"), icon: "fa-solid fa-hand-fist" },
     classes: ["op2", "op2-ferr-dialogo"],
     content: `<div class="form-group"><label>${esc(game.i18n.localize("OP2.Combate.Arma"))}</label><select name="arma">${opcoes}</select></div>
       <div class="form-group"><label>${esc(game.i18n.localize("OP2.Combate.PericiaAtaque"))}</label><select name="pericia">${pericias}</select></div>
+      ${["duasMaos:adaptavel", "primeiro:alongada", "rajada:rajada"].map((x) => {
+        const [campo, prop] = x.split(":");
+        return `<label class="op2-campo op2-campo--inline" data-prop="${prop}"><input type="checkbox" name="${campo}"> <span>${esc(game.i18n.localize(`OP2.Situacao.Campo${campo[0].toUpperCase()}${campo.slice(1)}`))}</span></label>`;
+      }).join("")}
+      ${camposDaSituacao({ outraZona })}
       <p class="op2-ajuda">${esc(game.i18n.localize("OP2.Combate.ArmaAjuda"))}</p>`,
     render: (_evento, dialogo) => {
       const raiz = dialogo.element ?? dialogo;
       const arma = raiz.querySelector?.("select[name=arma]");
       const pericia = raiz.querySelector?.("select[name=pericia]");
+      const ajustar = () => {
+        const props = (arma.selectedOptions[0]?.dataset.props ?? "").split(" ");
+        for (const linha of raiz.querySelectorAll("[data-prop]")) {
+          linha.hidden = !props.includes(linha.dataset.prop);
+          if (linha.hidden) linha.querySelector("input").checked = false;
+        }
+        const linhaLonge = raiz.querySelector("[data-so-distancia]");
+        if (linhaLonge) linhaLonge.hidden = pericia.value !== "pontaria";
+      };
       arma?.addEventListener("change", () => {
         pericia.value = arma.selectedOptions[0]?.dataset.distancia === "true" ? "pontaria" : "luta";
+        ajustar();
       });
+      pericia?.addEventListener("change", ajustar);
+      if (arma) ajustar();
     },
-    ok: { callback: (_e, botao) => ({ armaId: botao.form.elements.arma.value, pericia: botao.form.elements.pericia.value }) },
+    ok: { callback: (_e, botao) => {
+      const f = botao.form.elements;
+      return {
+        armaId: f.arma.value, pericia: f.pericia.value, ...lerSituacao(botao.form),
+        duasMaos: f.duasMaos.checked, primeiro: f.primeiro.checked, rajada: f.rajada.checked,
+      };
+    } },
     rejectClose: false,
   });
   if (!resposta) return null;
-  return { arma: resposta.armaId ? ator.items.get(resposta.armaId) : null, pericia: resposta.pericia };
+  const { armaId, ...resto } = resposta;
+  return { ...resto, arma: armaId ? ator.items.get(armaId) : null };
 }
 
 /**
@@ -497,6 +667,7 @@ export async function escolherAlvo(ator, titulo = game.i18n.localize("OP2.Combat
     .map((a) => `<option value="${a.uuid}">${foundry.utils.escapeHTML(a.name)}</option>`).join("");
   const uuid = await foundry.applications.api.DialogV2.prompt({
     window: { title: titulo },
+    classes: ["op2", "op2-ferr-dialogo"],
     content: `
       <div class="form-group">
         <label>${game.i18n.localize("OP2.Combate.Alvo")}</label>

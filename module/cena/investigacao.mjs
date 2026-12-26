@@ -197,12 +197,27 @@ export function blocoDaPericia({ chave, pericia, rotulo, dado }, extra = {}) {
 export function normalizarEstado(estado) {
   if (!estado) return estado;
   const conserta = (b) => (b && !b.pericia && b.chave ? { ...b, pericia: b.chave } : b);
-  return { ...estado, passivo: conserta(estado.passivo), observar: conserta(estado.observar) };
+  return { ...estado, passivo: conserta(estado.passivo), observar: conserta(estado.observar), segunda: conserta(estado.segunda) };
 }
 
-/** Observar usa OUTRA perícia listada — nunca a do passo 2. */
+/** Observar usa OUTRA perícia listada — nunca a do passo 2 (nem a segunda do Observador). */
 export function periciasParaObservar(estado) {
-  return (estado?.pericias ?? []).filter((p) => p.chave !== estado?.passivo?.pericia);
+  const usadas = [estado?.passivo?.pericia, estado?.segunda?.pericia];
+  return (estado?.pericias ?? []).filter((p) => !usadas.includes(p.chave));
+}
+
+/**
+ * Para onde o card vai quando o mestre envia as linhas do passo 2: quem é Observador
+ * escolhe uma segunda perícia do ponto (se houver outra); os demais seguem direto para
+ * Observar ou Examinar.
+ */
+export function etapaDepoisDoPassivo(estado) {
+  return estado?.observador && periciasParaObservar(estado).length ? "segunda" : "aprofundar";
+}
+
+/** Perícias que podem ser examinadas: a do passo 2 e a segunda do Observador. */
+export function periciasParaExaminar(estado) {
+  return [estado?.passivo, estado?.segunda].filter((b) => b?.pericia);
 }
 
 /**

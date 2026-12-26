@@ -16,6 +16,14 @@
         {{#unless editavel}}disabled{{/unless}}>
       <span>{{localize "OP2.Equipamento.Equipado"}}</span>
     </label>
+    <label class="op2-campo">
+      <span>{{localize "OP2.Equipamento.Espacos"}}</span>
+      <input type="number" name="system.espacos" value="{{sistema.espacos}}" min="0" step="0.5" {{#unless editavel}}disabled{{/unless}}>
+    </label>
+    <label class="op2-campo">
+      <span>{{localize "OP2.Equipamento.CargaExtra"}}</span>
+      <input type="number" name="system.cargaExtra" value="{{sistema.cargaExtra}}" min="0" step="1" {{#unless editavel}}disabled{{/unless}}>
+    </label>
 
     <label class="op2-campo op2-campo--inline">
       <input type="checkbox" name="system.arma" {{#if sistema.arma}}checked{{/if}}
@@ -55,8 +63,64 @@
       <span>{{localize "OP2.Equipamento.Armadura"}} <small>({{localize "OP2.Equipamento.ArmaduraDica"}})</small></span>
       <input type="number" name="system.armadura" value="{{sistema.armadura}}" min="0" {{#unless editavel}}disabled{{/unless}}>
     </label>
+    {{#if sistema.armadura}}
+      <label class="op2-campo">
+        <span>{{localize "OP2.Equipamento.ArmaduraTipo"}}</span>
+        <select name="system.armaduraTipo" {{#unless editavel}}disabled{{/unless}}>
+          <option value="">{{localize "OP2.Armadura.Qualquer"}}</option>
+          {{#each protecoes}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{rotulo}}</option>{{/each}}
+        </select>
+      </label>
+      <label class="op2-campo">
+        <span>{{localize "OP2.Equipamento.ArmaduraGastos"}}</span>
+        <input type="number" name="system.armaduraGastos" value="{{sistema.armaduraGastos}}" min="0" {{#unless editavel}}disabled{{/unless}}>
+      </label>
+    {{/if}}
+    <label class="op2-campo">
+      <span>{{localize "OP2.Equipamento.BonusPericia"}}</span>
+      <select name="system.bonusPericia.pericia" {{#unless editavel}}disabled{{/unless}}>
+        <option value="">—</option>
+        {{#each periciasLista}}<option value="{{c}}" {{#if (op2Eq c @root.sistema.bonusPericia.pericia)}}selected{{/if}}>{{rotulo}}</option>{{/each}}
+      </select>
+      <input type="number" name="system.bonusPericia.valor" value="{{sistema.bonusPericia.valor}}" min="-9" max="9" {{#unless editavel}}disabled{{/unless}}>
+    </label>
+    <label class="op2-campo">
+      <span>{{localize "OP2.Equipamento.DadoPericia"}}</span>
+      <select name="system.dadoPericia.pericia" {{#unless editavel}}disabled{{/unless}}>
+        <option value="">—</option>
+        {{#each periciasLista}}<option value="{{c}}" {{#if (op2Eq c @root.sistema.dadoPericia.pericia)}}selected{{/if}}>{{rotulo}}</option>{{/each}}
+      </select>
+      <select name="system.dadoPericia.dado" {{#unless editavel}}disabled{{/unless}}>
+        {{#each escada}}<option value="{{dado}}" {{#if (op2Eq dado @root.sistema.dadoPericia.dado)}}selected{{/if}}>+{{dado}}</option>{{/each}}
+      </select>
+    </label>
+    <label class="op2-campo op2-campo--inline">
+      <input type="checkbox" name="system.saqueLivre" {{#if sistema.saqueLivre}}checked{{/if}} {{#unless editavel}}disabled{{/unless}}>
+      <span>{{localize "OP2.Equipamento.SaqueLivre"}}</span>
+    </label>
   </div>
   <p class="op2-ajuda">{{localize "OP2.Equipamento.ArmaAjuda"}}</p>
+
+  {{#if sistema.arma}}
+    <fieldset class="op2-uso">
+      <legend><i class="fa-solid fa-gun" aria-hidden="true"></i> {{localize "OP2.PropriedadeArma.Titulo"}}</legend>
+      <label class="op2-campo">
+        <span>{{localize "OP2.TipoDano.Rotulo"}}</span>
+        <select name="system.danoTipo" {{#unless editavel}}disabled{{/unless}}>
+          <option value="">—</option>
+          {{#each tiposDeDano}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{rotulo}}</option>{{/each}}
+        </select>
+      </label>
+      <div class="op2-caixas">
+        {{#each propriedadesArma}}
+          <label class="op2-campo op2-campo--inline" data-tooltip="{{dica}}">
+            <input type="checkbox" data-conjunto="system.propriedades" value="{{v}}" {{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}}>
+            <span>{{rotulo}}</span>
+          </label>
+        {{/each}}
+      </div>
+    </fieldset>
+  {{/if}}
 
   <fieldset class="op2-cargas">
     <legend>{{localize "OP2.Equipamento.Cargas"}}</legend>

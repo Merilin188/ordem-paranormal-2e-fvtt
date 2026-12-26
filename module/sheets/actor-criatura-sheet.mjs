@@ -5,10 +5,14 @@ import { OP2Roll } from "../dice/op2-roll.mjs";
 import { mostrarDados3D, enviarParaChat } from "../dice/teste.mjs";
 import { iconeDado } from "../ui/dice-icons.mjs";
 import { enriquecerHtml } from "../ui/enriquecer.mjs";
+import { TIPOS_DANO, ELEMENTOS } from "../cena/tipos-dano.mjs";
 import { mostrarHabilidadeNoChat, opcoesDeCondicao } from "../cena/habilidade-criatura.mjs";
 
 const L = (k, d) => (d ? game.i18n.format(`OP2.Criatura.${k}`, d) : game.i18n.localize(`OP2.Criatura.${k}`));
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
+/** Opções de tipo de dano e de elemento, já com a escolhida. */
+const opcoesDeTipo = (atual) => TIPOS_DANO.map((v) => ({ v, rotulo: game.i18n.localize(`OP2.TipoDano.${v}`), sel: v === atual }));
+const opcoesDeElemento = (atual) => ELEMENTOS.map((v) => ({ v, rotulo: game.i18n.localize(`OP2.Elemento.${v}`), sel: v === atual }));
 const ordenar = (obj) => Object.entries(obj ?? {}).sort(([, a], [, b]) => (a.ordem ?? 0) - (b.ordem ?? 0));
 
 export class CriaturaSheet extends NpcSheet {
@@ -43,6 +47,7 @@ export class CriaturaSheet extends NpcSheet {
         icones: dadosDoAtaque(a.dados).map((d) => iconeDado(d)).join(""),
         invalido: !dadosDoAtaque(a.dados).length,
         corpo: a.alcance === "corpo",
+        tipos: opcoesDeTipo(a.danoTipo), elementos: opcoesDeElemento(a.elemento),
       })),
       habilidades: ordenar(sistema.habilidades).map(([id, h]) => ({
         id, ...h,
@@ -87,7 +92,8 @@ export class CriaturaSheet extends NpcSheet {
       dano,
       distancia: ataque.alcance === "distancia",
       ataqueId: alvo.dataset.id,
-      rolar: ({ dt = null } = {}) => rolarAtaqueDeCriatura(ator, alvo.dataset.id, { dt }),
+      info: { tipo: ataque.danoTipo ?? "", elemento: ataque.elemento ?? "" },
+      rolar: (opcoes = {}) => rolarAtaqueDeCriatura(ator, alvo.dataset.id, opcoes),
     });
   }
 
@@ -135,7 +141,7 @@ export class CriaturaSheet extends NpcSheet {
     if (!h) return;
     const content = await foundry.applications.handlebars.renderTemplate(
       "systems/ordem-paranormal-2e/templates/dialog/habilidade-criatura.hbs",
-      { h, condicoes: opcoesDeCondicao() },
+      { h, condicoes: opcoesDeCondicao(), tipos: opcoesDeTipo(h.danoTipo), elementos: opcoesDeElemento(h.elemento) },
     );
     const dados = await foundry.applications.api.DialogV2.prompt({
       window: { title: L("EditarHabilidadeTitulo", { nome: h.nome || L("NovaHabilidade") }), icon: "fa-solid fa-pen" },
@@ -148,7 +154,7 @@ export class CriaturaSheet extends NpcSheet {
           const f = botao.form.elements;
           return {
             nome: f.nome.value.trim() || h.nome, texto: f.texto.value, textoMestre: f.textoMestre.value,
-            dano: f.dano.value.trim(), danoRecurso: f.danoRecurso.value, condicao: f.condicao.value, efeito: f.efeito.value.trim(),
+            dano: f.dano.value.trim(), danoRecurso: f.danoRecurso.value, danoTipo: f.danoTipo.value, elemento: f.elemento.value, condicao: f.condicao.value, efeito: f.efeito.value.trim(),
           };
         },
       },
@@ -171,10 +177,10 @@ function escolherArquivo(aceitar) {
 }
 
 /**
- * Rola o ataque do bloco da criatura ("2d10", "d8+d6"), com as reduções da rodada no
- * maior dado. Usado pelo botão da ficha e pelo desempate do Defender-se.
+ * Rola o ataque do bloco da criatura ("2d10", "d8+d6"), com as reduções da rodada e os
+ * passos da situação no maior dado, e os dados que o alvo dá (indefeso: +d10). Usado pelo botão da ficha e pelo desempate do Defender-se.
  */
-export async function rolarAtaqueDeCriatura(ator, ataqueId, { dt = null } = {}) {
+export async function rolarAtaqueDeCriatura(ator, ataqueId, { dt = null, passos = 0, dados: extras = [], notas = [] } = {}) {
   const ataque = ator.system.ataques?.[ataqueId];
   if (!ataque) return null;
   const dados = dadosDoAtaque(ataque.dados);
@@ -184,17 +190,18 @@ export async function rolarAtaqueDeCriatura(ator, ataqueId, { dt = null } = {}) 
   const reducao = await reducaoDoTeste(ator);
   const usados = [...dados];
   const ajustes = [];
-  if (reducao.passos) {
+  if (reducao.passos || passos) {
     const { stepDie, faces } = await import("../dice/escada.mjs");
     const i = usados.reduce((m, d, j) => (faces(d) > faces(usados[m]) ? j : m), 0);
     const antes = usados[i];
-    usados[i] = stepDie(antes, -reducao.passos);
+    usados[i] = stepDie(antes, Math.min(2, passos) - reducao.passos);
     for (const n of reducao.notas) {
       ajustes.push({ tipo: "texto", texto: game.i18n.format("OP2.Motivo.ReducaoAtaque", { passos: n.passos, motivo: n.motivo, de: antes, para: usados[i] }) });
     }
   }
+  for (const texto of notas) ajustes.push({ tipo: "texto", texto });
   const roll = OP2Roll.paraComponentes(
-    usados.map((dado, i) => ({ chave: `ataque.${i}`, rotulo: ataque.nome, tipo: "extra", dado })),
+    [...usados, ...extras].slice(0, 4).map((dado, i) => ({ chave: `ataque.${i}`, rotulo: ataque.nome, tipo: "extra", dado })),
     {
       dt,
       rotulo: `${ataque.nome}${ataque.nota ? ` (${ataque.nota})` : ""}`,

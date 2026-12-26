@@ -5,6 +5,7 @@
   </header>
 
   <p class="op2-card__texto">{{texto}}</p>
+  {{#if notaEmpate}}<p class="op2-prontidao-nota"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> {{notaEmpate}}</p>{{/if}}
 
   {{#if danosMutuos.length}}
     <div class="op2-card__acoes">
@@ -24,9 +25,11 @@
     </div>
   {{/if}}
   {{#if temDano}}
+    {{#if danoTipo}}<p class="op2-ajuda">{{localize "OP2.TipoDano.Rotulo"}}: {{danoTipo}}</p>{{/if}}
     <div class="op2-card__acoes">
       <button type="button" class="op2-botao op2-botao--pequeno op2-botao--perigo"
         data-op2-acao="aplicar-dano-alvo" data-ator-id="{{quemSofreId}}" data-ator-uuid="{{quemSofreUuid}}"
+        data-tipo="{{info.tipo}}" data-fogo="{{#if info.fogo}}1{{/if}}" data-pungente="{{#if info.pungente}}1{{/if}}" data-elemento="{{info.elemento}}"
         data-quantidade="{{dano}}" data-recurso="pv">
         {{localize "OP2.Combate.AplicarDano" nome=quemSofreNome dano=dano}}
       </button>

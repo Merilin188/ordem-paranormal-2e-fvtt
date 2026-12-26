@@ -10,15 +10,15 @@
  * dispara as animações do evento novo.
  */
 import { EFEITOS, precarregarEfeitos } from "../ui/terror.mjs";
-import { SYSTEM_ID } from "../config.mjs";
+import { SYSTEM_ID, PERICIAS } from "../config.mjs";
 import { comoMestre, registrarAcaoDeMestre, paraTodos, registrarAcaoDeTodos } from "../ui/socket.mjs";
 import { registrarAcaoDeChat } from "../ui/chat.mjs";
 import { iconeResultado } from "../ui/dice-icons.mjs";
 import {
   TABELA_CRIATURAS, dtPorUsos, formulaPeloMaiorDado, dadosAtivos, encontrado,
-  aplicarBusca, perderDado, limparPerdidos, facesDe,
+  aplicarBusca, perderDado, limparPerdidos, facesDe, dadosAoSair,
 } from "./furtividade-regras.mjs";
-import { listarCenas, obterCena, novaCena, ConfigCenaApp, linhaDaTabela } from "./cenas-config.mjs";
+import { listarCenas, obterCena, novaCena, ConfigCenaApp, linhaDaTabela, garantirFurtividadesPadrao } from "./cenas-config.mjs";
 import {
   areaAtual, areasDaCena, resultadoDaAcao, somarAvancos, concluiu, todosConcluiram, acoesDisponiveis, passosNaArea,
   danoDoSalto, formulaPorAvanco,
@@ -48,10 +48,30 @@ export function estadoFurtividade() {
 }
 
 /** DT das ações especiais pela cena configurada. */
-const dtDe = (e, usos) => dtPorUsos(usos, Number(e.config?.dtBase ?? 7), Number(e.config?.dtPasso ?? 3));
-/** Texto da linha da tabela: o configurado ou o padrão traduzido. */
-const textoDaLinha = (config, n) => linhaDaTabela(config, n)?.texto || L(`Tabela.${n}`);
+const dtDe = (e, usos) => dtPorUsos(usos, Number(e.config?.dtBase ?? 10), Number(e.config?.dtPasso ?? 3));
 const ator = (uuid) => fromUuidSync(uuid);
+/** O dado de Percepção do algoz: o da configuração ou o da ficha da criatura; sem nenhum, d6. */
+function percepcaoDoAlgoz(e) {
+  const daFicha = (e.criaturas ?? []).map((c) => ator(c.uuid)?.system?.pericias?.percepcao?.die).find(Boolean);
+  return String(e.config?.percepcao || daFicha || "d6").toLowerCase();
+}
+const linhaDoAlgoz = (e, n) => linhaDaTabela(e.config, n, percepcaoDoAlgoz(e));
+/** Texto da linha da tabela: o configurado ou o padrão, com os dados deste algoz. */
+function textoDaLinha(e, n) {
+  const linha = linhaDoAlgoz(e, n);
+  if (!linha) return "";
+  const [a, b, c] = linha.formulas;
+  return linha.texto || L(`Tabela.${n}`, { formula: linha.formula, a, b, c, dano: e.config?.danoParado || "2d6" });
+}
+/** Os dados do algoz numa perícia (oposto do Distrair), com o atributo dela. */
+function dadosDoAlgoz(e, chave) {
+  const doc = (e.criaturas ?? []).map((c) => ator(c.uuid)).find((d) => d?.system?.atributos);
+  if (!doc) return null;
+  const pericia = doc.system.pericias?.[chave]?.die ?? doc.system.pericias?.[chave]?.dado ?? "d4";
+  const chaveAtributo = PERICIAS[chave]?.atributo ?? "emocao";
+  const atributo = doc.system.atributos?.[chaveAtributo]?.die ?? "d4";
+  return { doc, formula: `1${pericia} + 1${atributo}` };
+}
 const nomeDe = (uuid) => ator(uuid)?.name ?? "?";
 
 /** Nome de quem procura no card (anônimo se alguma criatura está oculta). */
@@ -73,7 +93,7 @@ async function gravar(estado, eventoId = null) {
 const OPS = {
   iniciar(e, { configId } = {}) {
     e.config = obterCena("furtividade", configId);
-    Object.assign(e, { ativa: true, cenaId: foundry.utils.randomID(), rodada: 1, fase: "personagens", usosDistrair: 0, acaoRolada: false, evento: null, areaIndice: 0 });
+    Object.assign(e, { ativa: true, cenaId: foundry.utils.randomID(), rodada: 1, fase: "personagens", usosDistrair: 0, acaoRolada: false, evento: null, areaIndice: 0, marcadores: Number(e.config?.marcadores?.total) || 0 });
     e.participantes = e.participantes.map((p) => ({ ...p, dados: [], testou: false, usosEsconder: 0, agiu: false, avancos: 0, seguro: false, agua: false, bonus: {} }));
   },
   encerrar(e) { e.ativa = false; e.evento = null; },
@@ -89,6 +109,26 @@ const OPS = {
   agiu(e, { uuid }) {
     const p = e.participantes.find((x) => x.uuid === uuid);
     if (p) p.agiu = !p.agiu;
+  },
+  /** O mestre acerta os marcadores à mão (o Krampus consumiu uma sentença fora de hora). */
+  marcadores(e, { delta }) { e.marcadores = Math.max(0, (e.marcadores ?? 0) + delta); },
+  /** Ação discreta: marca a rodada (a redução de passo fica no personagem). */
+  discreta(e, { uuid }) {
+    const p = e.participantes.find((x) => x.uuid === uuid);
+    if (p) p.discreta = e.rodada;
+  },
+  /** Saiu de perto do algoz: fica só com o dado escolhido (se tinha um só, é encontrado). */
+  sair(e, { uuid, manterId }, eventoId) {
+    const i = e.participantes.findIndex((x) => x.uuid === uuid);
+    if (i < 0) return;
+    const perdas = dadosAoSair(e.participantes[i], manterId);
+    const dados = e.participantes[i].dados.filter((d) => perdas.includes(d.id));
+    for (const id of perdas) e.participantes[i] = perderDado(e.participantes[i], id, eventoId);
+    e.evento = {
+      id: eventoId, perdas: dados.map((d) => ({ uuid, ...d })),
+      descobertos: dadosAtivos(e.participantes[i]).length === 0 ? [uuid] : [],
+    };
+    return true;
   },
   ocultar(e, { uuid }) {
     const c = e.criaturas.find((x) => x.uuid === uuid);
@@ -215,7 +255,7 @@ function executar({ op, ...dados }) {
       const { encerrarEquilibrioDaTravessia } = await import("./equilibrio.mjs");
       for (const p of estado.participantes) { const doc = ator(p.uuid); if (doc) await encerrarEquilibrioDaTravessia(doc); }
     }
-    if (novoEvento && ["perder", "transferir"].includes(op) && estado.evento?.descobertos?.length) await cardDescobertos(estado.evento.descobertos);
+    if (novoEvento && ["perder", "transferir", "sair"].includes(op) && estado.evento?.descobertos?.length) await cardDescobertos(estado.evento.descobertos);
   });
   fila = resultado.catch((erro) => console.error(`${SYSTEM_ID} | furtividade`, erro));
   return resultado.catch(() => false);
@@ -272,7 +312,7 @@ async function buscar(formula, alvos = null, valoresProntos = null) {
 /** Anuncia o resultado do d10. A ação só acontece quando o mestre clica no card. */
 async function executarTabela(valor) {
   const estado = estadoFurtividade();
-  const linha = linhaDaTabela(estado.config, valor);
+  const linha = linhaDoAlgoz(estado, valor);
   if (!linha) return;
   estado.acaoRolada = true;
   await gravar(estado);
@@ -283,7 +323,7 @@ async function executarTabela(valor) {
         <i class="fa-solid fa-play"></i> ${esc(L("Executar"))}</button>
       <p class="op2-dica">${esc(L("AguardandoMestre"))}</p>
     </div>`;
-  await card(`<h3>${esc(L("AcaoTitulo", { valor }))}</h3><p>${esc(textoDaLinha(estado.config, valor))}</p>${botao}`);
+  await card(`<h3>${esc(L("AcaoTitulo", { valor }))}</h3><p>${esc(textoDaLinha(estado, valor))}</p>${botao}`);
 }
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -345,7 +385,7 @@ async function sortearAlvo(estado) {
 /** Executa a linha da tabela (clique do mestre no card). false = cancelado. */
 async function executarLinha(valor) {
   const estado = estadoFurtividade();
-  const linha = linhaDaTabela(estado.config, valor);
+  const linha = linhaDoAlgoz(estado, valor);
   if (!linha) return false;
   if (linha.tipo === "todos") {
     await buscar(linha.formula);
@@ -373,9 +413,9 @@ async function executarLinha(valor) {
     await buscar(formulaPeloMaiorDado(dadosAtivos(alvo), linha.formulas), [alvo.uuid]);
     return true;
   }
-  await card(`<p>${esc(L("SoproPara", { nome: doc?.name ?? "?" }))}</p><p>${esc(L("SoproAjuda"))}</p>
+  await card(`<p>${esc(L("SoproPara", { nome: doc?.name ?? "?" }))}</p><p>${esc(L("SoproAjuda", { dano: estado.config?.danoParado || "2d6" }))}</p>
     <div class="op2-furt-card__botoes">
-      <button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="furtividade-sopro" data-ator-id="${doc?.id}" data-escolha="parado">${esc(L("SoproParado"))}</button>
+      <button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="furtividade-sopro" data-ator-id="${doc?.id}" data-escolha="parado">${esc(L("SoproParado", { dano: estado.config?.danoParado || "2d6" }))}</button>
       <button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="furtividade-sopro" data-ator-id="${doc?.id}" data-escolha="sair">${esc(L("SoproSair"))}</button>
     </div>`);
   return true;
@@ -401,10 +441,10 @@ function ligarBotaoExecutar(msg, html) {
 let janelaTabela = null;
 export function mostrarTabelaMestre(valor = null) {
   if (!game.user.isGM) return;
-  const config = estadoFurtividade().config;
+  const estado = estadoFurtividade();
   const linhas = Object.keys(TABELA_CRIATURAS).map((n) => `
     <tr class="${Number(n) === valor ? "op2-tabela__sorteada" : ""}">
-      <td class="op2-tabela__faixa">${n}</td><td>${esc(textoDaLinha(config, n))}</td></tr>`).join("");
+      <td class="op2-tabela__faixa">${n}</td><td>${esc(textoDaLinha(estado, n))}</td></tr>`).join("");
   janelaTabela?.close();
   janelaTabela = new DialogV2({
     window: { title: L("TabelaTitulo"), icon: "fa-solid fa-dice-d10" },
@@ -434,9 +474,21 @@ async function avancarFase() {
   for (const p of estado.participantes.filter(encontrado)) {
     const doc = ator(p.uuid);
     if (!doc) continue;
-    const roll = await rolar(Roll.validate(estado.config?.danoEncontrado ?? "") ? estado.config.danoEncontrado : "1d6");
+    const formula = estado.config?.danoEncontrado ?? "1d6";
+    // "0": sem dano automático (o descoberto é atacado como em combate).
+    if (String(formula).trim() === "0") continue;
+    const roll = await rolar(Roll.validate(formula) ? formula : "1d6");
     await aplicarDano(doc, roll.total, "pv");
     await card(`<p class="op2-furt-card__encontrado"><i class="fa-solid fa-hand-back-fist"></i> ${esc(L("DanoEncontrado", { nome: doc.name, n: roll.total }))}</p>`);
+  }
+  // Marcadores (Krampus, Fase 3): sai um quando o algoz termina a fase sem ninguém descoberto.
+  if (estado.config?.marcadores?.total > 0 && estado.marcadores > 0) {
+    const nome = estado.config.marcadores.nome || L("Marcadores");
+    const achou = estado.participantes.some(encontrado);
+    if (!achou) estado.marcadores -= 1;
+    const texto = achou ? L("MarcadorFica", { nome, n: estado.marcadores })
+      : estado.marcadores > 0 ? L("MarcadorSai", { nome, n: estado.marcadores }) : L("MarcadoresAcabaram", { nome });
+    await card(`<p><i class="fa-solid fa-fire"></i> ${esc(texto)}</p>`);
   }
   Object.assign(estado, { fase: "personagens", rodada: estado.rodada + 1, acaoRolada: false });
   estado.participantes = estado.participantes.map((p) => ({ ...p, agiu: false }));
@@ -516,7 +568,17 @@ async function acaoComTeste(doc, { chave, dt, uso, titulo }) {
   const roll = await rolarTeste(doc, { chavePericia: chave, dt, contexto: titulo, ocultoDoMestre: true });
   if (!roll) return null;
   await pedir("uso", { uuid: doc.uuid, tipo: uso });
-  return roll.resultado?.sucesso ? roll : null;
+  return roll;
+}
+
+/** Falhou em Esconder-se ou Distrair: descarta um dado de esconderijo à escolha (se tiver). */
+async function descartarPelaFalha(doc, p, titulo) {
+  const meus = dadosAtivos(p);
+  await card(`<p>${esc(L(meus.length ? "FalhouDescarta" : "FalhouSemDado", { nome: doc.name, acao: titulo }))}</p>`);
+  if (!meus.length) return;
+  // Fechar a janela não escapa do descarte: vai o primeiro.
+  const dado = (await escolherDado(meus, L("Descartar"))) ?? meus[0];
+  await pedir("perder", { uuid: doc.uuid, dadoId: dado.id });
 }
 
 /** Rola e aplica um dano em PV; devolve { n, formula } ou null. */
@@ -638,12 +700,30 @@ const ACOES_JOGADOR = {
   async esconder(doc, estado, p) {
     const roll = await acaoComTeste(doc, { chave: "furtividade", dt: dtDe(estado, p.usosEsconder), uso: "esconder", titulo: L("Esconder") });
     if (!roll) return;
+    if (!roll.resultado?.sucesso) return void await descartarPelaFalha(doc, p, L("Esconder"));
     const d = await escolherDado(dadosDoRoll(roll), L("Esconder"));
     if (d) await pedir("ganhar", { uuid: doc.uuid, ...d });
   },
-  async distrair(doc, estado) {
-    const roll = await acaoComTeste(doc, { chave: "enganacao", dt: dtDe(estado, estado.usosDistrair), uso: "distrair", titulo: L("Distrair") });
+  /** Enganação oposta à Intuição do algoz (+3 por uso do grupo); sem ficha de criatura, a DT. */
+  async distrair(doc, estado, p) {
+    const algoz = dadosDoAlgoz(estado, "intuicao");
+    let dt = dtDe(estado, estado.usosDistrair);
+    let resistencia = null;
+    if (algoz) {
+      resistencia = await new Roll(algoz.formula).evaluate();
+      const extra = Number(estado.config?.dtPasso ?? 3) * (estado.usosDistrair ?? 0);
+      dt = resistencia.total + extra;
+    }
+    const roll = await acaoComTeste(doc, { chave: "enganacao", dt, uso: "distrair", titulo: L("Distrair") });
     if (!roll) return;
+    if (resistencia) {
+      await card(`<p>${esc(L("DistrairOposto", {
+        nome: doc.name, total: roll.total, algoz: quemProcura(estado), resistencia: dt, usos: estado.usosDistrair ?? 0,
+      }))}</p>`);
+    }
+    // Oposto: empate não vence. Contra DT fixa, igualar passa.
+    const venceu = resistencia ? roll.critico || (!roll.falhaCritica && roll.total > dt) : roll.resultado?.sucesso;
+    if (!venceu) return void await descartarPelaFalha(doc, p, L("Distrair"));
     const d = await escolherDado(dadosDoRoll(roll), L("Distrair"));
     const alvo = d && await escolherAliado(estado, doc.uuid, true);
     if (alvo) await pedir("ganhar", { uuid: alvo, ...d });
@@ -660,6 +740,14 @@ const ACOES_JOGADOR = {
     const descarte = await escolherDado(resto, L("Descartar"));
     if (descarte) await pedir("perder", { uuid: doc.uuid, dadoId: descarte.id });
   },
+  /** Ação discreta: −1 passo em todos os testes do personagem nesta rodada, sem perder dado. */
+  async discreta(doc, estado, p) {
+    if (p.discreta === estado.rodada) return void ui.notifications.info(L("DiscretaJa"));
+    const { reduzirNaRodada } = await import("./reducoes.mjs");
+    await reduzirNaRodada(doc, { passos: 1, motivo: L("Discreta") });
+    await pedir("discreta", { uuid: doc.uuid });
+    await card(`<p><i class="fa-solid fa-shoe-prints"></i> ${esc(L("DiscretaCard", { nome: doc.name }))}</p>`);
+  },
   async chamativa(doc, _estado, p) {
     const dado = await escolherDado(dadosAtivos(p), L("Chamativa"));
     if (dado) await pedir("perder", { uuid: doc.uuid, dadoId: dado.id });
@@ -669,7 +757,7 @@ const ACOES_JOGADOR = {
 async function soproNaNuca(doc, dataset) {
   if (!doc.isOwner) return void ui.notifications.warn(L("SoproNaoEhVoce", { nome: doc.name }));
   const sair = dataset.escolha === "sair";
-  // Sair de perto: escolhe o dado antes; fechar a janela não gasta a escolha.
+  // Sair de perto: escolhe o dado que FICA antes; fechar a janela não gasta a escolha.
   let dado = null;
   if (sair) {
     const p = estadoFurtividade().participantes.find((x) => x.uuid === doc.uuid);
@@ -683,8 +771,9 @@ async function soproNaNuca(doc, dataset) {
     await comoMestre("op2AtualizarMensagem", { id: mensagem.id, content: mensagem.content.replace(/<div class="op2-furt-card__botoes">[\s\S]*$/, feito) });
   }
   await card(`<p><strong>${esc(L(sair ? "SoproEscolheuSair" : "SoproEscolheuParado", { nome: doc.name }))}</strong></p>`);
-  if (sair) return void await pedir("perder", { uuid: doc.uuid, dadoId: dado.id });
-  const roll = await rolar("2d6");
+  if (sair) return void await pedir("sair", { uuid: doc.uuid, manterId: dado.id });
+  const formula = estadoFurtividade().config?.danoParado;
+  const roll = await rolar(formula && Roll.validate(formula) ? formula : "2d6");
   const { aplicarDano } = await import("../dice/falha-critica.mjs");
   await aplicarDano(doc, roll.total, "pd");
   await card(`<p>${esc(L("SoproPerdeuPD", { nome: doc.name, n: roll.total }))}</p>`);
@@ -707,6 +796,8 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
       configurar: FurtividadeApp.#configurar,
       encerrar: FurtividadeApp.#encerrar,
       avancar: () => pedir("avancar"),
+      marcadorMais: () => pedir("marcadores", { delta: 1 }),
+      marcadorMenos: () => pedir("marcadores", { delta: -1 }),
       rolarAcao: FurtividadeApp.#rolarAcao,
       procurar: FurtividadeApp.#procurar,
       ocultar: (_e, alvo) => pedir("ocultar", { uuid: alvo.dataset.uuid }),
@@ -767,6 +858,7 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
         uuid: p.uuid, nome: doc?.name ?? "?", img: doc?.img ?? ANONIMO,
         dono: !gm && !!doc?.isOwner, podeMarcar: gm || !!doc?.isOwner, agiu: !!p.agiu,
         dados, testou: p.testou,
+        discreta: e.ativa && p.discreta === e.rodada,
         encontrado: encontrado(p), dtEsconder: dtDe(e, p.usosEsconder),
         // Travessia: avanços nesta área, se cruzou e se ficou parado em segurança.
         avancos: p.avancos ?? 0,
@@ -795,6 +887,9 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
       podeRolarAcao: e.ativa && e.fase === "criaturas" && (gm || !e.acaoRolada),
       dtDistrair: dtDe(e, e.usosDistrair), criaturas, participantes,
       nomeCena: e.config?.nome,
+      distrairOposto: Boolean(dadosDoAlgoz(e, "intuicao")), usosDistrair: 3 * (e.usosDistrair ?? 0),
+      marcadores: e.ativa && e.config?.marcadores?.total > 0
+        ? { nome: e.config.marcadores.nome || L("Marcadores"), n: e.marcadores ?? 0, bolinhas: Array.from({ length: Math.max(e.config.marcadores.total, e.marcadores ?? 0) }, (_, i) => ({ cheia: i < (e.marcadores ?? 0) })) } : null,
       travessia: area ? {
         nome: area.nome, n: (e.areaIndice ?? 0) + 1, total: areasDaCena(e.config).length, avancos: area.avancos,
         todos: todosConcluiram(e.participantes, area), ultima: (e.areaIndice ?? 0) + 1 >= areasDaCena(e.config).length,
@@ -1095,6 +1190,7 @@ export function registrarFurtividade() {
   registrarAcaoDeTodos("op2FurtSorteio", animarSorteio);
 
   Hooks.once("ready", () => {
+    void garantirFurtividadesPadrao();
     precarregarEfeitos();
     const e = estadoFurtividade();
     ultimoEvento = e.evento?.id ?? null;

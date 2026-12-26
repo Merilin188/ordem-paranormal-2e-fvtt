@@ -11,6 +11,7 @@ import {
   solicitarTeste, testeOposto, testeDeEquilibrio, registrarTestesDoMestre, personagens, selecionados,
 } from "./ferramentas-testes.mjs";
 import { abrirPavor } from "../cena/pavor.mjs";
+import { botaoEstendido } from "../cena/teste-estendido.mjs";
 import { abrirCaixaDeSussurro } from "./sussurro.mjs";
 import { registrarAcaoDeChat } from "./chat.mjs";
 import { abrirAventurasApp } from "../aventura/aventuras-app.mjs";
@@ -188,6 +189,7 @@ class FerramentasMestre extends HandlebarsApplicationMixin(ApplicationV2) {
       testeOposto: () => testeOposto(),
       desafios: () => abrirDesafios(),
       aventura: () => abrirAventurasApp(),
+      estendido: () => botaoEstendido(),
       equilibrio: () => testeDeEquilibrio(),
       pavor: () => abrirPavor(),
       sussurro: () => abrirCaixaDeSussurro(),
@@ -207,6 +209,7 @@ class FerramentasMestre extends HandlebarsApplicationMixin(ApplicationV2) {
         { acao: "solicitarTeste", icone: `${ICONES}/rolling-dices.svg`, rotulo: L("SolicitarTeste") },
         { acao: "testeOposto", icone: `${ICONES}/sword-clash.svg`, rotulo: L("TesteOposto") },
         { acao: "desafios", icone: `${ICONES}/access-challenges.png`, rotulo: L("DesafiosAcesso"), grande: true },
+        { acao: "estendido", fa: "fa-list-check", rotulo: game.i18n.localize("OP2.Estendido.Titulo") },
         { acao: "equilibrio", fa: "fa-person-falling", rotulo: game.i18n.localize("OP2.Equilibrio.Titulo") },
         { acao: "pavor", fa: "fa-ghost", rotulo: game.i18n.localize("OP2.Pavor.Janela") },
         { acao: "sussurro", fa: "fa-comment-dots", rotulo: game.i18n.localize("OP2.Sussurro.Titulo") },

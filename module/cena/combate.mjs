@@ -6,9 +6,8 @@
  */
 
 /**
- * Teste oposto (spec §4.6): quem tirou mais vence, sem DT. Empate não é definido
- * pelo texto — tratamos como "ninguém vence", que preserva o status quo e é o que
- * a mesa costuma narrar (docs/LACUNAS.md).
+ * Teste oposto (spec §4.6): quem tirou mais vence, sem DT. O empate se resolve em
+ * `dice/desempate.mjs` (maior RA; depois, cada um rola o seu maior dado).
  * @returns {"atacante"|"defensor"|"empate"}
  */
 export function vencedorDoOposto(totalAtacante, totalDefensor) {
@@ -59,13 +58,15 @@ export function resolverAtaque({ vencedor, esquiva, leituraAtacante, leituraDefe
  * contra corpo a corpo; "habilidade" — tem Esquiva ainda não usada na rodada
  * (Acrobacia +d6, ação livre). Lista vazia: o ataque é contra a DT 7.
  */
-export function opcoesDeDefesa({ defendendo, temEsquiva, esquivaUsada, distancia }) {
+export function opcoesDeDefesa({ defendendo, temEsquiva, esquivaUsada, distancia, emMovimento = false }) {
   const opcoes = [];
   if (defendendo) {
     opcoes.push({ modo: "declarada", pericia: "acrobacia" });
     if (!distancia) opcoes.push({ modo: "declarada", pericia: "luta" });
   }
   if (temEsquiva && !esquivaUsada) opcoes.push({ modo: "habilidade", pericia: "acrobacia" });
+  // Movimentar-se: evita um golpe corpo a corpo com Acrobacia ou Atletismo, sem dado de bônus.
+  if (emMovimento && !distancia) opcoes.push({ modo: "movimento", pericia: "acrobacia" }, { modo: "movimento", pericia: "atletismo" });
   return opcoes;
 }
 

@@ -2,13 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   dtPorUsos, formulaPeloMaiorDado, aplicarBusca, perderDado, limparPerdidos, encontrado, dadosAtivos, TABELA_CRIATURAS,
+  formulasDaLinha, dadosAoSair,
 } from "../cena/furtividade-regras.mjs";
 import { nivelDeLoucura } from "../ui/vinheta-loucura.mjs";
 
 const pj = (uuid, valores) => ({ uuid, testou: true, dados: valores.map((v, i) => ({ id: `${uuid}${i}`, dado: "d8", valor: v })) });
 
 test("DT das ações especiais sobe +3 por uso", () => {
-  assert.deepEqual([0, 1, 2].map((u) => dtPorUsos(u)), [7, 10, 13]);
+  assert.deepEqual([0, 1, 2].map((u) => dtPorUsos(u)), [10, 13, 16]);
   assert.equal(dtPorUsos(1, 5, 2), 7);
 });
 
@@ -49,4 +50,24 @@ test("loucura começa abaixo da metade dos PD e chega a 1 no zero", () => {
   assert.equal(nivelDeLoucura({ value: 5, max: 20 }), 0.5);
   assert.equal(nivelDeLoucura({ value: 0, max: 20 }), 1);
   assert.equal(nivelDeLoucura({ value: 3, max: 0 }), 0);
+});
+
+test("a tabela sai da Percepção do algoz: d6 é a do livro, o Krampus (d10) sobe até o D12", () => {
+  const de = (n, p) => {
+    const l = TABELA_CRIATURAS[n];
+    return formulasDaLinha(n, l.formulas ?? [l.formula], p);
+  };
+  for (const n of [3, 4, 5, 6, 7, 8, 9]) {
+    assert.deepEqual(de(n, "d6"), TABELA_CRIATURAS[n].formulas ?? [TABELA_CRIATURAS[n].formula], `linha ${n}`);
+  }
+  assert.deepEqual(de(3, "d10"), ["1d12"]);
+  assert.deepEqual(de(5, "d10"), ["3d10"]);
+  assert.deepEqual(de(8, "d10"), ["1d12", "2d12", "3d12"]);
+  assert.deepEqual(formulasDaLinha(3, ["2d4"], "d10"), ["2d4"], "a fórmula do mestre não muda");
+});
+
+test("sopro na nuca: sair deixa um dado; com um só, é encontrado", () => {
+  const p = pj("a", [3, 5, 7]);
+  assert.deepEqual(dadosAoSair(p, "a1"), ["a0", "a2"]);
+  assert.deepEqual(dadosAoSair(pj("b", [3]), "b0"), ["b0"]);
 });

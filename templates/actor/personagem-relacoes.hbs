@@ -53,6 +53,11 @@
     {{/each}}
   </ol>
 
+  <label class="op2-campo op2-pecado">
+    <span class="op2-tag op2-tag--secao">{{localize "OP2.Pecado.Titulo"}}</span>
+    <textarea rows="3" name="system.pecado" placeholder="{{localize 'OP2.Pecado.Exemplo'}}" {{#unless editavel}}disabled{{/unless}}>{{sistema.pecado}}</textarea>
+  </label>
+
   <details class="op2-relacoes__regras">
     <summary>{{localize "OP2.Relacoes.Beneficios"}}</summary>
     <p>{{localize "OP2.Relacoes.Invocar"}}</p>

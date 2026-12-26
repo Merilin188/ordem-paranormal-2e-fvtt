@@ -13,7 +13,7 @@
 import { SYSTEM_ID, CUSTO_PV_ARROMBAR, CUSTO_PV_SUSTENTAR, BONUS_DT_ALCANCAR_ARRISCADO } from "../config.mjs";
 import {
   etapaDoAlcancarSeguro, passoDaEscalada, acumularArrombar, arrombou, excedeuTentativas, danoDeAlcancar, avaliarPalpite, venceuDestrancar,
-  podeTentarHackNestaRodada, chancesDeErroHackSocial, linhaDaTabelaDeHack,
+  podeTentarHackNestaRodada, tentativasDeHackSocial, linhaDaTabelaDeHack,
   tentativasPorRodadaDeDestrancar, tentativasDeDestrancarNaRodada, facesDasPosicoes,
 } from "./desafios.mjs";
 import { rolarTeste, renderizar, enviarParaChat, rotuloDePericia } from "../dice/teste.mjs";
@@ -167,11 +167,8 @@ export async function arrombar(ator, desafioUuid, { rapido = false } = {}) {
 
 /**
  * ALCANÇAR (spec §7.4): pede a DT do ambiente e resolve o modo escolhido.
- * Seguro: duas ações de Acrobacia em sequência imediata (LACUNAS: o playtest não
- * detalha o que pode acontecer entre elas); falhar qualquer uma aplica RB e
- * recomeça — a M1 já resolve as duas na mesma chamada, então "recomeçar" só
- * importa para saber que a segunda ação não roda. Arriscado: uma ação, DT+3,
- * falha aplica RA.
+ * Seguro (Gamma): duas ações em sequência e um teste no fim da segunda; falhar aplica RB
+ * e recomeça. Arriscado: uma ação, DT+3, falha aplica RA.
  * @param {"seguro"|"arriscado"} modo
  * @returns {Promise<{modo: string, sucesso: boolean, dano: number|null}|null>}
  */
@@ -204,22 +201,18 @@ export async function alcancar(ator, { modo, dt, rapido = false, desafio = null,
     return publicarAlcancar(ator, modo, [roll], roll.sucesso, desafio);
   }
 
-  // Seguro: duas ações em sequência. A 1ª agora; passou, o personagem fica marcado e
-  // a 2ª vem na próxima ação dele (janela flutuante). `seguido`: as duas de uma vez
-  // (macro e e2e).
-  const primeira = await rolarTeste(ator, { chavePericia: pericia, dt, rapido, contexto: `${contexto} (1/2)` });
-  if (!primeira) return null;
-  if (!primeira.sucesso) return publicarAlcancar(ator, modo, [primeira], false, desafio);
-
+  // Seguro: duas ações em sequência e UM teste, no fim da 2ª (Gamma). A 1ª só prepara: o
+  // personagem fica marcado e o teste vem na próxima ação dele (janela flutuante).
+  // `seguido`: as duas ações de uma vez (macro e e2e).
   if (seguido) {
-    const segunda = await rolarTeste(ator, { chavePericia: pericia, dt, rapido, contexto: `${contexto} (2/2)` });
-    if (!segunda) return null;
-    return publicarAlcancar(ator, modo, [primeira, segunda], segunda.sucesso, desafio);
+    const roll = await rolarTeste(ator, { chavePericia: pericia, dt, rapido, contexto });
+    if (!roll) return null;
+    return publicarAlcancar(ator, modo, [roll], roll.sucesso, desafio);
   }
 
   const { chaveDaRodada } = await import("./poderes.mjs");
   await ator.setFlag(SYSTEM_ID, "alcancar", {
-    dt, pericia, rodada: chaveDaRodada(), primeira: primeira.total,
+    dt, pericia, rodada: chaveDaRodada(),
     desafioUuid: desafio?.uuid ?? "", desafioNome: desafio?.name ?? "",
   });
   await enviarCard(ator, "alcancar", {
@@ -232,7 +225,7 @@ export async function alcancar(ator, { modo, dt, rapido = false, desafio = null,
 }
 
 /**
- * A 2ª ação do Alcançar seguro (na próxima ação do personagem): o 2º teste, com a DT e
+ * A 2ª ação do Alcançar seguro (na próxima ação do personagem): o teste, com a DT e
  * o desafio guardados na marca. Passou, alcança; falhou, dano RB e recomeça do zero.
  */
 export async function segundaAcaoDoAlcancar(ator, { rapido = false } = {}) {
@@ -281,9 +274,9 @@ export async function alcancarDesafio(ator, desafioUuid, { rapido = false } = {}
 }
 
 /**
- * ESCALAR (v1.2): cada ação, o jogador escolhe a forma — rápida (DT 8, soma a RA) ou
- * cautelosa (DT 6, soma a RB) — e acumula até a meta (10 por padrão). Falhou: cai,
- * sofre dano igual ao acumulado (botão no card) e recomeça. O progresso fica no
+ * ESCALAR (Gamma): cada ação, o jogador escolhe a forma — cautelosa (DT da superfície, soma
+ * a RB) ou rápida (DT +3, soma a RA) — e acumula até a meta (10 por padrão). Falhou: não
+ * avança; por 3 ou mais, cai, sofre dano igual ao acumulado (botão no card) e recomeça. O progresso fica no
  * personagem; chegar ao topo vence o desafio.
  */
 export async function escalarDesafio(ator, desafioUuid, { rapido = false } = {}) {
@@ -315,7 +308,7 @@ export async function escalarDesafio(ator, desafioUuid, { rapido = false } = {})
   });
   if (!roll) return null;
   const duas = roll.contados.map((d) => d.resultado).sort((a, b) => b - a).slice(0, 2);
-  const passo = passoDaEscalada({ modo, sucesso: roll.sucesso, ra: roll.ra, rb: roll.rb, critico: roll.critico, duas }, acumulado, cfg.meta);
+  const passo = passoDaEscalada({ modo, sucesso: roll.sucesso, ra: roll.ra, rb: roll.rb, critico: roll.critico, duas, falhouPor: dt - roll.total }, acumulado, cfg.meta);
 
   if (passo.chegou) {
     await ator.unsetFlag(SYSTEM_ID, "escalada");
@@ -330,8 +323,9 @@ export async function escalarDesafio(ator, desafioUuid, { rapido = false } = {})
   await enviarCard(ator, "escalar", {
     titulo: `${game.i18n.localize("OP2.Desafio.Escalar")} — ${desafio.name}`,
     modo: rotuloModo,
-    sucesso: !passo.caiu,
+    sucesso: !passo.caiu && !passo.parado,
     caiu: passo.caiu,
+    parado: Boolean(passo.parado),
     chegou: passo.chegou,
     ganhoTexto,
     progresso: game.i18n.format("OP2.Desafio.EscalarProgresso", { pontos: passo.pontos, meta: cfg.meta }),
@@ -672,6 +666,12 @@ export async function hackTecnico(ator, desafioUuid, { rapido = false } = {}) {
     return null;
   }
 
+  // Sem tabela, é o hack do Gamma: a sequência de dados que não pode cair, na janela dela.
+  if (!desafio.system.hackTecnico.tabela.length) {
+    const { abrirHackSequencia } = await import("./hack-sequencia-app.mjs");
+    return abrirHackSequencia(ator, desafio);
+  }
+
   const roll = await rolarTeste(ator, {
     chavePericia: "tecnologia",
     dt: desafio.system.dtObjeto,
@@ -738,15 +738,26 @@ export async function marcarHackTecnicoResolvido(desafioUuid) {
   await gravarNoDesafio(desafio, { "system.hackTecnico.resolvido": true });
 }
 
+/** O hack da sequência terminou (`hack-sequencia-app.mjs`): grava a tentativa e o resultado. */
+export async function registrarHackSequencia(ator, desafio, { sucesso, sequencia }) {
+  await gravarNoDesafio(desafio, {
+    "system.hackTecnico.ultimaTentativaRodada": rodadaAtual(),
+    "system.hackTecnico.resolvido": sucesso,
+  });
+  await enviarCard(ator, "laboratorio", {
+    titulo: `${game.i18n.localize("OP2.Desafio.HackTecnico")} — ${desafio.name}`,
+    sucesso, hack: true, sequencia,
+  });
+}
+
 /**
- * HACK SOCIAL (spec §7.3): Intuição vs DT do objeto. Sucesso revela o banco de
- * perguntas (mestre-only) e quantas "chances de errar" o excedente sobre a DT
- * concede (`chancesDeErroHackSocial`) — contar acertos/erros contra
- * `respostasNecessarias` é julgamento de mesa (comparar resposta falada com o
- * gabarito não é string match), por isso `marcarHackSocialResolvido` é manual.
- * @returns {Promise<{roll: OP2Roll, sucesso: boolean, chancesDeErro: number}|null>}
+ * HACK SOCIAL (Gamma): sem teste. O mestre recebe as perguntas, e o dado de Intuição diz
+ * quantas tentativas de resposta o personagem tem. Errou todas, ele não tenta de novo —
+ * mas outro personagem pode. Comparar a resposta falada com o gabarito é da mesa, por
+ * isso `marcarHackSocialResolvido` é manual.
+ * @returns {Promise<{tentativas: number}|null>}
  */
-export async function hackSocial(ator, desafioUuid, { rapido = false } = {}) {
+export async function hackSocial(ator, desafioUuid) {
   const desafio = await carregarDesafio(desafioUuid);
   if (!desafio) return null;
   await marcarQuemTenta(desafio, ator);
@@ -754,52 +765,28 @@ export async function hackSocial(ator, desafioUuid, { rapido = false } = {}) {
     ui.notifications.warn(game.i18n.localize("OP2.Desafio.HackJaResolvido"));
     return null;
   }
-  const rodada = rodadaAtual();
-  if (!podeTentarHackNestaRodada(desafio.system.hackSocial.ultimaTentativaRodada, rodada)) {
-    ui.notifications.warn(game.i18n.localize("OP2.Desafio.HackEsperaRodada"));
+  const tentaram = desafio.getFlag(SYSTEM_ID, "hackSocialTentaram") ?? [];
+  if (tentaram.includes(ator.id)) {
+    ui.notifications.warn(game.i18n.format("OP2.Desafio.HackSocialJaTentou", { nome: ator.name }));
     return null;
   }
-
-  const roll = await rolarTeste(ator, {
-    chavePericia: "intuicao",
-    dt: desafio.system.dtObjeto,
-    rapido,
-    semCard: true,
-    contexto: `${game.i18n.localize("OP2.Desafio.HackSocial")} — ${desafio.name}`,
-  });
-  if (!roll) return null;
-
-  const chancesDeErro = roll.sucesso ? chancesDeErroHackSocial(roll.total, desafio.system.dtObjeto) : 0;
-
-  await gravarNoDesafio(desafio, { "system.hackSocial.ultimaTentativaRodada": rodada });
+  const dado = ator.system.resolverChave?.("intuicao")?.dado ?? "d4";
+  const tentativas = tentativasDeHackSocial(dado);
+  await gravarNoDesafio(desafio, { [`flags.${SYSTEM_ID}.hackSocialTentaram`]: [...tentaram, ator.id] });
 
   const cartao = {
-    titulo: game.i18n.localize("OP2.Desafio.HackSocial"),
-    desafioNome: desafio.name,
-    atorId: ator.id,
-    dt: desafio.system.dtObjeto,
-    componentes: roll.dados,
-    total: roll.total,
-    critico: roll.critico,
-    falhaCritica: roll.falhaCritica,
-    desafioUuid: desafio.uuid,
-    sucesso: roll.sucesso,
-    social: true,
+    titulo: game.i18n.localize("OP2.Desafio.HackSocial"), desafioNome: desafio.name, atorId: ator.id,
+    desafioUuid: desafio.uuid, sucesso: true, social: true, tentativas, dado,
   };
   await enviarCard(ator, "hackear", cartao, { whisper: sussurroPara(ator) });
   // Perguntas, respostas e o botão de marcar são bastidor: nascem no cliente do
   // mestre — num card do jogador, ele veria as respostas (achado em uso real).
-  if (roll.sucesso) {
-    await enviarCardAoMestre(ator, "hackear", {
-      ...cartao,
-      soMestre: true,
-      chancesDeErro,
-      respostasNecessarias: desafio.system.hackSocial.respostasNecessarias,
-      perguntas: desafio.system.hackSocial.perguntas,
-    }, { tipo: "desafio" });
-  }
-
-  return { roll, sucesso: roll.sucesso, chancesDeErro };
+  await enviarCardAoMestre(ator, "hackear", {
+    ...cartao, soMestre: true,
+    respostasNecessarias: desafio.system.hackSocial.respostasNecessarias,
+    perguntas: desafio.system.hackSocial.perguntas,
+  }, { tipo: "desafio" });
+  return { tentativas };
 }
 
 /**

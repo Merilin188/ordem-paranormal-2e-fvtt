@@ -2,7 +2,8 @@
 import { posicionarMenuDeDado } from "./menu-dado.mjs";
 import { AUTOMACOES } from "../cena/poderes.mjs";
 import { ESCADA, ATRIBUTOS, PERICIAS, FERRAMENTAS_ORDO } from "../config.mjs";
-import { ORIGENS_HABILIDADE, EFEITOS_HABILIDADE } from "../data/item-habilidade.mjs";
+import { TIPOS_DANO, PROTECOES, PROPRIEDADES_ARMA } from "../cena/tipos-dano.mjs";
+import { ORIGENS_HABILIDADE, EFEITOS_HABILIDADE, TIPOS_DE_TESTE } from "../data/item-habilidade.mjs";
 import { iconeDado } from "../ui/dice-icons.mjs";
 import { TIPOS_DE_USO, opcoesDePassiva } from "../cena/usar-item.mjs";
 
@@ -53,6 +54,18 @@ export class OP2ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         ...Object.keys(ATRIBUTOS).map((c) => ({ c, rotulo: game.i18n.localize(`OP2.Atributo.${c}`), grupo: "atributo" })),
         ...Object.keys(PERICIAS).map((c) => ({ c, rotulo: game.i18n.localize(`OP2.Pericia.${c}`), grupo: "pericia" })),
       ],
+      // Onde a habilidade se oferece (ou dá bônus): atributo, perícia ou tipo de teste.
+      alvosDeTeste: [
+        ...TIPOS_DE_TESTE.map((c) => ({ c, rotulo: game.i18n.localize(`OP2.TipoDeTeste.${c}`) })),
+        ...Object.keys(ATRIBUTOS).map((c) => ({ c, rotulo: game.i18n.localize(`OP2.Atributo.${c}`) })),
+        ...Object.keys(PERICIAS).map((c) => ({ c, rotulo: game.i18n.localize(`OP2.Pericia.${c}`) })),
+      ].map((o) => ({ ...o, marcada: this.item.system.efeito?.chaves?.has?.(o.c) ?? false, bonus: this.item.system.bonusFixo?.alvo === o.c })),
+      tiposDeDano: TIPOS_DANO.map((v) => ({ v, rotulo: game.i18n.localize(`OP2.TipoDano.${v}`), sel: v === this.item.system.danoTipo })),
+      protecoes: PROTECOES.map((v) => ({ v, rotulo: game.i18n.localize(`OP2.TipoDano.${v}`), sel: v === this.item.system.armaduraTipo })),
+      propriedadesArma: PROPRIEDADES_ARMA.map((v) => ({
+        v, rotulo: game.i18n.localize(`OP2.PropriedadeArma.${v}.nome`), dica: game.i18n.localize(`OP2.PropriedadeArma.${v}.texto`),
+        marcada: this.item.system.propriedades?.has?.(v) ?? false,
+      })),
       // Uso e passiva do equipamento.
       usosItem: (this.item.system.usos ?? []).map((u, i) => ({
         ...u, i,
@@ -65,6 +78,19 @@ export class OP2ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         relativeTo: this.item, secrets: this.item.isOwner,
       }),
     };
+  }
+
+  /** Caixas que gravam um conjunto (habilidades da arma, onde a habilidade vale). */
+  _onRender(contexto, opcoes) {
+    super._onRender(contexto, opcoes);
+    for (const caixa of this.element.querySelectorAll("[data-conjunto]")) {
+      caixa.addEventListener("change", async (evento) => {
+        evento.stopPropagation();
+        const caminho = caixa.dataset.conjunto;
+        const valores = [...this.element.querySelectorAll(`[data-conjunto="${caminho}"]:checked`)].map((c) => c.value);
+        await this.item.update({ [caminho]: valores });
+      });
+    }
   }
 
   static async #adicionarUso() {

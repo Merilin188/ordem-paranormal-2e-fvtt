@@ -6,31 +6,61 @@
  * valor de um rolado é descartado. Sem dados, o personagem foi encontrado.
  */
 
-/** DT das ações especiais: 7 na primeira vez, +3 a cada uso (10, 13…). */
-export const dtPorUsos = (usos = 0, base = 7, passo = 3) => base + passo * Math.max(0, usos);
+/** DT das ações especiais: 10 na primeira vez, +3 a cada uso (13, 16…). */
+export const dtPorUsos = (usos = 0, base = 10, passo = 3) => base + passo * Math.max(0, usos);
 
 export const facesDe = (dado) => Number(String(dado ?? "").replace(/^\d*d/, "")) || 0;
 
 /**
  * Tabela "Ações das criaturas" (1d10). `tipo`:
  * - numeros: o mestre fala dois números;
- * - sopro: um personagem sorteado escolhe ficar parado (2d6 PD) ou perder um dado;
+ * - sopro: um personagem sorteado escolhe ficar parado (2d6 PD) ou sair de perto (fica
+ *   só com um dado; se só tinha um, é encontrado);
  * - todos: procura todos rolando `formula`;
  * - um: procura um personagem sorteado, com a fórmula pelo maior dado dele;
  * - nada: as criaturas param.
+ *
+ * As fórmulas são as de um algoz com Percepção d6. `ajuste` diz de onde elas saem —
+ * passos no dado de Percepção e quantos dados —, e `formulaDoAlgoz` refaz a conta para
+ * qualquer outro (o Krampus tem Percepção d10).
  */
 export const TABELA_CRIATURAS = {
   1: { tipo: "numeros" },
   2: { tipo: "sopro" },
-  3: { tipo: "todos", formula: "1d10" },
-  4: { tipo: "todos", formula: "2d8" },
-  5: { tipo: "todos", formula: "3d6" },
-  6: { tipo: "todos", formula: "1d8" },
-  7: { tipo: "todos", formula: "2d6" },
-  8: { tipo: "um", formulas: ["1d12", "2d10", "3d8"] },
-  9: { tipo: "um", formulas: ["1d10", "2d8", "3d6"] },
+  3: { tipo: "todos", formula: "1d10", ajuste: [2, 1] },
+  4: { tipo: "todos", formula: "2d8", ajuste: [1, 2] },
+  5: { tipo: "todos", formula: "3d6", ajuste: [0, 3] },
+  6: { tipo: "todos", formula: "1d8", ajuste: [1, 1] },
+  7: { tipo: "todos", formula: "2d6", ajuste: [0, 2] },
+  8: { tipo: "um", formulas: ["1d12", "2d10", "3d8"], ajustes: [[3, 1], [2, 2], [1, 3]] },
+  9: { tipo: "um", formulas: ["1d10", "2d8", "3d6"], ajustes: [[2, 1], [1, 2], [0, 3]] },
   10: { tipo: "nada" },
 };
+
+const ESCADA_ALGOZ = ["d4", "d6", "d8", "d10", "d12"];
+
+/** O dado de Percepção do algoz com `passos` aumentos (teto no D12) e `n` dados: "2d12". */
+export function formulaDoAlgoz(percepcao, [passos, n]) {
+  const i = Math.max(0, ESCADA_ALGOZ.indexOf(percepcao));
+  return `${n}${ESCADA_ALGOZ[Math.min(ESCADA_ALGOZ.length - 1, i + passos)]}`;
+}
+
+/**
+ * As fórmulas de uma linha para o algoz da cena. Só recalcula o que está no padrão: a
+ * fórmula que o mestre escreveu na configuração fica como está.
+ */
+export function formulasDaLinha(valor, formulas, percepcao = "d6") {
+  const padrao = TABELA_CRIATURAS[valor];
+  const ajustes = padrao?.ajustes ?? (padrao?.ajuste ? [padrao.ajuste] : []);
+  const originais = padrao?.formulas ?? (padrao?.formula ? [padrao.formula] : []);
+  return formulas.map((f, i) => (ajustes[i] && f === originais[i] ? formulaDoAlgoz(percepcao, ajustes[i]) : f));
+}
+
+/** Sair de perto do algoz: perde todos os dados menos o escolhido; se só tinha um, perde esse. */
+export function dadosAoSair(participante, manterId) {
+  const ativos = dadosAtivos(participante);
+  return ativos.length <= 1 ? ativos.map((d) => d.id) : ativos.filter((d) => d.id !== manterId).map((d) => d.id);
+}
 
 /** Linha 8/9: d12 → primeira fórmula, d10 → segunda, d8 ou menor → terceira. */
 export function formulaPeloMaiorDado(dados, formulas) {

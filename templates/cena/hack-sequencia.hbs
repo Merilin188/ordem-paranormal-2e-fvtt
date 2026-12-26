@@ -1,0 +1,27 @@
+{{!-- Hack técnico (Gamma): cada dado igual ou maior que o anterior; o dado só sobe. --}}
+<div class="op2-laboratorio-corpo">
+  <p class="op2-ajuda">{{localize "OP2.Desafio.HackSequenciaAjuda" total=total mente=dadoMente}}</p>
+  <div class="op2-laboratorio__sequencia">
+    {{#each posicoes}}
+      <span class="op2-laboratorio__posicao{{#if quebrou}} op2-laboratorio__posicao--quebrou{{/if}}{{#if vazio}} op2-laboratorio__posicao--vazia{{/if}}">
+        {{#unless vazio}}{{op2DadoResultado this}}{{/unless}}
+      </span>
+    {{/each}}
+  </div>
+  {{#if quebrou}}<p class="op2-ajuda">{{localize "OP2.Desafio.HackSequenciaQuebrou"}}</p>{{/if}}
+  {{#if opcoes.length}}
+    <div class="op2-destrancar__mestre">
+      <p class="op2-ajuda">{{localize "OP2.Desafio.HackSequenciaProximo"}}</p>
+      {{#each opcoes}}
+        <button type="button" class="op2-botao op2-botao--pequeno" data-action="rolar" data-dado="{{this}}"><i class="fa-solid fa-dice" aria-hidden="true"></i> {{this}}</button>
+      {{/each}}
+    </div>
+  {{/if}}
+  <div class="op2-destrancar__mestre">
+    <p class="op2-ajuda">{{localize "OP2.Ferramenta.Rerrolagens"}}: {{restantes}}</p>
+    {{#if podeRolarDeNovo}}
+      <button type="button" class="op2-botao op2-botao--pequeno" data-action="deNovo"><i class="fa-solid fa-rotate" aria-hidden="true"></i> {{localize "OP2.Desafio.HackSequenciaDeNovo"}}</button>
+    {{/if}}
+    <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="desistir">{{localize "OP2.Desafio.HackSequenciaDesistir"}}</button>
+  </div>
+</div>

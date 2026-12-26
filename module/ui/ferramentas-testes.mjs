@@ -8,6 +8,8 @@
  */
 import { SYSTEM_ID, PERICIAS, APTIDOES_PADRAO, ATRIBUTOS } from "../config.mjs";
 import { rolarTeste, rotuloDePericia, htmlDoTeste } from "../dice/teste.mjs";
+import { maiorDado, resolverOposto } from "../dice/desempate.mjs";
+import { desempatar, notaDoDesempate } from "../dice/desempate-app.mjs";
 import { lerConfig } from "../settings/register.mjs";
 import { periciaVisivel, aptidaoVisivel } from "../settings/pericias.mjs";
 import { registrarAcaoDeMestre, comoMestre } from "./socket.mjs";
@@ -264,19 +266,20 @@ export async function solicitarTeste({ atorId = null, chave = "atletismo", motiv
 /* Teste oposto                                                         */
 /* ------------------------------------------------------------------ */
 
-function vencedorOposto(lados) {
+function vencedorOposto(lados, desempate = null) {
   const [a, b] = lados.map((l) => l.resultado);
   if (!a || !b) return null;
-  // Crítico vence, falha crítica perde; depois maior total. Empate (-1): os dois
-  // repetem os testes até haver vencedor (v1.2, Testes Opostos).
+  // Crítico vence, falha crítica perde; depois maior total. Empate (Gamma): vence a maior
+  // RA; ainda empatado, cada um rola de novo o seu maior dado — quem resolve é o mestre,
+  // em `registrarOposto`, e o resultado fica em `desempate`.
   const peso = (r) => (r.desfecho === "critico" ? 1 : r.desfecho === "falha-critica" ? -1 : 0);
   if (peso(a) !== peso(b)) return peso(a) > peso(b) ? 0 : 1;
   if (a.total !== b.total) return a.total > b.total ? 0 : 1;
-  return -1;
+  return desempate?.vencedor ?? -1;
 }
 
 export function htmlOposto(dados) {
-  const vencedor = vencedorOposto(dados.lados);
+  const vencedor = vencedorOposto(dados.lados, dados.desempate);
   const ambos = dados.lados.every((l) => l.resultado);
   const lado = (l, i) => {
     const r = l.resultado;
@@ -302,6 +305,7 @@ export function htmlOposto(dados) {
     ${dados.motivo ? `<p class="op2-req__motivo">${esc(dados.motivo)}</p>` : ""}
     <div class="op2-op__lados">${lado(dados.lados[0], 0)}<span class="op2-op__vs">VS</span>${lado(dados.lados[1], 1)}</div>
     ${veredito ? `<p class="op2-op__veredito">${veredito}</p>` : ""}
+    ${dados.desempate?.nota && vencedor >= 0 ? `<p class="op2-dica">${esc(dados.desempate.nota)}</p>` : ""}
     ${dados.empates?.length ? `<p class="op2-dica">${esc(F("EmpatesAnteriores", { placares: dados.empates.join(", ") }))}</p>` : ""}
     ${vencedor === -1 && !dados.resolvido ? `<div class="op2-op__resolver" data-op2-gm>
       <button type="button" class="op2-botao" data-op2-acao="oposto-repetir"><i class="fa-solid fa-rotate"></i> ${L("OpostoRepetir")}</button></div>` : ""}
@@ -439,7 +443,7 @@ async function rolarOposto(ator, dataset) {
 async function repetirOposto({ mensagemId }) {
   const mensagem = game.messages.get(mensagemId);
   const dados = foundry.utils.deepClone(mensagem?.getFlag(SYSTEM_ID, "oposto"));
-  if (!dados || vencedorOposto(dados.lados) !== -1) return;
+  if (!dados || vencedorOposto(dados.lados, dados.desempate) !== -1) return;
   dados.empates = [...(dados.empates ?? []), `${dados.lados[0].resultado.total} × ${dados.lados[1].resultado.total}`];
   for (const lado of dados.lados) lado.resultado = null;
   await mensagem.update({ content: htmlOposto(dados), [`flags.${SYSTEM_ID}.oposto`]: dados });
@@ -458,6 +462,16 @@ async function registrarOposto({ mensagemId, indice, resultado }) {
   const dados = foundry.utils.deepClone(mensagem?.getFlag(SYSTEM_ID, "oposto"));
   if (!dados?.lados?.[indice]) return;
   dados.lados[indice].resultado = resultado;
+  // Um dado rolado de novo (Prontidão) muda a conta: o desempate anterior não vale mais.
+  dados.desempate = null;
+  if (vencedorOposto(dados.lados) === -1) {
+    const [a, b] = dados.lados.map((l) => ({
+      nome: l.nome, total: l.resultado.total, dado: maiorDado(l.resultado.dados),
+      ra: Math.max(0, ...l.resultado.dados.filter((d) => d.contado).map((d) => d.resultado)),
+    }));
+    const oposto = await resolverOposto(a, b, desempatar);
+    dados.desempate = { vencedor: oposto.vencedor === "a" ? 0 : 1, nota: notaDoDesempate(oposto, { a, b }) };
+  }
   await mensagem.update({ content: htmlOposto(dados), [`flags.${SYSTEM_ID}.oposto`]: dados });
 }
 

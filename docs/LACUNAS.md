@@ -491,3 +491,27 @@ lado.
   versão "para impressão" do Compêndio da Ordem — a preenchível entra como página PDF.
 - **Sobrecarga.** A tabela do porão é a padrão do sistema (spec §7.6), ligada na
   investigação; a caixa do livro se repete no roteiro como nota.
+
+## Playtest Gamma (A Noite do Krampus)
+
+O sistema segue as regras do Gamma direto, sem chave Beta/Gamma: o que o Gamma não cita
+continua como estava. Decisões:
+
+- **Prontidão.** No Gamma a habilidade é só a troca de um dado. O "Aguardar pra agir" fica
+  no código, desligado por `AGUARDAR_ATIVO` (`module/cena/poderes-regras.mjs`).
+- **Óculos Escuros.** O texto do Arsenal e o da ficha não batem no valor. Entra como dado
+  de texto no item: o mestre aplica.
+- **"Punição"** é citada e não é descrita em lugar nenhum. Fica fora.
+- **Sobrecarga "10" (ambiente abominável, rodada 3).** Lida como 1d10: a coluna sobe
+  1d4, 1d6, 1d10, 2d4.
+- **Exausto e Fatigado repetidos.** O escalonamento (fatigado → exausto → inconsciente) é
+  da mesa; o sistema aplica só a redução de Físico.
+- **Carga acima da capacidade.** O sistema avisa; o Lento é marcado pela mesa.
+- **Zonas.** São regiões da cena com o nome "Zona: X" ("Zona do mestre: X" some para os
+  jogadores). Trocar de zona só acontece na virada da rodada. Dentro da zona, é na hora.
+- **Furtividade.** As fórmulas da tabela saem da Percepção do algoz. O que o mestre editou
+  na configuração não é recalculado. "Mesmo esconderijo: −1 passo" é marcado no diálogo.
+- **Teste estendido por rodada (Fase 2 do Krampus).** A pontuação que passa da meta não
+  sobra para a rodada seguinte: ela recomeça em 0.
+- **Medicamentos em um aliado.** O item cura quem usa. Para curar outro, a mesa ajusta os
+  PV ou usa Socorrista e Primeiros Socorros.

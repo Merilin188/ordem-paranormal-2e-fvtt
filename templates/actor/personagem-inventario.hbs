@@ -20,6 +20,12 @@
     <p class="op2-ajuda">{{localize "OP2.Armadura.Regra"}}</p>
   </div>
 
+  <div class="op2-carga{{#if sistema.carga.acima}} op2-carga--acima{{/if}}">
+    <span>{{localize "OP2.Carga.Titulo"}}</span>
+    <strong>{{sistema.carga.usados}} / {{sistema.carga.limite}}</strong>
+    <small>{{#if sistema.carga.estourou}}{{localize "OP2.Carga.Estourou" maximo=sistema.carga.maximo}}{{else if sistema.carga.acima}}{{localize "OP2.Carga.Acima"}}{{else}}{{localize "OP2.Carga.Regra" maximo=sistema.carga.maximo}}{{/if}}</small>
+  </div>
+
   {{#if equipamentos.length}}
     <ul class="op2-lista-itens">
       {{#each equipamentos}}

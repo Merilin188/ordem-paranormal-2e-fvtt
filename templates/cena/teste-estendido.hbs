@@ -1,0 +1,54 @@
+<div class="op2-estendido__corpo">
+  <header class="op2-estendido__topo">
+    <div>
+      <strong>{{e.nome}}</strong>
+      <small>DT {{e.dt}} · {{localize "OP2.Estendido.Meta"}} {{e.meta}}{{#if e.porRodada}} · {{localize "OP2.Estendido.Rodada"}} {{e.rodada}}{{/if}}</small>
+    </div>
+    <div class="op2-estendido__pontos">
+      {{#if gm}}<button type="button" class="op2-botao-icone" data-action="menos" aria-label="{{localize 'OP2.Estendido.Menos'}}" data-tooltip="{{localize 'OP2.Estendido.Menos'}}"><i class="fa-solid fa-minus"></i></button>{{/if}}
+      <strong>{{pontos}}</strong><small>/ {{e.meta}}</small>
+      {{#if gm}}<button type="button" class="op2-botao-icone" data-action="mais" aria-label="{{localize 'OP2.Estendido.Mais'}}" data-tooltip="{{localize 'OP2.Estendido.Mais'}}"><i class="fa-solid fa-plus"></i></button>{{/if}}
+    </div>
+  </header>
+  <div class="op2-estendido__barra" role="progressbar" aria-valuenow="{{pontos}}" aria-valuemin="0" aria-valuemax="{{e.meta}}"><span style="width: {{porcento}}%"></span></div>
+  {{#if marcasFalha.length}}
+    <p class="op2-estendido__falhas">{{localize "OP2.Estendido.Falhas"}}
+      {{#each marcasFalha}}<i class="fa-solid fa-xmark {{#if this}}cheia{{/if}}" aria-hidden="true"></i>{{/each}} <span>{{falhas}} / {{e.maxFalhas}}</span></p>
+  {{/if}}
+  {{#if fimTexto}}<p class="op2-estendido__fim">{{fimTexto}}</p>{{/if}}
+  <p class="op2-ajuda">{{#if e.porRodada}}{{localize "OP2.Estendido.AjudaRodada"}}{{else if e.aberto}}{{localize "OP2.Estendido.AjudaAberto"}}{{else}}{{localize "OP2.Estendido.Ajuda"}}{{/if}}</p>
+
+  <ul class="op2-estendido__pjs">
+    {{#each participantes}}
+      <li>
+        <img src="{{img}}" alt="">
+        <strong>{{nome}}</strong>
+        {{#if pode}}
+          <select data-uuid="{{uuid}}" aria-label="{{localize 'OP2.Estendido.Pericia'}}">{{#each pericias}}<option value="{{c}}" {{#if sel}}selected{{/if}}>{{r}}</option>{{/each}}</select>
+          <button type="button" class="op2-botao op2-botao--pequeno" data-action="rolar" data-uuid="{{uuid}}"><i class="fa-solid fa-dice" aria-hidden="true"></i> {{localize "OP2.Estendido.Testar"}}</button>
+        {{else if jaTestou}}<span class="op2-ajuda">{{localize "OP2.Estendido.JaTestou"}}</span>{{/if}}
+      </li>
+    {{/each}}
+  </ul>
+
+  {{#if testes.length}}
+    <ol class="op2-estendido__testes" reversed>
+      {{#each testes}}
+        <li class="{{#if sucesso}}ok{{else}}falha{{/if}}"><span>{{nome}} · {{rotulo}}</span><strong>{{#if sucesso}}+{{ganho}}{{else}}{{localize "OP2.Estendido.Falha"}}{{/if}}</strong></li>
+      {{/each}}
+    </ol>
+  {{/if}}
+
+  {{#if gm}}
+    <footer class="op2-estendido__mestre">
+      {{#if e.fim}}
+        <button type="button" class="op2-botao op2-botao--pequeno" data-action="novo"><i class="fa-solid fa-plus"></i> {{localize "OP2.Estendido.Novo"}}</button>
+      {{else}}
+        {{#if e.porRodada}}<button type="button" class="op2-botao op2-botao--pequeno" data-action="rodada"><i class="fa-solid fa-forward-step"></i> {{localize "OP2.Estendido.FimDaRodada"}}</button>{{/if}}
+        <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="parar">{{localize "OP2.Estendido.Encerrar"}}</button>
+      {{/if}}
+      {{#if testes.length}}<button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="desfazer"><i class="fa-solid fa-rotate-left"></i> {{localize "OP2.Estendido.Desfazer"}}</button>{{/if}}
+      <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="fechar">{{localize "OP2.Estendido.Fechar"}}</button>
+    </footer>
+  {{/if}}
+</div>

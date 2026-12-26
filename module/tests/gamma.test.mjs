@@ -1,0 +1,108 @@
+/** Regras novas do playtest Gamma, só as puras. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { limitarPassos, somarBonus } from "../dice/limites.mjs";
+import { maiorDado, vencedorPorRA, resolverOposto } from "../dice/desempate.mjs";
+import { protege, ignoraReducao, reduzirDano } from "../cena/tipos-dano.mjs";
+import { passosDasCondicoes, somarPassos, vantagensPeloAlvo, semAcao } from "../cena/condicoes-regras.mjs";
+import { situacaoDoAtaque } from "../cena/situacao-ataque.mjs";
+import { instalarStubs } from "./stub-foundry.mjs";
+import {
+  MODELOS_ESTENDIDO, ESTENDIDO_VAZIO, ganhoDoTeste, pontosDo, falhasDo, periciaLivre, podeTestar, situacaoDo, faixaDo, fecharRodada,
+} from "../cena/teste-estendido-regras.mjs";
+
+test("limites: dois aumentos de passo e +2 no total; penalidade não tem limite", () => {
+  assert.deepEqual(limitarPassos(3, 0), { pericia: 2, atributo: 0, cortados: 1 });
+  assert.deepEqual(limitarPassos(2, 1), { pericia: 2, atributo: 0, cortados: 1 });
+  assert.deepEqual(limitarPassos(-4, 1), { pericia: -4, atributo: 1, cortados: 0 });
+  assert.deepEqual(limitarPassos(2, 0, 1), { pericia: 1, atributo: 0, cortados: 1 }, "o aumento da ficha conta");
+  assert.deepEqual(somarBonus([1, 2, -3]), { total: -1, cortados: 1 });
+});
+
+test("oposto empatado: maior RA; empatando de novo, cada um rola o seu maior dado", async () => {
+  assert.equal(maiorDado([{ dado: "d6" }, { dado: "d10" }, { dado: "d12", pavor: true }]), "d10");
+  assert.equal(vencedorPorRA({ total: 9, ra: 6 }, { total: 9, ra: 5 }), "a");
+  const saidas = [4, 4, 2, 7];
+  const r = await resolverOposto({ total: 9, ra: 5, dado: "d8" }, { total: 9, ra: 5, dado: "d10" }, async () => saidas.shift());
+  assert.equal(r.vencedor, "b");
+  assert.equal(r.por, "dado");
+  assert.equal(r.rolagens.length, 2);
+});
+
+test("proteções e a redução do Krampus: passa Sangue e perfuração que não seja de arma de fogo", () => {
+  const rd = "sangue, perfuracao-sem-fogo";
+  assert.equal(ignoraReducao(rd, { tipo: "perfuracao" }), true);
+  assert.equal(ignoraReducao(rd, { tipo: "perfuracao", fogo: true }), false);
+  assert.equal(ignoraReducao(rd, { tipo: "impacto", elemento: "sangue" }), true);
+  assert.equal(ignoraReducao(rd, {}), null, "sem tipo, o mestre decide");
+  assert.equal(reduzirDano(24, 20), 4);
+  assert.equal(reduzirDano(24, 20, { pungente: true }), 9);
+  assert.equal(protege("balistica", { tipo: "perfuracao", fogo: true }), true);
+  assert.equal(protege("perfuracao", { tipo: "perfuracao", fogo: true }), false);
+});
+
+test("condições: passos na ficha, vantagem contra o alvo e quem não age", () => {
+  assert.deepEqual(somarPassos(passosDasCondicoes(new Set(["cego", "surdo"]))).pericia.percepcao, -4);
+  assert.deepEqual(somarPassos(passosDasCondicoes(new Set(["fatigado", "exausto"]))).atributo, { fisico: -2 });
+  assert.deepEqual(vantagensPeloAlvo(new Set(["caido", "inconsciente"])).dados, ["d10"]);
+  assert.equal(vantagensPeloAlvo(new Set(["caido"]), { distancia: true }).passos, 0);
+  assert.equal(semAcao(new Set(["atordoado"])), "atordoado");
+});
+
+test("situação do ataque: DT 7, +3 por alcance longo e cobertura, cada um com motivo", () => {
+  const s = situacaoDoAtaque({ distancia: true, longe: true, cobertura: true, ocultacao: "leve" });
+  assert.equal(s.dt, 13);
+  assert.equal(s.passos, -1);
+  assert.equal(s.motivos.length, 3);
+  assert.equal(situacaoDoAtaque({ distancia: false, longe: true }).dt, 7, "alcance só conta à distância");
+});
+
+test("zona: o token vai para o ponto livre mais perto dentro da região", async () => {
+  instalarStubs();
+  const { pontoNaZona } = await import("../cena/zonas.mjs");
+  const p = pontoNaZona({
+    limites: { x: 1000, y: 0, width: 400, height: 400 }, dentro: () => true, passo: 100,
+    token: { w: 100, h: 100, cx: 50, cy: 50 }, ocupados: [{ x: 1050, y: 50 }],
+  });
+  assert.ok(p.x >= 1000 && Math.hypot(p.x + 50 - 1050, p.y + 50 - 50) >= 95);
+});
+
+const estendido = (modelo, extra = {}) => ({ ...ESTENDIDO_VAZIO(), ...MODELOS_ESTENDIDO[modelo], ativo: true, ...extra });
+const passou = (uuid, chave, ganho, rodada = 1) => ({ uuid, chave, sucesso: true, ganho, rodada, ciclo: 0 });
+const falhou = (uuid, chave, rodada = 1) => ({ uuid, chave, sucesso: false, ganho: 0, rodada, ciclo: 0 });
+
+test("teste estendido: soma a RA (duas no crítico), três falhas derrubam", () => {
+  assert.equal(ganhoDoTeste({ sucesso: true, ra: 6 }), 6);
+  assert.equal(ganhoDoTeste({ sucesso: true, critico: true, ra: 8, duas: [8, 8] }), 16);
+  assert.equal(ganhoDoTeste({ sucesso: false, ra: 6 }), 0);
+  const e = estendido("curto", { testes: [passou("a", "crime", 8), falhou("a", "crime"), falhou("b", "luta"), falhou("a", "luta")] });
+  assert.equal(pontosDo(e), 8);
+  assert.equal(falhasDo(e), 3);
+  assert.equal(situacaoDo(e), "fracasso");
+});
+
+test("Cancelem o Natal!: cada perícia uma vez no grupo, e a faixa sai da pontuação", () => {
+  const e = estendido("cancelemNatal", { testes: [passou("a", "persuasao", 8), passou("b", "tecnologia", 13)] });
+  assert.equal(periciaLivre(e, "persuasao"), false);
+  assert.equal(periciaLivre(e, "crime"), true);
+  assert.equal(podeTestar(e, "a"), true, "o mesmo personagem pode tentar de novo");
+  assert.deepEqual([faixaDo(e).chave, faixaDo(e).pd], ["civis2", 1]);
+  assert.equal(faixaDo(estendido("cancelemNatal")).chave, "civis3");
+});
+
+test("O Silêncio dos Sinos: um teste por rodada, perícia repete, falha machuca, a meta recomeça", () => {
+  const e = estendido("silencioSinos", { testes: [passou("a", "percepcao", 6), falhou("b", "percepcao")] });
+  assert.equal(podeTestar(e, "a"), false);
+  assert.equal(podeTestar(e, "c"), true);
+  assert.equal(periciaLivre(e, "percepcao"), true);
+  const r1 = fecharRodada(e);
+  assert.equal(r1.houveFalha, true);
+  assert.equal(r1.recomecou, false);
+  assert.equal(pontosDo(r1.estado), 6, "a pontuação segue para a outra rodada");
+  const e2 = { ...r1.estado, testes: [...r1.estado.testes, passou("a", "percepcao", 5, 2)] };
+  assert.equal(situacaoDo(e2), "sucesso");
+  const r2 = fecharRodada(e2);
+  assert.equal(r2.houveFalha, false, "a falha da rodada 1 não conta de novo");
+  assert.equal(r2.recomecou, true);
+  assert.equal(pontosDo(r2.estado), 0);
+});

@@ -7,7 +7,7 @@
  */
 import { AREAS_MISSAO_1, areasDaCena } from "./travessia-regras.mjs";
 import { SYSTEM_ID, PERICIAS } from "../config.mjs";
-import { TABELA_CRIATURAS } from "./furtividade-regras.mjs";
+import { TABELA_CRIATURAS, formulasDaLinha } from "./furtividade-regras.mjs";
 import { CONDICOES } from "./condicoes.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
@@ -93,14 +93,35 @@ const PERSEGUICAO_NOVA = (nome) => ({
 export const FURTIVIDADE_PADRAO = () => ({
   id: "esconder-padrao",
   nome: "Cena de esconder",
-  dtBase: 7,
+  dtBase: 10,
   dtPasso: 3,
   danoEncontrado: "1d6",
+  // Quem fica parado perto do algoz perde isto em PD (ou o dano da Presença, se for maior).
+  danoParado: "2d6",
+  // Percepção do algoz: vazio = o da ficha da criatura na cena.
+  percepcao: "",
+  // Marcadores que saem um a um quando o algoz termina a fase sem achar ninguém (0 = sem).
+  marcadores: { nome: "", total: 0 },
   tabela: Object.fromEntries(Object.entries(TABELA_CRIATURAS).map(([n, l]) => [n, {
     tipo: l.tipo, formula: l.formula ?? (l.formulas ?? []).join(", "), texto: "",
   }])),
   // Travessia: áreas que o grupo cruza durante a furtividade (vazio = sem travessia).
   areas: [],
+});
+
+/**
+ * "A Noite do Krampus" (Gamma), Fase 3: o Krampus é o algoz e fica imune a dano enquanto
+ * tiver marcadores de ódio. Sai um a cada fase do algoz sem ninguém descoberto. Quem é
+ * descoberto é atacado como em combate — por isso não há dano automático.
+ */
+export const FURTIVIDADE_KRAMPUS = () => ({
+  ...FURTIVIDADE_PADRAO(),
+  id: "krampus-dobre-de-finados",
+  nome: "Fase 3 — O Dobre de Finados (Krampus)",
+  danoEncontrado: "0",
+  danoParado: "2d8",
+  percepcao: "d10",
+  marcadores: { nome: "Marcadores de ódio", total: 3 },
 });
 
 const NOVA_ACAO = () => ({
@@ -128,6 +149,16 @@ export async function garantirPerseguicoesPadrao() {
     await salvarCena("perseguicao", PERSEGUICAO_ENXURRADA());
   }
   await game.settings.set(SYSTEM_ID, "perseguicaoEnxurradaCriada", true);
+}
+
+/** Uma vez por mundo, a furtividade da Fase 3 do Krampus entra na lista já configurada. */
+export async function garantirFurtividadesPadrao() {
+  if (game.users.activeGM?.id !== game.user.id) return;
+  if (game.settings.get(SYSTEM_ID, "furtividadeKrampusCriada")) return;
+  if (!listarCenas("furtividade").some((c) => c.id === "krampus-dobre-de-finados")) {
+    await salvarCena("furtividade", FURTIVIDADE_KRAMPUS());
+  }
+  await game.settings.set(SYSTEM_ID, "furtividadeKrampusCriada", true);
 }
 
 export function listarCenas(tipo) {
@@ -170,10 +201,12 @@ export async function novaCena(tipo) {
 
 /* -- linha da tabela das criaturas a partir da configuração --------------------- */
 
-export function linhaDaTabela(config, valor) {
+/** @param {string} [percepcao] dado de Percepção do algoz: refaz as fórmulas que estão no padrão. */
+export function linhaDaTabela(config, valor, percepcao = "d6") {
   const linha = config?.tabela?.[valor] ?? TABELA_CRIATURAS[valor];
   if (!linha) return null;
   const formulas = String(linha.formula ?? (linha.formulas ?? []).join(",")).split(",").map((f) => f.trim()).filter(Boolean);
+  formulas.splice(0, formulas.length, ...formulasDaLinha(valor, formulas, percepcao));
   return { tipo: linha.tipo, formula: formulas[0] ?? "1d10", formulas: [formulas[0] ?? "1d12", formulas[1] ?? formulas[0] ?? "2d10", formulas[2] ?? formulas[0] ?? "3d8"], texto: linha.texto ?? "" };
 }
 
@@ -253,6 +286,7 @@ export class ConfigCenaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const cenasDoMundo = (game.scenes?.contents ?? []).map((s) => ({ id: s.id, nome: s.name })).sort((a, b) => a.nome.localeCompare(b.nome));
     return {
       c,
+      percepcoes: ["", "d4", "d6", "d8", "d10", "d12"].map((d) => ({ d, r: d || L("PercepcaoDaFicha"), sel: d === (c.percepcao ?? "") })),
       areas: c.areas.map((a, ai) => ({
         ...a, ai,
         penalidade: { aPartir: 0, passos: -1, nome: "", ...(a.penalidade ?? {}) },
@@ -282,7 +316,11 @@ export class ConfigCenaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const c = this.cena;
     c.nome = v("nome").trim() || c.nome;
     if (this.tipo === "furtividade") {
-      Object.assign(c, { dtBase: n("dtBase"), dtPasso: n("dtPasso"), danoEncontrado: v("danoEncontrado").trim() || "1d6" });
+      Object.assign(c, {
+        dtBase: n("dtBase"), dtPasso: n("dtPasso"), danoEncontrado: v("danoEncontrado").trim() || "0",
+        danoParado: v("danoParado").trim() || "2d6", percepcao: v("percepcao"),
+        marcadores: { nome: v("marcadoresNome").trim(), total: Math.max(0, n("marcadoresTotal")) },
+      });
       for (const el of f.querySelectorAll("[data-linha]")) {
         c.tabela[el.dataset.linha] = { tipo: v("tipo", el), formula: v("formula", el).trim(), texto: v("texto", el).trim() };
       }
@@ -386,6 +424,7 @@ export class ConfigCenaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 }
 
 export function registrarCenasConfig() {
+  game.settings.register(SYSTEM_ID, "furtividadeKrampusCriada", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register(SYSTEM_ID, "perseguicaoEnxurradaCriada", { scope: "world", config: false, type: Boolean, default: false });
   for (const chave of Object.values(CHAVES)) {
     game.settings.register(SYSTEM_ID, chave, {

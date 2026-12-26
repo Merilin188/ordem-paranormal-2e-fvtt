@@ -3,7 +3,7 @@
  *
  * 1. O jogador escolhe o ponto: o card lista as perícias do quadro (sem DT, sem
  *    contagem) com o dado dele em cada uma.
- * 2. Ele escolhe UMA. Ninguém rola: abre a janela do mestre com as linhas daquela
+ * 2. Ele escolhe UMA (o Observador, duas: uma de cada vez). Ninguém rola: abre a janela do mestre com as linhas daquela
  *    perícia, já marcado o que o dado alcança. O mestre desmarca, inclui (até linha
  *    oculta), muda o estado das linhas e envia — e o card do jogador mostra.
  * 3. Observar (outra perícia, de novo pela janela do mestre, sem rolar e sem custo)
@@ -17,7 +17,7 @@ import { SYSTEM_ID, CUSTO_PD_EXAMINAR } from "../config.mjs";
 import {
   periciasParaInvestigar, linhasParaOMestre, novasParaOPersonagem, escolherAprofundamento,
   periciasParaObservar, resolverExaminarBeta, infosAlcancaveis, blocoDaPericia, normalizarEstado,
-  refazerExaminar, chaveInfo,
+  refazerExaminar, chaveInfo, etapaDepoisDoPassivo, periciasParaExaminar,
 } from "./investigacao.mjs";
 import {
   carregarPoi, gravarRevelacoes, editorDeTexto, recuperarPdAoDescobrir, idsRevelados,
@@ -33,6 +33,8 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const FLAG = "investigar";
 const RAIZ = "systems/ordem-paranormal-2e/templates";
 const L = (chave, dados) => (dados ? game.i18n.format(`OP2.Investigar.${chave}`, dados) : game.i18n.localize(`OP2.Investigar.${chave}`));
+
+const temPoder = (ator, automacao) => Boolean(ator?.items?.some((i) => i.type === "habilidade" && i.system.automacao === automacao));
 
 const estadoDe = (mensagem) => normalizarEstado(mensagem?.getFlag(SYSTEM_ID, FLAG) ?? null);
 
@@ -70,11 +72,18 @@ async function conteudo(estado) {
     descricaoBasica: estado.primeiraVez && poi?.system.descricaoBasica?.trim()
       ? await editorDeTexto().enrichHTML(poi.system.descricaoBasica, { relativeTo: poi }) : "",
     trancado: poi ? pontoTrancado(poi) : false,
-    passivo: bloco(estado.passivo),
+    // O passo 2, com a segunda perícia de quem é Observador.
+    passos: [bloco(estado.passivo), bloco(estado.segunda)].filter(Boolean),
     observar: bloco(estado.observar),
+    // Examinar: a perícia do passo 2 — o Observador escolhe entre as duas que analisou.
+    opcoesExaminar: periciasParaExaminar(estado).map((b) => ({ chave: b.pericia, rotulo: b.rotulo })),
+    rotuloExaminar: rotuloDePericia(estado.examinar?.pericia ?? estado.periciaExaminada ?? estado.passivo?.pericia ?? ""),
+    // Olhar Infalível: rolar de novo um dos dados, só no próprio teste de Examinar.
+    temOlhar: temPoder(ator, "olharInfalivel"),
+    ehSegunda: etapa === "segunda",
     examinar: estado.examinar ? {
       ...estado.examinar,
-      infos: linhas(estado.examinar.infos, estado.passivo?.pericia),
+      infos: linhas(estado.examinar.infos, estado.examinar.pericia ?? estado.passivo?.pericia),
       provocacao: provocacao(null, estado.examinar.infos),
     } : null,
     periciasObservar: periciasParaObservar(estado),
@@ -84,7 +93,7 @@ async function conteudo(estado) {
     ehObservar: etapa === "observar",
     ehExaminando: etapa === "examinando",
     ehFim: etapa === "fim" && !estado.semPericias,
-    aguardandoMestre: etapa === "mestre" || etapa === "mestreObservar",
+    aguardandoMestre: ["mestre", "mestreSegunda", "mestreObservar"].includes(etapa),
     rotuloCusto: game.i18n.format("OP2.Investigacao.PerderPD", { custo: CUSTO_PD_EXAMINAR }),
   });
 }
@@ -110,7 +119,8 @@ export async function iniciarInvestigacao(ator, poiUuid) {
     atorId: ator.id, poiUuid, primeiraVez, pericias,
     semPericias: pericias.length === 0,
     etapa: pericias.length ? "pericia" : "fim",
-    passivo: null, observar: null, examinar: null,
+    observador: temPoder(ator, "observador"),
+    passivo: null, segunda: null, observar: null, examinar: null,
   };
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: ator }),
@@ -129,7 +139,7 @@ async function escolherPericia({ mensagemId, pericia }) {
   const estado = estadoDe(mensagem);
   const ator = game.actors.get(estado?.atorId);
   if (!estado || !ator) return;
-  const modo = estado.etapa === "pericia" ? "passivo" : estado.etapa === "observar" ? "observar" : null;
+  const modo = { pericia: "passivo", segunda: "segunda", observar: "observar" }[estado.etapa] ?? null;
   if (!modo) return;
   const validas = modo === "passivo" ? estado.pericias : periciasParaObservar(estado);
   const escolhida = validas.find((p) => p.chave === pericia);
@@ -137,14 +147,14 @@ async function escolherPericia({ mensagemId, pericia }) {
   const novo = {
     ...estado,
     [modo]: blocoDaPericia(periciaComDado(ator, escolhida.chave)),
-    etapa: modo === "passivo" ? "mestre" : "mestreObservar",
+    etapa: { passivo: "mestre", segunda: "mestreSegunda", observar: "mestreObservar" }[modo],
   };
   await salvar(mensagem, novo);
   abrirJanelaDoMestre(mensagemId);
 }
 
 /** Observar ou Examinar (exclusivos); "desfazer" volta a escolha se o teste foi cancelado. */
-async function escolherAprofundar({ mensagemId, escolha }) {
+async function escolherAprofundar({ mensagemId, escolha, pericia = null }) {
   const mensagem = game.messages.get(mensagemId);
   const estado = estadoDe(mensagem);
   if (!estado) return;
@@ -152,8 +162,13 @@ async function escolherAprofundar({ mensagemId, escolha }) {
     if (estado.etapa === "examinando" && !estado.examinar) await salvar(mensagem, { ...estado, etapa: "aprofundar", escolha: null });
     return;
   }
+  // O Observador pode ficar com uma perícia só.
+  if (escolha === "pularSegunda") {
+    if (estado.etapa === "segunda") await salvar(mensagem, { ...estado, etapa: "aprofundar" });
+    return;
+  }
   const novo = escolherAprofundamento(estado, escolha);
-  if (novo) await salvar(mensagem, novo);
+  if (novo) await salvar(mensagem, { ...novo, periciaExaminada: pericia });
 }
 
 /** O resultado do Examinar, rolado no cliente do jogador. */
@@ -181,7 +196,7 @@ async function prontidaoNoExaminar({ mensagemId, componentes, total, critico, fa
   if (!ex || !ator || ex.pdPago) return;
   const poi = await fromUuid(estado.poiUuid);
   const quadro = infosAlcancaveis(poi?.system.informacoes ?? [], poi ? pontoTrancado(poi) : false);
-  const { revelaveis, ganhar, perder } = refazerExaminar(quadro, estado.passivo.pericia, total,
+  const { revelaveis, ganhar, perder } = refazerExaminar(quadro, ex.pericia ?? estado.passivo.pericia, total,
     ex.conhecidasAntes ?? [], ex.infos ?? [], { ignorarDT: critico });
   const tirar = new Set(perder.map((id) => chaveInfo(estado.poiUuid, id)));
   const lista = [...ator.system.estado.infosReveladas].filter((c) => !tirar.has(c));
@@ -237,10 +252,11 @@ class JanelaDoMestre extends HandlebarsApplicationMixin(ApplicationV2) {
 
   get mensagem() { return game.messages.get(this.mensagemId); }
 
-  /** "passivo" ou "observar", pela etapa do card. */
+  /** "passivo", "segunda" (Observador) ou "observar", pela etapa do card. */
   get modo() {
-    const etapa = estadoDe(this.mensagem)?.etapa;
-    if (etapa === "mestreObservar" || etapa === "observar" || estadoDe(this.mensagem)?.observar) return "observar";
+    const estado = estadoDe(this.mensagem);
+    if (estado?.observar || ["mestreObservar", "observar"].includes(estado?.etapa)) return "observar";
+    if (estado?.segunda) return "segunda";
     return "passivo";
   }
 
@@ -258,7 +274,7 @@ class JanelaDoMestre extends HandlebarsApplicationMixin(ApplicationV2) {
     })));
     return {
       atorImg: ator.img,
-      modoRotulo: L(this.modo === "passivo" ? "Mestre.ModoPassivo" : "Mestre.ModoObservar"),
+      modoRotulo: L({ passivo: "Mestre.ModoPassivo", segunda: "Mestre.ModoSegunda", observar: "Mestre.ModoObservar" }[this.modo]),
       cabecalho: L("Mestre.Cabecalho", { ator: ator.name, poi: poi.name, pericia: bloco.rotulo, dado: bloco.dado }),
       descricaoContextual: poi.system.descricaoContextual?.trim()
         ? await editor.enrichHTML(poi.system.descricaoContextual, { relativeTo: poi }) : "",
@@ -321,10 +337,11 @@ class JanelaDoMestre extends HandlebarsApplicationMixin(ApplicationV2) {
     const novas = novasParaOPersonagem(enviadas, idsRevelados(ator, estado.poiUuid));
     await gravarRevelacoes(ator, estado.poiUuid, novas, { investigado: true });
     const pd = novas.length ? await recuperarPdAoDescobrir(ator) : null;
+    const modo = this.modo;
     await salvar(mensagem, {
       ...estado,
-      [this.modo]: { ...bloco, infos: enviadas, novas, enviado: true, pdRecuperado: pd?.pd ? pd.texto : "" },
-      etapa: this.modo === "passivo" ? "aprofundar" : "fim",
+      [modo]: { ...bloco, infos: enviadas, novas, enviado: true, pdRecuperado: pd?.pd ? pd.texto : "" },
+      etapa: { passivo: etapaDepoisDoPassivo(estado), segunda: "aprofundar", observar: "fim" }[modo],
     });
     await this.close();
   }
@@ -340,15 +357,20 @@ function podeAgir(ator) {
   return false;
 }
 
+/** Regra de ouro: o que mudou o teste (passo, dado extra, bônus) aparece no card, com o motivo. */
+const motivosDoTeste = (roll) => (roll.options.ajustes ?? []).map((a) => a.texto
+  ?? (a.tipo === "instinto" ? game.i18n.format("OP2.Poder.InstintoNota", { habilidade: a.habilidade }) : null)
+  ?? (a.tipo === "ajuda" ? game.i18n.format("OP2.Poder.AjudaNota", { passos: a.passos, nome: a.de }) : null)).filter(Boolean);
+
 /** Examinar: rola aqui, no cliente de quem investiga, e o mestre registra. */
-async function examinarDoCard(ator, mensagemId) {
+async function examinarDoCard(ator, mensagemId, pericia = null) {
   const mensagem = game.messages.get(mensagemId);
   const estado = estadoDe(mensagem);
   if (estado?.etapa !== "aprofundar" || !estado.passivo) return;
-  await comoMestre("op2InvestigarAprofundar", { mensagemId, escolha: "examinar" });
-  const chave = estado.passivo.pericia;
+  const chave = periciasParaExaminar(estado).find((b) => b.pericia === pericia)?.pericia ?? estado.passivo.pericia;
+  await comoMestre("op2InvestigarAprofundar", { mensagemId, escolha: "examinar", pericia: chave });
   const roll = await rolarTeste(ator, {
-    chavePericia: chave, semDT: true, semCard: true,
+    chavePericia: chave, semDT: true, semCard: true, tipoDeTeste: "examinar",
     contexto: `${game.i18n.localize("OP2.Investigacao.Examinar")} — ${rotuloDePericia(chave)}`,
   });
   if (!roll) return void comoMestre("op2InvestigarAprofundar", { mensagemId, escolha: "desfazer" });
@@ -359,9 +381,10 @@ async function examinarDoCard(ator, mensagemId) {
   await comoMestre("op2InvestigarExaminado", {
     mensagemId,
     examinar: {
+      pericia: chave,
       componentes: JSON.parse(JSON.stringify(roll.dados)), total: roll.total,
       critico: roll.critico, falhaCritica: roll.falhaCritica, infos: revelaveis, pdPago: false,
-      conhecidasAntes, notas: [],
+      conhecidasAntes, notas: [], motivos: motivosDoTeste(roll),
     },
   });
 }
@@ -383,20 +406,29 @@ export function registrarInvestigar() {
   });
   registrarAcaoDeChat("investigar-examinar", async (ator, dataset) => {
     if (!podeAgir(ator)) return;
-    await examinarDoCard(ator, dataset.mensagemId);
+    await examinarDoCard(ator, dataset.mensagemId, dataset.pericia ?? null);
   });
-  // Prontidão de qualquer um com a habilidade (o próprio ou um aliado), nos dados do Examinar.
-  registrarAcaoDeChat("investigar-prontidao", async (ator, dataset) => {
+  registrarAcaoDeChat("investigar-pular-segunda", async (ator, dataset) => {
+    if (!podeAgir(ator)) return;
+    await comoMestre("op2InvestigarAprofundar", { mensagemId: dataset.mensagemId, escolha: "pularSegunda" });
+  });
+  // Rolar de novo um dado do Examinar: a Prontidão (de qualquer um que a tenha) ou o
+  // Olhar Infalível (só de quem está examinando).
+  const rolarDeNovo = async (ator, dataset, qual) => {
     const estado = estadoDe(game.messages.get(dataset.mensagemId));
     const ex = estado?.examinar;
     if (!ex || ex.pdPago) return;
-    const { prontidaoNosDados } = await import("./poderes.mjs");
-    const r = await prontidaoNosDados(ex.componentes, ex.total, ator.name);
+    const poderes = await import("./poderes.mjs");
+    const r = await poderes[qual](ex.componentes, ex.total, ator);
     if (!r) return;
     await comoMestre("op2InvestigarProntidao", {
       mensagemId: dataset.mensagemId, componentes: r.dados, total: r.total,
       critico: r.critico, falhaCritica: r.falhaCritica, nota: r.nota,
     });
+  };
+  registrarAcaoDeChat("investigar-prontidao", (ator, dataset) => rolarDeNovo(ator, dataset, "prontidaoNosDados"));
+  registrarAcaoDeChat("investigar-olhar", async (ator, dataset) => {
+    if (podeAgir(ator)) await rolarDeNovo(ator, dataset, "olharInfalivelNosDados");
   });
   registrarAcaoDeChat("investigar-abrir-mestre", async (_ator, dataset) => abrirJanelaDoMestre(dataset.mensagemId));
   // Nada novo no Examinar: perde 1 PD. Um clique só — o botão some depois de pago.

@@ -63,8 +63,8 @@ export class DesafioAcessoData extends foundry.abstract.TypeDataModel {
       escalar: new SchemaField({
         meta: new NumberField({ required: true, initial: 10, min: 1, integer: true, nullable: false }),
         pericia: new StringField({ required: true, initial: "atletismo", blank: false }),
-        dtRapida: new NumberField({ required: true, initial: 8, min: 0, integer: true, nullable: false }),
-        dtCautelosa: new NumberField({ required: true, initial: 6, min: 0, integer: true, nullable: false }),
+        dtRapida: new NumberField({ required: true, initial: 13, min: 0, integer: true, nullable: false }),
+        dtCautelosa: new NumberField({ required: true, initial: 10, min: 0, integer: true, nullable: false }),
         resolvido: new BooleanField({ required: true, initial: false }),
       }),
 
@@ -119,6 +119,8 @@ export class DesafioAcessoData extends foundry.abstract.TypeDataModel {
       // da outra. Sem curva/automação do problema em si (docs/LACUNAS.md): só o
       // teste, o gate de rodada, e — no social — o banco de perguntas do mestre.
       hackTecnico: new SchemaField({
+        /** Gamma: quantos dados a sequência pede (4 = segurança baixa … 7 = muito alta). */
+        dados: new NumberField({ required: true, initial: 4, min: 2, max: 10, integer: true, nullable: false }),
         // Alguns painéis não abrem com o teste: o resultado escolhe UMA linha de uma
         // tabela, e o que ela traz é um problema para o jogador resolver (o painel do
         // Ato I entrega uma equação). Vazia = hack comum, sucesso pela DT.

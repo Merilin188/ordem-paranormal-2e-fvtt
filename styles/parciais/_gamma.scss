@@ -1,0 +1,63 @@
+// Playtest Gamma: teste estendido, situação do ataque, carga, pecado, onde a habilidade vale
+// e os marcadores da furtividade.
+@layer system {
+  /* -- Teste estendido -- */
+  .op2-estendido__corpo { display: flex; flex-direction: column; gap: 0.55rem; p { margin: 0; } }
+  .op2-estendido__topo {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    > div:first-child { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+    strong { font-family: var(--op2-fonte-display); font-size: 1.3em; text-transform: uppercase; color: var(--op2-acento-claro); }
+    small { color: var(--op2-texto-fraco); }
+  }
+  .op2-estendido__pontos {
+    display: flex; align-items: center; gap: 0.3rem; flex: none;
+    strong { font-size: 1.9em; line-height: 1; }
+    button { flex: none; width: 24px; height: 24px; }
+  }
+  .op2-estendido__barra {
+    height: 10px; border: 1px solid var(--op2-linha-forte); background: rgb(0 0 0 / 35%);
+    span { display: block; height: 100%; background: var(--op2-acento); transition: width 0.5s; }
+  }
+  .op2-estendido__falhas { display: flex; align-items: center; gap: 0.3rem; i { opacity: 0.25; } i.cheia { opacity: 1; color: var(--op2-perigo); } }
+  .op2-estendido__fim { padding: 0.4rem 0.6rem; border-left: 3px solid var(--op2-acento); background: rgb(0 0 0 / 25%); font-weight: bold; }
+  .op2-estendido__pjs {
+    list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem;
+    li { display: flex; align-items: center; gap: 0.45rem; padding: 0.25rem 0.4rem; margin: 0; background: rgb(0 0 0 / 20%); }
+    img { width: 34px; height: 34px; flex: none; border: 0; border-radius: 50%; object-fit: cover; }
+    strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    select { flex: 0 1 11rem; width: auto; min-width: 0; }
+    button { flex: none; width: auto; }
+  }
+  .op2-estendido__testes {
+    list-style: none; margin: 0; padding: 0; max-height: 11rem; overflow-y: auto; font-size: 0.92em;
+    li { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.15rem 0.4rem; margin: 0; border-left: 3px solid var(--op2-sucesso); }
+    li + li { margin-top: 2px; }
+    li.falha { border-left-color: var(--op2-perigo); color: var(--op2-texto-fraco); }
+  }
+  .op2-estendido__mestre { display: flex; flex-wrap: wrap; gap: 0.35rem; padding-top: 0.5rem; border-top: 1px solid var(--op2-linha-forte); button { flex: none; width: auto; } }
+  .op2-estendido__campos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; }
+  .op2-estendido__quem { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.15rem 0.6rem; max-height: 11rem; overflow-y: auto; }
+  .op2-dlg label.op2-estendido__marca { display: flex; flex-direction: row; align-items: center; gap: 0.4rem; input { flex: none; margin: 0; width: auto; } }
+
+  /* -- Marcadores da furtividade (os de ódio do Krampus) -- */
+  .op2-furt__marcadores {
+    display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.25rem; font-size: 0.9em;
+    i.fa-fire { opacity: 0.25; } i.fa-fire.cheia { opacity: 1; color: var(--op2-vermelho-claro); }
+    button { flex: none; width: 22px; height: 22px; }
+  }
+
+  /* -- Situação do ataque e caixas de marcar -- */
+  .op2-situacao { display: flex; flex-direction: column; gap: 0.35rem; margin: 0; padding: 0.45rem 0.6rem; border: 1px solid var(--op2-linha-forte); }
+  .op2-caixas {
+    display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem;
+    label { display: inline-flex; align-items: center; gap: 0.35rem; width: auto; flex: none; }
+    input[type="checkbox"] { flex: none; margin: 0; width: auto; }
+  }
+  .op2-teste__bonus { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--op2-texto-fraco); }
+
+  /* -- Ficha: carga e pecado -- */
+  .op2-carga { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.5rem; margin: 0 0 0.4rem; padding: 0.3rem 0.5rem; border-left: 3px solid var(--op2-linha-forte); background: rgb(0 0 0 / 12%); }
+  .op2-carga--acima { border-left-color: var(--op2-perigo); color: var(--op2-vermelho-claro); }
+  .op2-pecado { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 0.6rem; textarea { min-height: 3.2rem; resize: vertical; } }
+  .op2-habilidade-onde { display: flex; flex-direction: column; gap: 0.35rem; }
+}

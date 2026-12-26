@@ -14,6 +14,9 @@ import { rolarTesteDeQueda } from "../cena/ferimentos.mjs";
 import { concederPasso } from "../cena/acoes-recurso.mjs";
 import { preencherImpeto } from "../cena/impeto.mjs";
 
+/** O tipo do dano que o botão do card leva (para armadura e redução de dano). */
+const infoDoDano = (d) => ({ tipo: d.tipo ?? "", fogo: d.fogo === "1", pungente: d.pungente === "1", elemento: d.elemento ?? "" });
+
 /** @type {Record<string, (ator: Actor, dataset: DOMStringMap) => Promise<void>>} */
 const ACOES = {
   async "rolar-falha-critica"(ator) {
@@ -70,16 +73,20 @@ const ACOES = {
     const { repetirAtaqueEmpatado } = await import("../cena/acoes-combate.mjs");
     await repetirAtaqueEmpatado(ator, dataset);
   },
+  async "ataque-rajada"(ator, dataset) {
+    const { rolarRajada } = await import("../cena/acoes-combate.mjs");
+    await rolarRajada(ator, dataset);
+  },
   // Dano do ataque que acertou: marca o card como respondido (a Guardiã não troca mais).
   async "dano-ataque"(ator, dataset) {
     const { marcarAtaqueRespondido } = await import("../cena/guardia.mjs");
     await marcarAtaqueRespondido(dataset.mensagemId);
-    await aplicarDano(ator, Number(dataset.quantidade), "pv");
+    await aplicarDano(ator, Number(dataset.quantidade), "pv", infoDoDano(dataset));
     ui.notifications.info(game.i18n.format("OP2.Chat.DanoAplicado", { quantidade: dataset.quantidade, alvos: ator.name }));
   },
   // O dano do combate já sabe em quem cai — não usa a seleção de tokens.
   async "aplicar-dano-alvo"(ator, dataset) {
-    await aplicarDano(ator, Number(dataset.quantidade), dataset.recurso ?? "pv");
+    await aplicarDano(ator, Number(dataset.quantidade), dataset.recurso ?? "pv", infoDoDano(dataset));
     ui.notifications.info(game.i18n.format("OP2.Chat.DanoAplicado", {
       quantidade: dataset.quantidade, alvos: ator.name,
     }));

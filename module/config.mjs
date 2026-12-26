@@ -1,5 +1,5 @@
 /**
- * Constantes de Ordem Paranormal 2 (Playtest Alpha).
+ * Constantes de Ordem Paranormal 2 (regras do Playtest Gamma).
  * Todas as chaves em pt-BR; rótulos vêm do i18n.
  */
 
@@ -60,11 +60,17 @@ export const PERFIS = ["executor", "analista", "vigilante"];
 /** Agentes têm acesso às ferramentas da Ordo Realitas; sobreviventes não (spec §9). */
 export const TIPOS_PERSONAGEM = ["agente", "sobrevivente"];
 
-/** Dificuldade padrão do playtest (spec §4.1). Configurável em settings. */
-export const DT_PADRAO = 7;
+/** Dificuldade padrão (Gamma: 10; era 7 até o Beta). Configurável em settings. */
+export const DT_PADRAO = 10;
+/** Atacar, lesão, trauma e primeiros socorros continuam começando em 7. */
+export const DT_ATAQUE = 7;
+/** Alvo em alcance longo, cobertura leve ou objeto em movimento: +3 cada. */
+export const DT_PASSO = 3;
 
 /** Tetos rígidos do motor de teste (spec §4.5). */
 export const MAX_DADOS_ROLADOS = 4;
+/** Dados de bônus por teste (Gamma). */
+export const MAX_DADOS_BONUS = 2;
 export const MAX_DADOS_CONTADOS = 3;
 
 /** Um crítico exige valores repetidos a partir deste número (spec §4.3). */
@@ -140,6 +146,25 @@ export const TABELA_SOBRECARGA_PADRAO = [
   { rodada: 8, dano: "1d6" },
   { rodada: 9, dano: "2d4" },
 ];
+
+/**
+ * Sobrecarga por tipo de ambiente (Gamma): o dano emocional sobe com as rodadas e
+ * depende de quão perturbador é o lugar. A 5ª linha vale para todas as seguintes. O
+ * livro imprime "10" na 3ª rodada do Abominável; pela progressão é d10 (docs/LACUNAS.md).
+ */
+export const SOBRECARGA_AMBIENTES = {
+  normal: ["0", "0", "0", "1", "1d4"],
+  desagradavel: ["0", "0", "1", "1d4", "1d6"],
+  perturbador: ["0", "1", "1d4", "1d6", "2d4"],
+  abominavel: ["1d4", "1d6", "1d10", "2d4", "2d8"],
+};
+
+/** A tabela da investigação para um ambiente. */
+export const tabelaDoAmbiente = (ambiente) => (SOBRECARGA_AMBIENTES[ambiente] ?? SOBRECARGA_AMBIENTES.normal)
+  .map((dano, i) => ({ rodada: i + 1, dano }));
+
+/** Patamar pelo nível (1–2 iniciante, 3–5 veterano, 6–8 elite, 9–10 lenda): 0 a 3. */
+export const patamarDoNivel = (nivel) => (nivel >= 9 ? 3 : nivel >= 6 ? 2 : nivel >= 3 ? 1 : 0);
 
 /**
  * Ícone padrão de cada tipo de documento, aplicado na criação quando nenhum `img`

@@ -11,6 +11,17 @@
           </span>
           {{#if travessia.penalidade}}<span class="op2-furt__area op2-furt__area--penalidade"><i class="fa-solid fa-moon" aria-hidden="true"></i> {{travessia.penalidade}}</span>{{/if}}
         {{/if}}
+        {{#if marcadores}}
+          <span class="op2-furt__marcadores" data-tooltip="{{localize 'OP2.Furtividade.MarcadoresDica'}}">
+            {{marcadores.nome}}
+            {{#each marcadores.bolinhas}}<i class="fa-solid fa-fire {{#if cheia}}cheia{{/if}}" aria-hidden="true"></i>{{/each}}
+            <strong>{{marcadores.n}}</strong>
+            {{#if gm}}
+              <button type="button" class="op2-botao-icone" data-action="marcadorMenos" aria-label="{{localize 'OP2.Furtividade.MarcadorMenos'}}" data-tooltip="{{localize 'OP2.Furtividade.MarcadorMenos'}}"><i class="fa-solid fa-minus"></i></button>
+              <button type="button" class="op2-botao-icone" data-action="marcadorMais" aria-label="{{localize 'OP2.Furtividade.MarcadorMais'}}" data-tooltip="{{localize 'OP2.Furtividade.MarcadorMais'}}"><i class="fa-solid fa-plus"></i></button>
+            {{/if}}
+          </span>
+        {{/if}}
       </div>
       <div class="op2-furt__botoes">
         {{#if podeRolarAcao}}
@@ -136,8 +147,9 @@
                   </div>
                 {{/if}}
                 <button type="button" class="op2-botao op2-botao--pequeno" data-action="jogador" data-acao="esconder" data-uuid="{{uuid}}" data-tooltip="{{localize 'OP2.Furtividade.EsconderDica'}}">{{localize "OP2.Furtividade.Esconder"}} <small>DT {{dtEsconder}}</small></button>
-                <button type="button" class="op2-botao op2-botao--pequeno" data-action="jogador" data-acao="distrair" data-uuid="{{uuid}}" data-tooltip="{{localize 'OP2.Furtividade.DistrairDica'}}">{{localize "OP2.Furtividade.Distrair"}} <small>DT {{../dtDistrair}}</small></button>
+                <button type="button" class="op2-botao op2-botao--pequeno" data-action="jogador" data-acao="distrair" data-uuid="{{uuid}}" data-tooltip="{{localize 'OP2.Furtividade.DistrairDica'}}">{{localize "OP2.Furtividade.Distrair"}} <small>{{#if ../distrairOposto}}{{localize "OP2.Furtividade.Oposto"}}{{#if ../usosDistrair}} +{{../usosDistrair}}{{/if}}{{else}}DT {{../dtDistrair}}{{/if}}</small></button>
                 <button type="button" class="op2-botao op2-botao--pequeno" data-action="jogador" data-acao="chamar" data-uuid="{{uuid}}" data-tooltip="{{localize 'OP2.Furtividade.ChamarDica'}}">{{localize "OP2.Furtividade.Chamar"}}</button>
+                <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="jogador" data-acao="discreta" data-uuid="{{uuid}}" data-tooltip="{{localize 'OP2.Furtividade.DiscretaDica'}}">{{#if discreta}}<i class="fa-solid fa-check"></i> {{/if}}{{localize "OP2.Furtividade.Discreta"}}</button>
                 <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="jogador" data-acao="chamativa" data-uuid="{{uuid}}" data-tooltip="{{localize 'OP2.Furtividade.ChamativaDica'}}">{{localize "OP2.Furtividade.Chamativa"}}</button>
               {{/unless}}{{/unless}}
             </div>

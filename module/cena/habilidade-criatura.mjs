@@ -43,6 +43,7 @@ export async function mostrarHabilidadeNoChat(ator, id, { aplicar = false } = {}
     await mostrarDados3D(roll);
   }
   const recurso = h.danoRecurso === "pd" ? "pd" : "pv";
+  const info = { tipo: h.danoTipo ?? "", elemento: h.elemento ?? "" };
   const condicao = CONDICOES.find((c) => c.id === h.condicao);
   const condicaoNome = condicao ? game.i18n.localize(condicao.name) : "";
   const efeito = String(h.efeito ?? "").trim();
@@ -73,7 +74,7 @@ export async function mostrarHabilidadeNoChat(ator, id, { aplicar = false } = {}
   const base = `data-ator-uuid="${esc(ator.uuid)}" data-ator-id="${esc(ator.id)}"`;
   if (roll && roll.total > 0) {
     botoes.push(`<button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="habilidade-dano" ${base}
-      data-quantidade="${roll.total}" data-recurso="${recurso}"><i class="fa-solid fa-heart-crack"></i> ${L("AplicarDanoAlvos", { dano: roll.total })}</button>`);
+      data-quantidade="${roll.total}" data-recurso="${recurso}" data-tipo="${esc(info.tipo)}" data-elemento="${esc(info.elemento)}"><i class="fa-solid fa-heart-crack"></i> ${L("AplicarDanoAlvos", { dano: roll.total })}</button>`);
   }
   if (condicao) {
     botoes.push(`<button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="habilidade-condicao" ${base}
@@ -98,7 +99,7 @@ export async function mostrarHabilidadeNoChat(ator, id, { aplicar = false } = {}
   // O card sai primeiro (a armadura do alvo pode perguntar algo ao aplicar o dano).
   if (aplica) {
     for (const alvo of alvos) {
-      if (roll && roll.total > 0) await aplicarDano(alvo, roll.total, recurso);
+      if (roll && roll.total > 0) await aplicarDano(alvo, roll.total, recurso, info);
       if (condicao) await definirCondicao(alvo, condicao.id, true);
     }
   }
@@ -116,7 +117,7 @@ async function aplicarDanoNosAlvos(criatura, dataset) {
   if (!game.user.isGM) return;
   const alvos = alvosDoMestre(criatura);
   if (!alvos.length) return void ui.notifications.warn(L("SemAlvos"));
-  for (const alvo of alvos) await aplicarDano(alvo, Number(dataset.quantidade), dataset.recurso ?? "pv");
+  for (const alvo of alvos) await aplicarDano(alvo, Number(dataset.quantidade), dataset.recurso ?? "pv", { tipo: dataset.tipo ?? "", elemento: dataset.elemento ?? "" });
   ui.notifications.info(game.i18n.format("OP2.Chat.DanoAplicado", {
     quantidade: dataset.quantidade, alvos: alvos.map((a) => a.name).join(", "),
   }));

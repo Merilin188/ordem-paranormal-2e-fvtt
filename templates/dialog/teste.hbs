@@ -9,10 +9,12 @@
   {{/if}}
 
   {{#if estado.impetoDisponivel}}
-    <label class="op2-campo op2-campo--inline">
-      <input type="checkbox" data-action="alternarImpeto" {{#if estado.gastarImpeto}}checked{{/if}}>
-      <span>{{localize "OP2.Impeto.Gastar"}} ({{estado.impetoDisponivel}})</span>
-    </label>
+    {{#each opcoesImpeto}}
+      <label class="op2-campo op2-campo--inline">
+        <input type="checkbox" data-action="alternarImpeto" data-espacos="{{n}}" {{#if ativo}}checked{{/if}}>
+        <span>{{localize "OP2.Impeto.GastarN" n=n dado=dado tem=@root.estado.impetoDisponivel}}</span>
+      </label>
+    {{/each}}
   {{/if}}
 
   <ol class="op2-teste__componentes">
@@ -64,6 +66,17 @@
     </fieldset>
   {{/if}}
 
+  <div class="op2-teste__bonus">
+    <label class="op2-campo">
+      <span>{{localize "OP2.Dialog.Teste.AjusteNumerico"}}</span>
+      <input type="number" name="ajusteNumerico" value="{{estado.ajusteNumerico}}" min="-9" max="2" step="1" inputmode="numeric">
+    </label>
+    {{#if bonus.fontes.length}}
+      <p class="op2-ajuda">{{#each bonus.fontes}}{{nome}} {{valor}}{{#unless @last}} · {{/unless}}{{/each}}</p>
+    {{/if}}
+    {{#if bonus.temTotal}}<p class="op2-ajuda">{{localize "OP2.Dialog.Teste.BonusTotal" total=bonus.total}}{{#if bonus.cortado}} {{localize "OP2.Dialog.Teste.BonusCortado"}}{{/if}}</p>{{/if}}
+  </div>
+
   {{#unless estado.semDT}}
     <div class="op2-teste__dificuldade">
       <label class="op2-campo">
@@ -87,6 +100,9 @@
       <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
       {{localize "OP2.Dialog.Teste.AvisoSelecao"}}
     </p>
+  {{/if}}
+  {{#if passosCortados}}
+    <p class="op2-ajuda">{{localize "OP2.Dialog.Teste.PassosCortados"}}</p>
   {{/if}}
   {{#if noTeto}}
     <p class="op2-ajuda">{{localize "OP2.Dialog.Teste.NoTeto"}}</p>

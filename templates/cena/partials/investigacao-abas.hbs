@@ -159,6 +159,12 @@
       </label>
 
       {{#if sobrecarga.ativa}}
+        <label class="op2-campo op2-campo--inline">
+          <span>{{localize "OP2.Painel.SobrecargaAmbiente"}}</span>
+          <select data-sobrecarga-ambiente>
+            {{#each sobrecarga.ambientes}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{localize rotulo}}</option>{{/each}}
+          </select>
+        </label>
         <table class="op2-painel-tabela">
           <thead>
             <tr>

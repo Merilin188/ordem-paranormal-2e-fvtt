@@ -5,10 +5,13 @@
  * RA/RB + N), habilidades especiais, redução de dano e a estratégia de combate.
  */
 import { NpcData } from "./actor-npc.mjs";
+import { TIPOS_DANO, ELEMENTOS } from "../cena/tipos-dano.mjs";
 
 export class CriaturaData extends NpcData {
   static defineSchema() {
     const { SchemaField, StringField, HTMLField, NumberField, TypedObjectField, ObjectField } = foundry.data.fields;
+    const tipoDeDano = () => new StringField({ required: true, initial: "", blank: true, choices: ["", ...TIPOS_DANO] });
+    const elemento = () => new StringField({ required: true, initial: "", blank: true, choices: ["", ...ELEMENTOS] });
     const ataque = new SchemaField({
       nome: new StringField({ required: true, initial: "", blank: true }),
       alcance: new StringField({ required: true, initial: "corpo", choices: ["corpo", "distancia"] }),
@@ -16,6 +19,8 @@ export class CriaturaData extends NpcData {
       dados: new StringField({ required: true, initial: "2d6", blank: true }),
       // "RA+1", "RB", "RA+4"; vazio = sem dano direto (ex.: Afogar).
       dano: new StringField({ required: true, initial: "RA", blank: true }),
+      danoTipo: tipoDeDano(),
+      elemento: elemento(),
       nota: new StringField({ required: true, initial: "", blank: true }),
       ordem: new NumberField({ required: true, initial: 0, integer: true }),
     });
@@ -28,6 +33,8 @@ export class CriaturaData extends NpcData {
       // Dano da habilidade ("2d6", "1d4+1"); vazio = sem dano. Rola ao mostrar no chat.
       dano: new StringField({ required: true, initial: "", blank: true }),
       danoRecurso: new StringField({ required: true, initial: "pv", choices: ["pv", "pd"] }),
+      danoTipo: tipoDeDano(),
+      elemento: elemento(),
       // Condição do sistema que ela aplica (id de CONDICOES) e/ou um efeito escrito à mão.
       condicao: new StringField({ required: true, initial: "", blank: true }),
       efeito: new StringField({ required: true, initial: "", blank: true }),
@@ -39,6 +46,8 @@ export class CriaturaData extends NpcData {
       ataques: colecao(ataque),
       habilidades: colecao(habilidade),
       reducaoDano: new NumberField({ required: true, initial: 0, min: 0, integer: true }),
+      // O que passa por cima da redução: "sangue, perfuracao-sem-fogo" (tipos-dano.mjs).
+      rdExcecoes: new StringField({ required: true, initial: "", blank: true }),
       estrategia: new HTMLField({ required: true, initial: "", blank: true }),
     };
   }

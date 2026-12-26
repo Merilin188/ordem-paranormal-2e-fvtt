@@ -234,6 +234,7 @@ export async function zerarUsosDasHabilidades(ator) {
     "system.usadoNaRodada": "",
     "system.alvosNaCena": [],
     "system.machucadoNaCena": false,
+    "system.usadoNaCena": false,
     "system.arsenal.tonico": false, "system.arsenal.balsamo": false, "system.arsenal.vespa": false,
   }));
   if (updates.length) await ator.updateEmbeddedDocuments("Item", updates);

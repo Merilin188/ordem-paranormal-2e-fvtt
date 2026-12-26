@@ -6,6 +6,8 @@
 
   <p class="op2-card__texto">{{texto}}</p>
   {{#if notaDano}}<p class="op2-prontidao-nota"><i class="fa-solid fa-star" aria-hidden="true"></i> {{notaDano}}</p>{{/if}}
+  {{#if notaRajada}}<p class="op2-prontidao-nota"><i class="fa-solid fa-gun" aria-hidden="true"></i> {{notaRajada}}</p>{{/if}}
+  {{#if notaAgarrado}}<p class="op2-prontidao-nota"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{notaAgarrado}}</p>{{/if}}
   {{#if guardiaNota}}<p class="op2-prontidao-nota op2-guardia-nota"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{guardiaNota}}</p>{{/if}}
 
   {{!-- Com defesa: o teste do alvo abre sozinho para quem joga com ele; o botão é a reserva. --}}
@@ -18,8 +20,14 @@
     </button>
   </div>
   {{else if acertou}}
+  {{#if danoTipo}}<p class="op2-ajuda">{{localize "OP2.TipoDano.Rotulo"}}: {{danoTipo}}</p>{{/if}}
   <div class="op2-card__acoes">
+    {{#if rajada.aberta}}
+    <button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="ataque-rajada" data-op2-so-dono="{{atacanteId}}"
+      data-ator-id="{{atacanteId}}"><i class="fa-solid fa-gun" aria-hidden="true"></i> {{localize "OP2.Combate.RajadaRolar"}}</button>
+    {{/if}}
     <button type="button" class="op2-botao op2-botao--pequeno op2-botao--perigo" data-op2-acao="dano-ataque"
+      data-tipo="{{info.tipo}}" data-fogo="{{#if info.fogo}}1{{/if}}" data-pungente="{{#if info.pungente}}1{{/if}}" data-elemento="{{info.elemento}}"
       data-ator-id="{{alvoId}}" data-ator-uuid="{{alvoUuid}}" data-quantidade="{{dano}}">
       {{localize "OP2.Combate.AplicarDano" nome=alvoNome dano=dano}}
     </button>

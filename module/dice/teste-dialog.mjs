@@ -6,11 +6,13 @@
  * de ajuda e habilidades, e os dados extras. O teto de 4 dados rolados é imposto aqui
  * (spec §4.5).
  */
-import { MAX_DADOS_ROLADOS, MAX_DADOS_CONTADOS, ATRIBUTOS } from "../config.mjs";
+import { MAX_DADOS_ROLADOS, MAX_DADOS_CONTADOS, MAX_DADOS_BONUS, ATRIBUTOS } from "../config.mjs";
 import { stepDie } from "./escada.mjs";
+import { limitarPassos, somarBonus } from "./limites.mjs";
 import { iconeDado } from "../ui/dice-icons.mjs";
 import { lerConfig } from "../settings/register.mjs";
-import { impetoDisponivel } from "../cena/impeto.mjs";
+import { impetoDisponivel, impetoTemD10, DADO_DO_IMPETO } from "../cena/impeto.mjs";
+import { SEMPRE_LIGADAS } from "../cena/poderes.mjs";
 import { vestirPerfil } from "../ui/perfil.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -53,14 +55,21 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       // Ímpeto: apagar um espaço dá +d4 no teste (ficha do Ato I). É escolha do
       // jogador na hora, então mora aqui e não numa ação separada.
       impetoDisponivel: impetoDisponivel(ator),
-      gastarImpeto: false,
+      // 0, 1 (+d4) ou 2 (+d10, só na barra de 5 espaços).
+      gastarImpeto: 0,
+      impetoD10: impetoTemD10(ator),
+      // Bônus ou penalidade combinados na mesa (Traje Social +1 etc.).
+      ajusteNumerico: 0,
       passos: {
         pericia: (ajuda?.alvo === "pericia" ? ajuda.passos : 0) + (base.passos?.pericia ?? 0),
         atributo: (ajuda?.alvo === "atributo" ? ajuda.passos : 0) + (base.passos?.atributo ?? 0),
       },
+      // Estoico, Observador e Obcecado: o dado (ou passo) é de graça e vale sempre, então já vem marcado.
       // Instinto de Sobrevivência: com metade ou menos dos PV, o passo já vem marcado.
-      extras: new Set(ator.items.filter((i) => i.type === "habilidade" && i.system.automacao === "instinto"
-        && (ator.system.recursos?.pv?.value ?? 0) <= (ator.system.recursos?.pv?.max ?? 0) / 2).map((i) => i.id)),
+      extras: new Set(ator.items.filter((i) => i.type === "habilidade" && ((i.system.automacao === "instinto"
+        && (ator.system.recursos?.pv?.value ?? 0) <= (ator.system.recursos?.pv?.max ?? 0) / 2)
+        || (SEMPRE_LIGADAS.includes(i.system.automacao)
+          && i.system.aplicavelA?.(base.chavePericia, base.chaveAtributo, base.tipoDeTeste)))).map((i) => i.id)),
       dt: base.dt ?? lerConfig("dtPadrao"),
       oposto: base.oposto ?? false,
       // Examinar não tem DT única: cada informação do quadro tem a sua (spec §6.3.1).
@@ -87,11 +96,17 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   get extrasDisponiveis() {
     const pd = this.ator.system.recursos?.pd?.value ?? 0;
+    const itens = this.ator.items.filter((i) => i.type === "equipamento" && i.system.dadoPericia?.pericia === this.base.chavePericia)
+      .map((i) => ({
+        id: i.id, nome: i.name, img: i.img, tipo: "dado-extra", passos: 0, dado: i.system.dadoPericia.dado,
+        custoPD: 0, semPD: false, ativo: this.estado.extras.has(i.id),
+      }));
     return this.ator.items
       .filter((i) => i.type === "habilidade"
         && !(i.system.automacao === "lobo" && i.system.machucadoNaCena)
+        && !(i.system.automacao === "sextoSentido" && !i.system.marcadores)
         && !(i.system.automacao === "instinto" && (this.ator.system.recursos?.pv?.value ?? 0) > (this.ator.system.recursos?.pv?.max ?? 0) / 2)
-        && i.system.aplicavelA?.(this.base.chavePericia, this.estado.chaveAtributo))
+        && i.system.aplicavelA?.(this.base.chavePericia, this.estado.chaveAtributo, this.base.tipoDeTeste))
       .map((i) => ({
         id: i.id,
         nome: i.name,
@@ -104,7 +119,7 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         // faria parecer que ela não existe naquele teste.
         semPD: (i.system.custoEmPD ?? 0) > pd,
         ativo: this.estado.extras.has(i.id),
-      }));
+      })).concat(itens);
   }
 
   /** PD que as habilidades marcadas vão cobrar nesta rolagem. */
@@ -123,7 +138,7 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
     for (const item of this.ator.items) {
       if (!this.estado.extras.has(item.id)) continue;
-      const efeito = item.system.efeito;
+      const efeito = item.system.efeito ?? { tipo: "dado-extra", dado: item.system.dadoPericia?.dado };
       if (efeito.tipo === "passo") passosPericia += efeito.passos;
       else if (efeito.tipo === "dado-extra") {
         extras.push({ chave: `extra.${item.id}`, rotulo: item.name, tipo: "extra", dado: efeito.dado });
@@ -131,13 +146,18 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     const permitirD20 = this.#algumExtraPermiteD20();
+    // Gamma: até 2 aumentos por teste, contando os que a ficha já traz (Ímpeto, passo
+    // concedido). Redução não tem limite — por isso a da rodada entra depois do corte.
+    const limite = limitarPassos(passosPericia, this.estado.passos.atributo, this.base.aumentosDaFicha);
+    const passos = { pericia: limite.pericia + (this.base.reducaoPassos ?? 0), atributo: limite.atributo };
+    this.passosCortados = limite.cortados;
 
     const lista = [
       {
         chave: `pericia.${this.base.chavePericia}`,
         rotulo: this.base.rotuloPericia,
         tipo: "pericia",
-        dado: stepDie(perfilPericia.dadoEfetivo, passosPericia, { permitirD20 }),
+        dado: stepDie(perfilPericia.dadoEfetivo, passos.pericia, { permitirD20 }),
       },
     ];
 
@@ -149,7 +169,7 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         chave: `atributo.${this.estado.chaveAtributo}`,
         rotulo: game.i18n.localize(`OP2.Atributo.${this.estado.chaveAtributo}`),
         tipo: "atributo",
-        dado: stepDie(atributo.dadoEfetivo, this.estado.passos.atributo, { permitirD20 }),
+        dado: stepDie(atributo.dadoEfetivo, passos.atributo, { permitirD20 }),
       });
     }
 
@@ -158,19 +178,20 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         chave: "impeto",
         rotulo: game.i18n.localize("OP2.Impeto.Titulo"),
         tipo: "extra",
-        dado: "d4",
+        dado: DADO_DO_IMPETO[this.estado.gastarImpeto],
       });
     }
 
     // Dados que a ação já traz (o +d6 da esquiva, spec §8.1) entram antes dos
     // extras opcionais: eles são parte do teste, não uma escolha do jogador.
-    lista.push(...(this.base.dadosExtras ?? []), ...extras);
+    // Máximo de 2 dados de bônus por teste, também quando o teste é de um dado só.
+    lista.push(...[...(this.base.dadosExtras ?? []), ...extras].slice(0, MAX_DADOS_BONUS));
     return lista.slice(0, MAX_DADOS_ROLADOS);
   }
 
   #algumExtraPermiteD20() {
     for (const id of this.estado.extras) {
-      if (this.ator.items.get(id)?.system.efeito.permitirD20) return true;
+      if (this.ator.items.get(id)?.system.efeito?.permitirD20) return true;
     }
     return false;
   }
@@ -201,11 +222,32 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       // Rolar mais do que se soma obriga a escolher depois da rolagem (spec §4.5).
       excedeContagem: componentes.length > MAX_DADOS_CONTADOS,
       noTeto: componentes.length >= MAX_DADOS_ROLADOS,
+      passosCortados: this.passosCortados,
+      opcoesImpeto: this.#opcoesDeImpeto(),
+      bonus: this.#bonus(),
       maxContados: MAX_DADOS_CONTADOS,
       maxRolados: MAX_DADOS_ROLADOS,
       buttons: [
         { type: "submit", icon: "fa-solid fa-dice", label: "OP2.Dialog.Teste.Rolar" },
       ],
+    };
+  }
+
+  /** Os gastos de Ímpeto possíveis agora: 1 espaço (+d4) e, na barra de 5, 2 (+d10). */
+  #opcoesDeImpeto() {
+    return Object.entries(DADO_DO_IMPETO)
+      .map(([n, dado]) => ({ n: Number(n), dado, ativo: this.estado.gastarImpeto === Number(n) }))
+      .filter((o) => o.n <= this.estado.impetoDisponivel && (o.n === 1 || this.estado.impetoD10));
+  }
+
+  /** Bônus da ficha (itens, habilidades) + o combinado na mesa, já com o limite de +2. */
+  #bonus() {
+    const fontes = this.base.bonus ?? [];
+    const soma = somarBonus([...fontes.map((f) => f.valor), this.estado.ajusteNumerico]);
+    const comSinal = (n) => (n > 0 ? `+${n}` : String(n));
+    return {
+      fontes: fontes.map((f) => ({ ...f, valor: comSinal(f.valor) })),
+      total: comSinal(soma.total), temTotal: soma.total !== 0, cortado: soma.cortados > 0,
     };
   }
 
@@ -216,8 +258,13 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #alternarImpeto() {
-    this.estado.gastarImpeto = !this.estado.gastarImpeto;
+  static #alternarImpeto(_evento, alvo) {
+    const n = Number(alvo.dataset.espacos) || 1;
+    if (!this.estado.gastarImpeto && this.componentes().length >= MAX_DADOS_ROLADOS) {
+      ui.notifications.warn(game.i18n.format("OP2.Aviso.TetoDeDados", { max: MAX_DADOS_ROLADOS }));
+      return;
+    }
+    this.estado.gastarImpeto = this.estado.gastarImpeto === n ? 0 : n;
     this.render();
   }
 
@@ -235,7 +282,7 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #enviar(_evento, _form, dadosDoForm) {
-    const { dt, oposto, chaveAtributo } = dadosDoForm.object;
+    const { dt, oposto, chaveAtributo, ajusteNumerico } = dadosDoForm.object;
     this.estado.chaveAtributo = chaveAtributo ?? this.estado.chaveAtributo;
     this.#resolver({
       componentes: this.componentes(),
@@ -243,6 +290,8 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       oposto: Boolean(oposto),
       gastarImpeto: this.estado.gastarImpeto,
       custoPD: this.custoDeExtras,
+      ajusteNumerico: Number(ajusteNumerico) || 0,
+      passosCortados: this.passosCortados ?? 0,
       habilidades: [...this.estado.extras],
     });
     this.#resolver = null;
@@ -254,6 +303,12 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       this.estado.chaveAtributo = evento.target.value;
       this.render();
     }
+    if (evento.target?.name === "ajusteNumerico") {
+      this.estado.ajusteNumerico = Number(evento.target.value) || 0;
+      this.render();
+    }
+    if (evento.target?.name === "dt") this.estado.dt = Number(evento.target.value);
+    if (evento.target?.name === "oposto") this.estado.oposto = evento.target.checked;
   }
 
   _onClose(opcoes) {

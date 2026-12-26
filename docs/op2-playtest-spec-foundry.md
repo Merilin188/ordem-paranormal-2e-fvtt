@@ -709,3 +709,29 @@ Itens que o playtest **não** define e que você precisa decidir (e idealmente e
 | Ação importante / menor / livre | `OP2.Action.Major` / `.Minor` / `.Free` |
 
 Mantenha `pt-BR` como idioma primário e `en` como espelho — a comunidade internacional de Ordem é pequena, mas o Foundry exige `en` como fallback.
+
+---
+
+## 14. Playtest Gamma — o que mudou
+
+Fonte: *A Noite do Krampus* (Playtest Gamma, dezembro/2026). Vale sobre as seções acima.
+
+| Regra | Gamma | Onde |
+|---|---|---|
+| DT padrão | 10 (era 7). Ataque, lesão, trauma e primeiros socorros começam em 7 | `config.mjs` |
+| Limites por teste | até 2 aumentos de passo, +2 de bônus e 2 dados de bônus; penalidade sem limite | `dice/limites.mjs` |
+| Oposto empatado | maior RA; empatou de novo, cada um rola outra vez o seu maior dado | `dice/desempate.mjs` |
+| Ajudar | exige d6+; d6/d8 = +1 passo, d10/d12 = +2 | `cena/ajuda.mjs` |
+| Teste estendido | RA por sucesso até a MP (20/35/50), 3 falhas; crítico soma as duas maiores; aberto e em grupo | `cena/teste-estendido*.mjs` |
+| Falha crítica | 2–4 enfraquece (repetiu, debilita); 5 = 1d4 PV; 6 = 1d4 PD; 7 perde item; 8 nada | `cena/tabelas-dados.mjs` |
+| Ataque | DT 7, +3 alcance longo, +3 cobertura; ocultação e vantagem em passos | `cena/situacao-ataque.mjs` |
+| Tipos de dano | armadura por tipo, redução com exceções | `cena/tipos-dano.mjs` |
+| Zonas | movimento entre zonas só chega no fim da rodada | `cena/zonas.mjs` |
+| Condições | 17 novas, com os passos aplicados na ficha | `cena/condicoes-regras.mjs` |
+| Alcançar seguro | duas ações, um teste no fim da segunda | `cena/acoes-desafio.mjs` |
+| Escalar | cautelosa soma RB; rápida (DT +3) soma RA; só cai falhando por 3+ | `cena/desafios.mjs` |
+| Hack técnico | sequência de 4–7 dados que não pode cair; rolagens extras pela Tecnologia | `cena/hack-sequencia-app.mjs` |
+| Hack social | sem teste; tentativas pela Intuição; um por personagem | `cena/acoes-desafio.mjs` |
+| Sobrecarga | tabela pelo ambiente (normal, desagradável, perturbador, abominável) | `config.mjs` |
+| Furtividade | DT 10; falha descarta um dado; Distrair é oposto; dados pela Percepção do algoz | `cena/furtividade*.mjs` |
+| Carga | espaços = dado base de Físico; até o dobro, lento | `data/actor-personagem.mjs` |

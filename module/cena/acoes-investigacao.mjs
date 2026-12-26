@@ -269,6 +269,7 @@ export async function examinar(ator, poiUuid, chavePericia, { rapido = false } =
   await gravarRevelacoes(ator, poiUuid, gratis, { investigado: true });
 
   const roll = await rolarTeste(ator, {
+    tipoDeTeste: "examinar",
     chavePericia,
     semDT: true,
     rapido,

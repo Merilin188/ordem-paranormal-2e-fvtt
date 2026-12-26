@@ -8,6 +8,7 @@ import { SYSTEM_ID, TABELA_FALHA_CRITICA } from "../config.mjs";
 import { renderizar } from "./teste.mjs";
 import { devidoTesteDeQueda } from "../cena/queda.mjs";
 import { pedirTesteDeQueda } from "../cena/ferimentos.mjs";
+import { protege, ignoraReducao, reduzirDano } from "../cena/tipos-dano.mjs";
 
 /**
  * @param {Actor} ator
@@ -75,29 +76,75 @@ export async function aplicarFalhaCritica(ator, face) {
 }
 
 /**
+ * Pergunta que proteção gastar contra este dano (1 ponto por dano, ação livre): só as
+ * que valem para o tipo dele; tipo desconhecido, mostra todas com o aviso.
+ * @returns {Promise<boolean>} gastou?
+ */
+async function gastarArmadura(ator, quantidade, dano) {
+  const armadura = ator.system.armadura;
+  if (!armadura?.value) return false;
+  const itens = (armadura.itens ?? []).filter((i) => i.resta > 0).map((i) => ({ ...i, vale: protege(i.tipo, dano) })).filter((i) => i.vale !== false);
+  if (!itens.length) return false;
+  const L = (chave, dados) => game.i18n.format(`OP2.Armadura.${chave}`, dados ?? {});
+  const tipo = dano.tipo ? game.i18n.localize(`OP2.TipoDano.${dano.tipo}`) : "";
+  const escolha = await foundry.applications.api.DialogV2.wait({
+    window: { title: L("Titulo"), icon: "fa-solid fa-shield-halved" },
+    classes: ["op2", "op2-ferr-dialogo"],
+    content: `<p>${L("PerguntaTipo", { nome: foundry.utils.escapeHTML(ator.name), dano: quantidade, tipo: tipo ? ` (${tipo})` : "" })}</p>
+      ${dano.tipo ? "" : `<p class="op2-ajuda">${L("SemTipo")}</p>`}`,
+    buttons: [
+      ...itens.map((i) => ({
+        action: i.id, icon: "fa-solid fa-shield-halved",
+        label: `${i.nome}: ${i.tipo ? game.i18n.localize(`OP2.TipoDano.${i.tipo}`) : L("Qualquer")} (${i.resta})`,
+      })),
+      { action: "nao", label: L("NaoGastar"), icon: "fa-solid fa-xmark", default: true },
+    ],
+    rejectClose: false,
+  });
+  const item = itens.some((i) => i.id === escolha) ? ator.items.get(escolha) : null;
+  if (!item) return false;
+  await item.update({ "system.armaduraGastos": (item.system.armaduraGastos ?? 0) + 1 });
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor: ator }),
+    content: `<div class="op2 op2-card"><p class="op2-card__texto">${L("Gastou", {
+      nome: foundry.utils.escapeHTML(ator.name), item: foundry.utils.escapeHTML(item.name), de: quantidade, para: Math.max(0, quantidade - 10),
+    })}</p></div>`,
+  });
+  return true;
+}
+
+/** A redução de dano da criatura vale para este dano? Sem o tipo, quem aplica decide. */
+async function reducaoQueVale(ator, dano) {
+  const rd = ator.system.reducaoDano ?? 0;
+  if (!rd) return 0;
+  const ignora = ignoraReducao(ator.system.rdExcecoes, dano);
+  if (ignora !== null) return ignora ? 0 : rd;
+  const passa = await foundry.applications.api.DialogV2.confirm({
+    window: { title: game.i18n.localize("OP2.Criatura.ReducaoDano") }, rejectClose: false,
+    content: `<p>${game.i18n.format("OP2.Criatura.RdPergunta", { nome: foundry.utils.escapeHTML(ator.name), rd, excecoes: foundry.utils.escapeHTML(ator.system.rdExcecoes) })}</p>`,
+  });
+  return passa ? 0 : rd;
+}
+
+/**
  * @param {Actor} ator
  * @param {number} quantidade
  * @param {"pv"|"pd"} recurso
+ * @param {{tipo?: string, fogo?: boolean, pungente?: boolean, elemento?: string}} [dano]
  */
-export async function aplicarDano(ator, quantidade, recurso = "pv") {
-  // Estresse pós-traumático: todo dano emocional aumenta em +1.
-  if (recurso === "pd" && quantidade > 0) quantidade += ator.system.modificadores?.danoEmocional ?? 0;
+export async function aplicarDano(ator, quantidade, recurso = "pv", dano = {}) {
+  if (recurso === "pd") dano = { ...dano, tipo: "emocional" };
+  if (recurso === "pd" && quantidade > 0) {
+    // Estresse pós-traumático: todo dano emocional aumenta em +1. Alquebrado: perde 1 PD a mais.
+    quantidade += (ator.system.modificadores?.danoEmocional ?? 0) + (ator.statuses?.has?.("alquebrado") ? 1 : 0);
+  }
 
-  // Pontos de armadura: 1 ponto reduz este dano em 10 (ação livre, decisão do jogador).
-  const armadura = ator.system.armadura?.value ?? 0;
-  if (recurso === "pv" && quantidade > 0 && armadura > 0) {
-    const usar = await foundry.applications.api.DialogV2.confirm({
-      window: { title: game.i18n.localize("OP2.Armadura.Titulo") },
-      content: `<p>${game.i18n.format("OP2.Armadura.Pergunta", { nome: ator.name, dano: quantidade, pontos: armadura })}</p>`,
-    });
-    if (usar) {
-      quantidade = Math.max(0, quantidade - 10);
-      await ator.update({ "system.armadura.gastos": (ator.system.armadura.gastos ?? 0) + 1 });
-    }
+  if (quantidade > 0 && ator.type === "personagem" && await gastarArmadura(ator, quantidade, dano)) {
+    quantidade = Math.max(0, quantidade - 10);
   }
 
   // Criatura com redução de dano (bloco do bestiário): só no dano físico.
-  if (recurso === "pv" && ator.system.reducaoDano > 0) quantidade = Math.max(0, quantidade - ator.system.reducaoDano);
+  if (recurso === "pv" && quantidade > 0) quantidade = reduzirDano(quantidade, await reducaoQueVale(ator, dano), dano);
   const atual = ator.system.recursos[recurso].value;
   const novo = Math.max(0, atual - quantidade);
   await ator.update({ [`system.recursos.${recurso}.value`]: novo });

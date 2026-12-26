@@ -12,6 +12,9 @@ export const ORIGENS_HABILIDADE = ["perfil", "ocupacao", "nivel", "treino", "out
 /** O que a habilidade oferece a um teste, quando o jogador escolhe usá-la. */
 export const EFEITOS_HABILIDADE = ["nenhum", "passo", "dado-extra"];
 
+/** O que o teste é, além da perícia: habilidades podem valer só para um destes. */
+export const TIPOS_DE_TESTE = ["examinar", "ataque", "trauma"];
+
 export class HabilidadeData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     const { SchemaField, StringField, NumberField, BooleanField, HTMLField, SetField } = foundry.data.fields;
@@ -46,6 +49,19 @@ export class HabilidadeData extends foundry.abstract.TypeDataModel {
          */
         pdAoDescobrir: new NumberField({ required: true, initial: 0, min: 0, integer: true, nullable: false }),
       }),
+
+      /** Bônus numérico fixo: alvo = perícia ou tipo de teste ("examinar", "ataque"). */
+      bonusFixo: new SchemaField({
+        alvo: new StringField({ required: true, initial: "", blank: true }),
+        valor: new NumberField({ required: true, initial: 0, integer: true, nullable: false }),
+      }),
+      /** Dano a mais nos ataques com arma (Para Bellum: +2 com armas de fogo). */
+      danoBonus: new SchemaField({
+        valor: new NumberField({ required: true, initial: 0, integer: true, nullable: false }),
+        soFogo: new BooleanField({ required: true, initial: false }),
+      }),
+      /** Uma vez por cena: já usada (Incansável, Sexto Sentido, a recuperação do Estoico). */
+      usadoNaCena: new BooleanField({ required: true, initial: false }),
 
       /**
        * Barra de Ímpeto (fichas do Ato I). O estado mora AQUI, não no personagem:
@@ -89,12 +105,14 @@ export class HabilidadeData extends foundry.abstract.TypeDataModel {
    *
    * @param {string} chavePericia   ex.: "percepcao" ou "aptidao.artes"
    * @param {string} [chaveAtributo] ex.: "mente" — o atributo que vai ser rolado junto
+   * @param {string} [tipoDeTeste] "examinar", "ataque", "trauma"… (o que o teste é)
    */
-  aplicavelA(chavePericia, chaveAtributo) {
+  aplicavelA(chavePericia, chaveAtributo, tipoDeTeste = "") {
     if (this.efeito.tipo === "nenhum") return false;
     if (!this.efeito.chaves.size) return true;
     return this.efeito.chaves.has(chavePericia)
-      || (Boolean(chaveAtributo) && this.efeito.chaves.has(chaveAtributo));
+      || (Boolean(chaveAtributo) && this.efeito.chaves.has(chaveAtributo))
+      || (Boolean(tipoDeTeste) && this.efeito.chaves.has(tipoDeTeste));
   }
 
   /**
@@ -105,6 +123,8 @@ export class HabilidadeData extends foundry.abstract.TypeDataModel {
    * Sem isso, "gaste 2 PD para receber +d4" não cobrava nada (achado em uso real).
    */
   get custoEmPD() {
+    // Sexto Sentido: os 3 PD são da ação; o d10 já ganho entra no teste de graça.
+    if (this.automacao === "sextoSentido") return 0;
     if (this.custoPD > 0) return this.custoPD;
     const escrito = /(\d+)\s*(pd|dp)\b/i.exec(this.custo ?? "");
     return escrito ? Number(escrito[1]) : 0;
@@ -121,6 +141,6 @@ export class HabilidadeData extends foundry.abstract.TypeDataModel {
 
   /** Chaves válidas para o seletor da ficha do item. */
   static chavesDisponiveis() {
-    return [...Object.keys(ATRIBUTOS), ...Object.keys(PERICIAS)];
+    return [...Object.keys(ATRIBUTOS), ...Object.keys(PERICIAS), ...TIPOS_DE_TESTE];
   }
 }

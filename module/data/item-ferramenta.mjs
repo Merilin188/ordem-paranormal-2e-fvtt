@@ -12,6 +12,9 @@ export class FerramentaData extends foundry.abstract.TypeDataModel {
       subtipo: new StringField({ required: true, initial: "compendio", choices: FERRAMENTAS_ORDO, blank: false }),
       descricao: new HTMLField({ required: true, initial: "", blank: true }),
 
+      /** Espaços que ocupa na carga. */
+      espacos: new NumberField({ required: true, initial: 1, min: 0, nullable: false }),
+
       // Só Lanterna UV e Pó Revelador têm carga limitada (spec §9); as demais são
       // ilimitadas. O campo existe em toda ferramenta pelo mesmo motivo de
       // `item-equipamento.mjs`: `usa` decide se o teto vale, sem depender do subtipo

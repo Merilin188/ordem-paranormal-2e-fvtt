@@ -51,7 +51,7 @@
       "medicina": "Medicine",
       "ocultismo": "Occultism",
       "percepcao": "Perception",
-      "persuasao": "Persuasion",
+      "persuasao": "Charisma",
       "pesquisar": "Inspect",
       "pontaria": "Marksmanship",
       "sobrevivencia": "Survival",
@@ -160,7 +160,12 @@
       "ImpetoAjuda": "The bar shows on this ability's card in the sheet. Deleting the ability deletes the bar with it.",
       "PdAoDescobrir": "PD recovered on discovery",
       "PdAoDescobrirAjuda": "When Examine reveals new information, the character recovers this many PD (\"Amor pela Descoberta\"). Zero = it does not.",
-      "PdRecuperado": "{ator} recovers {pd} PD ({habilidade})."
+      "PdRecuperado": "{ator} recovers {pd} PD ({habilidade}).",
+      "OndeVale": "Where it applies",
+      "OndeValeAjuda": "Tick the tests where the effect applies. Nothing ticked: applies to any test.",
+      "BonusFixo": "Bonus to the total",
+      "DanoBonus": "Damage bonus",
+      "DanoSoFogo": "Firearms only"
     },
     "Equipamento": {
       "Adicionar": "New item",
@@ -183,7 +188,14 @@
       "Escudo": "Escudo (reduz a RB do dano quando perde com 7+)",
       "Penalidade": "Reduz a perícia (passos)",
       "Distancia": "Ranged weapon (Aim)",
-      "AtaqueBonus": "Attack test bonus (+N)"
+      "AtaqueBonus": "Attack test bonus (+N)",
+      "Espacos": "Slots",
+      "CargaExtra": "Extra capacity",
+      "ArmaduraTipo": "Protects against",
+      "ArmaduraGastos": "Armor points spent",
+      "BonusPericia": "Skill bonus",
+      "DadoPericia": "Skill die",
+      "SaqueLivre": "Bandolier: once per round, draw an item as a free action"
     },
     "Item": {
       "Novo": "New {tipo}",
@@ -364,7 +376,11 @@
         "Oposto": "Opposed check (no DT)",
         "AvisoSelecao": "You'll roll more dice than you can add — you'll pick which 3 count.",
         "NoTeto": "Cap of 4 rolled dice reached.",
-        "CustoPD": "Costs {custo} DP, charged when you roll."
+        "CustoPD": "Costs {custo} DP, charged when you roll.",
+        "AjusteNumerico": "GM bonus or penalty",
+        "BonusTotal": "Bonus to the total: {total}.",
+        "BonusCortado": "The limit is +2 per test: the excess doesn't count.",
+        "PassosCortados": "A test gets at most two step increases: the excess doesn't count."
       },
       "Selecao": {
         "Titulo": "Pick your dice",
@@ -542,7 +558,15 @@
       "CriarDesafio": "Create challenge",
       "NovoPoi": "New point of interest",
       "NovoDesafio": "New access challenge",
-      "SemPOIsMestre": "No points of interest in this investigation. Use \"Create point of interest\" above, or drag a point-of-interest Item from the Items tab here."
+      "SemPOIsMestre": "No points of interest in this investigation. Use \"Create point of interest\" above, or drag a point-of-interest Item from the Items tab here.",
+      "SobrecargaAmbiente": "Environment",
+      "Ambiente": {
+        "normal": "Normal",
+        "desagradavel": "Unpleasant",
+        "perturbador": "Disturbing",
+        "abominavel": "Abominable",
+        "personalizado": "Custom"
+      }
     },
     "Rodada": {
       "Titulo": "Round {rodada}",
@@ -655,7 +679,7 @@
       "HackJaResolvido": "This hack is already resolved.",
       "HackEsperaRodada": "Already tried this round — wait for the next one.",
       "HackTecnicoAjudaMestre": "The test passed. No table on this panel: read a problem aloud, reveal it with the countdown, or mark it solved.",
-      "HackSocialChances": "{chances} chance(s) to get it wrong · {necessarias} correct answer(s) needed.",
+      "HackSocialChances": "Intuition {dado}: {tentativas} answer attempt(s) · {necessarias} correct answer(s) needed. If all are wrong, this character can't try again.",
       "HackMarcarResolvido": "Mark resolved",
       "HackRespostasNecessarias": "Correct answers needed",
       "HackPerguntas": "Question bank",
@@ -680,7 +704,7 @@
       "HackTabelaFaixa": "Range",
       "HackTabelaProblema": "What the panel returns",
       "HackTabelaAdicionar": "New range",
-      "HackTabelaAjuda": "With the table filled in, the test opens nothing: the total picks the band, you get the problem and the answer, reveal it to the table and give the verdict.",
+      "HackTabelaAjuda": "With no table, the technical hack dice sequence applies (each die equal to or higher than the last). With the table filled, the test total picks the range; you get the problem and answer, reveal it to the table and give the verdict.",
       "SustentarAoFalhar": "What happens on a failure",
       "HackTecnicoSegundos": "{segundos} seconds",
       "HackTabelaSegundos": "Seconds",
@@ -759,7 +783,7 @@
       "EquilibrarResumo": "{n} success(es)",
       "EquilibrarOcultar": "Hide from players how many successes are needed",
       "Escalar": "Climb",
-      "EscalarAjuda": "Each action, the player chooses: fast (adds the high roll on a success) or careful (adds the low roll). On a failure: falls, takes damage equal to the points accumulated and starts over. Reaching the goal beats the challenge.",
+      "EscalarAjuda": "Each action, the player chooses: cautious (adds RB) or fast (DC +3, adds RA). On a failure: no progress. Failing by 3 or more: falls, takes damage equal to the accumulated points and starts over. Reached the goal: the challenge is won.",
       "EscalarMeta": "Points to reach the top",
       "EscalarDtRapida": "Fast DC",
       "EscalarDtCautelosa": "Careful DC",
@@ -767,21 +791,24 @@
       "EscalarEscolha": "Points accumulated: {pontos} of {meta}. How do you climb?",
       "EscalarRapidaRegra": "Fast: {pericia} DC {dt}; on a success, add the high roll",
       "EscalarCautelosaRegra": "Careful: {pericia} DC {dt}; on a success, add the low roll",
-      "EscalarModo": {"rapida": "Fast", "cautelosa": "Careful"},
+      "EscalarModo": {
+        "rapida": "Fast",
+        "cautelosa": "Careful"
+      },
       "EscalarGanhoRa": "Climbs {ganho} (the high roll).",
       "EscalarGanhoRb": "Climbs {ganho} (the low roll).",
       "EscalarGanhoCritico": "Critical: adds the two highest rolls ({dados}) and climbs {ganho}.",
       "EscalarProgresso": "Climb: {pontos} of {meta}.",
-      "EscalarCaiu": "Fell! Takes {dano} damage (the points accumulated) and starts over.",
+      "EscalarCaiu": "Failed by 3 or more and fell! Takes {dano} damage (the accumulated points) and starts over.",
       "EscalarChegou": "Reached the top!",
-      "EscalarDica": "Climb: {pontos} of {meta} points. Fast adds the high roll, careful adds the low roll; falling deals damage equal to the total.",
+      "EscalarDica": "Climb: {pontos} of {meta} points. Fast adds RA, cautious adds RB; failing by 3 or more means a fall.",
       "EscalarResumo": "goal of {meta} points",
       "Pericia": "Skill",
-      "AlcancarAjuda": "The player chooses on the spot: safe (two actions in a row at the DC; on a failure, takes damage equal to the LR and starts over) or risky (a single action, DC +3; on a failure, takes damage equal to the HR). Reached it: the challenge is overcome.",
+      "AlcancarAjuda": "The player chooses: safe (two actions in a row and one test at the end of the second; on a failure, damage equal to RB and start over) or risky (a single action, DC +3; on a failure, damage equal to RA). Reached: the challenge is won.",
       "AlcancarDt": "DC to reach",
       "AlcancarVencido": "Already overcome (someone reached it)",
       "AlcancarEscolha": "How will you try to reach it?",
-      "AlcancarSeguroRegra": "Safe: 2 actions, {pericia} DC {dt}; failure = LR damage and start over",
+      "AlcancarSeguroRegra": "Safe: two actions and one {pericia} test at the end, DC {dt}; failure = RB damage",
       "AlcancarArriscadoRegra": "Risky: 1 action, {pericia} DC {dt}; failure = HR damage",
       "AlcancarDica": "Reach (DC {dt}): choose between safe and risky.",
       "SustentandoAgora": "{nome} is holding it! Next test: −{passos} step(s) in Athletics.",
@@ -792,18 +819,30 @@
       "FadigaAntes": "Before fatigue: {de}",
       "AlcancarJanela": {
         "Titulo": "Reach (safe)",
-        "Parcial": "1st action: passed. The 2nd comes on this character's next action.",
-        "Passo1": "1st action: passed (Acrobatics DT {dt} → {total}).",
+        "Parcial": "1st action: prepared. The test comes on this character's next action.",
+        "Passo1": "1st action: prepared, no test.",
         "Passo2Espera": "2nd action: on this character's next action (next turn or next round).",
         "Passo2Agora": "2nd action: now — Acrobatics test (DT {dt}).",
-        "Regra": "Passing both, they reach it. Failing, damage equal to the LR and they start over.",
+        "Regra": "On a success, reaches it. On a failure, damage equal to RB and start over.",
         "Segunda": "Take the 2nd action (DT {dt})",
         "Aguarde": "The Reach's 2nd action is on this character's next action.",
         "AdiantarDica": "GM: it's still the same round. Clicking moves the 2nd action up anyway.",
         "Desistir": "Give up",
         "DesistirPergunta": "Give up reaching? The 1st action is lost and a next attempt starts from zero.",
         "Desistiu": "{nome} gave up reaching."
-      }
+      },
+      "EscalarParado": "No progress, but holds on.",
+      "HackSocialJogador": "Intuition {dado}: {tentativas} attempt(s) to guess the answer. The GM asks the question.",
+      "HackSocialJaTentou": "{nome} already tried this social hack. Another character may try.",
+      "HackDados": "Dice in the sequence",
+      "HackDadosDica": "4 for low security, 5 medium, 6 high, 7 very high. Only without a table.",
+      "HackSequenciaAjuda": "Roll {total} dice in sequence. The first is a d4; then keep or raise the die, up to {mente} (Mind). Each result must be equal to or higher than the last.",
+      "HackSequenciaQuebrou": "Lower than the previous one. Reroll or give up.",
+      "HackSequenciaProximo": "Next die:",
+      "HackSequenciaDeNovo": "Reroll the last one",
+      "HackSequenciaDesistir": "Give up",
+      "HackSequenciaSucesso": "Sequence complete: the device is hacked.",
+      "HackSequenciaFalha": "The sequence broke: the hack failed."
     },
     "Ferramenta": {
       "Rotulo": "Tool",
@@ -923,8 +962,8 @@
       "FaseAjuda": "Em que fase cada um age nesta rodada? Geral (qualquer ação, exceto ataques) → Ataques à distância → Ataques corpo a corpo. Quem age numa fase não age nas seguintes.",
       "Declarar": "Declarar",
       "FasesDeclaradas": "Fases declaradas",
-      "Acertou": "{atacante} hits {alvo} (total {total} against DC 7).",
-      "Errou": "{atacante} misses {alvo} (total {total} against DC 7).",
+      "Acertou": "{atacante} hits {alvo} (total {total} vs DC {dt}).",
+      "Errou": "{atacante} misses {alvo} (total {total} vs DC {dt}).",
       "AtaqueDefendido": "{atacante} attacks {alvo} (total {total}). {alvo} defends: {defesa}.",
       "DefendeuTexto": "{defensor} defends: takes no damage and deals none.",
       "CliqueAlvo": "Click whoever you want to act against (Esc cancels).",
@@ -932,7 +971,12 @@
       "Arma": "Weapon",
       "PericiaAtaque": "Attack skill",
       "ArmaAjuda": "With a weapon, damage is RA (+ its modifier); unarmed, RB. Melee uses Fighting, ranged uses Aim — you can change it.",
-      "DanoCritico": "Critical: damage with the two highest rolls ({dados}) + {bonus} = {dano}."
+      "DanoCritico": "Critical: damage with the two highest rolls ({dados}) + {bonus} = {dano}.",
+      "SemMunicao": "{arma} has {tem} round(s) and needs {precisa}. Reload.",
+      "DanoCruel": "+{n} from the cruel weapon's +d6",
+      "RajadaErrou": "{atacante} misses the burst ({valores}).",
+      "RajadaSoma": "Burst: {valores} = +{total}.",
+      "RajadaRolar": "Roll the burst"
     },
     "Impeto": {
       "Titulo": "Momentum",
@@ -944,9 +988,9 @@
       "Preencher": "Fill momentum",
       "Preenchido": "{ator} filled one momentum slot ({preenchidos}/{espacos}).",
       "Cheia": "The momentum bar is already full.",
-      "Gastar": "Spend 1 momentum: +d4",
       "AcaoExtra": "Ação extra (3)",
-      "AcaoExtraUsada": "{nome} gasta 3 espaços de ímpeto: faz uma ação extra nesta cena de conflito."
+      "AcaoExtraUsada": "{nome} gasta 3 espaços de ímpeto: faz uma ação extra nesta cena de conflito.",
+      "GastarN": "Spend {n}: +{dado} (you have {tem})"
     },
     "Ocupacao": {
       "Ajuda": "Calling (formerly occupation) is free text on the sheet and grants one ability (spec §2.1). Drag this calling onto a character: it fills the field and brings the ability along.",
@@ -1300,7 +1344,8 @@
       "NotaEmSiMesmo": "On yourself: Medicine drops two steps.",
       "Sucesso": "{nome} stabilizes {alvo}: no longer dying, recovers 1 HP and wakes up.",
       "Falha": "{nome} fails to stabilize {alvo}, who is still dying.",
-      "Proxima": "The next first aid use on {alvo} this scene will be against DC {dt}."
+      "Proxima": "The next first aid use on {alvo} this scene will be against DC {dt}.",
+      "BonusDeCura": "Recovers {n} HP: 1 + {bonus} from {habilidade}."
     },
     "Morte": {
       "Titulo": "Injury test (dying)",
@@ -1321,12 +1366,29 @@
       "morto": "Morto",
       "agarrado": "Agarrado",
       "sobrecarregado": "Sobrecarregado",
-      "atordoado": "Perde a próxima ação",
+      "atordoado": "Stunned",
       "apavorado": "Apavorado (dado de pavor)",
       "cego": "Cego",
       "sangrando": "Sangrando",
       "defendendo": "Defending",
-      "runa": "Protection rune"
+      "runa": "Protection rune",
+      "alquebrado": "Broken",
+      "confuso": "Confused",
+      "distraido": "Distracted",
+      "doente": "Sick",
+      "dominado": "Dominated",
+      "envenenado": "Poisoned",
+      "exausto": "Exhausted",
+      "fatigado": "Fatigued",
+      "fustigado": "Battered",
+      "indefeso": "Helpless",
+      "influenciado": "Influenced",
+      "invisivel": "Invisible",
+      "lento": "Slowed",
+      "ofuscado": "Dazzled",
+      "paralisado": "Paralyzed",
+      "surdo": "Deafened",
+      "sentenciado": "Sentenced (Krampus)"
     },
     "Guia": {
       "Titulo": "Guia rápido de combate",
@@ -1388,7 +1450,12 @@
       "Gastos": "Gastos",
       "Fontes": "Vêm de",
       "SemItens": "Nenhum item equipado fornece armadura.",
-      "Regra": "Os itens equipados fornecem pontos de armadura. Ao sofrer dano, gaste 1 ponto (ação livre) para reduzir esse dano em 10. Pontos gastos não voltam neste playtest."
+      "Regra": "Os itens equipados fornecem pontos de armadura. Ao sofrer dano, gaste 1 ponto (ação livre) para reduzir esse dano em 10. Pontos gastos não voltam neste playtest.",
+      "PerguntaTipo": "{nome} is about to take {dano} damage{tipo}. Spend armor points to reduce it?",
+      "SemTipo": "This damage has no type set: check that the protection applies.",
+      "Qualquer": "Any damage",
+      "NaoGastar": "Don't spend",
+      "Gastou": "{nome} spends armor from {item}: damage from {de} to {para}."
     },
     "Declaracao": {
       "Titulo": "Defina a sua ação para o próximo turno",
@@ -1428,7 +1495,15 @@
         "instinto": "Instinto de Sobrevivência",
         "heranca": "Herança",
         "plano": "Plano Estratégico",
-        "arsenal": "Arsenal de Herborista"
+        "arsenal": "Arsenal de Herborista",
+        "observador": "Observer",
+        "olharInfalivel": "Unfailing Gaze",
+        "obcecado": "Obsessed with Details",
+        "estoico": "Stoic",
+        "incansavel": "Tireless",
+        "sextoSentido": "Sixth Sense",
+        "socorrista": "First Responder",
+        "bonusDeCura": "Healer (healing bonus)"
       },
       "Automacao": "Automação",
       "Usar": "Usar",
@@ -1506,7 +1581,24 @@
       "AjudaNota": "Dice step increased (+{passos}) thanks to {nome}'s help.",
       "AjudaNotaMentoria": "Dice step increased (+{passos}) thanks to {nome}'s {mentoria}.",
       "ReducaoNota": "{passos} step(s) reduced until the end of the round: {motivo}.",
-      "UsarDica": "Use: runs the ability's automation."
+      "UsarDica": "Use: runs the ability's automation.",
+      "Olhar": "Unfailing Gaze",
+      "OlharDica": "Reroll one die of this Examine (Unfailing Gaze).",
+      "OlharPergunta": "{nome} uses Unfailing Gaze on {alvo}. Which die to reroll?",
+      "OlharNota": "{nome}'s Unfailing Gaze: one die went from {antes} to {depois}.",
+      "BonusDeCuraNota": "RA {ra} + {bonus} from {habilidade}.",
+      "SocorristaParado": "{nome} can't act on the next action while being treated.",
+      "JaUsadoNaCena": "{habilidade} was already used this scene.",
+      "IncansavelSemPV": "Needs more than 5 HP to use Tireless.",
+      "IncansavelPergunta": "{nome} takes 5 damage and gets an extra action. Continue?",
+      "IncansavelUso": "{nome} takes 5 damage and takes an extra action.",
+      "SextoFalhou": "{nome} senses nothing out of place.",
+      "SextoSucesso": "{nome} has a hunch. The GM chooses: a bonus die or a hint.",
+      "SextoDado": "Give the bonus die (+d10)",
+      "SextoDica": "Give a hint",
+      "SextoDadoFeito": "{nome} holds a +d10 to use on a test until the end of the scene.",
+      "SextoDicaFeito": "{nome} gets a hint from the GM.",
+      "EstoicoRecupera": "{nome} recovers {n} DP before the trauma test."
     },
     "PericiasMundo": {
       "MenuNome": "World skills",
@@ -1622,9 +1714,9 @@
       "TesteEsconderijo": "Hiding test",
       "TesteEsconderijoAjuda": "Usually Stealth, but the description may call for another skill (Acrobatics, Vigor, Survival…). The rolled dice become your hiding dice.",
       "Esconder": "Hide",
-      "EsconderDica": "Stealth. On a success, a rolled die becomes a hiding die. The DC rises +3 each time you use it.",
+      "EsconderDica": "Stealth. Success: a rolled die becomes a hiding die. Failure: discard one of yours. The DC rises by 3 with each use; reusing the same hiding spot is −1 step.",
       "Distrair": "Distract",
-      "DistrairDica": "Deception. On a success, a rolled die becomes a hiding die for you or an ally. The DC rises +3 each time the group uses it.",
+      "DistrairDica": "Deception vs the creature's Intuition. Win: a rolled die becomes a hiding die for you or an ally. Lose: discard one of yours. Each group use gives the creature +3.",
       "Chamar": "Draw attention",
       "ChamarDica": "Give one of your dice to an ally and discard another.",
       "Chamativa": "Loud action",
@@ -1644,22 +1736,22 @@
       "AcaoTitulo": "Creature actions: {valor}",
       "Tabela": {
         "1": "The GM says two numbers. Characters discard hiding dice with those numbers.",
-        "2": "Breath on the neck! A creature gets very close to a character.",
-        "3": "The creatures search all characters, rolling 1d10.",
-        "4": "The creatures search all characters, rolling 2d8.",
-        "5": "The creatures search all characters, rolling 3d6.",
-        "6": "The creatures search all characters, rolling 1d8.",
-        "7": "The creatures search all characters, rolling 2d6.",
-        "8": "A creature leaps toward a character: 1d12, 2d10 or 3d8, by their highest hiding die.",
-        "9": "A creature searches a character: 1d10, 2d8 or 3d6, by their highest hiding die.",
+        "2": "Breath on the neck! A creature gets very close to a character: staying still costs {dano} DP; stepping away leaves a single hiding die.",
+        "3": "The creatures search for every character, rolling {formula}.",
+        "4": "The creatures search for every character, rolling {formula}.",
+        "5": "The creatures search for every character, rolling {formula}.",
+        "6": "The creatures search for every character, rolling {formula}.",
+        "7": "The creatures search for every character, rolling {formula}.",
+        "8": "A creature leaps toward a character: {a}, {b} or {c}, by their largest hiding die (d12, d10 or smaller).",
+        "9": "A creature searches for a character: {a}, {b} or {c}, by their largest hiding die (d12, d10 or smaller).",
         "10": "The creatures stop for a moment. Nobody is searched this round."
       },
       "DoisNumeros": "Two numbers",
       "DoisNumerosAjuda": "Choose two numbers. Anyone with hiding dice of those values discards them.",
       "SoproTitulo": "Breath on the neck: {nome}",
-      "SoproAjuda": "Stay still without a sound (lose 2d6 SP) or move away (lose a hiding die)?",
-      "SoproParado": "Stay still (2d6 SP)",
-      "SoproSair": "Move away (−1 die)",
+      "SoproAjuda": "Stay still and silent (lose {dano} DP) or step away (keep a single hiding die; with only one, you are found)?",
+      "SoproParado": "Stay still ({dano} DP)",
+      "SoproSair": "Step away (keep 1 die)",
       "SoproPerdeuPD": "{nome} stays still and loses {n} SP from the tension.",
       "ProcurarTitulo": "{nome} searches",
       "Dados": "Dice",
@@ -1747,7 +1839,22 @@
           "equilibrio": "balance test (2d10): balanced, +{n} advance(s); falling, save with a balance die or fall in the water ({dano})",
           "salto": "{porAvanco} per missing advance; a pass reduces it by the LR; reach the other side"
         }
-      }
+      },
+      "Oposto": "opposed",
+      "Discreta": "Discreet action",
+      "DiscretaDica": "Whispering, handling something carefully: no die lost, but −1 step on all tests this round.",
+      "DiscretaCard": "{nome} takes a discreet action: −1 step on all tests this round.",
+      "DiscretaJa": "Already acting discreetly this round.",
+      "FalhouDescarta": "{nome} failed at {acao}: discards a hiding die.",
+      "FalhouSemDado": "{nome} failed at {acao}. No hiding die to discard.",
+      "DistrairOposto": "{nome} {total} × {resistencia} {algoz}. Previous group uses: {usos} (+3 each).",
+      "Marcadores": "Counters",
+      "MarcadoresDica": "One is removed whenever the creature's phase ends with nobody found. While any remain, it takes no damage.",
+      "MarcadorFica": "Someone was found: {nome} stays at {n}.",
+      "MarcadorSai": "Nobody was found: {nome} drops to {n}.",
+      "MarcadoresAcabaram": "Nobody was found and {nome} ran out: the creature can take damage again. End the stealth scene.",
+      "MarcadorMais": "One more counter",
+      "MarcadorMenos": "Remove a counter"
     },
     "Loucura": {
       "Nome": "Madness vignette (low SP)",
@@ -1804,7 +1911,10 @@
       "NomeHabilidade": "Name",
       "Salvar": "Save",
       "UsarAjuda": "On the sheet, clicking the name uses the ability: the card goes to the chat, the damage is rolled and, with targets marked (T key), damage and condition are applied to them.",
-      "AplicadoEm": "On {alvos}: {efeito}."
+      "AplicadoEm": "On {alvos}: {efeito}.",
+      "RdPergunta": "{nome} has damage reduction {rd}, except against {excecoes}. Apply it to this damage?",
+      "RdExcecoes": "Except",
+      "RdExcecoesAjuda": "What bypasses the reduction, comma separated: a damage type, an element or “perfuracao-sem-fogo”."
     },
     "Perseguicao": {
       "Titulo": "Chase",
@@ -1957,7 +2067,7 @@
       "DtBaseDica": "Hide and Distract start at this DC.",
       "DtPasso": "DC increase per use",
       "DanoEncontrado": "Damage to found characters",
-      "DanoEncontradoDica": "Rolled at the end of each round for each found character.",
+      "DanoEncontradoDica": "Rolled at the end of each round for each character found. Use 0 when the creature attacks as in combat.",
       "TabelaCriaturas": "Creature Actions table (d10)",
       "TabelaAjuda": "Choose what each result does. Empty text uses the default text.",
       "FormulaDica": "Search everyone: one formula (2d8). Search one: three formulas, for highest die d12, d10 and d8 or lower (1d12, 2d10, 3d8).",
@@ -2031,7 +2141,15 @@
       "AreaCenaDica": "World scene the table moves to when entering this area (when the stealth scene starts and on Next area). Empty: stays where it is.",
       "CarregarMissao1": "Load the Mission 1 areas",
       "CarregarMissao1Dica": "Fills Bosque dos Espinheiros, Rio de Brumas and Encosta Escura with Mission 1's actions and numbers. Descriptions and scenes stay with you.",
-      "CarregarMissao1Troca": "This scene already has areas. Replace them all with Mission 1's?"
+      "CarregarMissao1Troca": "This scene already has areas. Replace them all with Mission 1's?",
+      "DanoParado": "DP to stay still",
+      "DanoParadoDica": "Breath on the neck: 2d6, or the creature's Presence damage if higher.",
+      "Percepcao": "Creature Perception",
+      "PercepcaoDica": "The table dice come from this Perception. Formulas you edited stay as they are.",
+      "PercepcaoDaFicha": "From the sheet",
+      "MarcadoresNome": "Counter name",
+      "MarcadoresTotal": "How many counters",
+      "MarcadoresDica": "Optional. The scene ends when the counters run out. 0 = none."
     },
     "Sussurro": {
       "Titulo": "Send whisper box",
@@ -2123,7 +2241,12 @@
       "ErguerLivre": "Free action (−1 step on tests this round)",
       "ErguerNotaPadrao": "{nome} stands up as a standard action and acts no more this turn.",
       "ErguerNotaLivre": "{nome} stands up as a free action: −1 step on every test until the end of the round.",
-      "MiraNota": "Next round, ranged attacks against {alvo} get +1d6 (already set)."
+      "MiraNota": "Next round, ranged attacks against {alvo} get +1d6 (already set).",
+      "SemAcao": "{nome} is {condicao} and can't take actions. Continue anyway?",
+      "SacarTitulo": "Draw or swap an item",
+      "SacarPergunta": "How are you getting the item?",
+      "SacarBandoleira": "Bandolier (free)",
+      "MotivoSacar": "Drew an item as a free action"
     },
     "Defesa": {
       "Titulo": "Defend",
@@ -2136,10 +2259,10 @@
       "Nao": "Don't defend",
       "Aguardando": "Waiting for {nome} to decide whether to defend…",
       "Rolar": "Roll the defense",
-      "JaRolou": "The defense for this attack was already rolled."
+      "JaRolou": "The defense for this attack was already rolled.",
+      "OpcaoMovimento": "Movement: {pericia} (already moved this round)"
     },
     "Motivo": {
-      "Caido": "Prone: −1 step on {atributo}.",
       "FalhaCritica": "Critical failure: −{passos} step(s) on {atributo} until the end of the scene.",
       "Aumento": "Temporary increase: +{passos} step(s) on {atributo} until the end of the scene.",
       "Item": "{item}: −{passos} step(s) on {pericia} (equipped item).",
@@ -2157,7 +2280,13 @@
       "ReducaoAtaque": "{passos} step(s) reduced until the end of the round ({motivo}): {de} → {para}.",
       "Fadiga": "Fatigue from {passos} round(s) holding: −{passos} step(s) in {pericia}, {de} → {para}.",
       "FadigaPiso": "Fatigue from {passos} round(s) holding: {pericia} is already at {de}, the lowest die, and goes no lower.",
-      "AtaqueArma": "{arma}: {bonus} to the attack test (added to the total)."
+      "AtaqueArma": "{arma}: {bonus} to the attack test (added to the total).",
+      "Condicao": "{condicao}: {passos} step(s) on {alvo}.",
+      "BonusFixo": "{fonte}: {bonus} to the total.",
+      "AjusteDaMesa": "GM adjustment",
+      "LimiteBonus": "Bonus capped at +2 per test.",
+      "LimitePassos": "Increases capped at two steps per test.",
+      "DadoItem": "+{dado} from the item: {habilidade}."
     },
     "Acesso": {
       "Titulo": "Access challenge",
@@ -2483,11 +2612,14 @@
         "Marcadas": "{n} to send",
         "Enviar": "Send to {ator} in chat",
         "EnviarNada": "Send \"nothing found\" to {ator}",
-        "JaEnviado": "Already sent to the player."
+        "JaEnviado": "Already sent to the player.",
+        "ModoSegunda": "Step 2 · second skill (Observer)"
       },
       "JaDescoberto": "Already found",
       "Provocacao": "Looks like {ator} found something…",
-      "ProvocacaoNadaNovo": "{ator} found nothing new."
+      "ProvocacaoNadaNovo": "{ator} found nothing new.",
+      "EscolhaSegunda": "Observer — also investigate with another skill:",
+      "PularSegunda": "Continue without it"
     },
     "RegrasInvestigacao": {
       "Titulo": "How to investigate",
@@ -2511,6 +2643,239 @@
       "Recurso": "The GM decides whether the ability or item helps the investigation and what it does — usually one more step on the test.",
       "Rodape": "The other actions in this window (Help, Attack, challenges, tools) follow their own rules.",
       "AbrirJunto": "Open together with the Investigation actions"
+    },
+    "TipoDeTeste": {
+      "examinar": "Examine (investigation)",
+      "ataque": "Attack",
+      "trauma": "Trauma test"
+    },
+    "Desempate": {
+      "PorRA": "Tied totals: highest RA wins ({a} {ra} × {rb} {b}).",
+      "PorDado": "Tied totals and RA: each rerolled their largest die ({a} × {b}): {placares}."
+    },
+    "Zonas": {
+      "Titulo": "Move",
+      "Agarrado": "{nome} is grabbed and can't move.",
+      "MesmaZona": "Stay in the same zone",
+      "SoMestre": "GM only",
+      "OndeEsta": "Currently in {zona}.",
+      "Destino": "Destination zone",
+      "Lugar": "Spot in the zone",
+      "LugarExemplo": "behind the stall, near the tree…",
+      "Acesso": "Access",
+      "AcessoFacil": "Clear (no test)",
+      "Ajuda": "Within the same zone you arrive at once. Another zone: you arrive at the end of the round, if nothing stops you. Hard access calls for a test.",
+      "Ir": "Move",
+      "OutroLugar": "another spot in the zone",
+      "Contexto": "Move to {destino}",
+      "Perna": "Injured leg: two step reductions.",
+      "Falhou": "{nome} tries to reach {destino} and fails.",
+      "Declarou": "{nome} runs to {destino}.",
+      "DeclarouPerto": "{nome} moves: {destino}.",
+      "SoNoFim": "Arrives at the end of the round.",
+      "PodeEvitar": "Anyone nearby may react or try to stop it.",
+      "SemEspaco": "No free space for {nome} in {zona}: move the token by hand.",
+      "Chegou": "{nome} reaches {destino}.",
+      "Impedido": "{nome} was stopped from reaching {destino}.",
+      "ForaDeAlcance": "{alvo} is in another zone: out of melee reach."
+    },
+    "Situacao": {
+      "Titulo": "Attack circumstances",
+      "Contra": "Attack against {alvo}",
+      "CampoLonge": "Long range (another zone): DC +3",
+      "CampoCobertura": "Target in light cover: DC +3",
+      "CampoVantagem": "Tactical advantage: +1 step",
+      "CampoOcultacao": "Target concealment",
+      "OcultacaoNenhuma": "None",
+      "CampoOcultacaoLeve": "Light: −1 step",
+      "CampoOcultacaoTotal": "Total: −2 steps",
+      "CampoDuasMaos": "Wield with both hands",
+      "CampoPrimeiro": "First attack against someone who hasn't attacked you yet (long): +1 step",
+      "CampoRajada": "Burst (10 rounds): roll d4s to add damage; on a 1, it misses",
+      "Dado": "Attack circumstances",
+      "Longe": "Long range: DC +3.",
+      "Cobertura": "Target in light cover: DC +3.",
+      "OcultacaoLeve": "Light concealment: {passos} step on the attack.",
+      "OcultacaoTotal": "Total concealment: {passos} steps on the attack.",
+      "Vantagem": "Tactical advantage: {passos} step on the attack.",
+      "Desbalanceada": "Unbalanced weapon: {passos} step on the attack.",
+      "Alongada": "Long weapon, first attack: {passos} step on the attack.",
+      "CurtaMelhor": "Better up close (short range): {passos} step on the attack.",
+      "AlvoDado": "Target is {condicao}: +{dado} on the attack.",
+      "AlvoPasso": "Target is {condicao}: {passos} step(s) on the attack.",
+      "Agarrado": "{alvo} is grabbed.",
+      "Funcional": "{arma} (functional): +1 step."
+    },
+    "TipoDano": {
+      "Rotulo": "Damage type",
+      "Paranormal": "{tipo} ({elemento})",
+      "DeFogo": "{tipo} (firearm)",
+      "absorcao": "Absorption",
+      "corte": "Slashing",
+      "eletricidade": "Electricity",
+      "emocional": "Emotional",
+      "fogo": "Fire",
+      "frio": "Cold",
+      "hemorragia": "Bleeding",
+      "impacto": "Bludgeoning",
+      "perfuracao": "Piercing",
+      "quimico": "Chemical",
+      "radiacao": "Radiation",
+      "balistica": "Ballistic (firearms)"
+    },
+    "Elemento": {
+      "Rotulo": "Element",
+      "conhecimento": "Knowledge",
+      "energia": "Energy",
+      "medo": "Fear",
+      "morte": "Death",
+      "sangue": "Blood"
+    },
+    "Confuso": {
+      "1": "stands still, mumbling nonsense.",
+      "2": "spends the next action helping an enemy; with none, hinders an ally.",
+      "3": "drops an object: wielded, else worn, else carried.",
+      "4": "moves in a random direction.",
+      "5": "attacks a random nearby being; if alone, attacks themself.",
+      "6": "the confusion ends: may act normally."
+    },
+    "PropriedadeArma": {
+      "Titulo": "Weapon",
+      "adaptavel": {
+        "nome": "Versatile",
+        "texto": "One or two hands; two-handed deals +1 damage."
+      },
+      "agil": {
+        "nome": "Agile",
+        "texto": "No effect by itself; triggers other effects."
+      },
+      "alongada": {
+        "nome": "Long",
+        "texto": "+1 step on the first attack against an enemy that hasn't attacked you in melee this scene."
+      },
+      "arremessavel": {
+        "nome": "Throwable",
+        "texto": "Can be thrown at short range."
+      },
+      "cruel": {
+        "nome": "Cruel",
+        "texto": "On a critical success, +1d6 damage."
+      },
+      "desbalanceada": {
+        "nome": "Unbalanced",
+        "texto": "−1 step on the attack."
+      },
+      "disparo": {
+        "nome": "Shot",
+        "texto": "Spends ammo on each attack; when empty, must be reloaded."
+      },
+      "dupla": {
+        "nome": "Double",
+        "texto": "Two striking ends. No effect by itself; triggers other effects."
+      },
+      "fogo": {
+        "nome": "Firearm",
+        "texto": "Gunpowder weapon. Damage counts as ballistic."
+      },
+      "funcional": {
+        "nome": "Functional",
+        "texto": "+1 step on combat maneuver tests."
+      },
+      "pequena": {
+        "nome": "Small",
+        "texto": "+d6 to hide the weapon; usable while grabbing or grabbed."
+      },
+      "pungente": {
+        "nome": "Keen",
+        "texto": "Ignores 5 points of the target's damage reduction."
+      },
+      "rajada": {
+        "nome": "Burst",
+        "texto": "Spend 10 rounds: on a hit, roll d4s one at a time. 2 or more adds to the damage; on a 1, the attack misses."
+      },
+      "recargaLivre": {
+        "nome": "Free reload",
+        "texto": "Reloading doesn't cost the action."
+      },
+      "certeira": {
+        "nome": "Accurate",
+        "texto": "Critical success with two values of 5 or more."
+      },
+      "curtaMelhor": {
+        "nome": "Better up close",
+        "texto": "+1 step at short range."
+      }
+    },
+    "Carga": {
+      "Titulo": "Load",
+      "Estourou": "Over the maximum ({maximo}): can't carry it all.",
+      "Acima": "Over capacity: slowed.",
+      "Regra": "Above this, slowed; maximum {maximo}.",
+      "Espacos": "{n} slot(s)"
+    },
+    "Pecado": {
+      "Titulo": "Sin",
+      "Exemplo": "What the character did wrong and would rather hide. Only the owner and the GM see this sheet."
+    },
+    "Estendido": {
+      "Titulo": "Extended test",
+      "ModeloRotulo": "Preset",
+      "Modelo": {
+        "curto": "Short",
+        "medio": "Medium",
+        "longo": "Long",
+        "cancelemNatal": "Cancel Christmas!",
+        "silencioSinos": "The Silence of the Bells"
+      },
+      "Nome": "Name",
+      "Dt": "DC",
+      "Meta": "Score goal",
+      "MaxFalhas": "Failures until defeat",
+      "MaxFalhasDica": "0 = failures don't end the test.",
+      "DanoFalha": "Damage per round with a failure",
+      "DanoFalhaDica": "Emotional damage to everyone at the end of a round where someone failed (1d4). Per-round mode only; empty = none.",
+      "Aberto": "Open: each skill can only be used once by the whole group",
+      "PorRodada": "Per round: one test per character, and the score resets after the goal",
+      "Participantes": "Participants",
+      "SemParticipantes": "Pick who takes part.",
+      "Comecar": "Start",
+      "Abrir": "Open the test",
+      "Comecou": "extended test, DC {dt}, goal {meta}.",
+      "Somou": "success, adds {n}.",
+      "UmaFalha": "failed.",
+      "Falha": "failure",
+      "Placar": "{pontos} of {meta} points",
+      "PlacarFalhas": "{falhas} of {max} failures",
+      "AlcancouRodada": "{nome}: goal reached! Play the round; at its end the score resets.",
+      "Recomecou": "{nome}: the score resets.",
+      "DanoDaRodada": "There was a failure this round: {n} emotional damage to {nomes}.",
+      "RecuperouPD": "Recover {n} DP: {nomes}.",
+      "Fim": {
+        "sucesso": "{nome}: success!",
+        "fracasso": "{nome}: too many failures.",
+        "parou": "{nome}: the group stopped trying."
+      },
+      "Faixa": {
+        "civis3": "Three groups of civilians stay in the square.",
+        "civis2": "Two groups of civilians stay in the square.",
+        "civis1": "One group of civilians stays in the square.",
+        "civis0": "Square evacuated!"
+      },
+      "Rodada": "Round",
+      "Falhas": "Failures",
+      "Menos": "Remove a point",
+      "Mais": "Add a point",
+      "Ajuda": "One test per action. Success: add RA (on a critical, the two highest). Failure: counts a failure.",
+      "AjudaAberto": "Choose a skill and tell the GM how you use it. Each skill counts only once for the group, including to help.",
+      "AjudaRodada": "Everyone tests once per round; skills may repeat. One failure hurts everyone at the end of the round.",
+      "Pericia": "Skill",
+      "Testar": "Roll",
+      "JaTestou": "Already tested this round",
+      "Novo": "New test",
+      "FimDaRodada": "End of round",
+      "Encerrar": "Finish",
+      "Desfazer": "Undo last",
+      "Fechar": "Close for everyone"
     }
   }
 }

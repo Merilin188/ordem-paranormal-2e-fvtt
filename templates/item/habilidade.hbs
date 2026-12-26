@@ -81,7 +81,36 @@
         <span>{{localize "OP2.Habilidade.PermitirD20"}}</span>
       </label>
       <p class="op2-ajuda">{{localize "OP2.Habilidade.PermitirD20Ajuda"}}</p>
+      <details class="op2-habilidade-onde">
+        <summary>{{localize "OP2.Habilidade.OndeVale"}}</summary>
+        <p class="op2-ajuda">{{localize "OP2.Habilidade.OndeValeAjuda"}}</p>
+        <div class="op2-caixas">
+          {{#each alvosDeTeste}}
+            <label class="op2-campo op2-campo--inline">
+              <input type="checkbox" data-conjunto="system.efeito.chaves" value="{{c}}" {{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}}>
+              <span>{{rotulo}}</span>
+            </label>
+          {{/each}}
+        </div>
+      </details>
     {{/unless}}
+
+    <label class="op2-campo">
+      <span>{{localize "OP2.Habilidade.BonusFixo"}}</span>
+      <select name="system.bonusFixo.alvo" {{#unless editavel}}disabled{{/unless}}>
+        <option value="">—</option>
+        {{#each alvosDeTeste}}<option value="{{c}}" {{#if bonus}}selected{{/if}}>{{rotulo}}</option>{{/each}}
+      </select>
+      <input type="number" name="system.bonusFixo.valor" value="{{sistema.bonusFixo.valor}}" min="-9" max="9" {{#unless editavel}}disabled{{/unless}}>
+    </label>
+    <label class="op2-campo">
+      <span>{{localize "OP2.Habilidade.DanoBonus"}}</span>
+      <input type="number" name="system.danoBonus.valor" value="{{sistema.danoBonus.valor}}" min="0" max="20" {{#unless editavel}}disabled{{/unless}}>
+    </label>
+    <label class="op2-campo op2-campo--inline">
+      <input type="checkbox" name="system.danoBonus.soFogo" {{#if sistema.danoBonus.soFogo}}checked{{/if}} {{#unless editavel}}disabled{{/unless}}>
+      <span>{{localize "OP2.Habilidade.DanoSoFogo"}}</span>
+    </label>
 
     <label class="op2-campo op2-campo--inline">
       <span>{{localize "OP2.Habilidade.PdAoDescobrir"}}</span>

@@ -76,10 +76,12 @@ import { abrirRadio } from "./cena/radio-app.mjs";
 import { abrirAcoesInvestigacao } from "./cena/acoes-app.mjs";
 import { registrarAtalhos } from "./ui/atalhos.mjs";
 import { registrarTabelas, abrirTabelaParaTodos } from "./cena/tabelas.mjs";
+import { registrarTesteEstendido } from "./cena/teste-estendido.mjs";
 import { registrarEquilibrio, iniciarEquilibrio } from "./cena/equilibrio.mjs";
 import { registrarCondicoes } from "./cena/condicoes.mjs";
 import { registrarDeclaracao } from "./cena/declaracao.mjs";
 import { registrarAguardar } from "./cena/aguardar.mjs";
+import { registrarZonas } from "./cena/zonas.mjs";
 import { registrarInvestigar, iniciarInvestigacao } from "./cena/investigar.mjs";
 import { registrarJanelaAlcancar } from "./cena/alcancar-janela.mjs";
 import { registrarPoderes } from "./cena/poderes.mjs";
@@ -156,6 +158,7 @@ Hooks.once("init", () => {
   registrarFerramentasMestre();
   registrarTabelas();
   registrarEquilibrio();
+  registrarTesteEstendido();
   registrarGuiaCombate();
   registrarCenasConfig();
   registrarFurtividade();
@@ -177,6 +180,7 @@ Hooks.once("init", () => {
   registrarEfeitosDoMundo();
   registrarDeclaracao();
   registrarAguardar();
+  registrarZonas();
   registrarInvestigar();
   registrarJanelaAlcancar();
   registrarPoderes();

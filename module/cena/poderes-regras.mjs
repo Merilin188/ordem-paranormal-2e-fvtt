@@ -29,6 +29,13 @@ export function ajustesDoTeste(nome, antes, depois, gastos, mentoriaEm = null, m
 
 /* ---- Prontidão: aguardar pra agir ---- */
 
+/**
+ * DESLIGADO no playtest Gamma: a Prontidão da Val é só a troca de um dado (2 PD, 1×/rodada).
+ * O "Aguardar pra agir" (declaração, janela verde e o encaixe na fila) fica inteiro no
+ * código para voltar como melhoria da habilidade: é só trocar para `true`.
+ */
+export const AGUARDAR_ATIVO = false;
+
 /** Iniciativa de quem declarou "Aguardar pra agir": abaixo de todas as fases (Corpo a corpo = 1). */
 export const INICIATIVA_AGUARDANDO = 0;
 

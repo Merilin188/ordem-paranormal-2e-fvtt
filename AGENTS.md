@@ -37,6 +37,8 @@ da editora (o gratuito do Ato I, o de assinante do Ato II) e o importador
 pré-gerados, cena, handouts e trilha vão em `assets/aventura/fontes-ato-*.json`, para
 dentro da aventura. O selo da licença (`assets/licenca/`) é o único arquivo da editora
 no pacote. Pronto para a rodada de teste manual que fecha a v1.
+**Playtest Gamma aplicado** (dezembro/2026): regras na seção 14 da spec, decisões no fim
+de `docs/LACUNAS.md`. Não há chave Beta/Gamma.
 **Versão:** 0.0.1 (a v1 é decisão de release).
 **Próximo:** o que o playtest ainda não publicou (NEX, progressão, traumas
 permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14.363:
@@ -88,6 +90,10 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   decide a visão é o nosso `isVisible`: acende quando o ponto não está oculto na
   investigação. (3) `Note#_canView` devolve `false` sem diário, e aí o gerente de mouse
   **nem chama o duplo clique** — sem sobrescrever isso, o marcador fica inerte no mapa.
+- **"Aguardar pra agir" está desligado, não apagado.** No Gamma a Prontidão é só a troca de
+  um dado; `AGUARDAR_ATIVO` (`poderes-regras.mjs`) religa a fila, a janela e a declaração.
+- **Zona é região da cena com nome "Zona: X"** ("Zona do mestre: X" não aparece para o
+  jogador). Trocar de zona só acontece na virada da rodada (`cena/zonas.mjs`).
 - **Jogador não escreve em documento de mundo.** POI e Desafio são Items de mundo:
   passe por `comoMestre()` (`module/ui/socket.mjs`), que executa no `activeGM`.
 - **`dragDrop` em `DEFAULT_OPTIONS` é do AppV1** e o AppV2 ignora em silêncio. No V2,
@@ -253,7 +259,7 @@ módulos fora do Foundry. Não simula comportamento: lógica de regra fica em m�
 
 ## Regras em uma tela
 
-Dois dados somados (perícia + atributo), DT padrão 7. Escada d4→d12; tudo é passo, nunca
+Dois dados somados (perícia + atributo), DT padrão 10 (ataque, lesão e trauma: 7). Escada d4→d12; tudo é passo, nunca
 `+N`. RA/RB = maior/menor valor rolado. Crítico = dois dados iguais ≥ 6, ignora DT. Falha
 crítica = todos em 1, ignora DT, rola 1d8 na tabela. Até 4 dados rolados, 3 somados.
 Investigação compara o *tamanho* do dado contra a DT, sem rolar; Examinar rola e custa

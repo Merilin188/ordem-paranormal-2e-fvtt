@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   separarProblema, semPrefixoDoPonto, desafioResolvido,
   acumularArrombar, arrombou, excedeuTentativas, danoDeAlcancar, avaliarPalpite, venceuDestrancar,
-  podeTentarHackNestaRodada, chancesDeErroHackSocial,
+  podeTentarHackNestaRodada, tentativasDeHackSocial, rerrolagensDoHack, dadosDoProximoPasso, sequenciaQuebrou,
   linhaDaTabelaDeHack, tentativasPorRodadaDeDestrancar, tentativasDeDestrancarNaRodada,
 } from "../cena/desafios.mjs";
 
@@ -56,12 +56,17 @@ test("podeTentarHackNestaRodada: falha só libera nova tentativa na rodada segui
   assert.equal(podeTentarHackNestaRodada(2, 1), false, "rodada não avançou (não devia acontecer, mas não libera)");
 });
 
-test("chancesDeErroHackSocial: 1 base + 1 a cada 3 pontos de excedente sobre a DT (spec §7.3)", () => {
-  assert.equal(chancesDeErroHackSocial(7, 7), 1, "bateu exato a DT, sem excedente");
-  assert.equal(chancesDeErroHackSocial(9, 7), 1, "excedente 2, não fecha os 3");
-  assert.equal(chancesDeErroHackSocial(10, 7), 2, "excedente 3");
-  assert.equal(chancesDeErroHackSocial(16, 7), 4, "excedente 9 = +3 chances");
-  assert.equal(chancesDeErroHackSocial(5, 7), 1, "abaixo da DT não desconta a base");
+test("hack social (Gamma): sem teste, as tentativas saem do dado de Intuição", () => {
+  assert.deepEqual(["d4", "d6", "d8", "d10", "d12"].map(tentativasDeHackSocial), [1, 2, 3, 4, 5]);
+});
+
+test("hack técnico (Gamma): começa no d4, o dado só sobe até a Mente, e cair quebra", () => {
+  const escada = ["d4", "d6", "d8", "d10", "d12"];
+  assert.deepEqual(["d4", "d6", "d8", "d10", "d12"].map(rerrolagensDoHack), [0, 1, 2, 3, 4]);
+  assert.deepEqual(dadosDoProximoPasso([], "d8", escada), ["d4"]);
+  assert.deepEqual(dadosDoProximoPasso([{ dado: "d6", valor: 3 }], "d8", escada), ["d6", "d8"]);
+  assert.equal(sequenciaQuebrou([{ dado: "d4", valor: 3 }, { dado: "d6", valor: 3 }]), false, "igual vale");
+  assert.equal(sequenciaQuebrou([{ dado: "d4", valor: 3 }, { dado: "d6", valor: 2 }]), true);
 });
 
 // A tabela do painel do Ato I, como o livro imprime.

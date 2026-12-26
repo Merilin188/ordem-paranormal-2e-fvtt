@@ -21,6 +21,24 @@ export const CONDICOES = [
   C("apavorado", "icons/svg/terror.svg"),
   C("cego", "icons/svg/blind.svg"),
   C("sangrando", "icons/svg/degen.svg"),
+  // Gamma: as que mexem em dado entram sozinhas no cálculo (condicoes-regras.mjs).
+  C("alquebrado", "icons/svg/downgrade.svg"),
+  C("confuso", "icons/svg/stoned.svg"),
+  C("distraido", "icons/svg/eye.svg"),
+  C("doente", "icons/svg/biohazard.svg"),
+  C("dominado", "icons/svg/statue.svg"),
+  C("envenenado", "icons/svg/poison.svg"),
+  C("exausto", "icons/svg/sleep.svg"),
+  C("fatigado", "icons/svg/clockwork.svg"),
+  C("fustigado", "icons/svg/acid.svg"),
+  C("indefeso", "icons/svg/target.svg"),
+  C("influenciado", "icons/svg/aura.svg"),
+  C("invisivel", "icons/svg/invisible.svg"),
+  C("lento", "icons/svg/trap.svg"),
+  C("ofuscado", "icons/svg/light-off.svg"),
+  C("paralisado", "icons/svg/paralysis.svg"),
+  C("surdo", "icons/svg/deaf.svg"),
+  C("sentenciado", "icons/svg/tower-flag.svg"),
   C("defendendo", "icons/svg/shield.svg"),
   // Passiva da Runa de Brenna (e de qualquer item de proteção que o mestre criar).
   C("runa", "systems/ordem-paranormal-2e/assets/icons/runa-brenna.svg"),
@@ -125,6 +143,41 @@ function rotularFases(app, html) {
 
 /* ---------------- Gatilhos ---------------- */
 
+/** Card curto de uma condição que age na virada da rodada. */
+async function cardDeCondicao(ator, id, texto) {
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor: ator }),
+    content: `<div class="op2 op2-card"><header class="op2-card__topo"><span class="op2-tag op2-tag--pequena">${game.i18n.localize(`OP2.Condicao.${id}`)}</span></header>
+      <p class="op2-card__texto">${texto}</p></div>`,
+    flags: { [SYSTEM_ID]: { tipo: "condicao", atorId: ator.id } },
+  });
+}
+
+/** Fustigado: d6 de dano no fim da rodada. Confuso: d6 do que faz no começo da próxima. */
+async function processarCondicoesDaRodada(combate) {
+  if (game.users.activeGM?.id !== game.user.id || !combate?.started) return;
+  const { cardDeDano } = await import("./rodada.mjs");
+  const { aplicarDano } = await import("../dice/falha-critica.mjs");
+  const vistos = new Set();
+  for (const c of combate.combatants) {
+    const ator = c.actor;
+    if (!ator || vistos.has(ator.uuid) || ator.statuses?.has("morto")) continue;
+    vistos.add(ator.uuid);
+    if (ator.statuses?.has("fustigado") && combate.round > 1) {
+      const roll = await new Roll("1d6").evaluate();
+      await cardDeDano(ator, roll, { titulo: `${game.i18n.localize("OP2.Condicao.fustigado")} — ${ator.name}`, recurso: "pv", flags: { tipo: "fustigado" } });
+      await aplicarDano(ator, roll.total, "pv");
+    }
+    if (ator.statuses?.has("confuso")) {
+      const roll = await new Roll("1d6").evaluate();
+      const { mostrarDados3D } = await import("../dice/teste.mjs");
+      await mostrarDados3D(roll);
+      await cardDeCondicao(ator, "confuso", `<strong>${foundry.utils.escapeHTML(ator.name)}</strong> (${roll.total}): ${game.i18n.localize(`OP2.Confuso.${roll.total}`)}`);
+      if (roll.total === 6) await ator.toggleStatusEffect("confuso", { active: false });
+    }
+  }
+}
+
 async function processarFimDeRodada() {
   if (game.users.activeGM?.id !== game.user.id) return;
   for (const ator of game.actors.filter((a) => a.type === "personagem" && a.statuses?.has("moribundo"))) {
@@ -164,8 +217,10 @@ export function registrarCondicoes() {
   });
 
   // Fim de rodada (combate ou investigação): Moribundo testa morte.
-  Hooks.on("updateCombat", (_combate, mudancas) => {
-    if ("round" in mudancas) void processarFimDeRodada();
+  Hooks.on("updateCombat", (combate, mudancas) => {
+    if (!("round" in mudancas)) return;
+    void processarFimDeRodada();
+    void processarCondicoesDaRodada(combate);
   });
   Hooks.on("updateActor", (ator, mudancas) => {
     if (ator.type === "investigacao" && foundry.utils.hasProperty(mudancas, "system.rodada")) void processarFimDeRodada();

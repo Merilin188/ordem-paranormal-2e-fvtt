@@ -8,6 +8,8 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { GUIA } from "../ui/guia-combate.mjs";
 import { registrarAcaoDeChat } from "../ui/chat.mjs";
+import { maiorDado, resolverOposto } from "../dice/desempate.mjs";
+import { semAcao } from "./condicoes-regras.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const L = (chave, dados) => (dados ? game.i18n.format(`OP2.AcoesCombate.${chave}`, dados) : game.i18n.localize(`OP2.AcoesCombate.${chave}`));
@@ -15,7 +17,7 @@ const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
 
 /** Seções do guia que viram ações, e o que cada título faz (sem entrada = só declarar). */
 const SECOES = ["Ações gerais", "Ataques", "Manobras (substituem um ataque corpo a corpo)"];
-const SO_LEITURA = new Set(["Teste de ataque", "Atirando em corpo a corpo", "Ataques opostos", "Dano", "Como funciona"]);
+const SO_LEITURA = new Set(["Teste de ataque", "Ataques opostos", "Dano", "Dano não letal", "Como funciona"]);
 const MANOBRAS = new Set(["Agarrar", "Derrubar", "Desarmar", "Empurrar", "Quebrar"]);
 
 /**
@@ -33,7 +35,7 @@ export const COM_ALVO = new Set(["Mirar", ...Object.keys(OPOSTAS)]);
 
 /**
  * Desfecho do teste oposto da ação: quem age precisa vencer; vencer por 5 ou mais
- * libera o efeito maior das manobras. Empate: os dois repetem (v1.2, Testes Opostos).
+ * libera o efeito maior das manobras. O empate se resolve antes (maior RA, maior dado).
  */
 export function desfechoOposto(totalAcao, totalDefesa) {
   const margem = totalAcao - totalDefesa;
@@ -78,14 +80,18 @@ async function acaoOposta(ator, titulo, texto, alvo) {
     pericia = await escolherPericiaSimples(ator, L("QualPericia", { acao: titulo }));
     if (!pericia) return null;
   }
+  // Arma funcional: +1 passo em manobras.
+  const funcional = MANOBRAS.has(titulo)
+    ? ator.items?.find((i) => i.type === "equipamento" && i.system.equipado && i.system.propriedades?.has?.("funcional")) : null;
   const roll = await rolarTeste(ator, {
     chavePericia: pericia, oposto: true, contexto: L("ContraAlvo", { acao: titulo, alvo: alvo.name }),
+    ...(funcional ? { passos: { pericia: 1 }, notas: [game.i18n.format("OP2.Situacao.Funcional", { arma: funcional.name })] } : {}),
   });
   if (!roll) return null;
   const nomes = defesas.map((d) => rotuloDePericia(d));
   const botoes = defesas.map((d, i) => `<button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="resistir-acao"
       data-ator-id="${alvo.id}" data-ator-uuid="${alvo.uuid}" data-agente-id="${ator.id}" data-agente-uuid="${ator.uuid}" data-acao="${esc(titulo)}" data-pericia="${d}"
-      data-total="${roll.total}" data-ra="${roll.ra}" data-rb="${roll.rb}">${esc(L("Resistir", { pericia: nomes[i] }))}</button>`).join("");
+      data-total="${roll.total}" data-ra="${roll.ra}" data-rb="${roll.rb}" data-maior="${maiorDado(roll.dados)}">${esc(L("Resistir", { pericia: nomes[i] }))}</button>`).join("");
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: ator }),
     content: `<div class="op2 op2-card op2-acao-combate-card">
@@ -130,9 +136,17 @@ async function resistirAcao(defensor, dataset) {
   const rb = Number(dataset.rb) || 0;
   const d = desfechoOposto(totalAcao, roll.total);
   const placar = `${totalAcao} × ${roll.total}`;
-  const texto = d.empate
-    ? L("Empatou", { acao: titulo, placar })
-    : d.venceu
+  // Empate (Gamma): maior RA; se também empatar, cada um rola de novo o seu maior dado.
+  let notaEmpate = "";
+  if (d.empate) {
+    const { desempatar, notaDoDesempate } = await import("../dice/desempate-app.mjs");
+    const ra = Number(dataset.ra) || 0;
+    const oposto = await resolverOposto({ total: totalAcao, ra, dado: dataset.maior || "d6" },
+      { total: roll.total, ra: roll.ra, dado: maiorDado(roll.dados) }, desempatar);
+    d.venceu = oposto.vencedor === "a";
+    notaEmpate = notaDoDesempate(oposto, { a: { nome: agente.name, ra }, b: { nome: defensor.name, ra: roll.ra } });
+  }
+  const texto = d.venceu
       ? L("Venceu", { nome: agente.name, acao: titulo, alvo: defensor.name, placar })
       : L("Resistiu", { nome: agente.name, acao: titulo, alvo: defensor.name, placar });
   const efeito = d.venceu ? efeitoDaAcao(titulo, { nome: agente.name, alvo: defensor.name, rb, forte: d.forte }) : "";
@@ -146,14 +160,11 @@ async function resistirAcao(defensor, dataset) {
     const { reduzirNaRodada } = await import("./reducoes.mjs");
     await reduzirNaRodada(defensor, { motivo: L("MotivoAtrapalhar", { nome: agente.name }) });
   }
+  // Agarrar vencido: o alvo fica Agarrado. Empurrar por 5 ou mais: fica Caído.
+  const { definirCondicao } = await import("./ferimentos.mjs");
+  const condicaoDaManobra = !d.venceu ? "" : titulo === "Agarrar" ? "agarrado" : titulo === "Empurrar" && d.forte ? "caido" : "";
   // Derrubar vencido: Caído num clique; por 5+, junto com o dano de impacto (RB).
   const danoDerrubar = d.forte ? rb : 0;
-  // Empate: os dois repetem os testes até haver vencedor (v1.2, Testes Opostos).
-  const repetir = d.empate
-    ? `<div class="op2-card__acoes"><button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="repetir-acao-oposta"
-        data-ator-id="${agente.id}" data-ator-uuid="${agente.uuid}" data-op2-so-dono="${agente.id}" data-acao="${esc(titulo)}"
-        data-alvo-uuid="${defensor.uuid}"><i class="fa-solid fa-rotate"></i> ${esc(L("RepetirAcao", { acao: titulo }))}</button></div>`
-    : "";
   const dano = d.venceu && titulo === "Derrubar"
     ? `<div class="op2-card__acoes"><button type="button" class="op2-botao op2-botao--pequeno op2-botao--perigo" data-op2-acao="derrubar-aplicar"
         data-ator-id="${defensor.id}" data-ator-uuid="${defensor.uuid}" data-quantidade="${danoDerrubar}">${esc(danoDerrubar
@@ -165,9 +176,10 @@ async function resistirAcao(defensor, dataset) {
     content: `<div class="op2 op2-card op2-acao-combate-card">
       <header class="op2-card__topo"><span class="op2-tag op2-tag--pequena"><i class="fa-solid fa-swords"></i> ${esc(L("Resultado", { acao: titulo }))}</span></header>
       <p class="op2-card__texto">${esc(texto)}</p>
-      ${efeito ? `<p class="op2-prontidao-nota">${esc(efeito)}</p>` : ""}${dano}${repetir}</div>`,
+      ${efeito ? `<p class="op2-prontidao-nota">${esc(efeito)}</p>` : ""}${notaEmpate ? `<p class="op2-prontidao-nota">${esc(notaEmpate)}</p>` : ""}${dano}</div>`,
     flags: { [SYSTEM_ID]: { tipo: "acao-oposta-resultado", atorId: defensor.id } },
   });
+  if (condicaoDaManobra) await definirCondicao(defensor, condicaoDaManobra, true);
   return { roll, ...d };
 }
 
@@ -208,6 +220,22 @@ async function comoSeErgue(ator) {
   });
 }
 
+/** Sacar ou guardar: ação da rodada, ação livre (−1 passo na rodada) ou de graça (Bandoleira). */
+async function comoSaca(ator) {
+  return foundry.applications.api.DialogV2.wait({
+    window: { title: `${L("SacarTitulo")} — ${ator.name}`, icon: "fa-solid fa-hand" },
+    classes: ["op2", "op2-ferr-dialogo"],
+    content: `<p>${esc(L("SacarPergunta"))}</p>`,
+    buttons: [
+      { action: "padrao", label: L("ErguerPadrao"), icon: "fa-solid fa-hourglass-end", default: true },
+      { action: "livre", label: L("ErguerLivre"), icon: "fa-solid fa-bolt" },
+      ...(ator.items?.some((i) => i.type === "equipamento" && i.system.equipado && i.system.saqueLivre)
+        ? [{ action: "bandoleira", label: L("SacarBandoleira"), icon: "fa-solid fa-person-rifle" }] : []),
+    ],
+    rejectClose: false,
+  });
+}
+
 export function registrarAcoesCombate() {
   registrarAcaoDeChat("resistir-acao", resistirAcao);
   registrarAcaoDeChat("derrubar-aplicar", derrubarAplicar);
@@ -216,6 +244,25 @@ export function registrarAcoesCombate() {
 
 /** Executa a ação: declara e roda a automação dela. */
 export async function executarAcaoDeCombate(ator, titulo, texto) {
+  // Atordoado, Distraído, Inconsciente: sem ações (reações continuam). A mesa decide.
+  const impede = semAcao(ator.statuses);
+  if (impede && !(await foundry.applications.api.DialogV2.confirm({
+    window: { title: titulo }, rejectClose: false,
+    content: `<p>${esc(L("SemAcao", { nome: ator.name, condicao: game.i18n.localize(`OP2.Condicao.${impede}`) }))}</p>`,
+  }))) return null;
+  if (titulo === "Movimentar-se") {
+    const { movimentarSe } = await import("./zonas.mjs");
+    return movimentarSe(ator);
+  }
+  if (titulo === "Sacar ou guardar item") {
+    const modo = await comoSaca(ator);
+    if (!modo) return null;
+    if (modo === "livre") {
+      const { reduzirNaRodada } = await import("./reducoes.mjs");
+      await reduzirNaRodada(ator, { motivo: L("MotivoSacar") });
+    }
+    return declarar(ator, titulo, texto, null, modo === "livre" ? L("ErguerNotaLivre", { nome: ator.name }) : "");
+  }
   if (titulo === "Agredir") {
     const { atacar } = await import("./acoes-combate.mjs");
     return atacar(ator);

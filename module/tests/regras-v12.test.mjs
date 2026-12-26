@@ -52,7 +52,10 @@ test("escalar: rápida soma a RA, cautelosa a RB", () => {
 });
 
 test("escalar: falhar derruba com dano igual ao acumulado e zera", () => {
-  assert.deepEqual(passoDaEscalada({ modo: "rapida", sucesso: false, ra: 3, rb: 1 }, 8, 10),
+  // Gamma: falhar por 1 ou 2 só não avança; por 3 ou mais, cai.
+  const parou = passoDaEscalada({ modo: "rapida", sucesso: false, ra: 3, rb: 1, falhouPor: 2 }, 8, 10);
+  assert.deepEqual([parou.pontos, parou.caiu, parou.parado], [8, false, true]);
+  assert.deepEqual(passoDaEscalada({ modo: "rapida", sucesso: false, ra: 3, rb: 1, falhouPor: 3 }, 8, 10),
     { pontos: 0, ganho: 0, caiu: true, dano: 8, chegou: false });
 });
 

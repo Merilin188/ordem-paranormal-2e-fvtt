@@ -19,7 +19,7 @@ import { excluirDesafio, excluirPontoDeInteresse } from "./excluir-desafio.mjs";
 import { escolherEMostrar, transicaoValida } from "./transicoes.mjs";
 import { quemSustenta } from "./acoes-desafio.mjs";
 import { escolherCategoria, criarDesafioDaCategoria, rotuloCategoria } from "./categorias-desafio.mjs";
-import { SYSTEM_ID } from "../config.mjs";
+import { SYSTEM_ID, SOBRECARGA_AMBIENTES, tabelaDoAmbiente } from "../config.mjs";
 import { periciasDoQuadro, chaveInfo, danoSobrecarga, grupoDaLinha } from "./investigacao.mjs";
 import { pontoTrancado, desafiosAVista } from "./acesso-poi.mjs";
 import { semPrefixoDoPonto, desafioResolvido } from "./desafios.mjs";
@@ -40,6 +40,14 @@ import {
   ROTULOS_ABORDAGEM, chavesDasAbordagens, contextoBarra, ligarBarra, alternarChip, aplicarBarra, limparBarra,
 } from "./barra-filtros.mjs";
 import { guardarRolagem, restaurarRolagem, esquecerRolagem } from "../ui/rolagem.mjs";
+
+/** As opções de ambiente da sobrecarga, com a que bate com a tabela atual ("personalizada" se nenhuma). */
+function ambientesDaSobrecarga(tabela) {
+  const texto = (t) => JSON.stringify(t.map((l) => [Number(l.rodada), String(l.dano).replace(/^d/, "1d")]));
+  const atual = Object.keys(SOBRECARGA_AMBIENTES).find((a) => texto(tabelaDoAmbiente(a)) === texto(tabela)) ?? "";
+  return ["", ...Object.keys(SOBRECARGA_AMBIENTES)].filter((v) => v || !atual)
+    .map((v) => ({ v, rotulo: `OP2.Painel.Ambiente.${v || "personalizado"}`, sel: v === atual }));
+}
 
 /**
  * Toda janela aberta que mostra uma investigação — o painel e as fichas — para
@@ -219,6 +227,7 @@ export function PainelInvestigacaoMixin(Base) {
           ...sobrecarga,
           // O dano que aplica ao encerrar a rodada atual.
           proximoDano: danoSobrecarga(sobrecarga.tabela, Math.max(rodada, 1)),
+          ambientes: ambientesDaSobrecarga(sobrecarga.tabela),
           tabela: sobrecarga.tabela.map((linha, indice) => ({ ...linha, indice })),
         },
         eventos,
@@ -564,6 +573,11 @@ export function PainelInvestigacaoMixin(Base) {
         for (const campo of this.element.querySelectorAll("[data-sobrecarga-campo]")) {
           campo.addEventListener("change", () => this.#gravarTabela());
         }
+        // O ambiente (normal, desagradável…) troca a tabela inteira pela do livro.
+        this.element.querySelector("[data-sobrecarga-ambiente]")?.addEventListener("change", (ev) => {
+          const investigacao = this.investigacao;
+          if (investigacao && ev.target.value) void definirSobrecarga({ ...sobrecargaDaCena(investigacao), tabela: tabelaDoAmbiente(ev.target.value) }, investigacao);
+        });
         }
 
       // De novo no fim: o filtro e as classes acima mudam a altura do conteúdo, e a

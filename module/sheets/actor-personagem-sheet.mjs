@@ -28,6 +28,24 @@ import { removerPavor } from "../cena/pavor.mjs";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 
+/** "Arma · RA+3 · Perfuração · Disparo, Fogo" — o que decide o ataque, na linha do item. */
+function resumoDaArma(item) {
+  const s = item.system;
+  if (!s.arma) return "";
+  const props = [...(s.propriedades ?? [])].map((p) => game.i18n.localize(`OP2.PropriedadeArma.${p}.nome`)).join(", ");
+  const bonus = s.danoBonus ? (s.danoBonus > 0 ? `+${s.danoBonus}` : s.danoBonus) : "";
+  return [`${game.i18n.localize("OP2.Equipamento.Arma")} RA${bonus}`,
+    s.danoTipo ? game.i18n.localize(`OP2.TipoDano.${s.danoTipo}`) : "", props].filter(Boolean).join(" · ");
+}
+
+/** "2/2 PA (Corte)": quanto a proteção ainda tem e contra o quê. */
+function resumoDaProtecao(item) {
+  const s = item.system;
+  if (!s.armadura) return "";
+  const tipo = game.i18n.localize(s.armaduraTipo ? `OP2.TipoDano.${s.armaduraTipo}` : "OP2.Armadura.Qualquer");
+  return `${Math.max(0, s.armadura - (s.armaduraGastos ?? 0))}/${s.armadura} PA (${tipo})`;
+}
+
 export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["op2", "op2-ficha", "op2-ficha--personagem"],
@@ -147,7 +165,11 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           descricao: await enriquecer(item.system.descricao, item),
           meta: [
             item.system.quantidade !== 1 ? `×${item.system.quantidade}` : "",
-            item.system.arma ? game.i18n.localize("OP2.Equipamento.Arma") : "",
+            resumoDaArma(item),
+            resumoDaProtecao(item),
+            item.system.bonusPericia?.valor && item.system.bonusPericia.pericia
+              ? `${item.system.bonusPericia.valor > 0 ? "+" : ""}${item.system.bonusPericia.valor} ${game.i18n.localize(`OP2.Pericia.${item.system.bonusPericia.pericia}`)}` : "",
+            game.i18n.format("OP2.Carga.Espacos", { n: (item.system.espacos ?? 0) * (item.system.quantidade ?? 1) }),
           ].filter(Boolean).join(" · "),
           equipado: item.system.equipado,
           cargas: item.system.cargas.usa ? item.system.cargas : null,

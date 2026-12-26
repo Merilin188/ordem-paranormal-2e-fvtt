@@ -257,6 +257,11 @@
           {{#unless editavel}}disabled{{/unless}}>
         <span>{{localize "OP2.Desafio.HackSucesso"}}</span>
       </label>
+      <label class="op2-campo op2-campo--inline" data-tooltip="{{localize 'OP2.Desafio.HackDadosDica'}}">
+        <span>{{localize "OP2.Desafio.HackDados"}}</span>
+        <input type="number" name="system.hackTecnico.dados" value="{{sistema.hackTecnico.dados}}" min="2" max="10" step="1"
+          {{#unless editavel}}disabled{{/unless}}>
+      </label>
       {{!-- Painel que devolve um problema em vez de abrir: cada faixa de rolagem tem
             o seu (spec §7.3 não modela o problema; o livro imprime). --}}
       <div class="op2-desafio-hack__tabela">

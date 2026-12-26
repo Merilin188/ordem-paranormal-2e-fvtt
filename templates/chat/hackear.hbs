@@ -1,7 +1,7 @@
 {{!-- Dois cards por hack: o do jogador e o do mestre (`soMestre`, criado no cliente
       do mestre). Hack técnico com tabela: o jogador só sabe o total e que o mestre
       prepara; o mestre recebe faixa, conta, resposta, segundos e o botão de revelar. --}}
-<div class="op2 op2-card op2-card--{{#if aguardaMestre}}investigacao{{else if sucesso}}sucesso{{else}}falha{{/if}}{{#if soMestre}} op2-card--mestre{{/if}}">
+<div class="op2 op2-card op2-card--{{#if social}}investigacao{{else if aguardaMestre}}investigacao{{else if sucesso}}sucesso{{else}}falha{{/if}}{{#if soMestre}} op2-card--mestre{{/if}}">
   <header class="op2-card__topo">
     <span class="op2-tag op2-tag--pequena">{{titulo}}</span>
     <span class="op2-card__dt">{{desafioNome}}</span>
@@ -57,7 +57,7 @@
     {{/if}}
     {{#if social}}
       <p class="op2-ajuda">
-        {{localize "OP2.Desafio.HackSocialChances" chances=chancesDeErro necessarias=respostasNecessarias}}
+        {{localize "OP2.Desafio.HackSocialChances" tentativas=tentativas dado=dado necessarias=respostasNecessarias}}
       </p>
       {{#if perguntas.length}}
         <ul class="op2-card__infos">
@@ -75,6 +75,10 @@
     <p class="op2-card__desfecho">
       <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
       {{localize "OP2.Desafio.HackAguardaMestre" total=total}}
+    </p>
+  {{else if social}}
+    <p class="op2-card__desfecho">
+      <i class="fa-solid fa-comments" aria-hidden="true"></i> {{localize "OP2.Desafio.HackSocialJogador" tentativas=tentativas dado=dado}}
     </p>
   {{else}}
     {{#if sucesso}}

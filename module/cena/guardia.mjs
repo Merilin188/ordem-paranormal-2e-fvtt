@@ -80,7 +80,7 @@ async function trocarAlvo({ mensagemId, guardiaId }) {
     alvoId: guardia.id,
     alvoUuid: guardia.uuid,
     alvoNome: guardia.name,
-    texto: game.i18n.format("OP2.Combate.Acertou", { atacante: atacante?.name ?? "", alvo: guardia.name, total: f.ataque.total }),
+    texto: game.i18n.format("OP2.Combate.Acertou", { atacante: atacante?.name ?? "", alvo: guardia.name, total: f.ataque.total, dt: f.ataque.dt ?? 7 }),
     guardiaNota: P("GuardiaTrocou", { guardia: guardia.name, alvo: alvoAntigo?.name ?? "" }),
   };
   const { renderizar } = await import("../dice/teste.mjs");

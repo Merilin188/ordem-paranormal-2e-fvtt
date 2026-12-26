@@ -84,7 +84,9 @@ export async function primeirosSocorros(ator) {
 
   // Conta o uso com sucesso ou falha: a DT sobe por uso, não por falha.
   const { comoMestre } = await import("../ui/socket.mjs");
-  await comoMestre("op2PrimeirosSocorros", { alvoUuid: alvo.uuid, usos: usos + 1, sucesso: Boolean(roll.sucesso) });
+  const { bonusDeCura } = await import("./poderes.mjs");
+  const bonus = bonusDeCura(ator);
+  await comoMestre("op2PrimeirosSocorros", { alvoUuid: alvo.uuid, usos: usos + 1, sucesso: Boolean(roll.sucesso), cura: 1 + bonus.valor });
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: ator }),
@@ -92,6 +94,7 @@ export async function primeirosSocorros(ator) {
       <header class="op2-card__topo"><span class="op2-tag op2-tag--pequena"><i class="fa-solid fa-kit-medical"></i> ${esc(L("Titulo"))}</span>
         <span class="op2-card__dt">DT ${dt}</span></header>
       <p class="op2-card__texto">${esc(L(roll.sucesso ? "Sucesso" : "Falha", { nome: ator.name, alvo: alvo.name }))}</p>
+      ${roll.sucesso && bonus.valor ? `<p class="op2-ajuda">${esc(L("BonusDeCura", { n: 1 + bonus.valor, bonus: bonus.valor, habilidade: bonus.nome }))}</p>` : ""}
       <p class="op2-ajuda">${esc(L("Proxima", { alvo: alvo.name, dt: dtDosPrimeirosSocorros(usos + 1) }))}</p></div>`,
     flags: { [SYSTEM_ID]: { tipo: "primeiros-socorros", atorId: ator.id } },
   });
@@ -99,7 +102,7 @@ export async function primeirosSocorros(ator) {
 }
 
 /** No mestre: conta o uso e, no sucesso, tira o moribundo, acorda e dá 1 PV. */
-async function aplicar({ alvoUuid, usos, sucesso }) {
+async function aplicar({ alvoUuid, usos, sucesso, cura = 1 }) {
   const alvo = await fromUuid(alvoUuid);
   if (!alvo) return;
   await alvo.setFlag(SYSTEM_ID, FLAG, usos);
@@ -108,7 +111,7 @@ async function aplicar({ alvoUuid, usos, sucesso }) {
   await definirCondicao(alvo, "moribundo", false);
   await definirCondicao(alvo, "inconsciente", false);
   const pv = alvo.system.recursos?.pv;
-  if (pv) await alvo.update({ "system.recursos.pv.value": Math.min(pv.max, pv.value + 1) });
+  if (pv) await alvo.update({ "system.recursos.pv.value": Math.min(pv.max, pv.value + cura) });
 }
 
 export async function registrarPrimeirosSocorros() {

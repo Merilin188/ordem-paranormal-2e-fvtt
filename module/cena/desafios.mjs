@@ -95,16 +95,30 @@ export function podeTentarHackNestaRodada(ultimaTentativaRodada, rodadaAtual) {
   return ultimaTentativaRodada < 0 || ultimaTentativaRodada < rodadaAtual;
 }
 
+/** Pelo dado da perícia: d4 = 1, d6 = 2, d8 = 3, d10 = 4, D12 = 5. */
+const porDado = (dado) => Math.max(1, Math.min(5, Math.round(Number(String(dado ?? "d4").replace(/^d/i, "")) / 2) - 1));
+
+/** HACK SOCIAL (Gamma): sem teste; o dado de Intuição diz quantas tentativas de resposta. */
+export const tentativasDeHackSocial = (dadoIntuicao) => porDado(dadoIntuicao);
+
+/** HACK TÉCNICO (Gamma): dados que podem ser rolados de novo, pela Tecnologia (d4 = 0 … D12 = 4). */
+export const rerrolagensDoHack = (dadoTecnologia) => porDado(dadoTecnologia) - 1;
+
 /**
- * HACK SOCIAL (spec §7.3): "a cada 3 pontos de excedente sobre a DT, ganha 1 chance
- * adicional de errar" — o texto não dá a base; 1 é o mínimo que faz "adicional" fazer
- * sentido (docs/LACUNAS.md). Excedente negativo (falhou o teste) não soma nada.
- * @param {number} total do teste de Intuição
- * @param {number} dt do dispositivo
+ * HACK TÉCNICO: os dados que podem vir a seguir na sequência. Começa no d4 e nunca volta
+ * para trás; o teto é o dado de Mente. Um resultado menor que o anterior quebra a sequência.
+ * @param {{dado: string, valor: number}[]} sequencia
+ * @param {string} dadoMente
+ * @param {string[]} escada
  */
-export function chancesDeErroHackSocial(total, dt) {
-  return 1 + Math.max(0, Math.floor((total - dt) / 3));
+export function dadosDoProximoPasso(sequencia, dadoMente, escada) {
+  const teto = Math.max(0, escada.indexOf(dadoMente));
+  if (!sequencia.length) return [escada[0]];
+  return escada.slice(escada.indexOf(sequencia.at(-1).dado), teto + 1);
 }
+
+/** O último resultado quebrou a sequência (saiu menor que o anterior)? */
+export const sequenciaQuebrou = (sequencia) => sequencia.length > 1 && sequencia.at(-1).valor < sequencia.at(-2).valor;
 
 /**
  * Linha da tabela de um hack que não abre sozinho (o painel do Ato I): o total do teste
@@ -136,8 +150,7 @@ export function linhaDaTabelaDeHack(tabela, total) {
  * @param {string} dadoCrime  "d4" … "d12"
  */
 export function tentativasPorRodadaDeDestrancar(dadoCrime) {
-  const faces = Number(String(dadoCrime ?? "d4").replace(/^d/, ""));
-  return Math.max(1, Math.min(5, Math.round(faces / 2) - 1));
+  return porDado(dadoCrime);
 }
 
 /**
@@ -185,14 +198,16 @@ export function facesDasPosicoes(sistema) {
 }
 
 /**
- * ESCALAR (v1.2): um passo da escalada. Rápida soma a RA; cautelosa, a RB; crítico
- * soma as duas rolagens mais altas (é pontuação alvo, como o teste estendido).
- * Falhou: cai, sofre dano igual ao que já tinha acumulado e recomeça do zero. Pura.
- * @param {{modo: "rapida"|"cautelosa", sucesso: boolean, ra: number, rb: number, critico?: boolean, duas?: number[]}} teste
+ * ESCALAR (Gamma): um passo da escalada. Rápida (DT +3) soma a RA; cautelosa, a RB; crítico
+ * soma as duas rolagens mais altas (é meta de pontuação, como o teste estendido).
+ * Falhou: não avança. Falhou por 3 ou mais: cai, sofre dano igual ao que já tinha
+ * acumulado e recomeça do zero. Pura.
+ * @param {{modo: "rapida"|"cautelosa", sucesso: boolean, ra: number, rb: number, critico?: boolean, duas?: number[], falhouPor?: number}} teste
  * @param {number} acumulado pontos antes deste teste
  * @param {number} meta
  */
-export function passoDaEscalada({ modo, sucesso, ra, rb, critico = false, duas = [] }, acumulado = 0, meta = 10) {
+export function passoDaEscalada({ modo, sucesso, ra, rb, critico = false, duas = [], falhouPor = 3 }, acumulado = 0, meta = 10) {
+  if (!sucesso && !critico && falhouPor < 3) return { pontos: acumulado, ganho: 0, caiu: false, parado: true, dano: 0, chegou: false };
   if (!sucesso && !critico) return { pontos: 0, ganho: 0, caiu: true, dano: acumulado, chegou: false };
   const ganho = critico && duas.length >= 2 ? duas[0] + duas[1] : (modo === "rapida" ? ra : rb);
   const pontos = acumulado + ganho;

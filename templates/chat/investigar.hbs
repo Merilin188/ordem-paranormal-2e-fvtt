@@ -24,14 +24,14 @@
       <p class="op2-ajuda">{{localize "OP2.Investigar.EscolhaUma"}}</p>
     {{/if}}
 
-    {{#if passivo}}
+    {{#each passos}}
       <section class="op2-investigar__passo op2-investigar__passo--2">
-        <h4>{{localize "OP2.Investigar.Passo2" pericia=passivo.rotulo dado=passivo.dado}}</h4>
-        {{#if passivo.enviado}}
-          {{#if passivo.infos.length}}
-            <div data-op2-segredo data-ator-id="{{@root.atorId}}" data-provocacao="{{passivo.provocacao}}">
+        <h4>{{localize "OP2.Investigar.Passo2" pericia=rotulo dado=dado}}</h4>
+        {{#if enviado}}
+          {{#if infos.length}}
+            <div data-op2-segredo data-ator-id="{{@root.atorId}}" data-provocacao="{{provocacao}}">
               <ol class="op2-card__infos">
-                {{#each passivo.infos}}
+                {{#each infos}}
                   {{> (op2Caminho "chat/partials/info-revelada") atorId=@root.atorId poiUuid=@root.poiUuid atorNome=@root.atorNome}}
                 {{/each}}
               </ol>
@@ -39,10 +39,25 @@
           {{else}}
             <p class="op2-ajuda">{{localize "OP2.Investigar.NadaPassivo"}}</p>
           {{/if}}
-          {{#if passivo.pdRecuperado}}<p class="op2-card__desfecho op2-card__desfecho--sucesso"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> {{passivo.pdRecuperado}}</p>{{/if}}
+          {{#if pdRecuperado}}<p class="op2-card__desfecho op2-card__desfecho--sucesso"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> {{pdRecuperado}}</p>{{/if}}
         {{else}}
           <p class="op2-investigar__aguarde"><i class="fa-regular fa-hourglass-half" aria-hidden="true"></i> {{localize "OP2.Investigar.AguardandoMestre"}}</p>
         {{/if}}
+      </section>
+    {{/each}}
+
+    {{!-- Observador: uma segunda perícia do mesmo ponto, antes de aprofundar. --}}
+    {{#if ehSegunda}}
+      <section class="op2-investigar__passo op2-investigar__passo--2">
+        <h4>{{localize "OP2.Investigar.EscolhaSegunda"}}</h4>
+        <div class="op2-investigar__pericias">
+          {{#each periciasObservar}}
+            <button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="investigar-pericia" data-op2-so-dono="{{../atorId}}"
+              data-ator-id="{{../atorId}}" data-pericia="{{chave}}">{{rotulo}} <span class="op2-investigar__dado">d{{dado}}</span></button>
+          {{/each}}
+          <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-op2-acao="investigar-pular-segunda" data-op2-so-dono="{{atorId}}"
+            data-ator-id="{{atorId}}">{{localize "OP2.Investigar.PularSegunda"}}</button>
+        </div>
       </section>
     {{/if}}
 
@@ -55,10 +70,12 @@
             {{#unless podeObservar}}disabled data-tooltip="{{localize 'OP2.Investigar.SemOutraPericia'}}"{{else}}data-tooltip="{{localize 'OP2.Investigar.ObservarDica'}}"{{/unless}}>
             <i class="fa-solid fa-eye" aria-hidden="true"></i> {{localize "OP2.Investigar.Observar"}}
           </button>
-          <button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="investigar-examinar" data-op2-so-dono="{{atorId}}" data-ator-id="{{atorId}}"
-            data-tooltip="{{localize 'OP2.Investigar.ExaminarDica'}}">
-            <i class="fa-solid fa-dice" aria-hidden="true"></i> {{localize "OP2.Investigar.Examinar" pericia=passivo.rotulo}}
+          {{#each opcoesExaminar}}
+          <button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="investigar-examinar" data-op2-so-dono="{{../atorId}}" data-ator-id="{{../atorId}}"
+            data-pericia="{{chave}}" data-tooltip="{{localize 'OP2.Investigar.ExaminarDica'}}">
+            <i class="fa-solid fa-dice" aria-hidden="true"></i> {{localize "OP2.Investigar.Examinar" pericia=rotulo}}
           </button>
+          {{/each}}
         </div>
         <p class="op2-investigar__aviso"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{localize "OP2.Investigar.AvisoPD"}}</p>
       </section>
@@ -99,12 +116,12 @@
     {{/if}}
 
     {{#if ehExaminando}}
-      <p class="op2-investigar__aguarde"><i class="fa-solid fa-dice" aria-hidden="true"></i> {{localize "OP2.Investigar.Examinando" pericia=passivo.rotulo}}</p>
+      <p class="op2-investigar__aguarde"><i class="fa-solid fa-dice" aria-hidden="true"></i> {{localize "OP2.Investigar.Examinando" pericia=rotuloExaminar}}</p>
     {{/if}}
 
     {{#if examinar}}
       <section class="op2-investigar__passo op2-investigar__passo--3">
-        <h4>{{localize "OP2.Investigar.Examinar" pericia=passivo.rotulo}}</h4>
+        <h4>{{localize "OP2.Investigar.Examinar" pericia=rotuloExaminar}}</h4>
         <div class="op2-card__dados">
           {{#each examinar.componentes}}
             <span class="op2-card__dado{{#unless contado}} descartado{{/unless}}" data-tooltip="{{componente.rotulo}}">{{op2DadoResultado this}}</span>
@@ -112,10 +129,15 @@
           <span class="op2-card__igual" aria-hidden="true">=</span>
           <span class="op2-card__total">{{examinar.total}}</span>
         </div>
+        {{#each examinar.motivos}}<p class="op2-ajuda op2-card__motivo">{{this}}</p>{{/each}}
         {{#each examinar.notas}}<p class="op2-prontidao-nota"><i class="fa-solid fa-bolt" aria-hidden="true"></i> {{this}}</p>{{/each}}
         {{#unless examinar.pdPago}}
           <button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="investigar-prontidao" data-ator-id="{{atorId}}"
             data-tooltip="{{localize 'OP2.Poder.ProntidaoDica'}}"><i class="fa-solid fa-bolt" aria-hidden="true"></i> {{localize "OP2.Poder.Prontidao"}}</button>
+          {{#if temOlhar}}
+          <button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="investigar-olhar" data-op2-so-dono="{{atorId}}" data-ator-id="{{atorId}}"
+            data-tooltip="{{localize 'OP2.Poder.OlharDica'}}"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{localize "OP2.Poder.Olhar"}}</button>
+          {{/if}}
         {{/unless}}
         {{#if examinar.falhaCritica}}
           {{> (op2Caminho "partials/falha-critica") atorId=atorId}}

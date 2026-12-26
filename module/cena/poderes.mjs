@@ -1,6 +1,7 @@
 /**
  * Poderes automatizados das fichas do playtest 2 (Rhiona, Rowan, Cavan, Malik, Sira,
- * Sorcha, Cormac e o Arsenal de Herborista).
+ * Sorcha, Cormac e o Arsenal de Herborista) e do playtest Gamma (Raven, Heitor, Amanda,
+ * Antônio e Val).
  *
  * Cada habilidade declara `system.automacao` (uma chave daqui). O que é escolha do
  * jogador vira botão (Usar), janela antes/depois do teste ou botão no card do chat;
@@ -10,7 +11,7 @@ import { estadoFurtividade } from "./furtividade.mjs";
 import { ajustesDoTeste, dadosDoPlano } from "./poderes-regras.mjs";
 import { estadoPerseguicao } from "./perseguicao.mjs";
 import { investigacaoAtiva } from "./investigacao-ativa.mjs";
-import { SYSTEM_ID } from "../config.mjs";
+import { SYSTEM_ID, patamarDoNivel } from "../config.mjs";
 import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
 import { registrarAcaoDeChat } from "../ui/chat.mjs";
 
@@ -21,10 +22,18 @@ const P = (chave, dados) => (dados ? game.i18n.format(`OP2.Poder.${chave}`, dado
 export const AUTOMACOES = [
   "", "analise", "leituraCombate", "segredoAco", "prontidao", "esquiva", "lobo", "curandeiro", "mentoria",
   "impetoFervilhante", "antecipacao", "sorrateiro", "guardia", "instinto", "heranca", "plano", "arsenal",
+  // Agentes do playtest Gamma (A Noite do Krampus).
+  "observador", "olharInfalivel", "obcecado", "estoico", "incansavel", "sextoSentido", "socorrista", "bonusDeCura",
 ];
 
+/** Habilidades sem custo que valem sempre: já vêm marcadas no diálogo do teste em que se aplicam. */
+export const SEMPRE_LIGADAS = ["observador", "obcecado", "estoico"];
+
+/** PD que o Estoico recupera no primeiro teste de trauma da cena. */
+const PD_DO_ESTOICO = 9;
+
 /** Automações que têm botão "Usar" na ficha. */
-export const USAVEIS = ["analise", "curandeiro", "mentoria", "guardia", "plano", "arsenal", "antecipacao"];
+export const USAVEIS = ["analise", "curandeiro", "mentoria", "guardia", "plano", "arsenal", "antecipacao", "incansavel", "sextoSentido", "socorrista"];
 
 export const poderDe = (ator, automacao) => ator?.items?.find((i) => i.type === "habilidade" && i.system.automacao === automacao) ?? null;
 
@@ -76,6 +85,9 @@ export async function usarPoder(ator, item) {
     case "plano": return planoEstrategico(ator, item);
     case "arsenal": return usarArsenal(ator, item);
     case "antecipacao": return anteciparNoCombate(ator);
+    case "incansavel": return incansavel(ator, item);
+    case "sextoSentido": return sextoSentido(ator, item);
+    case "socorrista": return curar(ator, item, { dt: 10, paralisa: true });
     default: return null;
   }
 }
@@ -262,7 +274,7 @@ export async function escolherBonusPlano(ator, espaco) {
 
 /* ---- Curandeiro: ação + 2 PD, Medicina DT 7, cura = RA; 1×/cena por alvo ---- */
 
-async function curar(ator, item) {
+async function curar(ator, item, { dt = 7, paralisa = false } = {}) {
   const jaCurados = new Set(item.system.alvosNaCena ?? []);
   const candidatos = aliados(ator).filter((a) => !jaCurados.has(a.id));
   if (!candidatos.length) return void ui.notifications.warn(P("CurandeiroSemAlvo"));
@@ -270,12 +282,96 @@ async function curar(ator, item) {
   if (!alvo) return null;
   if (!(await pagarPD(ator, 2))) return null;
   const { rolarTeste } = await import("../dice/teste.mjs");
-  const roll = await rolarTeste(ator, { chavePericia: "medicina", dt: 7, contexto: `${item.name} → ${alvo.name}` });
+  const roll = await rolarTeste(ator, { chavePericia: "medicina", dt, contexto: `${item.name} → ${alvo.name}` });
   if (!roll) return null;
   await item.update({ "system.alvosNaCena": [...jaCurados, alvo.id] });
   if (!roll.sucesso) return card(ator, item.name, P("CurandeiroFalhou", { nome: esc(alvo.name) }));
-  await comoMestre("op2Curar", { atorId: alvo.id, recurso: "pv", quantidade: roll.ra });
-  return card(ator, item.name, P("CurandeiroCurou", { nome: esc(alvo.name), n: roll.ra }));
+  const bonus = bonusDeCura(ator);
+  const total = roll.ra + bonus.valor;
+  await comoMestre("op2Curar", { atorId: alvo.id, recurso: "pv", quantidade: total });
+  return card(ator, item.name, [
+    P("CurandeiroCurou", { nome: esc(alvo.name), n: total }),
+    bonus.valor ? P("BonusDeCuraNota", { ra: roll.ra, bonus: bonus.valor, habilidade: esc(bonus.nome) }) : "",
+    paralisa ? P("SocorristaParado", { nome: esc(alvo.name) }) : "",
+  ].filter(Boolean).join(" "));
+}
+
+/**
+ * Vocação Curandeiro (Gamma): todo efeito de cura de quem a tem cura mais, pelo patamar
+ * (+2, +3, +4, +5). Sem a vocação, zero.
+ */
+export function bonusDeCura(ator) {
+  const item = poderDe(ator, "bonusDeCura");
+  return item ? { valor: 2 + patamarDoNivel(ator.system?.nivel ?? 1), nome: item.name } : { valor: 0, nome: "" };
+}
+
+/* ---- Uma vez por cena: Incansável e Sexto Sentido ---- */
+
+function jaUsadoNaCena(item) {
+  if (!item.system.usadoNaCena) return false;
+  ui.notifications.warn(P("JaUsadoNaCena", { habilidade: item.name }));
+  return true;
+}
+
+/** Incansável: 5 PV por uma ação extra, uma vez por cena de conflito. */
+async function incansavel(ator, item) {
+  if (jaUsadoNaCena(item)) return null;
+  const pv = ator.system.recursos.pv.value;
+  if (pv <= 5) return void ui.notifications.warn(P("IncansavelSemPV"));
+  const ok = await DialogV2.confirm({
+    window: { title: item.name, icon: "fa-solid fa-person-running" }, classes: ["op2", "op2-ferr-dialogo"],
+    content: `<p>${P("IncansavelPergunta", { nome: esc(ator.name) })}</p>`, rejectClose: false,
+  });
+  if (!ok) return null;
+  await ator.update({ "system.recursos.pv.value": pv - 5 });
+  await item.update({ "system.usadoNaCena": true });
+  return card(ator, item.name, P("IncansavelUso", { nome: esc(ator.name) }));
+}
+
+/**
+ * Sexto Sentido: 3 PD, Intuição DT 10. Passou: uma dica do mestre OU um d10 de bônus até
+ * o fim da cena. O d10 fica guardado na habilidade (`marcadores: 1`) e aparece no diálogo
+ * do teste; usado, some.
+ */
+async function sextoSentido(ator, item) {
+  if (jaUsadoNaCena(item)) return null;
+  if (!(await pagarPD(ator, 3))) return null;
+  await item.update({ "system.usadoNaCena": true });
+  const { rolarTeste } = await import("../dice/teste.mjs");
+  const roll = await rolarTeste(ator, { chavePericia: "intuicao", dt: 10, contexto: item.name });
+  if (!roll) return null;
+  if (!roll.sucesso) return card(ator, item.name, P("SextoFalhou", { nome: esc(ator.name) }));
+  return card(ator, item.name, P("SextoSucesso", { nome: esc(ator.name) }), `<div class="op2-card__acoes" data-op2-gm>
+    <button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="sexto-sentido" data-ator-id="${ator.id}" data-escolha="dado">${P("SextoDado")}</button>
+    <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-op2-acao="sexto-sentido" data-ator-id="${ator.id}" data-escolha="dica">${P("SextoDica")}</button></div>`);
+}
+
+/** O mestre decide: o d10 de bônus ou a dica (que ele conta à mesa). */
+async function resolverSextoSentido(ator, dataset) {
+  const item = poderDe(ator, "sextoSentido");
+  if (!item || !game.user.isGM) return;
+  const dado = dataset.escolha === "dado";
+  if (dado) await item.update({ "system.marcadores": 1 });
+  const mensagem = game.messages.get(dataset.mensagemId);
+  const texto = P(dado ? "SextoDadoFeito" : "SextoDicaFeito", { nome: esc(ator.name) });
+  await mensagem?.update({ content: mensagem.content.replace(/<div class="op2-card__acoes"[\s\S]*$/, `<p class="op2-ajuda">${texto}</p></div>`) });
+}
+
+/** O d10 do Sexto Sentido é um só: usado num teste, some. */
+export async function gastarSextoSentido(ator, habilidades = []) {
+  const sexto = poderDe(ator, "sextoSentido");
+  if (sexto?.system.marcadores && habilidades.includes(sexto.id)) await sexto.update({ "system.marcadores": 0 });
+}
+
+/** Estoico: na primeira vez que testa trauma na cena, recupera 9 PD (antes de rolar). */
+export async function recuperacaoDoEstoico(ator) {
+  const item = poderDe(ator, "estoico");
+  if (!item || item.system.usadoNaCena) return;
+  await item.update({ "system.usadoNaCena": true });
+  const pd = ator.system.recursos.pd;
+  const novo = Math.min(pd.max, pd.value + PD_DO_ESTOICO);
+  await ator.update({ "system.recursos.pd.value": novo });
+  await card(ator, item.name, P("EstoicoRecupera", { nome: esc(ator.name), n: novo - pd.value }));
 }
 
 /* ---- Mentoria: ao ajudar, teste DT 7; se passar, o aliado troca um dado pela RA ---- */
@@ -408,33 +504,33 @@ async function prontidaoNoOposto(_autor, dataset) {
 }
 
 /**
- * Prontidão num card que guarda os dados em vez de um Roll — o Examinar do Investigar.
- * Quem tem a habilidade escolhe o dado (não 1), paga 2 PD, marca a rodada e rola de
- * novo; o total é refeito com o mesmo modificador. Quem chamou decide o que muda no
- * card (as linhas que o novo resultado alcança).
+ * Rolar de novo um dado num card que guarda os dados em vez de um Roll — o Examinar do
+ * Investigar. Quem usa escolhe o dado, paga os PD e rola; o total é refeito com o mesmo
+ * modificador. Quem chamou decide o que muda no card (as linhas que o novo resultado
+ * alcança).
  * @param {object[]} dados os `roll.dados` guardados
  * @param {number} total o total guardado (com modificadores)
+ * @param {object} opcoes
+ * @param {Actor} opcoes.usuario quem gasta os PD
+ * @param {Item} opcoes.poder a habilidade
+ * @param {(d: object) => boolean} opcoes.serve quais dados podem ser rolados de novo
+ * @param {string} opcoes.pergunta, opcoes.nota  chaves de texto do poder
  * @returns {Promise<{dados: object[], total: number, critico: boolean, falhaCritica: boolean, nota: string}|null>}
  */
-export async function prontidaoNosDados(dados, total, nomeAlvo) {
-  const { usuario, motivo } = quemUsaProntidao();
-  if (!usuario) { ui.notifications.warn(P(motivo)); return null; }
-  const poder = poderDe(usuario, "prontidao");
-  const rodada = chaveDaRodada();
-  if (poder.system.usadoNaRodada === rodada) { ui.notifications.warn(P("ProntidaoJaUsou")); return null; }
-  const elegiveis = dados.map((d, i) => ({ ...d, i })).filter((d) => !d.pavor && !d.consumido && d.resultado !== 1 && d.dado);
+async function rolarDeNovoNosDados(dados, total, { usuario, poder, serve = () => true, pergunta, nota, alvo: nomeAlvo, antesDePagar = null }) {
+  const elegiveis = dados.map((d, i) => ({ ...d, i })).filter((d) => !d.pavor && !d.consumido && d.dado && serve(d));
   if (!elegiveis.length) { ui.notifications.warn(P("ProntidaoSemDado")); return null; }
   const escolhido = await DialogV2.prompt({
     window: { title: poder.name, icon: "fa-solid fa-bolt" },
     classes: ["op2", "op2-ferr-dialogo"],
-    content: `<p>${P("ProntidaoOposto", { nome: esc(usuario.name), alvo: esc(nomeAlvo) })}</p>
+    content: `<p>${P(pergunta, { nome: esc(usuario.name), alvo: esc(nomeAlvo) })}</p>
       <div class="form-group"><select name="d">${elegiveis.map((d) => `<option value="${d.i}">${esc(d.componente?.rotulo ?? d.dado)}: ${d.resultado}</option>`).join("")}</select></div>`,
     ok: { label: P("ProntidaoRerrolar"), callback: (_e, b) => Number(b.form.elements.d.value) },
     rejectClose: false,
   });
   if (escolhido === null || escolhido === undefined) return null;
   if (!(await pagarPD(usuario, 2))) return null;
-  await poder.update({ "system.usadoNaRodada": rodada });
+  await antesDePagar?.();
   const alvo = dados[escolhido];
   const novo = await new Roll(`1${alvo.dado}`).evaluate();
   const { mostrarDados3D } = await import("../dice/teste.mjs");
@@ -449,8 +545,28 @@ export async function prontidaoNosDados(dados, total, nomeAlvo) {
     total: analise.total + modificador,
     critico: analise.critico,
     falhaCritica: analise.falhaCritica,
-    nota: P("ProntidaoNota", { nome: usuario.name, antes: alvo.resultado, depois: novo.total }),
+    nota: P(nota, { nome: usuario.name, antes: alvo.resultado, depois: novo.total }),
   };
+}
+
+/** Prontidão nos dados de um Examinar: de qualquer um que a tenha, 1×/rodada, dado diferente de 1. */
+export async function prontidaoNosDados(dados, total, ator) {
+  const { usuario, motivo } = quemUsaProntidao();
+  if (!usuario) { ui.notifications.warn(P(motivo)); return null; }
+  const poder = poderDe(usuario, "prontidao");
+  const rodada = chaveDaRodada();
+  if (poder.system.usadoNaRodada === rodada) { ui.notifications.warn(P("ProntidaoJaUsou")); return null; }
+  return rolarDeNovoNosDados(dados, total, {
+    usuario, poder, serve: (d) => d.resultado !== 1, pergunta: "ProntidaoOposto", nota: "ProntidaoNota", alvo: ator.name,
+    antesDePagar: () => poder.update({ "system.usadoNaRodada": rodada }),
+  });
+}
+
+/** Olhar Infalível: só no Examinar de quem tem a habilidade; qualquer dado, 2 PD por vez. */
+export async function olharInfalivelNosDados(dados, total, ator) {
+  const poder = poderDe(ator, "olharInfalivel");
+  if (!poder) return null;
+  return rolarDeNovoNosDados(dados, total, { usuario: ator, poder, pergunta: "OlharPergunta", nota: "OlharNota", alvo: ator.name });
 }
 
 async function usarProntidao(_autor, dataset) {
@@ -508,7 +624,9 @@ export async function encerrarCenaDosPoderes(atores) {
       if (s.impeto?.espacos > 0) mudancas["system.impeto.preenchidos"] = fervilhante ? 1 : 0;
       if (s.automacao === "analise" && s.marcadores) mudancas["system.marcadores"] = 0;
       if (s.automacao === "lobo" && s.machucadoNaCena) mudancas["system.machucadoNaCena"] = false;
-      if (s.automacao === "curandeiro" && s.alvosNaCena?.length) mudancas["system.alvosNaCena"] = [];
+      if (s.automacao === "sextoSentido" && s.marcadores) mudancas["system.marcadores"] = 0;
+      if (s.usadoNaCena) mudancas["system.usadoNaCena"] = false;
+      if (["curandeiro", "socorrista"].includes(s.automacao) && s.alvosNaCena?.length) mudancas["system.alvosNaCena"] = [];
       if (Object.keys(mudancas).length) await item.update(mudancas);
     }
     if (ator.system.estado?.bonusPlano) await ator.update({ "system.estado.bonusPlano": 0 });
@@ -519,6 +637,7 @@ export async function encerrarCenaDosPoderes(atores) {
 
 export function registrarPoderes() {
   registrarAcaoDeChat("prontidao", usarProntidao);
+  registrarAcaoDeChat("sexto-sentido", resolverSextoSentido);
   registrarAcaoDeChat("oposto-prontidao", prontidaoNoOposto);
   registrarAcaoDeMestre("op2Curar", async ({ atorId, recurso, quantidade }) => {
     const a = game.actors.get(atorId);

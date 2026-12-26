@@ -5,6 +5,24 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+- **Regras do Playtest Gamma** (A Noite do Krampus) — resumo na seção 14 da spec:
+  - DT padrão 10; limites de passos, bônus e dados por teste; empate de oposto pela RA.
+  - Ataque com situação (alcance, cobertura, ocultação, vantagem), tipos de dano,
+    armadura por tipo, redução de dano com exceções, habilidades de arma e munição.
+  - Zonas de combate como regiões da cena e a ação Movimentar-se.
+  - 17 condições novas, com os passos já aplicados na ficha.
+  - Poderes dos cinco agentes: Observador, Olhar Infalível, Obcecado por Detalhes,
+    Estoico, Incansável, Sexto Sentido, Socorrista e o bônus de cura do Curandeiro.
+  - Carga em espaços e o campo Pecado na ficha.
+  - Alcançar, Escalar, hack técnico e hack social nas regras novas.
+  - Sobrecarga mental pelo ambiente, em um seletor no painel.
+  - **Teste estendido**: ferramenta nova do mestre, com os modelos "Cancelem o Natal!" e
+    "O Silêncio dos Sinos".
+  - Furtividade pela Percepção da criatura, ação discreta, marcadores, e a cena
+    "Fase 3 — O Dobre de Finados (Krampus)" já configurada.
+  - "Aguardar pra agir" (Prontidão) desligado; o código fica para uma melhoria futura.
+- **Correção:** cancelar o teste de ataque devolve a munição.
+
 - **Regras da v1.2 do PDF** (Contos da Vigília, missões 1 e 2):
   - **Crítico com 4 dados:** o crítico sai dos três que ficam. A seleção padrão descarta
     o menor, a menos que ele seja um dos dados do crítico (8, 7, 6, 6 → 8, 6, 6). O

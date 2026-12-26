@@ -6,6 +6,10 @@
       <label data-tooltip="{{localize 'OP2.CenaConfig.DtBaseDica'}}">{{localize "OP2.CenaConfig.DtBase"}}<input type="number" name="dtBase" value="{{c.dtBase}}" min="1"></label>
       <label>{{localize "OP2.CenaConfig.DtPasso"}}<input type="number" name="dtPasso" value="{{c.dtPasso}}" min="0"></label>
       <label data-tooltip="{{localize 'OP2.CenaConfig.DanoEncontradoDica'}}">{{localize "OP2.CenaConfig.DanoEncontrado"}}<input type="text" name="danoEncontrado" value="{{c.danoEncontrado}}"></label>
+      <label data-tooltip="{{localize 'OP2.CenaConfig.DanoParadoDica'}}">{{localize "OP2.CenaConfig.DanoParado"}}<input type="text" name="danoParado" value="{{#if c.danoParado}}{{c.danoParado}}{{else}}2d6{{/if}}"></label>
+      <label data-tooltip="{{localize 'OP2.CenaConfig.PercepcaoDica'}}">{{localize "OP2.CenaConfig.Percepcao"}}<select name="percepcao">{{#each percepcoes}}<option value="{{d}}" {{#if sel}}selected{{/if}}>{{r}}</option>{{/each}}</select></label>
+      <label data-tooltip="{{localize 'OP2.CenaConfig.MarcadoresDica'}}">{{localize "OP2.CenaConfig.MarcadoresNome"}}<input type="text" name="marcadoresNome" value="{{c.marcadores.nome}}"></label>
+      <label data-tooltip="{{localize 'OP2.CenaConfig.MarcadoresDica'}}">{{localize "OP2.CenaConfig.MarcadoresTotal"}}<input type="number" name="marcadoresTotal" value="{{#if c.marcadores.total}}{{c.marcadores.total}}{{else}}0{{/if}}" min="0"></label>
     </div>
   </fieldset>
 

@@ -11,6 +11,12 @@ export function barraDeImpeto(ator) {
   return ator?.items?.find((i) => i.type === "habilidade" && i.system.temBarraImpeto) ?? null;
 }
 
+/** O dado de cada gasto de Ímpeto num teste: 1 espaço = +d4; 2 espaços = +d10. */
+export const DADO_DO_IMPETO = { 1: "d4", 2: "d10" };
+
+/** Gastar 2 espaços por +d10 é da barra grande (5 espaços, elite). */
+export const impetoTemD10 = (ator) => (barraDeImpeto(ator)?.system.impeto.espacos ?? 0) >= 5;
+
 /** Espaços preenchidos disponíveis para gastar. */
 export function impetoDisponivel(ator) {
   return barraDeImpeto(ator)?.system.impeto.preenchidos ?? 0;

@@ -8,42 +8,44 @@
  * - `marca`         registra na ficha (lesão permanente / trauma até ser curado)
  * - `reducao`       reduz um atributo em um passo até o fim da cena
  * - `pavor`         recebe um dado de pavor
+ * - `condicao`      liga a condição `condicao`
  * - `narrativo`     só o texto (o mestre aplica)
  */
 
 export const TABELA_LESOES = [
   { de: 1, ate: 4, chave: "morteSubita", nome: "Morte Súbita", texto: "O personagem morre.", efeito: "morte" },
-  { de: 5, ate: 9, chave: "morteLenta", nome: "Morte Lenta", texto: "Ferimento fatal: recupera 1 PV (acorda, se inconsciente) e age uma última vez; morre ao fim da rodada seguinte.", efeito: "morteLenta" },
-  { de: 10, ate: 10, chave: "laceracao", nome: "Laceração Profunda", texto: "Perde 2 PV máximos. Acumula se sair de novo.", efeito: "marca", acumula: true, mods: { pvMax: -2 } },
-  { de: 11, ate: 11, chave: "semOlho", nome: "Sem Olho", texto: "Perde um olho: −1 em Percepção e Pontaria.", efeito: "marca", mods: { pericia: { percepcao: -1, pontaria: -1 } } },
-  { de: 12, ate: 12, chave: "semMao", nome: "Sem Mão", texto: "Perde uma mão ou braço: empunha um item só; tarefas de duas mãos sofrem redução de passo ou falham (a critério do mestre).", efeito: "marca" },
-  { de: 13, ate: 13, chave: "semPe", nome: "Sem Pé", texto: "Perde um pé ou perna: duas reduções de passo para se movimentar e em perseguições a pé.", efeito: "marca" },
-  { de: 14, ate: 14, chave: "tendao", nome: "Tendão Comprometido", texto: "−2 em Acrobacia.", efeito: "marca", mods: { pericia: { acrobacia: -2 } } },
-  { de: 15, ate: 15, chave: "musculo", nome: "Músculo Comprometido", texto: "−2 em Atletismo.", efeito: "marca", mods: { pericia: { atletismo: -2 } } },
-  { de: 16, ate: 16, chave: "orgaoInterno", nome: "Órgão Interno Comprometido", texto: "−2 em Vigor.", efeito: "marca", mods: { pericia: { vigor: -2 } } },
-  { de: 17, ate: 17, chave: "orgaoSensorial", nome: "Órgão Sensorial Comprometido", texto: "−2 em Percepção.", efeito: "marca", mods: { pericia: { percepcao: -2 } } },
-  { de: 18, ate: 18, chave: "cicatriz", nome: "Cicatriz Assustadora", texto: "−2 em Persuasão e +1 em Intimidar.", efeito: "marca", mods: { pericia: { persuasao: -2, intimidar: 1 } } },
-  { de: 19, ate: 19, chave: "contusao", nome: "Contusão", texto: "Físico reduz um passo até o fim da cena.", efeito: "reducao", alvo: "fisico" },
+  { de: 5, ate: 10, chave: "morteLenta", nome: "Morte Lenta", texto: "Ferimento fatal: recupera 1 PV (acorda, se inconsciente) e age uma última vez; morre ao fim da rodada seguinte.", efeito: "morteLenta" },
+  { de: 11, ate: 11, chave: "laceracao", nome: "Laceração Profunda", texto: "Perde 2 PV máximos. Acumula se sair de novo.", efeito: "marca", acumula: true, mods: { pvMax: -2 } },
+  { de: 12, ate: 12, chave: "semOlho", nome: "Olho Comprometido", texto: "Perde o uso de um olho: −1 em Percepção e Pontaria.", efeito: "marca", mods: { pericia: { percepcao: -1, pontaria: -1 } } },
+  { de: 13, ate: 13, chave: "semMao", nome: "Mão Comprometida", texto: "Perde o uso de uma mão ou braço: empunha um item só; tarefas de duas mãos sofrem redução de passo ou falham (a critério do mestre).", efeito: "marca" },
+  { de: 14, ate: 14, chave: "semPe", nome: "Perna Comprometida", texto: "Perde o uso de um pé ou perna: duas reduções de passo ao se movimentar e em perseguições a pé.", efeito: "marca" },
+  { de: 15, ate: 15, chave: "tendao", nome: "Tendão Comprometido", texto: "−2 em Acrobacia.", efeito: "marca", mods: { pericia: { acrobacia: -2 } } },
+  { de: 16, ate: 16, chave: "musculo", nome: "Músculo Comprometido", texto: "−2 em Atletismo.", efeito: "marca", mods: { pericia: { atletismo: -2 } } },
+  { de: 17, ate: 17, chave: "orgaoInterno", nome: "Órgão Interno Comprometido", texto: "−2 em Vigor.", efeito: "marca", mods: { pericia: { vigor: -2 } } },
+  { de: 18, ate: 18, chave: "orgaoSensorial", nome: "Órgão Sensorial Comprometido", texto: "−2 em Percepção.", efeito: "marca", mods: { pericia: { percepcao: -2 } } },
+  { de: 19, ate: 19, chave: "cicatriz", nome: "Cicatriz Assustadora", texto: "−2 em Carisma e +1 em Intimidar.", efeito: "marca", mods: { pericia: { persuasao: -2, intimidar: 1 } } },
   { de: 20, ate: 99, chave: "surto", nome: "Surto de Adrenalina", texto: "Sem sequelas: recupera 1 PV.", efeito: "pv", quantidade: 1 },
 ];
 
 export const TABELA_TRAUMAS = [
-  { de: 1, ate: 4, chave: "colapso", nome: "Colapso Total", texto: "A mente sucumbe: o corpo vive, mas o personagem está perdido.", efeito: "morte" },
-  { de: 5, ate: 6, chave: "tept", nome: "Estresse Pós-Traumático", texto: "Todo dano emocional sofrido aumenta em +1.", efeito: "marca", mods: { danoEmocional: 1 } },
-  { de: 7, ate: 8, chave: "degradacao", nome: "Degradação Cognitiva", texto: "−1 em testes de Mente.", efeito: "marca", mods: { atributo: { mente: -1 } } },
-  { de: 9, ate: 10, chave: "macula", nome: "Mácula Psíquica", texto: "−1 em testes de Emoção.", efeito: "marca", mods: { atributo: { emocao: -1 } } },
-  { de: 11, ate: 12, chave: "chaga", nome: "Chaga da Alma", texto: "Perde 2 PD máximos enquanto durar.", efeito: "marca", mods: { pdMax: -2 } },
-  { de: 13, ate: 14, chave: "retracao", nome: "Retração Defensiva", texto: "−2 em Persuasão e Intuição.", efeito: "marca", mods: { pericia: { persuasao: -2, intuicao: -2 } } },
-  { de: 15, ate: 17, chave: "panico", nome: "Pânico", texto: "Recebe um dado de pavor.", efeito: "pavor" },
-  { de: 18, ate: 19, chave: "estupor", nome: "Estupor Catatônico", texto: "Perde a ação na próxima rodada.", efeito: "narrativo" },
+  { de: 1, ate: 5, chave: "colapso", nome: "Colapso Total", texto: "A mente sucumbe: o corpo vive, mas o personagem está perdido.", efeito: "morte" },
+  { de: 6, ate: 6, chave: "tept", nome: "Estresse Pós-Traumático", texto: "Todo dano emocional sofrido aumenta em +1.", efeito: "marca", mods: { danoEmocional: 1 } },
+  { de: 7, ate: 7, chave: "degradacao", nome: "Degradação Cognitiva", texto: "−1 em testes de Mente.", efeito: "marca", mods: { atributo: { mente: -1 } } },
+  { de: 8, ate: 8, chave: "macula", nome: "Mácula Psíquica", texto: "−1 em testes de Emoção.", efeito: "marca", mods: { atributo: { emocao: -1 } } },
+  { de: 9, ate: 9, chave: "chaga", nome: "Chaga da Alma", texto: "Perde 2 PD máximos enquanto durar.", efeito: "marca", mods: { pdMax: -2 } },
+  { de: 10, ate: 10, chave: "retracao", nome: "Retração Defensiva", texto: "−2 em Carisma e Intuição.", efeito: "marca", mods: { pericia: { persuasao: -2, intuicao: -2 } } },
+  { de: 11, ate: 13, chave: "panico", nome: "Onda de Medo", texto: "Recebe um d6 de pavor até o fim da cena.", efeito: "pavor" },
+  { de: 14, ate: 15, chave: "surtoPsicotico", nome: "Surto Psicótico", texto: "Gasta a próxima ação atacando alguém da cena, sorteado, com o que estiver na mão. Sozinho, perde a ação.", efeito: "narrativo" },
+  { de: 16, ate: 17, chave: "confusao", nome: "Confusão", texto: "Fica confuso.", efeito: "condicao", condicao: "confuso" },
+  { de: 18, ate: 19, chave: "estupor", nome: "Estupor Catatônico", texto: "Perde a próxima ação.", efeito: "narrativo" },
   { de: 20, ate: 99, chave: "animo", nome: "Injeção de Ânimo", texto: "Sem sequelas: recupera 1 PD.", efeito: "pd", quantidade: 1 },
 ];
 
 export const TABELA_FALHA_CRITICA_TEXTO = [
   { de: 1, ate: 1, chave: "vexame", nome: "Vexame", texto: "Descreva a ação de forma vergonhosa. Sem efeito em regras além da falha." },
-  { de: 2, ate: 2, chave: "machucado", nome: "Machucado", texto: "Físico diminui um passo até o fim da cena." },
-  { de: 3, ate: 3, chave: "desatencao", nome: "Desatenção", texto: "Mente diminui um passo até o fim da cena." },
-  { de: 4, ate: 4, chave: "irritacao", nome: "Irritação", texto: "Emoção diminui um passo até o fim da cena." },
+  { de: 2, ate: 2, chave: "machucado", nome: "Machucado", texto: "Fica com o Físico enfraquecido (um passo a menos) até o fim da cena. Se já estava, fica debilitado (dois passos)." },
+  { de: 3, ate: 3, chave: "desatencao", nome: "Desatenção", texto: "Fica com a Mente enfraquecida (um passo a menos) até o fim da cena. Se já estava, fica debilitada (dois passos)." },
+  { de: 4, ate: 4, chave: "irritacao", nome: "Irritação", texto: "Fica com a Emoção enfraquecida (um passo a menos) até o fim da cena. Se já estava, fica debilitada (dois passos)." },
   { de: 5, ate: 5, chave: "acidente", nome: "Acidente", texto: "Perde 1d4 PV." },
   { de: 6, ate: 6, chave: "frustracao", nome: "Frustração", texto: "Perde 1d4 PD." },
   { de: 7, ate: 7, chave: "perda", nome: "Perda", texto: "Um item carregado (ou espaço de compra) se perde: estragou, foi esquecido ou roubado." },
@@ -51,8 +53,8 @@ export const TABELA_FALHA_CRITICA_TEXTO = [
 ];
 
 export const TABELAS = {
-  lesoes: { formula: "1d20", titulo: "Lesões", linhas: TABELA_LESOES, rerrolaRepetida: true },
-  traumas: { formula: "1d20", titulo: "Traumas", linhas: TABELA_TRAUMAS, rerrolaRepetida: true },
+  lesoes: { formula: "1d20", titulo: "Lesões", linhas: TABELA_LESOES, rerrolaRepetida: true, bonusDePatamar: true },
+  traumas: { formula: "1d20", titulo: "Traumas", linhas: TABELA_TRAUMAS, rerrolaRepetida: true, bonusDePatamar: true },
   falhaCritica: { formula: "1d8", titulo: "Efeitos de falhas críticas", linhas: TABELA_FALHA_CRITICA_TEXTO, rerrolaRepetida: false },
 };
 
