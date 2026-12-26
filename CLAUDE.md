@@ -96,8 +96,9 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   do mundo; o estado é um setting e só o mestre escreve, em fila (peça única não duplica).
   Pegar e devolver são **rascunho** (`planos`, um por agente); o inventário só muda ao
   confirmar. Troca não tem contador: são os itens marcados com a `visita` atual.
-- **Descrição de item no mundo é o texto do livro na íntegra**, extraído do PDF do mestre por
-  script e conferido; nunca resumo. No pacote, só mecânica (nomes e números).
+- **Toda descrição no mundo é o texto do livro na íntegra** (item, habilidade, ponto de interesse,
+  item achado em cena, NPC, criatura, cena), extraído do PDF do mestre por script e conferido;
+  nunca resumo. Dica nossa vai à parte, sob "No sistema". No pacote, só mecânica (nomes e números).
 - **Cena já jogada se arquiva** (`cena/arquivo-cenas.mjs`): sai do topo dos seletores e nunca
   é a escolhida ao abrir o painel. Seletor de cenas novo usa o partial `seletor-cenas`.
 - **Criatura que prende marca o efeito** (`presoPor`, uuid dela, em `definirCondicao`): ao zerar uma
