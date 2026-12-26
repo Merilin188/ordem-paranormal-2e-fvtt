@@ -39,6 +39,8 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
   quem; o mestre marca e libera com um clique, e sai um aviso no chat.
 - **Correção:** registrar a pista pelo card trava a cena de quem usou a ação, não a que o
   mestre estiver olhando.
+- **Sobrecarga mental:** ligar pergunta o ambiente, com o dano de cada rodada à vista, e só liga
+  depois da escolha.
 - **Home de Natal:** cena com neve e pisca-pisca, no ajuste "Cenas de Natal".
 - **Home sem barras pretas:** as Homes cobrem a tela inteira para todos, em qualquer tamanho de janela.
 - **Sentenciado (Krampus):** some da ficha do personagem até a habilidade ser aplicada; só o mestre tira.

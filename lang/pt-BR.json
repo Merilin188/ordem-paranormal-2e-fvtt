@@ -581,6 +581,16 @@
         "perturbador": "Perturbador",
         "abominavel": "Abominável",
         "personalizado": "Personalizado"
+      },
+      "AmbienteTitulo": "Ambiente da sobrecarga mental",
+      "AmbienteAjuda": "Escolha o ambiente da cena. Ele define a partir de que rodada os personagens sofrem dano emocional, e quanto. Dá para mudar depois.",
+      "AmbienteLigar": "Ligar a sobrecarga",
+      "AmbienteDica": {
+        "normal": "Lugar comum e calmo.",
+        "desagradavel": "Sujo, apertado ou incômodo.",
+        "perturbador": "Morte, podridão ou medo por perto.",
+        "abominavel": "Horror à vista ou forte presença paranormal.",
+        "personalizado": "A tabela que você montou nesta cena."
       }
     },
     "Rodada": {

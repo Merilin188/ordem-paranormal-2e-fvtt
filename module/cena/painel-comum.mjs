@@ -32,6 +32,7 @@ import {
   vincularPoi, removerPoi, vincularDesafio, removerDesafio, alternarOculto, moverParticipante, pontoDoDesafio,
   vincularEvento, removerEvento, eventosDaInvestigacao, dispararEvento, reiniciarEvento,
 } from "./investigacao-ativa.mjs";
+import { ambienteDaTabela, escolherAmbiente } from "./sobrecarga-ambiente.mjs";
 import { rodadaAtual, sobrecargaDaCena, definirSobrecarga, avancarRodada, publicarLinhaDoEvento } from "./rodada.mjs";
 import { TRAVAS_DE_CENA, alternarTravaDeCena, cicloVisibilidadeInfo, limparRevelacao, contarAoGrupo, descontarDoGrupo } from "./acoes-investigacao.mjs";
 import { rotuloDePericia } from "../dice/teste.mjs";
@@ -43,8 +44,7 @@ import { guardarRolagem, restaurarRolagem, esquecerRolagem } from "../ui/rolagem
 
 /** As opções de ambiente da sobrecarga, com a que bate com a tabela atual ("personalizada" se nenhuma). */
 function ambientesDaSobrecarga(tabela) {
-  const texto = (t) => JSON.stringify(t.map((l) => [Number(l.rodada), String(l.dano).replace(/^d/, "1d")]));
-  const atual = Object.keys(SOBRECARGA_AMBIENTES).find((a) => texto(tabelaDoAmbiente(a)) === texto(tabela)) ?? "";
+  const atual = ambienteDaTabela(tabela);
   return ["", ...Object.keys(SOBRECARGA_AMBIENTES)].filter((v) => v || !atual)
     .map((v) => ({ v, rotulo: `OP2.Painel.Ambiente.${v || "personalizado"}`, sel: v === atual }));
 }
@@ -869,7 +869,13 @@ export function PainelInvestigacaoMixin(Base) {
 
     static async #alternarSobrecarga(_evento, alvo) {
       const investigacao = this.investigacao;
-      if (investigacao) await definirSobrecarga({ ...sobrecargaDaCena(investigacao), ativa: alvo.checked }, investigacao);
+      if (!investigacao) return;
+      const sobrecarga = sobrecargaDaCena(investigacao);
+      if (!alvo.checked) return void await definirSobrecarga({ ...sobrecarga, ativa: false }, investigacao);
+      // Ligar exige o ambiente: é ele que diz a partir de que rodada e quanto dói.
+      alvo.checked = false;
+      const tabela = await escolherAmbiente(sobrecarga.tabela);
+      if (tabela) await definirSobrecarga({ ...sobrecarga, tabela, ativa: true }, investigacao);
     }
 
     static async #adicionarLinhaSobrecarga() {

@@ -581,6 +581,16 @@
         "perturbador": "Disturbing",
         "abominavel": "Abominable",
         "personalizado": "Custom"
+      },
+      "AmbienteTitulo": "Mental overload environment",
+      "AmbienteAjuda": "Choose the scene's environment. It sets from which round the characters take emotional damage, and how much. You can change it later.",
+      "AmbienteLigar": "Turn overload on",
+      "AmbienteDica": {
+        "normal": "An ordinary, calm place.",
+        "desagradavel": "Dirty, cramped or uncomfortable.",
+        "perturbador": "Death, rot or fear close by.",
+        "abominavel": "Horror in sight or a strong paranormal presence.",
+        "personalizado": "The table you built for this scene."
       }
     },
     "Rodada": {
