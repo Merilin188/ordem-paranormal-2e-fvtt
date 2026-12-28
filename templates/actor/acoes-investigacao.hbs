@@ -160,7 +160,7 @@
                 <button type="button" class="op2-botao op2-botao--pequeno"
                   data-action="{{#if (op2Eq chave 'laboratorio')}}usarLaboratorio{{else if (op2Eq chave 'radio')}}usarRadio{{else}}usarFerramenta{{/if}}"
                   data-poi-uuid="{{../uuid}}" data-ferramenta="{{chave}}" data-tooltip="{{rotulo}}">
-                  <i class="fa-solid {{#if (op2Eq chave 'laboratorio')}}fa-flask{{else if (op2Eq chave 'radio')}}fa-radio{{else}}fa-screwdriver-wrench{{/if}}" aria-hidden="true"></i>
+                  <i class="fa-solid {{icone}}" aria-hidden="true"></i>
                   <span class="op2-acoes__rotulo">{{rotulo}}</span>
                 </button>
               {{/each}}

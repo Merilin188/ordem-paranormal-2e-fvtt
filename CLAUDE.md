@@ -125,6 +125,10 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
 - **Investigação ligada ao quadro** (`mesa/ligacao.mjs`, regras puras em `ligacao-regras.mjs`): a mesma régua do
   painel do jogador decide o que vai e para quem. Ids fixos por ponto e pista: nada em dobro, e o apagado à mão
   não volta. Quem desfaz uma descoberta chama `tirarDoQuadro()`; encerrar a cena não chama.
+- **Ferramenta da Ordem passa pelo mestre** (`cena/ferramenta-mestre.mjs`): quem usa chama `pedirAoMestre()`; o estado vive na
+  flag `ferramenta` da mensagem. O ponto guarda `ferramentas` (texto), `midias` (imagem e áudio) e `leituras` (outras
+  descobertas); `pecasDaFerramenta()` junta tudo em peças com id fixo (`f-<ferramenta>-<leitura>-<tipo>`), e a peça anda
+  pelos mesmos caminhos da linha do quadro (`infosReveladas`, contar ao grupo, Quadro Mental) via `linhaDoPonto()`.
 - **Automação que só pode acontecer uma vez pergunta `souOMestre()` ou `fuiEu()`** (`ui/janelas.mjs`), nunca
   `activeGM` direto: a mesma pessoa pode estar em duas janelas. No `init`, `game.user` ainda é nulo: nada de socket.
 - **Equipar passa por `equipar()`** (`cena/equipar.mjs`): mão, roupa, custo no conflito e card. Bônus e luz só valem

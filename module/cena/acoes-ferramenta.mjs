@@ -4,20 +4,11 @@
  * (sobreviventes simplesmente não têm o Item; é uma restrição de conteúdo, não de
  * código, e a mesa pode ter exceções narrativas).
  */
-import { SYSTEM_ID } from "../config.mjs";
-import { podeUsarCarga, temReacaoFerramenta, conjuntosFalsosRemovidos, conjuntosRestantes } from "./ferramentas.mjs";
+import { podeUsarCarga, conjuntosFalsosRemovidos, conjuntosRestantes } from "./ferramentas.mjs";
 import { investigacaoAtiva } from "./investigacao-ativa.mjs";
-import { rolarTeste, renderizar } from "../dice/teste.mjs";
-import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
+import { rolarTeste } from "../dice/teste.mjs";
+import { pedirAoMestre } from "./ferramenta-mestre.mjs";
 import { mostrarFerramenta } from "../ui/efeitos-ferramenta.mjs";
-
-// POI é documento de mundo: o jogador não tem permissão de marcar o selo do laser.
-registrarAcaoDeMestre("marcarReveladoPorLaser", async ({ uuid }) => {
-  const poi = await fromUuid(uuid);
-  if (poi?.type === "ponto-interesse") await poi.update({ "system.reveladoPorLaser": true });
-});
-
-const CHAT = "systems/ordem-paranormal-2e/templates/chat";
 
 async function carregarPoi(poiUuid) {
   const poi = await fromUuid(poiUuid);
@@ -28,39 +19,17 @@ async function carregarPoi(poiUuid) {
   return poi;
 }
 
-/** A descoberta é de quem usou a ferramenta (spec §6.2): sussurro para dono + mestre. */
-function sussurroPara(ator) {
-  return game.users
-    .filter((u) => u.isGM || ator.testUserPermission(u, "OWNER"))
-    .map((u) => u.id);
-}
-
-function editorDeTexto() {
-  return foundry.applications?.ux?.TextEditor?.implementation ?? TextEditor;
-}
-
 /** Ferramenta de mão se usa empunhada (Gamma, p. 84): guardada, oferece sacar. */
 async function naMao(ator, item) {
   const { garantirNaMao } = await import("./equipar.mjs");
   return garantirNaMao(ator, item);
 }
 
-async function enviarCard(ator, contexto, whisper) {
-  const conteudo = await renderizar(`${CHAT}/ferramenta.hbs`, contexto);
-  return ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor: ator }),
-    content: conteudo,
-    whisper,
-    flags: { [SYSTEM_ID]: { tipo: "ferramenta", atorId: ator.id } },
-  });
-}
-
 /**
- * USAR FERRAMENTA (spec §9/§9.3): revela o que a ferramenta encontra naquele POI.
- * `null`/vazio é "leitura normal, sem reação" — que também é informação, por isso
- * revela um card de qualquer jeito, nunca fica em silêncio. Consome 1 carga quando
- * a ferramenta controla carga (Lanterna UV, Pó Revelador).
- * @returns {Promise<{temReacao: boolean}|null>}
+ * USAR FERRAMENTA (spec §9/§9.3): gasta a carga, se houver, e passa a vez ao mestre, que
+ * escolhe o que ela encontra naquele ponto (`ferramenta-mestre.mjs`). "Sem reação" também
+ * é informação: o pedido vai igual, com ou sem algo escrito no ponto.
+ * @returns {Promise<ChatMessage|null>} o card que aguarda o mestre
  */
 export async function usarFerramenta(ator, poiUuid, subtipo) {
   // Rádio Modificado guarda conjuntos estruturados, não texto — tem app e ação
@@ -87,22 +56,12 @@ export async function usarFerramenta(ator, poiUuid, subtipo) {
 
   mostrarFerramenta(ator, subtipo);
 
-  const textoReacao = poi.system.ferramentas[subtipo];
-  const temReacao = Boolean(textoReacao?.trim());
-
-  await enviarCard(ator, {
-    titulo: rotulo,
-    poiNome: poi.name,
-    temReacao,
-    resultado: temReacao ? await editorDeTexto().enrichHTML(textoReacao, { relativeTo: poi }) : null,
-  }, sussurroPara(ator));
-
-  return { temReacao };
+  return pedirAoMestre(ator, { subtipo, poiUuid });
 }
 
 /**
- * LASER DE VARREDURA (spec §9): ativado no ambiente, não num POI específico — marca
- * quais POIs da investigação reagem a alguma ferramenta, para economizar tentativas.
+ * LASER DE VARREDURA (spec §9): ativado no ambiente, não num POI específico. O mestre
+ * confere quais pontos da investigação ele aponta, para economizar tentativas.
  */
 export async function usarLaser(ator) {
   const investigacao = investigacaoAtiva();
@@ -119,37 +78,7 @@ export async function usarLaser(ator) {
   }
 
   mostrarFerramenta(ator, "laser");
-  const pois = (await Promise.all(investigacao.system.pois.map((uuid) => fromUuid(uuid))))
-    .filter((poi) => poi?.type === "ponto-interesse");
-  // O livro pode dizer de saída quem a varredura identifica (o Ato II lista os pontos
-  // por ambiente, e deixa de fora alguns que reagem a outra ferramenta). Se algum
-  // ponto da investigação tem leitura própria no slot do laser, é essa lista que
-  // vale; senão, reage quem tem reação a qualquer ferramenta (spec §9).
-  const explicito = pois.some((poi) => temReacaoFerramenta(poi.system.ferramentas.laser));
-  const marcados = [];
-  const leituras = [];
-  for (const poi of pois) {
-    if (poi.system.reveladoPorLaser) continue;
-    const reage = explicito
-      ? temReacaoFerramenta(poi.system.ferramentas.laser)
-      : Object.values(poi.system.ferramentas).some(temReacaoFerramenta);
-    if (!reage) continue;
-    await comoMestre("marcarReveladoPorLaser", { uuid: poi.uuid });
-    marcados.push(poi.name);
-    leituras.push({
-      nome: poi.name,
-      leitura: explicito ? await editorDeTexto().enrichHTML(poi.system.ferramentas.laser, { relativeTo: poi }) : "",
-    });
-  }
-
-  await enviarCard(ator, {
-    titulo: rotulo,
-    laser: true,
-    marcados: leituras,
-    temMarcados: marcados.length > 0,
-  }, sussurroPara(ator));
-
-  return marcados;
+  return pedirAoMestre(ator, { subtipo: "laser", investigacaoUuid: investigacao.uuid });
 }
 
 /**
@@ -174,18 +103,10 @@ export async function usarRadio(ator, poiUuid, { rapido = false } = {}) {
   if (!(await naMao(ator, radio))) return null;
   const conjuntos = poi.system.ferramentas.radio?.conjuntos ?? [];
   if (!conjuntos.length) {
-    // Reação sem enigma (o Ídolo grita, nada para ordenar): revela como qualquer
-    // outra ferramenta, sem teste — o teste de Tecnologia só serve para tirar falsos.
-    const texto = poi.system.ferramentas.radio?.texto ?? "";
-    if (texto.trim()) {
-      mostrarFerramenta(ator, "radio");
-      await enviarCard(ator, {
-        titulo: rotulo, poiNome: poi.name, temReacao: true,
-        resultado: await editorDeTexto().enrichHTML(texto, { relativeTo: poi }),
-      }, sussurroPara(ator));
-      return null;
-    }
-    ui.notifications.warn(game.i18n.localize("OP2.Ferramenta.RadioSemConjuntos"));
+    // Sem enigma (o Ídolo grita, nada para ordenar): vai ao mestre como as outras, sem
+    // teste — o de Tecnologia só serve para tirar conjuntos falsos.
+    mostrarFerramenta(ator, "radio");
+    await pedirAoMestre(ator, { subtipo: "radio", poiUuid });
     return null;
   }
 

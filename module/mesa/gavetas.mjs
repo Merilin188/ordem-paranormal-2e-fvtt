@@ -1,4 +1,5 @@
 /** O conteúdo da gaveta lateral da mesa: casos, rostos e o que os agentes já acharam. */
+import { linhaDoPonto } from "../cena/ferramentas.mjs";
 import { textoPuroDaLinha } from "../cena/texto-linha.mjs";
 import { mesasVisiveis } from "./dados.mjs";
 import { nomesDeVerdade, rostosDoAlbum, SEM_NOME } from "./rostos.mjs";
@@ -58,7 +59,7 @@ export function achados() {
     for (const chave of ator.system.estado?.infosReveladas ?? []) {
       const corte = chave.lastIndexOf(":");
       const poi = fromUuidSync(chave.slice(0, corte));
-      const info = poi?.system?.informacoes?.find((i) => i.id === chave.slice(corte + 1));
+      const info = poi?.system ? linhaDoPonto(poi.system, chave.slice(corte + 1)) : null;
       const texto = textoPuroDaLinha(info?.texto ?? "");
       if (!texto || vistas.has(chave)) continue;
       vistas.add(chave);

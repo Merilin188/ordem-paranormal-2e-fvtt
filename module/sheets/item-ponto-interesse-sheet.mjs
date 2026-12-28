@@ -5,7 +5,7 @@
  * só do mestre: o jogador nunca vê DT, reação de ferramenta nem a explicação
  * do POI. A revelação acontece pelas ações de investigação, não pela ficha.
  */
-import { PERICIAS, APTIDOES_PADRAO, FERRAMENTAS_POI } from "../config.mjs";
+import { PERICIAS, APTIDOES_PADRAO, FERRAMENTAS_POI, ICONES_FERRAMENTA } from "../config.mjs";
 import { OP2ItemSheet } from "./item-sheet.mjs";
 import { rotuloDePericia } from "../dice/teste.mjs";
 import { cicloVisibilidadeInfo, limparRevelacao, descontarDoGrupo } from "../cena/acoes-investigacao.mjs";
@@ -16,6 +16,7 @@ import { desafioResolvido } from "../cena/desafios.mjs";
 import { pontoTrancado, liberarAcesso, trancarDeNovo, criarDesafioDoPonto } from "../cena/acesso-poi.mjs";
 import { excluirDesafio, excluirPontoDeInteresse } from "../cena/excluir-desafio.mjs";
 import { itensDaLinha, podeSerItemDePista } from "../cena/itens-pista.mjs";
+import { montarPecas, pontoReage } from "../cena/ferramentas.mjs";
 import {
   novaTransicao, marcarPadrao, nomeDaTransicao, mostrarTransicao, escolherEMostrar, transicaoValida,
 } from "../cena/transicoes.mjs";
@@ -36,6 +37,9 @@ export class PontoInteresseSheet extends OP2ItemSheet {
       removerInformacao: PontoInteresseSheet.#removerInformacao,
       cicloVisibilidadeInfo: PontoInteresseSheet.#cicloVisibilidadeInfo,
       removerFerramenta: PontoInteresseSheet.#removerFerramenta,
+      adicionarFerramenta: PontoInteresseSheet.#adicionarFerramenta,
+      adicionarLeitura: PontoInteresseSheet.#adicionarLeitura,
+      removerLeitura: PontoInteresseSheet.#removerLeitura,
       adicionarConjuntoRadio: PontoInteresseSheet.#adicionarConjuntoRadio,
       removerConjuntoRadio: PontoInteresseSheet.#removerConjuntoRadio,
       abrirDesafioVinculado: PontoInteresseSheet.#abrirDesafioVinculado,
@@ -162,7 +166,8 @@ export class PontoInteresseSheet extends OP2ItemSheet {
    * O envio do formulário manda só o que tem campo (perícia, DT, texto…), e o
    * Foundry troca o quadro INTEIRO pelo que chegou: o resto da linha voltava ao
    * padrão (rascunho/aberta, contada ao grupo, alternativas). Cada linha enviada é
-   * mesclada sobre a linha guardada, pelo id. O mesmo vale para as transições.
+   * mesclada sobre a linha guardada, pelo id. O mesmo vale para as
+   * transições e as leituras das ferramentas.
    */
   _processFormData(evento, form, formData) {
     const dados = super._processFormData(evento, form, formData);
@@ -180,6 +185,7 @@ export class PontoInteresseSheet extends OP2ItemSheet {
         return linha;
       });
     }
+    if (dados?.system?.leituras) dados.system.leituras = mesclarPeloId(dados.system.leituras, this.item.system.toObject().leituras);
     if (dados?.system?.transicoes) dados.system.transicoes = mesclarPeloId(dados.system.transicoes, this.item.system.toObject().transicoes);
     return dados;
   }
@@ -276,9 +282,12 @@ export class PontoInteresseSheet extends OP2ItemSheet {
 
     const ferramentas = this.item.system.ferramentas;
     const rotuloFerramenta = (chave) => game.i18n.localize(`OP2.POI.Ferramenta.${chave}`);
+    const sistema = this.item.system;
+    const leituras = sistema.leituras.map((l, indice) => ({ ...l, indice }));
+    const temAlgo = (chave) => Boolean(ferramentas[chave]) || pontoReage(sistema, chave) || leituras.some((l) => l.ferramenta === chave);
     // O texto salvou: não é mais "nova".
     for (const chave of [...this.#ferramentasNovas]) {
-      if (ferramentas[chave]) this.#ferramentasNovas.delete(chave);
+      if (temAlgo(chave)) this.#ferramentasNovas.delete(chave);
     }
 
     // O mestre chega aqui pelo marcador no mapa: os controles do card do painel
@@ -326,20 +335,26 @@ export class PontoInteresseSheet extends OP2ItemSheet {
       // ficam no seletor. Vazio (null ou "") = leitura normal (spec §9.3). Rádio
       // Modificado tem editor próprio (conjuntos), não texto livre (docs/LACUNAS.md).
       ferramentasConfiguradas: FERRAMENTAS_POI
-        .filter((chave) => ferramentas[chave] || this.#ferramentasNovas.has(chave))
+        .filter((chave) => temAlgo(chave) || this.#ferramentasNovas.has(chave))
         .map((chave) => ({
           chave,
           rotulo: rotuloFerramenta(chave),
+          icone: ICONES_FERRAMENTA[chave],
+          uso: game.i18n.localize(`OP2.POI.FerramentaUso.${chave}`),
+          exemplo: game.i18n.localize(`OP2.POI.FerramentaExemplo.${chave}`),
           ehRadio: chave === "radio",
-          valor: chave === "radio" ? "" : (ferramentas[chave] || ""),
-          conjuntos: chave === "radio"
-            ? (ferramentas.radio?.conjuntos ?? []).map((conjunto, indice) => ({ ...conjunto, indice }))
-            : [],
-          radioTexto: chave === "radio" ? (ferramentas.radio?.texto ?? "") : "",
+          ehLaboratorio: chave === "laboratorio",
+          campoTexto: chave === "radio" ? "system.ferramentas.radio.texto" : `system.ferramentas.${chave}`,
+          valor: textoPuroDaLinha(chave === "radio" ? ferramentas.radio?.texto : ferramentas[chave]),
+          midia: { ...sistema.midias[chave], campo: `system.midias.${chave}` },
+          leituras: leituras.filter((l) => l.ferramenta === chave).map((l) => ({ ...l, texto: textoPuroDaLinha(l.texto), midia: { imagem: l.imagem, audio: l.audio, campo: `system.leituras.${l.indice}` } })),
+          conjuntos: chave === "radio" ? (ferramentas.radio?.conjuntos ?? []).map((conjunto, indice) => ({ ...conjunto, indice })) : [],
         })),
       ferramentasDisponiveis: FERRAMENTAS_POI
-        .filter((chave) => !ferramentas[chave] && !this.#ferramentasNovas.has(chave))
-        .map((chave) => ({ chave, rotulo: rotuloFerramenta(chave) })),
+        .filter((chave) => !temAlgo(chave) && !this.#ferramentasNovas.has(chave))
+        .map((chave) => ({ chave, icone: ICONES_FERRAMENTA[chave], rotulo: rotuloFerramenta(chave), uso: game.i18n.localize(`OP2.POI.FerramentaUso.${chave}`) })),
+      temFerramentaLivre: this.isEditable && FERRAMENTAS_POI.some((chave) => !temAlgo(chave) && !this.#ferramentasNovas.has(chave)),
+      opcoesLaboratorio: [4, 5, 6].map((valor) => ({ valor, atual: sistema.laboratorioDados === valor })),
       transicoes: this.item.system.transicoes.map((t, indice) => {
         const cena = t.cenaUuid ? fromUuidSync(t.cenaUuid) : null;
         return {
@@ -371,19 +386,38 @@ export class PontoInteresseSheet extends OP2ItemSheet {
     super._onRender(contexto, opcoes);
     if (!game.user.isGM || !this.isEditable) return;
     this._dragDrop.bind(this.element);
-    // Adicionar uma ferramenta abre a linha vazia; o texto salva sozinho na edição.
-    const seletor = this.element.querySelector("[data-seletor-ferramenta]");
-    seletor?.addEventListener("change", async () => {
-      if (!seletor.value) return;
-      // Rádio Modificado não tem texto pra digitar — sem isto, a linha "nova"
-      // nunca vira "configurada" (o filtro olha `ferramentas.radio` truthy).
-      if (seletor.value === "radio") {
-        await this.item.update({ "system.ferramentas.radio": { conjuntos: [] } });
-        return;
-      }
-      this.#ferramentasNovas.add(seletor.value);
-      this.render();
-    });
+    // Rádio: as peças aparecem separadas enquanto o mestre digita.
+    const pecas = () => {
+      const linhas = [...this.element.querySelectorAll("[data-conjunto]")];
+      const montadas = montarPecas(linhas.map((l) => ({ frase: l.querySelector("input[type=text]").value })));
+      linhas.forEach((l, i) => l.querySelector("[data-pecas]").replaceChildren(...montadas.filter((p) => p.conjunto === i).map((p) => {
+        const el = document.createElement("span");
+        el.textContent = p.texto;
+        return el;
+      })));
+    };
+    for (const campo of this.element.querySelectorAll("[data-conjunto] input[type=text]")) campo.addEventListener("input", pecas);
+    pecas();
+  }
+
+  /** Abre o cartão da ferramenta; o que for escrito salva sozinho. */
+  static async #adicionarFerramenta(_evento, alvo) {
+    const { ferramenta } = alvo.dataset;
+    // O rádio sem conjunto nem texto não teria o que gravar: nasce com a lista vazia.
+    if (ferramenta === "radio") return void await this.item.update({ "system.ferramentas.radio": { conjuntos: [] } });
+    this.#ferramentasNovas.add(ferramenta);
+    await this.render();
+  }
+
+  /** Mais uma descoberta da mesma ferramenta neste ponto. */
+  static async #adicionarLeitura(_evento, alvo) {
+    const leituras = this.item.system.toObject().leituras;
+    leituras.push({ id: foundry.utils.randomID(), ferramenta: alvo.dataset.ferramenta, texto: "", imagem: "", audio: "" });
+    await this.item.update({ "system.leituras": leituras });
+  }
+
+  static async #removerLeitura(_evento, alvo) {
+    await this.item.update({ "system.leituras": this.item.system.toObject().leituras.filter((l) => l.id !== alvo.dataset.id) });
   }
 
   static async #adicionarInformacao() {
@@ -405,8 +439,20 @@ export class PontoInteresseSheet extends OP2ItemSheet {
   }
 
   static async #removerFerramenta(_evento, alvo) {
-    this.#ferramentasNovas.delete(alvo.dataset.ferramenta);
-    await this.item.update({ [`system.ferramentas.${alvo.dataset.ferramenta}`]: null });
+    const { ferramenta } = alvo.dataset;
+    if (pontoReage(this.item.system, ferramenta)) {
+      const nome = foundry.utils.escapeHTML(game.i18n.localize(`OP2.POI.Ferramenta.${ferramenta}`));
+      const ok = await foundry.applications.api.DialogV2.confirm({
+        window: { title: game.i18n.localize("OP2.POI.RemoverFerramenta"), icon: "fa-solid fa-trash" }, classes: ["op2", "op2-dlg"],
+        content: `<p>${game.i18n.format("OP2.POI.RemoverFerramentaConfirma", { nome })}</p>`, rejectClose: false,
+      });
+      if (!ok) return;
+    }
+    this.#ferramentasNovas.delete(ferramenta);
+    await this.item.update({
+      [`system.ferramentas.${ferramenta}`]: null, [`system.midias.${ferramenta}`]: { imagem: "", audio: "" },
+      "system.leituras": this.item.system.toObject().leituras.filter((l) => l.ferramenta !== ferramenta),
+    });
   }
 
   static async #adicionarConjuntoRadio() {

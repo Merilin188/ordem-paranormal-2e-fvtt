@@ -7,6 +7,7 @@
  * mestre grava; se ele não gravar, volta para o lugar e a mesa avisa.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { tocarAqui } from "../cena/leituras.mjs";
 import { paraTodos, paraUsuarios, registrarAcaoDeTodos } from "../ui/socket.mjs";
 import {
   alfinete, aplicar, caixaDaImagem, caixaDoTexto, caminhoDoTraco, comFilhos, CORES_FIO, CORES_POSTIT, CORES_TINTA,
@@ -563,6 +564,8 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   #aoApertar(e) {
     if (e.target.closest("textarea, input")) return;
+    const som = e.button === 0 && e.target.closest("[data-som]");
+    if (som) { e.preventDefault(); return void alternarSom(som); }
     this.#el("tela").focus({ preventScroll: true });
     this.#fecharHud();
     this.#moveu = false;
@@ -1243,6 +1246,22 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 /* -- Quem está na mesa ---------------------------------------------------------------- */
 
 const presentes = new Map();
+let tocando = null;
+/** O áudio de um papel, só para quem clicou: um toque toca, outro para. */
+async function alternarSom(botao) {
+  const antes = tocando;
+  tocando = null;
+  antes?.som.stop();
+  if (antes?.botao === botao) return;
+  const icone = botao.querySelector("i");
+  const som = await tocarAqui(botao.dataset.som);
+  if (!som) return;
+  const agora = tocando = { som, botao };
+  icone.className = "fa-solid fa-stop";
+  const fim = () => { icone.className = "fa-solid fa-play"; if (tocando === agora) tocando = null; };
+  som.addEventListener("end", fim, { once: true });
+  som.addEventListener("stop", fim, { once: true });
+}
 /** Quem apagou a luminária de cada mesa e para onde aponta a lanterna: `mesa → {de, x, y}`. Só vive enquanto essa pessoa está nela. */
 const lanternas = new Map();
 const nomeNaMesa = (u) => u?.character?.name ?? u?.name ?? "?";

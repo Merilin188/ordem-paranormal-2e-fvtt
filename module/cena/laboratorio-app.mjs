@@ -11,6 +11,7 @@
  */
 import { ESCADA, SYSTEM_ID } from "../config.mjs";
 import { sequenciaLaboratorio, rerrolagensLaboratorio, sequenciaValida } from "./ferramentas.mjs";
+import { pedirAoMestre } from "./ferramenta-mestre.mjs";
 import { renderizar, mostrarDados3D } from "../dice/teste.mjs";
 import { vestirPerfil } from "../ui/perfil.mjs";
 import { mostrarFerramenta } from "../ui/efeitos-ferramenta.mjs";
@@ -36,7 +37,7 @@ export class LaboratorioApp extends HandlebarsApplicationMixin(ApplicationV2) {
   /**
    * @param {Actor} ator
    * @param {number} qtdDados 4 a 6, definido pelo POI (spec §9.1)
-   * @param {string} [poiUuid] se veio de um POI, o sucesso revela `ferramentas.laboratorio`
+   * @param {string} [poiUuid] se veio de um POI, o sucesso leva a leitura ao mestre
    */
   constructor(ator, qtdDados, poiUuid = null, opcoes = {}) {
     super(opcoes);
@@ -122,20 +123,9 @@ export class LaboratorioApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.finalizado = true;
     const sucesso = sequenciaValida(this.resultados);
 
-    // Sucesso é o que faz o equipamento entregar a leitura do POI — falhar na
-    // escada é falhar em operar o Laboratório, não em interpretar o resultado.
-    let resultadoPoi = null;
-    if (sucesso && this.poiUuid) {
-      const poi = await fromUuid(this.poiUuid);
-      const texto = poi?.system.ferramentas?.laboratorio;
-      const editor = foundry.applications?.ux?.TextEditor?.implementation ?? TextEditor;
-      resultadoPoi = texto?.trim() ? await editor.enrichHTML(texto, { relativeTo: poi }) : null;
-    }
-
     const conteudo = await renderizar("systems/ordem-paranormal-2e/templates/chat/laboratorio.hbs", {
       titulo: game.i18n.localize("OP2.Ferramenta.Subtipo.laboratorio"),
       sucesso,
-      resultadoPoi,
       sequencia: this.resultados.map((resultado, i) => ({
         dado: this.sequenciaAlvo[i],
         resultado,
@@ -148,6 +138,9 @@ export class LaboratorioApp extends HandlebarsApplicationMixin(ApplicationV2) {
       whisper: game.users.filter((u) => u.isGM || this.ator.testUserPermission(u, "OWNER")).map((u) => u.id),
       flags: { [SYSTEM_ID]: { tipo: "laboratorio", atorId: this.ator.id } },
     });
+    // Sucesso é o que faz o equipamento entregar a leitura do ponto — falhar na escada é
+    // falhar em operar o Laboratório, não em interpretar o resultado.
+    if (sucesso && this.poiUuid) await pedirAoMestre(this.ator, { subtipo: "laboratorio", poiUuid: this.poiUuid });
 
     this.render();
   }

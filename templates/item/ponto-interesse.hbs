@@ -343,31 +343,60 @@
         <p class="op2-ajuda">{{localize "OP2.POI.DescricaoContextualAjuda"}}</p>
       </label>
 
+      {{!-- Um cartão por ferramenta que reage aqui: o texto, a foto e o áudio que ela traz.
+            Ao usar, o mestre ainda confere peça por peça o que vai para o jogador. --}}
       <fieldset class="op2-poi__ferramentas">
         <legend>{{localize "OP2.POI.Ferramentas"}}</legend>
         <p class="op2-ajuda">{{localize "OP2.POI.FerramentasAjuda"}}</p>
 
+        {{#*inline "midia"}}
+          <div class="op2-poi__midias">
+            <div class="op2-campo">
+              <span><i class="fa-solid fa-image" aria-hidden="true"></i> {{localize "OP2.POI.Foto"}}</span>
+              <file-picker name="{{campo}}.imagem" type="image" value="{{imagem}}" placeholder="{{localize 'OP2.POI.EscolherArquivo'}}" {{#unless @root.editavel}}disabled{{/unless}}></file-picker>
+              {{#if imagem}}<img class="op2-poi__miniatura" src="{{imagem}}" alt="">{{/if}}
+            </div>
+            <div class="op2-campo">
+              <span><i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{localize "OP2.POI.Audio"}}</span>
+              <file-picker name="{{campo}}.audio" type="audio" value="{{audio}}" placeholder="{{localize 'OP2.POI.EscolherArquivo'}}" {{#unless @root.editavel}}disabled{{/unless}}></file-picker>
+              {{#if audio}}<audio class="op2-peca__audio" controls preload="none" src="{{audio}}"></audio>{{/if}}
+            </div>
+          </div>
+        {{/inline}}
+
         {{#each ferramentasConfiguradas}}
-          <div class="op2-poi__ferramenta">
+          <section class="op2-poi__ferramenta">
+            <header class="op2-poi__ferramenta-topo">
+              <i class="fa-solid {{icone}}" aria-hidden="true"></i>
+              <div><strong>{{rotulo}}</strong><small>{{uso}}</small></div>
+              {{#if @root.editavel}}
+                <button type="button" class="op2-botao-icone op2-poi__lixeira" data-action="removerFerramenta" data-ferramenta="{{chave}}"
+                  aria-label="{{localize 'OP2.POI.RemoverFerramenta'}}" data-tooltip="{{localize 'OP2.POI.RemoverFerramenta'}}">
+                  <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                </button>
+              {{/if}}
+            </header>
+
             {{#if ehRadio}}
-              <fieldset class="op2-poi__radio">
-                <legend>{{rotulo}}</legend>
+              <div class="op2-poi__radio">
+                <h4>{{localize "OP2.POI.RadioEnigma"}}</h4>
+                <p class="op2-ajuda">{{localize "OP2.POI.RadioAjudaAutor"}}</p>
                 {{#each conjuntos}}
-                  <div class="op2-poi__radio-conjunto">
-                    <label class="op2-campo op2-campo--inline">
-                      <input type="checkbox" name="system.ferramentas.radio.conjuntos.{{indice}}.verdadeiro"
-                        {{#if verdadeiro}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}}>
-                      <span>{{localize "OP2.POI.RadioVerdadeiro"}}</span>
-                    </label>
+                  <div class="op2-poi__radio-conjunto" data-conjunto>
+                    <select name="system.ferramentas.radio.conjuntos.{{indice}}.verdadeiro" data-dtype="Boolean"
+                      aria-label="{{localize 'OP2.POI.RadioTipo'}}" {{#unless @root.editavel}}disabled{{/unless}}>
+                      <option value="true" {{#if verdadeiro}}selected{{/if}}>{{localize "OP2.POI.RadioVerdadeiro"}}</option>
+                      <option value="false" {{#unless verdadeiro}}selected{{/unless}}>{{localize "OP2.POI.RadioFalso"}}</option>
+                    </select>
                     <input type="text" name="system.ferramentas.radio.conjuntos.{{indice}}.frase" value="{{frase}}"
-                      placeholder="{{localize 'OP2.POI.RadioFrasePlaceholder'}}"
-                      {{#unless @root.editavel}}disabled{{/unless}}>
+                      placeholder="{{localize 'OP2.POI.RadioFrasePlaceholder'}}" {{#unless @root.editavel}}disabled{{/unless}}>
                     {{#if @root.editavel}}
                       <button type="button" class="op2-botao-icone" data-action="removerConjuntoRadio" data-indice="{{indice}}"
-                        aria-label="{{localize 'OP2.POI.RadioRemoverConjunto'}}">
+                        aria-label="{{localize 'OP2.POI.RadioRemoverConjunto'}}" data-tooltip="{{localize 'OP2.POI.RadioRemoverConjunto'}}">
                         <i class="fa-solid fa-trash" aria-hidden="true"></i>
                       </button>
                     {{/if}}
+                    <div class="op2-poi__pecas" data-pecas></div>
                   </div>
                 {{/each}}
                 {{#if @root.editavel}}
@@ -375,51 +404,62 @@
                     <i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "OP2.POI.RadioAdicionarConjunto"}}
                   </button>
                 {{/if}}
-                <p class="op2-ajuda">{{localize "OP2.POI.RadioAjudaAutor"}}</p>
-                <label class="op2-campo">
-                  <span>{{localize "OP2.POI.RadioTexto"}}</span>
-                  <textarea name="system.ferramentas.radio.texto" rows="2"
-                    {{#unless @root.editavel}}disabled{{/unless}}>{{radioTexto}}</textarea>
-                </label>
-                <p class="op2-ajuda">{{localize "OP2.POI.RadioTextoAjuda"}}</p>
-              </fieldset>
-            {{else}}
-              <label class="op2-campo">
-                <span>{{rotulo}}</span>
-                <textarea name="system.ferramentas.{{chave}}" rows="2"
-                  {{#unless @root.editavel}}disabled{{/unless}}>{{valor}}</textarea>
+              </div>
+            {{/if}}
+
+            {{#if ehLaboratorio}}
+              <label class="op2-campo op2-campo--inline" data-tooltip="{{localize 'OP2.POI.LaboratorioDadosAjuda'}}">
+                <span>{{localize "OP2.POI.LaboratorioDados"}}</span>
+                <select name="system.laboratorioDados" data-dtype="Number" {{#unless @root.editavel}}disabled{{/unless}}>
+                  {{#each @root.opcoesLaboratorio}}<option value="{{valor}}" {{#if atual}}selected{{/if}}>{{valor}}</option>{{/each}}
+                </select>
               </label>
             {{/if}}
+
+            <label class="op2-campo">
+              <span><i class="fa-solid fa-align-left" aria-hidden="true"></i> {{#if ehRadio}}{{localize "OP2.POI.RadioTexto"}}{{else}}{{localize "OP2.POI.OQueRevela"}}{{/if}}</span>
+              <textarea name="{{campoTexto}}" rows="3" placeholder="{{exemplo}}" {{#unless @root.editavel}}disabled{{/unless}}>{{valor}}</textarea>
+            </label>
+            {{> midia midia}}
+
+            {{#each leituras}}
+              <div class="op2-poi__leitura">
+                <input type="hidden" name="system.leituras.{{indice}}.id" value="{{id}}">
+                <label class="op2-campo">
+                  <span>{{localize "OP2.POI.OutraDescoberta"}}</span>
+                  <textarea name="system.leituras.{{indice}}.texto" rows="2" {{#unless @root.editavel}}disabled{{/unless}}>{{texto}}</textarea>
+                </label>
+                {{#if @root.editavel}}
+                  <button type="button" class="op2-botao-icone op2-poi__lixeira" data-action="removerLeitura" data-id="{{id}}"
+                    aria-label="{{localize 'OP2.POI.RemoverDescoberta'}}" data-tooltip="{{localize 'OP2.POI.RemoverDescoberta'}}">
+                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                  </button>
+                {{/if}}
+                {{> midia midia}}
+              </div>
+            {{/each}}
             {{#if @root.editavel}}
-              <button type="button" class="op2-botao op2-botao--pequeno op2-botao--perigo"
-                data-action="removerFerramenta" data-ferramenta="{{chave}}"
-                aria-label="{{localize 'OP2.POI.RemoverFerramenta'}}">
-                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+              <button type="button" class="op2-botao op2-botao--pequeno op2-poi__mais" data-action="adicionarLeitura" data-ferramenta="{{chave}}"
+                data-tooltip="{{localize 'OP2.POI.MaisDescobertaDica'}}">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "OP2.POI.MaisDescoberta"}}
               </button>
             {{/if}}
-          </div>
+          </section>
         {{/each}}
 
-        {{#unless ferramentasConfiguradas.length}}
-          <p class="op2-ajuda">{{localize "OP2.POI.FerramentasVazio"}}</p>
-        {{/unless}}
-
-        {{#if editavel}}
-          <select class="op2-poi__seletor-ferramenta" data-seletor-ferramenta>
-            <option value="">{{localize "OP2.POI.AdicionarFerramenta"}}</option>
-            {{#each ferramentasDisponiveis}}
-              <option value="{{chave}}">{{rotulo}}</option>
-            {{/each}}
-          </select>
+        {{#if temFerramentaLivre}}
+          <div class="op2-poi__disponiveis">
+            <span>{{#if ferramentasConfiguradas.length}}{{localize "OP2.POI.FerramentasSemReacao"}}{{else}}{{localize "OP2.POI.FerramentasVazio"}}{{/if}}</span>
+            <div>
+              {{#each ferramentasDisponiveis}}
+                <button type="button" class="op2-botao op2-botao--pequeno" data-action="adicionarFerramenta" data-ferramenta="{{chave}}" data-tooltip="{{uso}}">
+                  <i class="fa-solid {{icone}}" aria-hidden="true"></i> {{rotulo}}
+                </button>
+              {{/each}}
+            </div>
+          </div>
         {{/if}}
       </fieldset>
-
-      <label class="op2-campo op2-campo--inline">
-        <span>{{localize "OP2.POI.LaboratorioDados"}}</span>
-        <input type="number" name="system.laboratorioDados" value="{{sistema.laboratorioDados}}"
-          min="4" max="6" step="1" {{#unless editavel}}disabled{{/unless}}>
-      </label>
-      <p class="op2-ajuda">{{localize "OP2.POI.LaboratorioDadosAjuda"}}</p>
 
       <label class="op2-campo op2-campo--inline">
         <input type="checkbox" name="system.reveladoPorLaser"

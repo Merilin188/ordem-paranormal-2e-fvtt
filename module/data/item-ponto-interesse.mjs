@@ -101,6 +101,27 @@ export class PontoInteresseData extends foundry.abstract.TypeDataModel {
 
       ferramentas: new SchemaField(ferramentas),
 
+      // A foto e o áudio da leitura principal de cada ferramenta (a foto da Câmera, o
+      // arquivo de bipes do Medidor EMF). O texto dela fica em `ferramentas`.
+      midias: new SchemaField(Object.fromEntries(FERRAMENTAS_POI.map((chave) => [chave, new SchemaField({
+        imagem: new StringField({ required: true, initial: "", blank: true }),
+        audio: new StringField({ required: true, initial: "", blank: true }),
+      })]))),
+      // Outras descobertas da mesma ferramenta neste ponto, inclusive a que o mestre
+      // escreveu na hora de responder. Cada uma pode ir ou não (`pecasDaFerramenta`).
+      leituras: new ArrayField(new SchemaField({
+        id: new StringField({ required: true, blank: false }),
+        ferramenta: new StringField({ required: true, blank: false, choices: FERRAMENTAS_POI }),
+        texto: new HTMLField({ required: true, initial: "", blank: true }),
+        imagem: new StringField({ required: true, initial: "", blank: true }),
+        audio: new StringField({ required: true, initial: "", blank: true }),
+      }), { required: true, initial: [] }),
+      // Peças de ferramenta que já são do grupo todo, e por quem (como `contadaPor` das linhas).
+      leiturasContadas: new ArrayField(new SchemaField({
+        id: new StringField({ required: true, blank: false }),
+        por: new StringField({ required: true, blank: false }),
+      }), { required: true, initial: [] }),
+
       /**
        * Quantos dados o Laboratório Portátil rola neste ponto (spec §9.1: 4 a 6, "conforme
        * instruções no ponto de interesse" — o livro imprime "Sequência mínima: N" ao lado

@@ -73,6 +73,7 @@ async function aoZerar(criatura) {
   const sim = await foundry.applications.api.DialogV2.confirm({
     window: { title: criatura.name, icon: "fa-solid fa-forward" }, classes: ["op2", "op2-dlg"], rejectClose: false,
     content: `<p>${esc(L("FasePergunta", { n: fase.n, proxima: fase.n + 1, pv: fase.proxima.pv }))}</p>`,
+    yes: { label: L("FaseComecar", { n: fase.n + 1 }) }, no: { label: L("FaseAindaNao") },
   });
   if (sim) await proximaFase(criatura);
 }

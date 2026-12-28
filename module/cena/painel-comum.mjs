@@ -19,7 +19,9 @@ import { excluirDesafio, excluirPontoDeInteresse } from "./excluir-desafio.mjs";
 import { escolherEMostrar, transicaoValida } from "./transicoes.mjs";
 import { quemSustenta } from "./acoes-desafio.mjs";
 import { escolherCategoria, criarDesafioDaCategoria, rotuloCategoria } from "./categorias-desafio.mjs";
-import { SYSTEM_ID, SOBRECARGA_AMBIENTES, tabelaDoAmbiente } from "../config.mjs";
+import { FERRAMENTAS_POI, ICONES_FERRAMENTA, SYSTEM_ID, SOBRECARGA_AMBIENTES, tabelaDoAmbiente } from "../config.mjs";
+import { linhaDoPonto, pecasDaFerramenta } from "./ferramentas.mjs";
+import { htmlDaLinha } from "./leituras.mjs";
 import { periciasDoQuadro, chaveInfo, danoSobrecarga, grupoDaLinha } from "./investigacao.mjs";
 import { pontoTrancado, desafiosAVista } from "./acesso-poi.mjs";
 import { semPrefixoDoPonto, desafioResolvido } from "./desafios.mjs";
@@ -372,8 +374,34 @@ export function PainelInvestigacaoMixin(Base) {
             .filter((grupo) => ehGM || grupo.infos.length > 0),
         });
         if (!ehGM) pois.at(-1).pericias = pois.at(-1).quadro.map((grupo) => grupo.chave).join(" ");
+        pois.at(-1).quadro.push(...await this.#leiturasDasFerramentas(poi, ehGM, personagens));
       }
       return pois;
+    }
+
+    /**
+     * O que as ferramentas já revelaram neste ponto, um grupo por ferramenta: o jogador vê o
+     * que o personagem dele recebeu e o que é do grupo; o mestre, o que alguém já recebeu.
+     */
+    async #leiturasDasFerramentas(poi, ehGM, personagens) {
+      const grupos = [];
+      for (const chave of FERRAMENTAS_POI) {
+        const infos = [];
+        for (const peca of pecasDaFerramenta(poi.system, chave)) {
+          const linha = linhaDoPonto(poi.system, peca.id);
+          const reveladoPor = personagens.filter((a) => a.system.estado.infosReveladas.has(chaveInfo(poi.uuid, peca.id))).map((a) => a.name);
+          const contou = linha.contadaPor.length > 0;
+          const descobriu = this.#jaDescobriu(poi.uuid, peca.id);
+          if (ehGM ? !contou && !reveladoPor.length : !contou && !descobriu) continue;
+          infos.push({
+            id: peca.id, daFerramenta: true, texto: await htmlDaLinha(linha, poi), descoberta: !ehGM && !contou,
+            contadaPor: linha.contadaPor.map((id) => game.actors.get(id)?.name ?? "?").join(", "),
+            podeContar: !ehGM && !contou && descobriu, reveladoPor: ehGM ? reveladoPor : [],
+          });
+        }
+        if (infos.length) grupos.push({ chave: `ferramenta-${chave}`, icone: ICONES_FERRAMENTA[chave], rotulo: game.i18n.localize(`OP2.POI.Ferramenta.${chave}`), infos });
+      }
+      return grupos;
     }
 
     /**

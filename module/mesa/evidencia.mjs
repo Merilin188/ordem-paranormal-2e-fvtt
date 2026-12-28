@@ -47,7 +47,7 @@ function papel(ev, marcas) {
 export function assinatura(ev, tracos, marcas, extra) {
   const nome = ev.tipo === "rosto" ? [rotuloDoRosto(ev.rosto), imagemDa(ev)] : "";
   const pag = ev.tipo === "pagina" ? marcas : "";
-  return JSON.stringify([ev.tipo, ev.img, ev.titulo, ev.texto, ev.cor, ev.w, ev.h, ev.ver, ev.travada, ev.assina, nome, pag, tracos.map(([id, t]) => [id, t.oculto]), extra]);
+  return JSON.stringify([ev.tipo, ev.img, ev.titulo, ev.texto, ev.cor, ev.w, ev.h, ev.ver, ev.travada, ev.assina, ev.som, nome, pag, tracos.map(([id, t]) => [id, t.oculto]), extra]);
 }
 
 export function montar(el, ev, { tracos, marcas, preso }) {
@@ -70,6 +70,6 @@ export function montar(el, ev, { tracos, marcas, preso }) {
     ev.travada ? ["fa-lock", L("Travada")] : null,
     ev.texto && ["foto", "documento", "objeto", "rosto", "pagina"].includes(ev.tipo) ? ["fa-note-sticky", L("TemAnotacao")] : null,
   ].filter(Boolean).map(([fa, dica]) => `<i class="fa-solid ${fa}" data-tooltip="${esc(dica)}"></i>`).join("");
-  el.insertAdjacentHTML("beforeend", `${riscos}${selos ? `<span class="op2-ev__selos">${selos}</span>` : ""}<button type="button" class="op2-ev__alfinete" tabindex="-1" data-tooltip="${esc(L("PuxarFio"))}" aria-label="${esc(L("PuxarFio"))}"></button>${CANTOS.map(([x, y]) => `<i class="op2-ev__canto op2-ev__canto--${x === y ? "se" : "ne"}" data-canto="${x},${y}" style="left:${(x + 1) * 50}%;top:${(y + 1) * 50}%" data-tooltip="${esc(L("TamanhoDica"))}"></i>`).join("")}`);
+  el.insertAdjacentHTML("beforeend", `${riscos}${selos ? `<span class="op2-ev__selos">${selos}</span>` : ""}${ev.som ? `<button type="button" class="op2-ev__som" data-som="${esc(ev.som)}" data-tooltip="${esc(L("Ouvir"))}" aria-label="${esc(L("Ouvir"))}"><i class="fa-solid fa-play" aria-hidden="true"></i></button>` : ""}<button type="button" class="op2-ev__alfinete" tabindex="-1" data-tooltip="${esc(L("PuxarFio"))}" aria-label="${esc(L("PuxarFio"))}"></button>${CANTOS.map(([x, y]) => `<i class="op2-ev__canto op2-ev__canto--${x === y ? "se" : "ne"}" data-canto="${x},${y}" style="left:${(x + 1) * 50}%;top:${(y + 1) * 50}%" data-tooltip="${esc(L("TamanhoDica"))}"></i>`).join("")}`);
 }
 const CANTOS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];

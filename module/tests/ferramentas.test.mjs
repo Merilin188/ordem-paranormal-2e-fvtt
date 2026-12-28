@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   temFerramenta, podeUsarCarga, sequenciaLaboratorio, rerrolagensLaboratorio,
   sequenciaValida, conjuntosFalsosRemovidos, conjuntosRestantes, moverEmLista,
-  ordemCorreta, embaralhar, temReacaoFerramenta, pecasDoConjunto, montarPecas, solucaoDasPecas, pecasResolvidas,
+  ordemCorreta, embaralhar, temReacaoFerramenta, ehPeca, linhaDoPonto, pecasDaFerramenta, pontoReage, pecasDoConjunto, montarPecas, solucaoDasPecas, pecasResolvidas,
 } from "../cena/ferramentas.mjs";
 import { ESCADA } from "../config.mjs";
 
@@ -136,4 +136,33 @@ test("temReacaoFerramenta: o rádio reage com conjuntos OU com leitura em texto"
   assert.equal(temReacaoFerramenta({ conjuntos: [], texto: "" }), false);
   assert.equal(temReacaoFerramenta({ conjuntos: [], texto: "<p>Sai um grito.</p>" }), true);
   assert.equal(temReacaoFerramenta({ conjuntos: [{ verdadeiro: true, frase: "a" }], texto: "" }), true);
+});
+
+test("rádio: ponto e vírgula separa as peças, como a barra", () => {
+  assert.deepEqual(pecasDoConjunto("PENSE NA; SUA FILHA,; ELOÍSA"), ["PENSE NA", "SUA FILHA,", "ELOÍSA"]);
+  const conjuntos = [{ verdadeiro: true, frase: "EU VOU; FAZER" }, { verdadeiro: false, frase: "MATAR ELE" }];
+  assert.deepEqual(montarPecas(conjuntos).map((p) => p.texto), ["EU VOU", "FAZER", "MATAR ELE"]);
+  assert.equal(pecasResolvidas([{ texto: "EU VOU" }, { texto: "FAZER" }, { texto: "MATAR ELE", descartada: true }], conjuntos), true);
+});
+
+test("peças de uma ferramenta: texto, foto e áudio separados, mais as outras descobertas", () => {
+  const system = {
+    informacoes: [{ id: "abc", texto: "linha", contadaPor: [] }],
+    ferramentas: { camera: "<p>Uma sombra</p>", emf: "<p></p>", radio: { conjuntos: [{ verdadeiro: true, frase: "PENSE; NELA" }, { verdadeiro: false, frase: "X" }], texto: "" } },
+    midias: { camera: { imagem: "foto.webp", audio: "" }, emf: { imagem: "", audio: "bip.ogg" } },
+    leituras: [{ id: "L1", ferramenta: "camera", texto: "", imagem: "outra.webp", audio: "" }],
+    leiturasContadas: [{ id: "f-camera-base-imagem", por: "raven" }],
+  };
+  assert.deepEqual(pecasDaFerramenta(system, "camera").map((p) => [p.id, p.valor]), [
+    ["f-camera-base-texto", "<p>Uma sombra</p>"], ["f-camera-base-imagem", "foto.webp"], ["f-camera-L1-imagem", "outra.webp"],
+  ]);
+  assert.deepEqual(pecasDaFerramenta(system, "emf").map((p) => p.tipo), ["audio"], "texto em branco não é descoberta");
+  assert.deepEqual(pecasDaFerramenta(system, "radio").map((p) => p.valor), ["PENSE NELA"], "a frase do enigma também vai pelo mestre");
+  assert.deepEqual(pecasDaFerramenta(system, "termometro"), []);
+  assert.equal(linhaDoPonto(system, "abc").texto, "linha");
+  assert.deepEqual(linhaDoPonto(system, "f-camera-base-imagem"), { id: "f-camera-base-imagem", ferramenta: "camera", texto: "", imagem: "foto.webp", contadaPor: ["raven"] });
+  assert.equal(linhaDoPonto(system, "f-camera-L9-texto"), null, "descoberta apagada");
+  assert.equal(pontoReage(system, "emf"), true, "só com áudio já reage");
+  assert.equal(pontoReage(system, "laser"), false);
+  assert.equal(ehPeca("abc"), false);
 });

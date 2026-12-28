@@ -34,10 +34,11 @@ export function deveriaTer({ pontos, agentes }) {
     for (const info of p.infos) {
       const sabem = agentes.filter((a) => a.reveladas.has(`${p.uuid}:${info.id}`));
       const deTodos = info.aberta || info.contadaPor.length > 0;
-      if (!info.texto || (!deTodos && !sabem.length)) continue;
+      if (!(info.texto || info.img) || (!deTodos && !sabem.length)) continue;
       const dono = agentes.find((a) => info.contadaPor.includes(a.id)) ?? sabem[0];
       r.push({
-        id: idDaPista(p.id, info.id), de, titulo: p.nome, texto: info.texto, esconder: p.oculto,
+        id: idDaPista(p.id, info.id), de, titulo: info.titulo ?? p.nome, texto: info.texto, esconder: p.oculto,
+        ...(info.img ? { foto: true, img: info.img } : {}), ...(info.som ? { som: info.som } : {}),
         ver: p.oculto ? "ninguem" : deTodos ? "todos" : normalizarVer(sabem.flatMap((a) => a.usuarios)),
         autor: dono?.usuarios[0], assina: dono?.nome ?? "", cor: CORES_POSTIT[Math.max(0, agentes.indexOf(dono)) % CORES_POSTIT.length],
       });
@@ -90,7 +91,7 @@ export function sincronizar(estado, lista, postos, { esquecer = [], imagens = {}
     const [cabendo, lugar] = lugarPara(atual, caixa, e.de ? 0 : 190, atual.evidencias[e.de]);
     atual = cabendo;
     fazer({ col: "evidencias", id: e.id, dados: {
-      tipo: foto ? "foto" : e.de ? "postit" : "recorte", titulo: e.titulo, texto: e.texto, img: foto?.img ?? "", cor: e.cor ?? "",
+      tipo: foto ? "foto" : e.de ? "postit" : "recorte", titulo: e.titulo, texto: e.texto, img: foto?.img ?? "", cor: e.cor ?? "", ...(e.som ? { som: e.som } : {}),
       assina: e.assina ?? "", ver: e.ver, ...caixa, ...lugar, r: sorte() * 6 - 3, z: topo(atual.evidencias),
     } }, e.autor ?? mestre);
     if (e.de && atual.evidencias[e.de]) fazer({ col: "fios", id: `f${e.id}`, dados: { a: e.de, b: e.id, cor: CORES_FIO[0] } });

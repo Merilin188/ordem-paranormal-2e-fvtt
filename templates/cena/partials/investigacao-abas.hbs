@@ -348,12 +348,12 @@
                       do jogador era um bloco de texto corrido (pedido em uso real). --}}
                 {{#if infos.length}}
                   <div class="op2-poi-card__pericia-linha">
-                    <span class="op2-poi-card__rotulo">{{rotulo}}</span>
+                    <span class="op2-poi-card__rotulo">{{#if icone}}<i class="fa-solid {{icone}}" aria-hidden="true"></i> {{/if}}{{rotulo}}</span>
                   </div>
                   <ul class="op2-poi-card__infos{{#unless @root.ehGM}} op2-poi-card__infos--jogador{{/unless}}">
                     {{#each infos}}
                       <li class="op2-poi-card__info{{#if oculta}} op2-poi-card__info--oculta{{/if}}{{#if descoberta}} op2-poi-card__info--descoberta{{/if}}">
-                        {{#if @root.ehGM}}
+                        {{#unless daFerramenta}}{{#if @root.ehGM}}
                           {{!-- Um clique gira rascunho → descobrível → aberta. --}}
                           <button type="button" class="op2-botao-icone op2-poi-card__visibilidade op2-poi-card__visibilidade--{{estado}}"
                             data-action="cicloVisibilidadeInfo"
@@ -363,7 +363,7 @@
                             <i class="fa-solid {{#if (op2Eq estado 'rascunho')}}fa-eye-slash{{else if (op2Eq estado 'aberta')}}fa-eye{{else}}fa-magnifying-glass{{/if}}" aria-hidden="true"></i>
                           </button>
                           <span class="op2-poi-card__dt">DT {{dt}}</span>
-                        {{/if}}
+                        {{/if}}{{/unless}}
                         {{!-- O texto ocupa a largura; quem contou e quem achou vão numa linha
                               embaixo — ao lado, espremiam o texto numa coluna (achado em uso real). --}}
                         <div class="op2-poi-card__conteudo">

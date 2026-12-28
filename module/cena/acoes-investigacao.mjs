@@ -13,6 +13,8 @@ import { resolverInvestigacao, resolverExaminar, chaveInfo, motivoSemRevelacao, 
 } from "./investigacao.mjs";
 import { pontoTrancado } from "./acesso-poi.mjs";
 import { itensDaLinha } from "./itens-pista.mjs";
+import { ehPeca, linhaDoPonto } from "./ferramentas.mjs";
+import { htmlDaLinha } from "./leituras.mjs";
 import { alvosDaCenaAtiva, alvosMarcados } from "./encerrar-investigacao.mjs";
 import { investigacaoAtiva } from "./investigacao-ativa.mjs";
 import { rolarTeste, rotuloDePericia, renderizar } from "../dice/teste.mjs";
@@ -122,13 +124,18 @@ export async function limparRevelacao(poiUuid, infoId) {
   }
   // Se alguém tinha contado ao grupo, a mesa "desaprende" junto.
   const poi = await carregarPoi(poiUuid);
-  if (poi?.system.informacoes.some((info) => info.id === infoId && info.contadaPor?.length)) {
-    await poi.update({
-      "system.informacoes": poi.system.informacoes.map((info) => (info.id === infoId ? { ...info, contadaPor: [] } : info)),
-    });
-  }
+  if (poi) await tirarContada(poi, infoId);
   tirarDoQuadro([{ uuid: poiUuid, infos: [infoId] }]);
   return afetados.map((ator) => ator.name);
+}
+
+/** Apaga "quem contou ao grupo" de uma linha ou peça. false = ninguém tinha contado. */
+async function tirarContada(poi, infoId) {
+  if (!linhaDoPonto(poi.system, infoId)?.contadaPor?.length) return false;
+  await poi.update(ehPeca(infoId)
+    ? { "system.leiturasContadas": poi.system.leiturasContadas.filter((c) => c.id !== infoId) }
+    : { "system.informacoes": poi.system.informacoes.map((info) => (info.id === infoId ? { ...info, contadaPor: [] } : info)) });
+  return true;
 }
 
 /**
@@ -139,10 +146,7 @@ export async function limparRevelacao(poiUuid, infoId) {
 export async function descontarDoGrupo(poiUuid, infoId) {
   if (!game.user.isGM) return false;
   const poi = await carregarPoi(poiUuid);
-  if (!poi?.system.informacoes.some((info) => info.id === infoId && info.contadaPor?.length)) return false;
-  await poi.update({
-    "system.informacoes": poi.system.informacoes.map((info) => (info.id === infoId ? { ...info, contadaPor: [] } : info)),
-  });
+  if (!poi || !(await tirarContada(poi, infoId))) return false;
   tirarDoQuadro([{ uuid: poiUuid, infos: [infoId] }]);
   return true;
 }
@@ -160,7 +164,7 @@ export async function descontarDoGrupo(poiUuid, infoId) {
 export async function contarAoGrupo(ator, poiUuid, infoId) {
   const poi = await carregarPoi(poiUuid);
   if (!poi) return false;
-  const info = poi.system.informacoes.find((i) => i.id === infoId);
+  const info = linhaDoPonto(poi.system, infoId);
   if (!info) return false;
   if (info.contadaPor?.includes(ator.id)) return false;
   if (!game.user.isGM && !idsRevelados(ator, poiUuid).has(infoId)) {
@@ -175,18 +179,18 @@ registrarAcaoDeMestre("contarLinha", async ({ uuid, infoId, atorId }) => {
   const poi = await fromUuid(uuid);
   const ator = game.actors.get(atorId);
   if (poi?.type !== "ponto-interesse" || !ator) return;
-  const info = poi.system.informacoes.find((i) => i.id === infoId);
+  const info = linhaDoPonto(poi.system, infoId);
   if (!info || info.contadaPor?.includes(atorId)) return;
-  await poi.update({
-    "system.informacoes": poi.system.informacoes.map((i) => (i.id === infoId
-      ? { ...i, contadaPor: [...(i.contadaPor ?? []), atorId] } : i)),
-  });
+  await poi.update(ehPeca(infoId)
+    ? { "system.leiturasContadas": [...poi.system.leiturasContadas, { id: infoId, por: atorId }] }
+    : { "system.informacoes": poi.system.informacoes.map((i) => (i.id === infoId ? { ...i, contadaPor: [...(i.contadaPor ?? []), atorId] } : i)) });
   // Card público: a pista agora é da mesa. Quem conta é o personagem, não o mestre.
   await enviarCard(ator, "pista-contada", {
     titulo: game.i18n.format("OP2.Investigacao.ContouAoGrupo", { ator: ator.name }),
     poiNome: poi.name,
-    rotuloPericia: periciasDaLinha(info).map(rotuloDePericia).join(` ${game.i18n.localize("OP2.POI.Ou")} `),
-    texto: info.texto,
+    rotuloPericia: info.ferramenta ? game.i18n.localize(`OP2.POI.Ferramenta.${info.ferramenta}`)
+      : periciasDaLinha(info).map(rotuloDePericia).join(` ${game.i18n.localize("OP2.POI.Ou")} `),
+    texto: info.ferramenta ? await htmlDaLinha(info, poi) : info.texto,
   });
 });
 

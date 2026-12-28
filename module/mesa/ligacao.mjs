@@ -6,8 +6,9 @@
  * Quem leva é sempre o mestre que automatiza, a partir do que está gravado nos documentos:
  * nenhuma ação precisa saber do quadro, e quem chega depois recebe o atraso no `ready`.
  */
-import { SYSTEM_ID } from "../config.mjs";
+import { FERRAMENTAS_POI, SYSTEM_ID } from "../config.mjs";
 import { textoPuroDaLinha } from "../cena/texto-linha.mjs";
+import { linhaDoPonto, pecasDaFerramenta } from "../cena/ferramentas.mjs";
 import { fotosParaOQuadro } from "../cena/transicoes.mjs";
 import { souOMestre } from "../ui/janelas.mjs";
 import { paraTodos, registrarAcaoDeTodos } from "../ui/socket.mjs";
@@ -32,6 +33,13 @@ const textoCorrido = (html) => textoPuroDaLinha(html).replace(/@\w+\[[^\]]*\]\{(
 /** Ícone do sistema ou do Foundry não é a imagem do ponto. */
 const imagemPropria = (img) => (/^(icons\/|systems\/)/.test(img ?? "") ? "" : img ?? "");
 
+/** O que uma ferramenta revelou, como papel: texto e áudio viram post-it, a foto vira polaroid. */
+function daFerramenta(poi, id) {
+  const { ferramenta, texto, imagem = "", audio = "", contadaPor } = linhaDoPonto(poi.system, id);
+  const nome = game.i18n.localize(`OP2.POI.Ferramenta.${ferramenta}`);
+  return { id, titulo: nome, texto: imagem ? "" : texto ? `${nome}: ${textoCorrido(texto)}` : `${nome} (${game.i18n.localize("OP2.Ferramenta.Peca.audio").toLowerCase()})`, img: imagem, som: audio, contadaPor };
+}
+
 function reunir(investigacao) {
   const { pois = [], poisOcultos = [] } = investigacao.system;
   const agentes = game.actors.filter((a) => a.type === "personagem").map((a) => ({
@@ -42,7 +50,10 @@ function reunir(investigacao) {
   const pontos = pois.map((uuid) => fromUuidSync(uuid)).filter((p) => p?.type === "ponto-interesse" && p.system?.informacoes).map((p) => ({
     id: p.id, uuid: p.uuid, nome: p.name, img: imagemPropria(p.img), texto: textoCorrido(p.system.descricaoBasica), oculto: poisOcultos.includes(p.uuid),
     fotos: fotosParaOQuadro(p).filter((f) => f.img !== p.img),
-    infos: p.system.informacoes.map((i) => ({ id: i.id, texto: textoCorrido(i.texto), aberta: i.aberta, contadaPor: i.contadaPor ?? [] })),
+    infos: [
+      ...p.system.informacoes.map((i) => ({ id: i.id, texto: textoCorrido(i.texto), aberta: i.aberta, contadaPor: i.contadaPor ?? [] })),
+      ...FERRAMENTAS_POI.flatMap((f) => pecasDaFerramenta(p.system, f).map(({ id }) => daFerramenta(p, id))),
+    ],
   }));
   return deveriaTer({ pontos, agentes });
 }

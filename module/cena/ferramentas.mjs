@@ -78,22 +78,23 @@ export function moverEmLista(lista, indice, direcao) {
 
 /**
  * As peças de um conjunto. O livro entrega blocos de palavras ("PENSE NA", "SUA FILHA,")
- * que o jogador ordena em frases: um conjunto escrito com " | " entre os blocos é lido
- * bloco a bloco; sem o separador, palavra a palavra.
+ * que o jogador ordena em frases: um conjunto escrito com ";" (ou "|") entre os blocos é
+ * lido bloco a bloco; sem separador, palavra a palavra.
  */
-export function pecasDoConjunto(frase, modoBlocos = String(frase ?? "").includes("|")) {
+const SEPARADOR = /[;|]/;
+export function pecasDoConjunto(frase, modoBlocos = SEPARADOR.test(String(frase ?? ""))) {
   const texto = String(frase ?? "").trim();
   if (!texto) return [];
   return modoBlocos
-    ? texto.split("|").map((p) => p.trim()).filter(Boolean)
+    ? texto.split(SEPARADOR).map((p) => p.trim()).filter(Boolean)
     : texto.split(/\s+/);
 }
 
 /**
- * Um ponto escrito em blocos ("A | B") lê TODOS os conjuntos como blocos: o falso
+ * Um ponto escrito em blocos ("A; B") lê TODOS os conjuntos como blocos: o falso
  * "MATAR ELE" é uma peça só, não duas palavras.
  */
-const modoBlocosDe = (conjuntos) => conjuntos.some((c) => String(c.frase ?? "").includes("|"));
+const modoBlocosDe = (conjuntos) => conjuntos.some((c) => SEPARADOR.test(String(c.frase ?? "")));
 
 /** A ordem de peças bate com a frase correta? */
 export function ordemCorreta(ordemAtual, frase) {
@@ -151,3 +152,44 @@ export function temReacaoFerramenta(valor) {
   if (typeof valor === "string") return Boolean(valor.trim());
   return (Array.isArray(valor.conjuntos) && valor.conjuntos.length > 0) || Boolean(valor.texto?.trim());
 }
+
+/* -- O que cada ferramenta revela num ponto ------------------------------ */
+
+const TIPOS_DE_PECA = ["texto", "imagem", "audio"];
+const temConteudo = (v) => Boolean(String(v ?? "").replace(/<[^>]*>|&nbsp;/g, "").trim());
+
+/**
+ * O que uma ferramenta revela num ponto, peça por peça: cada texto, foto e áudio é uma, e é
+ * por peça que o mestre marca o que vai. A leitura principal fica em `ferramentas` (texto) e
+ * `midias` (foto e áudio); as outras, em `leituras`. No rádio, a frase montada também é uma.
+ * @returns {{id: string, ferramenta: string, tipo: "texto"|"imagem"|"audio", valor: string}[]}
+ */
+export function pecasDaFerramenta(system, chave) {
+  const radio = chave === "radio" ? system.ferramentas?.radio : null;
+  const leituras = [
+    { id: "frase", texto: solucaoDasPecas(radio?.conjuntos ?? []).join(" ") },
+    { id: "base", texto: chave === "radio" ? radio?.texto : system.ferramentas?.[chave], imagem: system.midias?.[chave]?.imagem, audio: system.midias?.[chave]?.audio },
+    ...(system.leituras ?? []).filter((l) => l.ferramenta === chave),
+  ];
+  return leituras.flatMap((l) => TIPOS_DE_PECA.filter((tipo) => temConteudo(l[tipo]))
+    .map((tipo) => ({ id: `f-${chave}-${l.id}-${tipo}`, ferramenta: chave, tipo, valor: l[tipo] })));
+}
+
+/** Este id é de uma peça de ferramenta (e não de uma linha do quadro de perícias)? */
+export const ehPeca = (id) => /^f-\w+-\w+-\w+$/.test(id);
+
+/** Quem contou esta peça ao grupo (ids de atores). */
+export const pecaContadaPor = (system, id) => (system.leiturasContadas ?? []).filter((c) => c.id === id).map((c) => c.por);
+
+/**
+ * Uma linha de um ponto pelo id: a do quadro de perícias ou a peça de uma ferramenta, no
+ * mesmo formato (`{id, texto, imagem, audio, contadaPor}`). null se não existe mais.
+ */
+export function linhaDoPonto(system, id) {
+  if (!ehPeca(id)) return system.informacoes?.find((i) => i.id === id) ?? null;
+  const peca = pecasDaFerramenta(system, id.split("-")[1]).find((p) => p.id === id);
+  return peca ? { id, ferramenta: peca.ferramenta, texto: "", [peca.tipo]: peca.valor, contadaPor: pecaContadaPor(system, id) } : null;
+}
+
+/** A ferramenta tem o que mostrar neste ponto? O rádio também reage quando só há enigma. */
+export const pontoReage = (system, chave) => temReacaoFerramenta(system.ferramentas?.[chave]) || pecasDaFerramenta(system, chave).length > 0;

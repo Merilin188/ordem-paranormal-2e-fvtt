@@ -136,6 +136,7 @@ function sanearEvidencia(d, { mestre, usuario, novo, mesa }) {
   // Endereço de fora faria cada jogador visitar um site escolhido por outro.
   if (tem("img")) r.img = /^(https?:|\/\/|data:|javascript:)/i.test(d.img ?? "") && !mestre ? "" : txt(d.img, 400);
   if (mestre) {
+    if (tem("som")) r.som = txt(d.som, 400);
     if (tem("ver")) r.ver = normalizarVer(d.ver);
     if (tem("travada")) r.travada = Boolean(d.travada);
   }

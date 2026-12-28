@@ -10,14 +10,14 @@
  * chamava — só o dono da ação mudou de lugar.
  */
 import { excluirDesafio } from "./excluir-desafio.mjs";
-import { FERRAMENTAS_POI, SYSTEM_ID } from "../config.mjs";
+import { FERRAMENTAS_POI, ICONES_FERRAMENTA, SYSTEM_ID } from "../config.mjs";
 import {
   investigacaoAtiva, investigacoesDasAcoes, definirInvestigacaoAtiva, pontoDoDesafio,
 } from "./investigacao-ativa.mjs";
-import { temFerramenta } from "./ferramentas.mjs";
+import { ehPeca, temFerramenta } from "./ferramentas.mjs";
 import { alvosDaCenaAtiva, alvosMarcados } from "./encerrar-investigacao.mjs";
 import {
-  examinar, interagir, recapitular, compartilhar,
+  examinar, interagir, recapitular, compartilhar, idsRevelados,
 } from "./acoes-investigacao.mjs";
 import {
   arrombar, alcancar, sustentar, pararDeSustentar, hackTecnico, hackSocial, desafioGenerico,
@@ -396,7 +396,7 @@ export class AcoesInvestigacaoApp extends HandlebarsApplicationMixin(Application
         // escondida até o uso (spec §9.3).
         ferramentas: FERRAMENTAS_POI
           .filter((chave) => temFerramenta(ator.items, chave))
-          .map((chave) => ({ chave, rotulo: game.i18n.localize(`OP2.Ferramenta.Subtipo.${chave}`) })),
+          .map((chave) => ({ chave, icone: ICONES_FERRAMENTA[chave], rotulo: game.i18n.localize(`OP2.Ferramenta.Subtipo.${chave}`) })),
       }));
 
 
@@ -621,8 +621,9 @@ function resumoDoQuadro(poi, ator) {
   const visiveis = poi.system.informacoes.filter((info) => info.aberta
     || (info.contadaPor?.length ?? 0) > 0
     || ator.system.estado.infosReveladas.has(chaveInfo(poi.uuid, info.id)));
+  const daFerramenta = poi.system.leiturasContadas.length > 0 || [...idsRevelados(ator, poi.uuid)].some(ehPeca);
   return {
-    progresso: visiveis.length > 0 ? "andamento" : "intocado",
+    progresso: visiveis.length > 0 || daFerramenta ? "andamento" : "intocado",
     pericias: [...new Set(visiveis.flatMap(periciasDaLinha))].join(" "),
   };
 }

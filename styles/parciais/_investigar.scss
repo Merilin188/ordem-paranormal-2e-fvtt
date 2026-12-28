@@ -63,6 +63,9 @@
     &--oculta { border-color: var(--op2-critico); color: var(--op2-critico); }
   }
   .op2-invm__olho { flex: none; }
+  .op2-invm__ponto { flex: none; margin-left: auto; }
+  .op2-invm textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+  .op2-invm .op2-campo { margin: 0; &[hidden] { display: none; } }
   .op2-invm__rodape {
     display: flex; align-items: center; justify-content: space-between; gap: var(--op2-e2);
     padding-top: var(--op2-e2); border-top: 1px solid var(--op2-linha);

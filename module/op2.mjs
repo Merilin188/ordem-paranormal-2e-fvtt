@@ -96,6 +96,8 @@ import { registrarMovimentarSe } from "./cena/movimentar-se.mjs";
 import { registrarZonasNoMapa } from "./cena/zonas-mapa.mjs";
 import { registrarLadoDosTokens } from "./ui/tokens-lado.mjs";
 import { registrarInvestigar, iniciarInvestigacao } from "./cena/investigar.mjs";
+import { registrarFerramentaMestre } from "./cena/ferramenta-mestre.mjs";
+import { registrarLeituras } from "./cena/leituras.mjs";
 import { registrarJanelaAlcancar } from "./cena/alcancar-janela.mjs";
 import { registrarPoderes } from "./cena/poderes.mjs";
 import { registrarAparenciaDoPavor } from "./cena/pavor.mjs";
@@ -212,6 +214,8 @@ Hooks.once("init", () => {
   registrarRodada();
   registrarLadoDosTokens();
   registrarInvestigar();
+  registrarFerramentaMestre();
+  registrarLeituras();
   registrarJanelaAlcancar();
   registrarPoderes();
   registrarAparenciaDoPavor();

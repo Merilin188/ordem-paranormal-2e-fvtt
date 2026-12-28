@@ -8,7 +8,8 @@
  * estrutura da investigação e não são zerados — só rodada, sobrecarga e as travas,
  * que são estado de sessão.
  */
-import { SYSTEM_ID } from "../config.mjs";
+import { FERRAMENTAS_POI, SYSTEM_ID } from "../config.mjs";
+import { pecasDaFerramenta } from "./ferramentas.mjs";
 import { investigacaoAtiva } from "./investigacao-ativa.mjs";
 import { tirarDoQuadro } from "../mesa/ligacao.mjs";
 
@@ -120,11 +121,13 @@ export async function resetarCena(investigacao = investigacaoAtiva()) {
     await poi.update({
       "system.informacoes": poi.system.informacoes.map((info) => ({ ...info, contadaPor: [] })),
       "system.acesso.liberado": false,
+      "system.leiturasContadas": [],
+      "system.reveladoPorLaser": false,
       "system.transicoes": poi.system.toObject().transicoes.map((t) => ({ ...t, mostrada: false })),
     });
   }
   // Encerrar deixa os post-its no Quadro Mental; resetar é como se o grupo nunca tivesse vindo.
-  tirarDoQuadro(pois.map((p) => ({ uuid: p.uuid, infos: p.system.informacoes.map((i) => i.id) })));
+  tirarDoQuadro(pois.map((p) => ({ uuid: p.uuid, infos: [...p.system.informacoes, ...FERRAMENTAS_POI.flatMap((f) => pecasDaFerramenta(p.system, f))].map((i) => i.id) })));
   const desafios = new Map();
   for (const poi of pois) for (const d of desafiosDoPonto(poi)) desafios.set(d.uuid, d);
   for (const uuid of investigacao.system.desafios ?? []) {

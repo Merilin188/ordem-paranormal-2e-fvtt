@@ -120,6 +120,12 @@ export const FERRAMENTAS_POI = [
   "emf", "poRevelador", "radio", "termometro",
 ];
 
+/** O ícone de cada uma, igual na ficha do ponto, nas ações e na janela do mestre. */
+export const ICONES_FERRAMENTA = {
+  camera: "fa-camera", laboratorio: "fa-flask", lanternaUV: "fa-lightbulb", laser: "fa-satellite-dish", infravermelho: "fa-eye",
+  emf: "fa-wave-square", poRevelador: "fa-hand-sparkles", radio: "fa-radio", termometro: "fa-temperature-half",
+};
+
 /**
  * As 10 ferramentas da Ordo Realitas (spec §9) — só para agentes. O Compêndio não
  * entra em `FERRAMENTAS_POI` porque não reage a POI: é documento de referência.
@@ -199,7 +205,7 @@ export const OP2 = {
   PERFIS, TIPOS_PERSONAGEM, DT_PADRAO, MAX_DADOS_ROLADOS, MAX_DADOS_CONTADOS,
   VALOR_MINIMO_CRITICO, TABELA_FALHA_CRITICA, PASSOS_DE_AJUDA,
   DT_FERIMENTO_BASE, DT_FERIMENTO_INCREMENTO,
-  DT_RECAPITULAR, DT_COMPARTILHAR, CUSTO_PD_EXAMINAR, FERRAMENTAS_POI,
+  DT_RECAPITULAR, DT_COMPARTILHAR, CUSTO_PD_EXAMINAR, FERRAMENTAS_POI, ICONES_FERRAMENTA,
   FERRAMENTAS_ORDO, FERRAMENTAS_COM_CARGA,
   TABELA_SOBRECARGA_PADRAO, ICONES, ICONES_PADRAO,
   CUSTO_PV_ARROMBAR, CUSTO_PV_SUSTENTAR, BONUS_DT_ALCANCAR_ARRISCADO,

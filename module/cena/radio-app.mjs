@@ -15,6 +15,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { embaralhar, moverEmLista, montarPecas, pecasResolvidas } from "./ferramentas.mjs";
+import { pedirAoMestre } from "./ferramenta-mestre.mjs";
 import { renderizar } from "../dice/teste.mjs";
 import { vestirPerfil } from "../ui/perfil.mjs";
 
@@ -113,6 +114,8 @@ export class RadioApp extends HandlebarsApplicationMixin(ApplicationV2) {
       whisper: game.users.filter((u) => u.isGM || this.ator.testUserPermission(u, "OWNER")).map((u) => u.id),
       flags: { [SYSTEM_ID]: { tipo: "radio", atorId: this.ator.id } },
     });
+    // A frase e o que mais o rádio captou: o mestre decide o que chega.
+    await pedirAoMestre(this.ator, { subtipo: "radio", poiUuid: this.poi.uuid, sucesso: this.resolvido });
 
     this.render();
   }

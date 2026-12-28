@@ -5,6 +5,22 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+- **Ferramentas da Ordo Realitas passam pelo mestre**, como o Investigar: quem usa manda o pedido, o mestre vê o que o
+  ponto tem para aquela ferramenta, marca e desmarca, acrescenta um recado e envia (só a quem usou ou ao grupo).
+  Vale para as dez, inclusive o laser, o laboratório e o rádio depois do enigma.
+- **Foto e áudio nas ferramentas**: cada uma aceita imagem e áudio no ponto. Aparecem no chat, no Painel de
+  investigação e no Quadro Mental (a foto como polaroid, o áudio como papel com botão de ouvir).
+- **Configuração das ferramentas refeita** na ficha do ponto: um cartão por ferramenta, com o que ela faz, prévia da
+  imagem e do áudio, e mais de uma descoberta por ferramenta. O rádio mostra as peças separadas enquanto se digita.
+- **Rádio**: as peças também se separam por ponto e vírgula.
+- **Quadro Mental**: lanterna compartilhada (quem liga ou desliga muda para todos, e a luz segue o mouse dele), ponteiros
+  com cor e nome do personagem, só os participantes da investigação veem o quadro, e as imagens das transições
+  de cena chegam como polaroids ao lado do ponto. **Corrigido**: a opção "Oculta" valia só para parte das coisas.
+- **Zonas**: na janela, as que não são vizinhas ficam desabilitadas e dizem por quê; arrastar por mais de uma para na do
+  meio e explica. O mestre pode liberar a exceção.
+- **Corrigido**: na janela do teste, o primeiro clique no "+" se perdia e d4 não chegava a d8; botão direito não cancela
+  mais a escolha do alvo; na redução de dano, os dois botões davam no mesmo.
+
 - **Equipar de verdade**: tudo o que vem da van entra guardado. O botão de mão ou de camisa de cada item, na
   aba Inventário, pergunta em que mão (ou nas duas, ou vestir), e cada troca sai no chat. Item guardado não
   dá bônus. Ao atacar ou usar uma ferramenta guardada, o sistema oferece sacar. No conflito, pergunta se gasta
