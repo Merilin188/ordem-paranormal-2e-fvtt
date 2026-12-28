@@ -660,6 +660,10 @@
       "contarCategorias": {
         "name": "Count item categories in the inventory",
         "hint": "When on, each character has a number of items per category (I, II, III…), in the van and the inventory. The acquisition level is chosen in \"Enable the Van Arsenal\". When off, only load limits. Applies to everyone."
+      },
+      "esconderAbaItens": {
+        "name": "Hide the Items tab from players",
+        "hint": "Removes the Items tab from the sidebar for everyone but the GM, so the arsenal is not seen early. The van, inventory and sheets stay the same. Takes effect after reloading (F5)."
       }
     },
     "Desafio": {

@@ -660,6 +660,10 @@
       "contarCategorias": {
         "name": "Contabilizar categoria de itens do inventário",
         "hint": "Ligado, cada personagem tem um número de itens por categoria (I, II, III…), na van e no inventário. O nível de aquisição se escolhe em \"Habilitar o Arsenal da Van\". Desligado, só a carga limita. Vale para todos."
+      },
+      "esconderAbaItens": {
+        "name": "Esconder a aba Itens dos jogadores",
+        "hint": "Tira a aba Itens da barra lateral de quem não é mestre, para o arsenal não aparecer antes da hora. A van, o inventário e as fichas continuam iguais. Vale depois de recarregar (F5)."
       }
     },
     "Desafio": {

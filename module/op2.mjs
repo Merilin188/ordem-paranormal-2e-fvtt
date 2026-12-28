@@ -55,7 +55,7 @@ import { EventoSheet } from "./sheets/item-evento-sheet.mjs";
 import { OP2Roll } from "./dice/op2-roll.mjs";
 import { rolarTeste } from "./dice/teste.mjs";
 import { stepDie, faces } from "./dice/escada.mjs";
-import { registrarSettings, lerConfig } from "./settings/register.mjs";
+import { esconderAbasDosJogadores, registrarSettings, lerConfig } from "./settings/register.mjs";
 import { registrarHelpersDeDado } from "./ui/dice-icons.mjs";
 import { registrarHelpers, precarregarTemplates } from "./ui/handlebars.mjs";
 import { registrarChat } from "./ui/chat.mjs";
@@ -150,6 +150,7 @@ Hooks.once("init", () => {
   }
 
   registrarSettings();
+  esconderAbasDosJogadores();
   registrarPericiasDoMundo();
   aplicarIdiomaPadrao();
   registrarHelpersDeDado();

@@ -44,6 +44,10 @@ const SETTINGS = {
   idiomaPadraoPtBR: {
     scope: "world", config: true, type: Boolean, default: true, requiresReload: true,
   },
+  // Sem metagame: a aba lista o arsenal inteiro antes da hora. A van continua lendo os itens.
+  esconderAbaItens: {
+    scope: "world", config: true, type: Boolean, default: false, requiresReload: true,
+  },
   // A tela de boas-vindas ao entrar no mundo: o mestre desliga quando não quiser mais
   // (na própria tela ou aqui). "Sobre e licença", no menu, abre a mesma janela sempre.
   boasVindas: {
@@ -74,6 +78,12 @@ export function registrarSettings() {
       ...definicao,
     });
   }
+}
+
+/** No `init`, antes de a barra lateral nascer. O Foundry faz o mesmo com a aba Cenas. */
+export function esconderAbasDosJogadores() {
+  const aba = CONFIG.ui.sidebar?.TABS?.items;
+  if (aba && lerConfig("esconderAbaItens")) aba.gmOnly = true;
 }
 
 /** @param {keyof SETTINGS} chave */

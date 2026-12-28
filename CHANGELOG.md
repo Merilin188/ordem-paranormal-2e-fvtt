@@ -25,6 +25,8 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
   combate, a fase 1 não muda nada. Dá para desligar nas configurações.
 - **Névoa em movimento** nas cenas que apontam a imagem dela: a névoa pintada no mapa ondula devagar, embaixo dos
   tokens e do nome das zonas. Parada no modo fotossensível.
+- **Aba Itens só do mestre**: configuração que tira a aba Itens da barra lateral dos jogadores. A van, o inventário e
+  as fichas continuam iguais. Nasce desligada.
 - **Quadro Mental: tamanho livre**: puxe qualquer canto de foto, papel ou post-it (Shift estica um lado), use
   Alt + roda, ou + e − no botão direito. O mestre amplia a mesa em até cinco tamanhos.
 - **Conectar ao Quadro Mental**, no Painel de investigação: os pontos visíveis vão para o quadro e cada
