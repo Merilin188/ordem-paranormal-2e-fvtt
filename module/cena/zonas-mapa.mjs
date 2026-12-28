@@ -2,10 +2,11 @@
 /**
  * O contorno das zonas no mapa, como o livro desenha (Gamma, p. 38-39): linha branca
  * tracejada em cada divisa e o nome da zona numa tarja preta. Sai do próprio desenho das
- * regiões, fica embaixo dos tokens e todos veem.
+ * regiões, fica embaixo dos tokens e todos veem, mas só com combate iniciado: antes disso o
+ * mapa não pode entregar que ali vai ter luta.
  */
 import { SYSTEM_ID } from "../config.mjs";
-import { zonasDaCena } from "./zonas.mjs";
+import { emCombate, zonasDaCena } from "./zonas.mjs";
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -131,6 +132,9 @@ export function lugarDoNome(poligonos, { largura, altura, passo }) {
   return melhor ? { x: melhor.x, y: melhor.y, emPe: melhor !== deitado && cabe(melhor, altura, largura) } : null;
 }
 
+/** As zonas aparecem agora? Pura. */
+export const zonasAparecem = (modo, combate) => modo === "sempre" || (modo !== "nao" && combate);
+
 /* -- desenho no canvas ------------------------------------------------------ */
 
 let camada = null;
@@ -155,10 +159,11 @@ function etiqueta(nome, tamanho) {
   return { caixa, largura: w, altura: h };
 }
 
+const aparecemAqui = () => zonasAparecem(game.settings.get(SYSTEM_ID, "zonasNoMapa"), emCombate(canvas?.scene));
+
 export function desenharZonas() {
   limpar();
-  const modo = game.settings.get(SYSTEM_ID, "zonasNoMapa");
-  if (!canvas?.ready || modo === "nao") return;
+  if (!canvas?.ready || !aparecemAqui()) return;
   const zonas = zonasDaCena(canvas.scene).filter((z) => game.user.isGM || !z.soMestre)
     .map((z) => ({ ...z, poligonos: (z.regiao.polygons ?? z.regiao.object?.polygons ?? []).map((p) => pontosDe(p.points)) }))
     .filter((z) => z.poligonos.length);
@@ -184,7 +189,7 @@ export function desenharZonas() {
   }
   camada.addChild(g);
 
-  if (modo === "tudo") {
+  if (game.settings.get(SYSTEM_ID, "zonasNoMapa") !== "linhas") {
     for (const zona of zonas) {
       const { caixa, largura, altura } = etiqueta(zona.nome.toLocaleUpperCase(), passo * 0.24);
       const lugar = lugarDoNome(zona.poligonos, { largura, altura, passo: passo / 2 });
@@ -200,12 +205,17 @@ export function desenharZonas() {
 export function registrarZonasNoMapa() {
   game.settings.register(SYSTEM_ID, "zonasNoMapa", {
     name: "OP2.Zonas.MapaNome", hint: "OP2.Zonas.MapaDica", scope: "world", config: true, type: String, default: "tudo",
-    choices: { tudo: "OP2.Zonas.MapaTudo", linhas: "OP2.Zonas.MapaLinhas", nao: "OP2.Zonas.MapaNao" }, onChange: () => desenharZonas(),
+    choices: { tudo: "OP2.Zonas.MapaTudo", linhas: "OP2.Zonas.MapaLinhas", sempre: "OP2.Zonas.MapaSempre", nao: "OP2.Zonas.MapaNao" },
+    onChange: () => desenharZonas(),
   });
   const redesenhar = foundry.utils.debounce(() => desenharZonas(), 100);
   Hooks.on("canvasReady", desenharZonas);
   Hooks.on("canvasTearDown", limpar);
   for (const hook of ["createRegion", "updateRegion", "deleteRegion"]) {
     Hooks.on(hook, (regiao) => { if (regiao.parent?.id === canvas?.scene?.id) redesenhar(); });
+  }
+  // Só quando o combate começa ou acaba, não a cada turno.
+  for (const hook of ["createCombat", "updateCombat", "deleteCombat"]) {
+    Hooks.on(hook, () => { if (canvas?.ready && aparecemAqui() !== Boolean(camada)) redesenhar(); });
   }
 }

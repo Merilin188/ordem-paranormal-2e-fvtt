@@ -6,8 +6,10 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 ## [Não publicado]
 
 - **Zonas no mapa**: a divisa tracejada e o nome de cada zona, como no livro (p. 38-39), para todos e
-  embaixo dos tokens. Saem do desenho das regiões; a configuração "Zonas no mapa" mostra só as linhas
-  ou nada.
+  embaixo dos tokens. Aparecem quando o combate começa e somem quando acaba; a configuração "Zonas no
+  mapa" muda para só as linhas, sempre ou nunca.
+- **Fora do combate, nada entrega as zonas ao jogador**: Movimentar-se pergunta só o lugar, os cards não
+  citam zona e o ataque corpo a corpo não avisa que o alvo está em outra.
 - **Trava de zonas também para o mestre**: no combate, o token que ele arrasta para na borda e abre a
   janela de Movimentar-se, com "Mover agora" para entrar sem esperar o fim da rodada.
 - **Van no chat**: confirmar a troca mostra o que entrou, saiu e ficou, com as quantidades;

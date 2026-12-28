@@ -3,9 +3,14 @@ import assert from "node:assert/strict";
 import { instalarStubs } from "./stub-foundry.mjs";
 
 instalarStubs();
-const { divisas, tracejar, lugarDoNome, pontosDe } = await import("../cena/zonas-mapa.mjs");
+const { divisas, tracejar, lugarDoNome, pontosDe, zonasAparecem } = await import("../cena/zonas-mapa.mjs");
 const compr = (l) => l.slice(1).reduce((s, p, i) => s + Math.hypot(p.x - l[i].x, p.y - l[i].y), 0);
 const total = (ls) => Math.round(ls.reduce((s, l) => s + compr(l), 0));
+
+test("as zonas só aparecem com combate iniciado, a não ser que o mestre peça sempre", () => {
+  assert.deepEqual(["tudo", "linhas", "sempre", "nao"].map((m) => zonasAparecem(m, false)), [false, false, true, false]);
+  assert.deepEqual(["tudo", "linhas", "sempre", "nao"].map((m) => zonasAparecem(m, true)), [true, true, true, false]);
+});
 
 test("a divisa de duas zonas é uma linha só, mesmo com um canto no meio do lado da outra", () => {
   const a = pontosDe([0, 0, 100, 0, 100, 100, 0, 100]);

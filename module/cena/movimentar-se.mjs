@@ -4,6 +4,9 @@
  * O jogador diz aonde quer ir; quem decide é o mestre, na janela dele: confere o destino,
  * escolhe se o acesso pede teste (e a DT) e autoriza ou não. Enquanto isso o jogador vê a
  * janela de espera, com a opção de desistir. O teste, se houver, é o jogador quem rola.
+ *
+ * Sem combate iniciado, o jogador só diz o lugar: as zonas existem apenas na janela do mestre, e o
+ * nome delas não sai em card nem em teste.
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { lerConfig } from "../settings/register.mjs";
@@ -41,13 +44,15 @@ export function destinoDoArraste({ atual, solto, saida, vizinhas }) {
  */
 async function perguntar({ ator, cena, atual, zonaId = "", lugar = "", jogador = "", encerrada = null }) {
   const mestre = game.user.isGM;
+  const livre = !emCombate(cena);
   const destinos = destinosDe(cena, atual);
   const opcoes = [`<option value="">${esc(Z("MesmaZona"))}</option>`,
     // Longe demais: o jogador vê a zona, mas não escolhe; o mestre pode (a criatura voa, salta…).
     ...destinos.map((z) => `<option value="${z.id}" ${z.id === zonaId ? "selected" : ""} ${z.longe > 1 && !mestre ? "disabled" : ""}>${esc(z.nome)}${z.longe > 1 ? ` (${esc(Z("Longe", { n: z.longe }))})` : ""}${z.soMestre ? ` (${esc(Z("SoMestre"))})` : ""}</option>`)].join("");
   const pedido = destinos.find((z) => z.id === zonaId);
   const quem = jogador ? `${forte(ator.name)} (${esc(jogador)})` : forte(ator.name);
-  const topo = !jogador ? (atual ? Z("OndeEsta", { zona: forte(atual.nome) }) : "")
+  const topo = livre ? (jogador ? Z("QuerLivre", { nome: quem }) : "")
+    : !jogador ? (atual ? Z("OndeEsta", { zona: forte(atual.nome) }) : "")
     : pedido ? Z("Quer", { nome: quem, de: forte(atual?.nome ?? "—"), para: forte(pedido.nome) })
       : Z("QuerMesma", { nome: quem });
   const teste = `<div class="form-group"><label>${esc(Z("Acesso"))}</label><select name="teste">
@@ -57,20 +62,20 @@ async function perguntar({ ator, cena, atual, zonaId = "", lugar = "", jogador =
       <div class="form-group" data-dt hidden><label>${esc(Z("Dt"))}</label><input type="number" name="dt" min="1" step="1" value="${lerConfig("dtPadrao")}"></div>`;
   const ler = (_e, b) => {
     const f = b.form.elements;
-    return { zonaId: f.zona.value, lugar: f.lugar.value.trim(), teste: f.teste?.value ?? "", dt: Number(f.dt?.value) || undefined };
+    return { zonaId: f.zona?.value ?? "", lugar: f.lugar.value.trim(), teste: f.teste?.value ?? "", dt: Number(f.dt?.value) || undefined };
   };
   // Quem move o próprio token é o mestre: ele pode dispensar o fim da rodada.
-  const podeJa = mestre && !jogador && emCombate(cena);
+  const podeJa = mestre && !jogador && !livre;
   const deslocar = abertas++ * 30;
   try {
     const resposta = await DialogV2.wait({
       window: { title: `${Z("Titulo")} — ${ator.name}`, icon: "fa-solid fa-person-running" },
       classes: ["op2", "op2-ferr-dialogo"], position: { width: 440 },
       content: `${topo ? `<p>${topo}</p>` : ""}
-        <div class="form-group"><label>${esc(Z("Destino"))}</label><select name="zona">${opcoes}</select></div>
-        <div class="form-group"><label>${esc(Z("Lugar"))}</label><input type="text" name="lugar" value="${esc(lugar)}" placeholder="${esc(Z("LugarExemplo"))}"></div>
+        ${livre && !mestre ? "" : `<div class="form-group"><label>${esc(Z("Destino"))}</label><select name="zona">${opcoes}</select></div>`}
+        <div class="form-group"><label>${esc(Z(livre ? "LugarLivre" : "Lugar"))}</label><input type="text" name="lugar" value="${esc(lugar)}" placeholder="${esc(Z("LugarExemplo"))}"></div>
         ${mestre ? teste : ""}
-        <p class="op2-ajuda">${esc(Z(mestre ? "AjudaMestre" : "Ajuda"))}${podeJa ? ` ${esc(Z("AjudaAgora"))}` : ""}</p>`,
+        <p class="op2-ajuda">${esc(Z(`${mestre ? "AjudaMestre" : "Ajuda"}${livre ? "Livre" : ""}`))}${podeJa ? ` ${esc(Z("AjudaAgora"))}` : ""}</p>`,
       buttons: [
         { action: "ir", default: true, icon: "fa-solid fa-person-running", label: Z(jogador ? "Autorizar" : mestre ? "Ir" : "Pedir"), callback: ler },
         ...(podeJa ? [{ action: "agora", icon: "fa-solid fa-forward", label: Z("MoverAgora"), callback: (e, b) => ({ ...ler(e, b), agora: true }) }] : []),
@@ -92,11 +97,12 @@ async function perguntar({ ator, cena, atual, zonaId = "", lugar = "", jogador =
 
 /** A janela do jogador enquanto o mestre decide. `desistiu` resolve se ele fechar. */
 function esperar(ator, de, para) {
+  const rota = para ? Z("Rota", { de: forte(de || "—"), para: forte(para) }) : de ? Z("RotaMesma", { de: forte(de) }) : "";
   const janela = new DialogV2({
     window: { title: `${Z("Titulo")} — ${ator.name}`, icon: "fa-solid fa-hourglass-half" },
     // No alto: não cobre o token parado na borda.
     classes: ["op2", "op2-ferr-dialogo"], position: { width: 400, top: 90 },
-    content: `<p>${para ? Z("Rota", { de: forte(de || "—"), para: forte(para) }) : Z("RotaMesma", { de: forte(de || "—") })}</p>
+    content: `${rota ? `<p>${rota}</p>` : ""}
       <p class="op2-espera"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>${esc(Z(para ? "Espera" : "EsperaMesma"))}</span></p>`,
     buttons: [{ action: "desistir", icon: "fa-solid fa-xmark", label: Z("Desistir") }],
   });
@@ -109,7 +115,7 @@ function esperar(ator, de, para) {
 async function pedirAoMestre(ator, { cena, atual, zonaId, lugar }) {
   if (!game.users.activeGM) return void ui.notifications.warn(game.i18n.localize("OP2.Aviso.SemMestreOnline"));
   pedindo.add(ator.uuid);
-  const espera = esperar(ator, atual?.nome, zonasDaCena(cena).find((z) => z.id === zonaId)?.nome);
+  const espera = esperar(ator, emCombate(cena) ? atual?.nome : "", zonasDaCena(cena).find((z) => z.id === zonaId)?.nome);
   try {
     const resposta = await perguntarAosMestres("op2PedirMovimento", {
       uuid: ator.uuid, cenaId: cena.id, atualId: atual?.id ?? "", zonaId, lugar, jogador: game.user.name,
@@ -144,7 +150,8 @@ export async function movimentarSe(ator, arraste = null) {
   if (!escolha) return null;
 
   const destino = zonasDaCena(cena).find((z) => z.id === escolha.zonaId) ?? null;
-  const onde = destino?.nome ?? (escolha.lugar || Z("OutroLugar"));
+  const lutando = emCombate(cena);
+  const onde = lutando ? destino?.nome ?? (escolha.lugar || Z("OutroLugar")) : escolha.lugar || Z("OutroPonto");
   if (escolha.teste) {
     const { rolarTeste } = await import("../dice/teste.mjs");
     // Perna Comprometida: duas reduções de passo nos testes de Movimentar-se.
@@ -169,8 +176,8 @@ export async function movimentarSe(ator, arraste = null) {
   });
   // Já entrou: o card da chegada basta.
   if (agora) return true;
-  return card(ator, Z(destino ? "Declarou" : "DeclarouPerto", { nome: forte(ator.name), destino: forte(onde) }),
-    [destino && emCombate(cena) ? Z("SoNoFim") : "", Z("PodeEvitar")].filter(Boolean));
+  return card(ator, Z(destino && lutando ? "Declarou" : "DeclarouPerto", { nome: forte(ator.name), destino: forte(onde) }),
+    lutando ? [destino ? Z("SoNoFim") : "", Z("PodeEvitar")].filter(Boolean) : []);
 }
 
 /** O movimento que o ator já declarou e ainda não concluiu, ou null. */

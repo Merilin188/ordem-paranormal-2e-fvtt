@@ -10,7 +10,8 @@
  *
  * No combate, quem arrasta um token para outra zona para na borda e abre o pedido de
  * Movimentar-se. Vale também para o mestre: a janela dele abre direto, com "Mover agora"
- * para reposicionar sem esperar o fim da rodada. Fora do combate, todos andam livres.
+ * para reposicionar sem esperar o fim da rodada. Fora do combate, todos andam livres e nada
+ * na tela do jogador diz que há zonas: nem o mapa, nem janela, aviso ou card.
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { registrarAcaoDeMestre, responsavelPor } from "../ui/socket.mjs";
@@ -223,8 +224,9 @@ function avisarBorda(tipo, texto) {
   ui.notifications[tipo](texto);
 }
 
-/** Os dois estão em zonas diferentes? (sem zonas na cena: não). */
+/** Os dois estão em zonas diferentes? (sem zonas na cena, ou sem combate: não). */
 export function emZonasDiferentes(a, b) {
+  if (!emCombate(tokenDe(a)?.parent)) return false;
   const za = zonaDoAtor(a);
   const zb = zonaDoAtor(b);
   return Boolean(za && zb && za.id !== zb.id);
@@ -312,7 +314,7 @@ async function chegar(ator, movimento) {
     : limites && (procurar(inteiro) ?? procurar(dentro));
   if (ponto) await token.update(ponto, { animate: true });
   else ui.notifications.warn(Z("SemEspaco", { nome: ator.name, zona: movimento.zona }));
-  await card(ator, Z("Chegou", { nome: `<strong>${esc(ator.name)}</strong>`, destino: `<strong>${esc(movimento.zona)}</strong>` }));
+  if (emCombate(cena)) await card(ator, Z("Chegou", { nome: `<strong>${esc(ator.name)}</strong>`, destino: `<strong>${esc(movimento.zona)}</strong>` }));
 }
 
 const impedimento = (ator) => ["agarrado", "inconsciente", "morto", "paralisado"].find((s) => ator.statuses?.has(s)) ?? null;
