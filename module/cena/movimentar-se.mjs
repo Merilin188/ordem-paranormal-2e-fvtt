@@ -14,7 +14,7 @@ const { DialogV2 } = foundry.applications.api;
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
 const forte = (t) => `<strong>${esc(t)}</strong>`;
 
-/** Quem já tem um pedido na mesa do mestre (neste cliente). */
+/** Quem já tem a janela aberta ou um pedido na mesa do mestre (neste cliente). */
 const pedindo = new Set();
 let abertas = 0;
 
@@ -37,7 +37,7 @@ export function destinoDoArraste({ atual, solto, saida, vizinhas }) {
 
 /**
  * A janela de destino. O jogador escolhe só aonde vai; o mestre também decide o teste.
- * Devolve `{zonaId, lugar, teste, dt}` ou null.
+ * Devolve `{zonaId, lugar, teste, dt, agora}` ou null.
  */
 async function perguntar({ ator, cena, atual, zonaId = "", lugar = "", jogador = "", encerrada = null }) {
   const mestre = game.user.isGM;
@@ -59,6 +59,8 @@ async function perguntar({ ator, cena, atual, zonaId = "", lugar = "", jogador =
     const f = b.form.elements;
     return { zonaId: f.zona.value, lugar: f.lugar.value.trim(), teste: f.teste?.value ?? "", dt: Number(f.dt?.value) || undefined };
   };
+  // Quem move o próprio token é o mestre: ele pode dispensar o fim da rodada.
+  const podeJa = mestre && !jogador && emCombate(cena);
   const deslocar = abertas++ * 30;
   try {
     const resposta = await DialogV2.wait({
@@ -68,9 +70,10 @@ async function perguntar({ ator, cena, atual, zonaId = "", lugar = "", jogador =
         <div class="form-group"><label>${esc(Z("Destino"))}</label><select name="zona">${opcoes}</select></div>
         <div class="form-group"><label>${esc(Z("Lugar"))}</label><input type="text" name="lugar" value="${esc(lugar)}" placeholder="${esc(Z("LugarExemplo"))}"></div>
         ${mestre ? teste : ""}
-        <p class="op2-ajuda">${esc(Z(mestre ? "AjudaMestre" : "Ajuda"))}</p>`,
+        <p class="op2-ajuda">${esc(Z(mestre ? "AjudaMestre" : "Ajuda"))}${podeJa ? ` ${esc(Z("AjudaAgora"))}` : ""}</p>`,
       buttons: [
         { action: "ir", default: true, icon: "fa-solid fa-person-running", label: Z(jogador ? "Autorizar" : mestre ? "Ir" : "Pedir"), callback: ler },
+        ...(podeJa ? [{ action: "agora", icon: "fa-solid fa-forward", label: Z("MoverAgora"), callback: (e, b) => ({ ...ler(e, b), agora: true }) }] : []),
         ...(jogador ? [{ action: "negar", icon: "fa-solid fa-xmark", label: Z("NaoAutorizar") }] : []),
       ],
       render: (_e, dialogo) => {
@@ -132,7 +135,11 @@ export async function movimentarSe(ator, arraste = null) {
   const token = tokenDe(ator);
   const cena = token?.parent ?? globalThis.canvas?.scene;
   const atual = zonaDoAtor(ator);
-  let escolha = arraste ? { zonaId: arraste.zonaId, lugar: "" } : await perguntar({ ator, cena, atual });
+  let escolha = arraste ? { zonaId: arraste.zonaId, lugar: "" } : null;
+  if (!arraste || game.user.isGM) {
+    pedindo.add(ator.uuid);
+    try { escolha = await perguntar({ ator, cena, atual, zonaId: arraste?.zonaId }); } finally { pedindo.delete(ator.uuid); }
+  }
   if (escolha && !game.user.isGM) escolha = await pedirAoMestre(ator, { cena, atual, ...escolha });
   if (!escolha) return null;
 
@@ -150,8 +157,9 @@ export async function movimentarSe(ator, arraste = null) {
     if (!roll.sucesso) return card(ator, Z("Falhou", { nome: forte(ator.name), destino: esc(onde) }));
   }
   const { chaveDaRodada } = await import("./poderes.mjs");
+  const agora = Boolean(escolha.agora && destino);
   await comoMestre("op2Movimentar", {
-    uuid: ator.uuid,
+    uuid: ator.uuid, agora,
     movimento: {
       rodada: chaveDaRodada(), zonaId: destino?.id ?? "", zona: destino?.nome ?? "", deId: atual?.id ?? "", de: atual?.nome ?? "",
       lugar: escolha.lugar, tokenId: token?.id ?? "", cenaId: cena?.id ?? "",
@@ -159,6 +167,8 @@ export async function movimentarSe(ator, arraste = null) {
       alvo: arraste && destino?.id === arraste.zonaId ? arraste.alvo : null,
     },
   });
+  // Já entrou: o card da chegada basta.
+  if (agora) return true;
   return card(ator, Z(destino ? "Declarou" : "DeclarouPerto", { nome: forte(ator.name), destino: forte(onde) }),
     [destino && emCombate(cena) ? Z("SoNoFim") : "", Z("PodeEvitar")].filter(Boolean));
 }

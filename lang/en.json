@@ -2769,8 +2769,8 @@
       "TrocaAjuda": "Confirming starts the new round. Closing this window keeps the current round.",
       "TrocaPendente": "The round didn't advance: decide the zone changes first.",
       "TrocaImpedido": "{condicao}: normally couldn't",
-      "TravaNome": "Lock zones during combat",
-      "TravaDica": "During combat, player tokens stop at the zone border. Dragging to another zone sends the GM a Move request, who decides on the test and authorizes it; the entry happens at the end of the round. The GM moves any token freely.",
+      "TravaNome": "Lock zones in combat",
+      "TravaDica": "During combat, the token stops at the edge of the zone. Dragging it to another zone opens the Move request: the GM decides the check and authorizes it, and it enters at the end of the round. This also applies to the GM, who can choose Move now to enter right away. Outside combat, everyone moves freely.",
       "AjudaMestre": "Same zone: arrives right away. Another zone: the token waits at the border and you confirm the entry at the end of the round.",
       "Dt": "Test DC",
       "Pedir": "Ask the GM",
@@ -2784,7 +2784,15 @@
       "Espera": "You're moving to another area. Wait for the GM to decide whether there'll be a test…",
       "EsperaMesma": "You're moving. Wait for the GM to decide whether there'll be a test…",
       "Desistir": "Give up",
-      "BordaPedido": "The GM is still deciding {nome}'s move."
+      "BordaPedido": "The GM is still deciding {nome}'s move.",
+      "Etiqueta": "ZONE",
+      "MapaNome": "Zones on the map",
+      "MapaDica": "Draws the dashed borders of the combat zones and their names for everyone, below the tokens.",
+      "MapaTudo": "Lines and names",
+      "MapaLinhas": "Lines only",
+      "MapaNao": "Do not show",
+      "MoverAgora": "Move now",
+      "AjudaAgora": "Move now enters right away, without waiting."
     },
     "Situacao": {
       "Titulo": "Attack circumstances",

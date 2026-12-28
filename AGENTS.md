@@ -113,8 +113,9 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
 - **Zona é região da cena com nome "Zona: X"** ("Zona do mestre: X" não aparece para o
   jogador). Trocar de zona só acontece na virada da rodada (`cena/zonas.mjs`). As adjacentes saem
   do desenho: regiões que se encostam (folga pequena vale); duas áreas soltas são duas regiões.
-  No combate, `preMoveToken` corta o arraste do jogador na borda e abre o pedido
-  (`cena/movimentar-se.mjs`); `nextRound` espera o mestre decidir as trocas antes de virar.
+  No combate (nunca fora dele), `preMoveToken` corta o arraste na borda e abre o pedido, do jogador
+  e do mestre (`cena/movimentar-se.mjs`). Para o mestre só `dragging`/`keyboard`: o que o sistema move
+  sai do cliente dele. O tracejado com os nomes é nosso (`cena/zonas-mapa.mjs`), não Drawing; `nextRound` espera o mestre decidir as trocas antes de virar.
 - **Decisão do mestre vai para todos os mestres**, com `perguntarAosMestres()` (`ui/socket.mjs`): o
   `activeGM` pode ser um segundo login que ninguém está olhando.
 - **`controle-dado.hbs` precisa de `die` no contexto.** Sem ele nenhum `<option>` fica marcado e o

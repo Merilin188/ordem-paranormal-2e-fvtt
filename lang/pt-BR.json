@@ -2770,7 +2770,7 @@
       "TrocaPendente": "A rodada não virou: decida antes as trocas de zona.",
       "TrocaImpedido": "{condicao}: normalmente não conseguiria",
       "TravaNome": "Travar zonas no combate",
-      "TravaDica": "Durante o combate, o token do jogador para na borda da zona. Arrastar para outra zona abre o pedido de Movimentar-se para o mestre, que decide o teste e autoriza; a entrada é no fim da rodada. O mestre move qualquer token livremente.",
+      "TravaDica": "Durante o combate, o token para na borda da zona. Arrastar para outra zona abre o pedido de Movimentar-se: o mestre decide o teste e autoriza, e a entrada é no fim da rodada. Vale também para o mestre, que pode escolher Mover agora para entrar na hora. Fora do combate, todos se movem livremente.",
       "AjudaMestre": "Na mesma zona, chega na hora. Em outra zona, o token espera na borda e você confirma a entrada no fim da rodada.",
       "Dt": "DT do teste",
       "Pedir": "Pedir ao mestre",
@@ -2784,7 +2784,15 @@
       "Espera": "Você está se movimentando para outra área. Aguarde o mestre definir se haverá teste…",
       "EsperaMesma": "Você está se movimentando. Aguarde o mestre definir se haverá teste…",
       "Desistir": "Desistir",
-      "BordaPedido": "O mestre ainda está decidindo o movimento de {nome}."
+      "BordaPedido": "O mestre ainda está decidindo o movimento de {nome}.",
+      "Etiqueta": "ZONA",
+      "MapaNome": "Zonas no mapa",
+      "MapaDica": "Desenha para todos a divisa tracejada das zonas de combate e o nome de cada uma, embaixo dos tokens.",
+      "MapaTudo": "Linhas e nomes",
+      "MapaLinhas": "Só as linhas",
+      "MapaNao": "Não mostrar",
+      "MoverAgora": "Mover agora",
+      "AjudaAgora": "Mover agora entra direto, sem esperar."
     },
     "Situacao": {
       "Titulo": "Situação do ataque",

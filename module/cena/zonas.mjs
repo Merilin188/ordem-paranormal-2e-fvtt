@@ -8,8 +8,9 @@
  * e espera. Quando o mestre vira a rodada, uma janela lista quem quer trocar de zona;
  * quem ele confirma entra, e só então a rodada nova começa.
  *
- * No combate, quem arrasta o próprio token para outra zona para na borda e abre o pedido de
- * Movimentar-se. O mestre passa livre.
+ * No combate, quem arrasta um token para outra zona para na borda e abre o pedido de
+ * Movimentar-se. Vale também para o mestre: a janela dele abre direto, com "Mover agora"
+ * para reposicionar sem esperar o fim da rodada. Fora do combate, todos andam livres.
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { registrarAcaoDeMestre, responsavelPor } from "../ui/socket.mjs";
@@ -164,10 +165,14 @@ export function desenhoDaCena(cena, zonas) {
 /** Há combate rolando nesta cena? É só aí que existe "fim da rodada". */
 export const emCombate = (cena) => game.combats.some((c) => c.started && (!c.scene || c.scene.id === cena?.id));
 
-/** O jogador arrastou o token para fora da zona: ele para na borda e a tela explica. */
+/** Arrastaram o token para fora da zona: ele para na borda e a tela explica. */
 function barrarNaBorda(token, movimento) {
   const cena = token.parent;
-  if (game.user.isGM || !game.settings.get(SYSTEM_ID, "travarZonas") || !emCombate(cena)) return true;
+  const mestre = game.user.isGM;
+  if (!game.settings.get(SYSTEM_ID, "travarZonas") || !emCombate(cena)) return true;
+  // Do mestre, só o que ele faz com a mão: o sistema (a chegada na zona), a ficha do token e o
+  // Ctrl+Z também saem do cliente dele e passam.
+  if (mestre && (!token.actor || !["dragging", "keyboard"].includes(movimento.method))) return true;
   const passo = cena.grid.size;
   const meio = (p) => ({ x: p.x + ((p.width ?? token.width) * passo) / 2, y: p.y + ((p.height ?? token.height) * passo) / 2 });
   const zonas = zonasDaCena(cena);
@@ -184,7 +189,9 @@ function barrarNaBorda(token, movimento) {
   if (!corte) return true;
   const caminho = corte.caminho.map((p) => ({ x: Math.round(p.x - w / 2), y: Math.round(p.y - h / 2), snapped: false }));
   const alvo = meio([...movimento.passed.waypoints, ...movimento.pending.waypoints].at(-1));
-  const zonaEm = (p) => zonas.find((z) => naZona(z, p) && !z.soMestre)?.id ?? null;
+  const zonaEm = (p) => zonas.find((z) => naZona(z, p) && (mestre || !z.soMestre))?.id ?? null;
+  // O mestre tira o token do mapa quando quiser.
+  if (mestre && !zonaEm(alvo)) return true;
   // Depois que o Foundry desfizer o arraste recusado.
   setTimeout(async () => {
     if (caminho.length) await token.move(caminho);
@@ -198,9 +205,11 @@ async function pedirPeloArraste(token, { atual, alvo, solto, saida, zonas }) {
   const { destinoDoArraste, movimentarSe, movimentoDeclarado, pedidoAberto } = await import("./movimentar-se.mjs");
   const ator = token.actor;
   const declarado = movimentoDeclarado(ator);
-  const zonaId = destinoDoArraste({ atual: atual.id, solto, saida, vizinhas: mapaDeVizinhas(desenhoDaCena(token.parent, zonas)) });
+  // O mestre pode mandar para longe (a criatura voa, salta…); o jogador, só para a vizinha.
+  const zonaId = game.user.isGM && solto !== atual.id ? solto
+    : destinoDoArraste({ atual: atual.id, solto, saida, vizinhas: mapaDeVizinhas(desenhoDaCena(token.parent, zonas)) });
   if (pedidoAberto(ator)) return avisarBorda("info", Z("BordaPedido", { nome: ator.name }));
-  if (declarado) return avisarBorda("info", Z("BordaEspera", { nome: ator.name, zona: declarado.zona }));
+  if (declarado && !game.user.isGM) return avisarBorda("info", Z("BordaEspera", { nome: ator.name, zona: declarado.zona }));
   if (!ator || !zonaId) return avisarBorda("warn", Z("BordaFora"));
   // Soltou noutro lugar que não a zona pedida: vale a borda, não o ponto.
   await movimentarSe(ator, { zonaId, alvo: solto === zonaId ? alvo : null });
@@ -375,11 +384,14 @@ export function registrarZonas() {
   game.settings.register(SYSTEM_ID, "travarZonas", {
     name: "OP2.Zonas.TravaNome", hint: "OP2.Zonas.TravaDica", scope: "world", config: true, type: Boolean, default: true,
   });
-  registrarAcaoDeMestre("op2Movimentar", async ({ uuid, movimento }) => {
+  registrarAcaoDeMestre("op2Movimentar", async ({ uuid, movimento, agora = false }) => {
     const ator = await fromUuid(uuid);
     if (!ator) return;
-    // Sem combate não há fim de rodada para esperar.
-    if (movimento.zonaId && !emCombate(game.scenes.get(movimento.cenaId))) return void chegar(ator, movimento);
+    // Sem combate não há fim de rodada para esperar; "Mover agora" dispensa a espera.
+    if (movimento.zonaId && (agora || !emCombate(game.scenes.get(movimento.cenaId)))) {
+      await ator.unsetFlag(SYSTEM_ID, "movimento");
+      return void chegar(ator, movimento);
+    }
     await ator.setFlag(SYSTEM_ID, "movimento", movimento);
     if (movimento.zonaId) await irAteABorda(movimento);
   });

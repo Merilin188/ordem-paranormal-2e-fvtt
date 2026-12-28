@@ -5,6 +5,11 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+- **Zonas no mapa**: a divisa tracejada e o nome de cada zona, como no livro (p. 38-39), para todos e
+  embaixo dos tokens. Saem do desenho das regiões; a configuração "Zonas no mapa" mostra só as linhas
+  ou nada.
+- **Trava de zonas também para o mestre**: no combate, o token que ele arrasta para na borda e abre a
+  janela de Movimentar-se, com "Mover agora" para entrar sem esperar o fim da rodada.
 - **Van no chat**: confirmar a troca mostra o que entrou, saiu e ficou, com as quantidades;
   fechar a van também avisa.
 - **Como investigar** nas regras do Gamma (dois passos, Interagir à parte, sobrecarga mental) e
@@ -28,7 +33,7 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
   O campo antigo cortava a lista e parecia ter uma exceção só.
 - **Zonas travadas no combate**: o token do jogador para na borda. Movimentar-se o leva até lá e, ao
   virar a rodada, o mestre confirma numa janela só quem entra; a rodada nova começa depois. Fora do
-  combate, e para o mestre, o movimento é livre. Configuração "Travar zonas no combate".
+  combate, o movimento é livre. Configuração "Travar zonas no combate".
 - **Tokens viram de lado em vez de girar**: o retrato espelha para o lado aonde anda. Configuração
   para dizer para que lado a arte olha, ou voltar à rotação do Foundry.
 - **Teste oposto da criatura** segue a regra de empate: decide a maior RA e, se empatar, cada lado
