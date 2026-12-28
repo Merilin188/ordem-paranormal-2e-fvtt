@@ -109,6 +109,8 @@ import { usarHabilidadeOuItem, concederPasso } from "./cena/acoes-recurso.mjs";
 import { migrarLinhasDoQuadro } from "./cena/texto-linha.mjs";
 import { registrarPericiasDoMundo, abrirPericiasMundo } from "./settings/pericias.mjs";
 import { registrarSoltarSustentar } from "./cena/acoes-desafio.mjs";
+import { registrarMesa } from "./mesa/mesa.mjs";
+import { abrirMesa } from "./mesa/mesa-app.mjs";
 
 Hooks.once("init", () => {
   console.log(`${SYSTEM_ID} | inicializando`);
@@ -206,6 +208,7 @@ Hooks.once("init", () => {
   registrarJanelaAlcancar();
   registrarPoderes();
   registrarAparenciaDoPavor();
+  registrarMesa();
 
   game.op2 = {
     migrarLinhasDoQuadro,
@@ -228,6 +231,7 @@ Hooks.once("init", () => {
     vincularDesafioAoPonto, removerDesafioDoPonto, pontoDoDesafio,
     alternarJaAgiu, alternarOculto, moverParticipante,
     marcarNoMapa, desmarcarDoMapa, abrirMarcador,
+    mesa: abrirMesa,
     furtividade: abrirFurtividade,
     perseguicao: abrirPerseguicao,
     sussurro: abrirCaixaDeSussurro,

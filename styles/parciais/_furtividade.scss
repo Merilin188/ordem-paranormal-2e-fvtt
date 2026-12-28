@@ -1,6 +1,6 @@
 // Cena de furtividade: painel, dado que some, vinheta e a tela de "encontrado".
 @layer system {
-  .op2-botao-flutuante--furtividade { top: 108px !important; }
+  .op2-botao-flutuante--furtividade { top: 156px !important; }
 
   .op2-furt { display: flex; flex-direction: column; gap: 0.6rem; min-height: 100%; }
   .op2-furt__topo {
@@ -298,7 +298,7 @@
   @keyframes op2-sorteio-entrar { from { opacity: 0; } to { opacity: 1; } }
 
   // Perseguição
-  .op2-botao-flutuante--perseguicao { top: 156px !important; }
+  .op2-botao-flutuante--perseguicao { top: 204px !important; }
   .op2-pers__pj--perigo { border-left-color: #d08a2a; }
   .op2-pers__trilha {
     display: flex; align-items: center; gap: 0.4rem;

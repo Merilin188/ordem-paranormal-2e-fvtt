@@ -42,6 +42,9 @@ export async function usarRecurso(ator, item) {
   }
   const { temUso, usarItem } = await import("./usar-item.mjs");
   if (temUso(item)) return usarItem(ator, item);
+  // O Compêndio da Ordem (ou outro item ligado a um diário de imagens) abre como livro.
+  const { abrirLivroDoItem } = await import("../mesa/livro-app.mjs");
+  if (await abrirLivroDoItem(item)) return item;
 
   const editor = foundry.applications?.ux?.TextEditor?.implementation ?? TextEditor;
   const conteudo = await renderizar(`systems/${SYSTEM_ID}/templates/chat/recurso.hbs`, {

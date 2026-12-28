@@ -5,6 +5,20 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+- **Painel investigativo** (tecla M, botão do alfinete): uma mesa vista de cima, em janela própria de cada
+  um. Fotos, documentos, recortes, objetos, post-its, cordões com etiqueta e cor, caneta, canetão, texto
+  solto e borracha, tudo ao vivo para o grupo. Duplo clique olha de perto, com lupa e anotações.
+- **Investigações separadas**: o mestre cria uma pasta por missão, com mesa de madeira ou de metal,
+  prepara escondido, abre quando quiser e encerra (vira só leitura).
+- **Ocultar evidência** como se oculta token (botão direito, olho), para todos ou por jogador. O que o
+  jogador não pode ver não chega ao computador dele.
+- **Compêndio folheável**: usar o livro no inventário abre as páginas; dá para marcar os campos (cada
+  investigação guarda as suas marcas) e destacar uma página para a mesa.
+- **Rostos sem nome**: token de NPC e criatura aparece como "???" para os jogadores, que dão o nome (duplo
+  clique) e penduram a foto na mesa. Vale também no chat, no combate e nas janelas. O mestre revela o nome
+  no menu do token. Token oculto nunca entra no álbum. Configuração "Nome dos NPCs para os jogadores" para desligar.
+- **Achados**: as pistas descobertas e os itens do inventário vão para a mesa com um clique.
+
 - **Zonas no mapa**: a divisa tracejada e o nome de cada zona, como no livro (p. 38-39), para todos e
   embaixo dos tokens. Aparecem quando o combate começa e somem quando acaba; a configuração "Zonas no
   mapa" muda para só as linhas, sempre ou nunca.

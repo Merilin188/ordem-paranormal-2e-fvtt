@@ -33,6 +33,23 @@ export function paraTodos(nome, dados) {
   game.socket.emit(CANAL, { acao: nome, dados, todos: true });
 }
 
+/**
+ * Manda só para alguns usuários: o servidor não entrega aos outros. É o único jeito de
+ * algo ser segredo de verdade (documento do mundo e `paraTodos` chegam a todo mundo).
+ */
+export function paraUsuarios(ids, nome, dados) {
+  if (ids.length) game.socket.emit(CANAL, { acao: nome, dados, todos: true }, { recipients: ids });
+}
+
+/** Como `comoMestre`, mas só o mestre ativo recebe: para arquivo grande e para segredo. */
+export async function soAoMestre(nome, dados) {
+  if (game.user.isGM) return ACOES[nome]?.(dados);
+  const mestre = game.users.activeGM;
+  if (!mestre) return void ui.notifications.warn(game.i18n.localize("OP2.Aviso.SemMestreOnline"));
+  game.socket.emit(CANAL, { acao: nome, dados }, { recipients: [mestre.id] });
+  return true;
+}
+
 /** Registra o que o mestre sabe executar em nome de um jogador. */
 export function registrarAcaoDeMestre(nome, executar) {
   ACOES[nome] = executar;

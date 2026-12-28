@@ -1,0 +1,48 @@
+<div class="op2-mesa__corpo">
+  <div class="op2-mesa__tela" tabindex="0" data-ferramenta="mover">
+    <div class="op2-mesa__mundo">
+      <div class="op2-mesa__tampo"></div>
+      <svg class="op2-mesa__tracos" aria-hidden="true"></svg>
+      <div class="op2-mesa__cenario"></div>
+      <div class="op2-mesa__evidencias"></div>
+      <svg class="op2-mesa__fios"></svg>
+      <div class="op2-mesa__luz"></div>
+      <div class="op2-mesa__sinais"></div>
+    </div>
+  </div>
+
+  <header class="op2-mesa__barra op2-mesa__ui">
+    <button type="button" class="op2-botao op2-mesa__caso" data-action="gaveta" data-aba="casos" data-tooltip="{{localize 'OP2.Mesa.Casos'}}"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> <span></span></button>
+    <button type="button" class="op2-botao" data-action="gaveta" data-aba="rostos"><i class="fa-solid fa-id-badge" aria-hidden="true"></i> {{localize "OP2.Mesa.Rostos"}}</button>
+    <button type="button" class="op2-botao" data-action="gaveta" data-aba="achados"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> {{localize "OP2.Mesa.Achados"}}</button>
+    <span class="op2-mesa__presentes" aria-label="{{localize 'OP2.Mesa.NaMesa'}}"></span>
+    {{#if mestre}}
+      <button type="button" class="op2-botao op2-botao--fantasma" data-action="chamar" data-tooltip="{{localize 'OP2.Mesa.ChamarDica'}}"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> {{localize "OP2.Mesa.Chamar"}}</button>
+    {{/if}}
+  </header>
+
+  <aside class="op2-mesa__gaveta op2-mesa__ui" hidden></aside>
+
+  <footer class="op2-mesa__estojo op2-mesa__ui">
+    <div class="op2-mesa__tintas" hidden></div>
+    <div class="op2-mesa__ferramentas" role="toolbar" aria-label="{{localize 'OP2.Mesa.Estojo'}}">
+      {{#each ferramentas}}
+        <button type="button" class="op2-mesa__ferramenta" data-action="ferramenta" data-nome="{{nome}}" aria-pressed="false" aria-label="{{rotulo}}" data-tooltip="{{dica}}">{{{svg}}}</button>
+      {{/each}}
+      <span class="op2-mesa__divisa"></span>
+      <button type="button" class="op2-mesa__ferramenta op2-mesa__ferramenta--texto" data-action="enviar" data-tooltip="{{localize 'OP2.Mesa.EnviarDica'}}"><i class="fa-solid fa-camera" aria-hidden="true"></i><span>{{localize "OP2.Mesa.Enviar"}}</span></button>
+      {{#if mestre}}
+        <button type="button" class="op2-mesa__ferramenta op2-mesa__ferramenta--texto" data-action="doServidor" data-tooltip="{{localize 'OP2.Mesa.DoServidorDica'}}"><i class="fa-solid fa-box-archive" aria-hidden="true"></i><span>{{localize "OP2.Mesa.DoServidor"}}</span></button>
+        <button type="button" class="op2-mesa__ferramenta op2-mesa__ferramenta--texto" data-action="chegaOculta" aria-pressed="{{chegaOculta}}" data-tooltip="{{localize 'OP2.Mesa.ChegaOcultaDica'}}"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i><span>{{localize "OP2.Mesa.ChegaOculta"}}</span></button>
+      {{/if}}
+      <span class="op2-mesa__divisa"></span>
+      <button type="button" class="op2-mesa__ferramenta op2-mesa__ferramenta--texto" data-action="enquadrar" data-tooltip="{{localize 'OP2.Mesa.EnquadrarDica'}}"><i class="fa-solid fa-expand" aria-hidden="true"></i><span>{{localize "OP2.Mesa.Enquadrar"}}</span></button>
+      <button type="button" class="op2-mesa__ferramenta op2-mesa__ferramenta--texto" data-action="arrumar" data-tooltip="{{localize 'OP2.Mesa.ArrumarDica'}}"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i><span>{{localize "OP2.Mesa.Arrumar"}}</span></button>
+    </div>
+    <input type="file" accept="image/*" hidden>
+  </footer>
+
+  <div class="op2-mesa__aviso op2-mesa__ui" role="status" hidden></div>
+  <div class="op2-mesa__hud op2-mesa__ui" hidden></div>
+  <div class="op2-mesa__perto op2-mesa__ui" hidden></div>
+</div>
