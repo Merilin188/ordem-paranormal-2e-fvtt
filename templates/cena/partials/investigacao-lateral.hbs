@@ -31,6 +31,10 @@
         data-tooltip="{{localize 'OP2.Cena.ResetarDica'}}">
         <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{localize "OP2.Cena.Resetar"}}
       </button>
+      <button type="button" class="op2-botao op2-botao--pequeno op2-painel-topo__quadro{{#if quadro}} op2-painel-topo__quadro--ligado{{/if}}" data-action="conectarQuadro"
+        data-tooltip="{{#if quadro}}{{localize 'OP2.Mesa.Ligacao.LigadoA' nome=quadro.nome}}{{else}}{{localize 'OP2.Mesa.Ligacao.Dica'}}{{/if}}">
+        <i class="fa-solid {{#if quadro}}fa-link{{else}}fa-thumbtack{{/if}}" aria-hidden="true"></i> {{#if quadro}}{{localize "OP2.Mesa.Ligacao.Conectado"}}{{else}}{{localize "OP2.Mesa.Ligacao.Conectar"}}{{/if}}
+      </button>
     </div>
     {{!-- O que a próxima rodada traz, sem abrir a aba de Preparação: o roteiro e a
           sobrecarga moram lá, mas o mestre decide "Nova rodada" aqui. --}}

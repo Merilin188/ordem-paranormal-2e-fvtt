@@ -178,7 +178,6 @@
       "UsaCargas": "Tem cargas limitadas",
       "Descricao": "Descrição",
       "NaoEquipado": "Não equipado",
-      "AlternarEquipado": "Equipar ou desequipar",
       "AumentarCarga": "Usar uma carga a mais (aumentar)",
       "DiminuirCarga": "Gastar uma carga (diminuir)",
       "DanoBonus": "Modificador de dano (RA + mod.)",
@@ -478,7 +477,7 @@
       "Resetar": "Resetar cena",
       "ResetarDica": "Volta a cena ao começo: rodada 0, descobertas e o que foi contado ao grupo, trancas e desafios, usos das habilidades.",
       "ResetarTitulo": "Resetar cena",
-      "ResetarPergunta": "Resetar \"{nome}\"? A rodada volta a 0; somem as descobertas de todos nos pontos desta cena e o que foi contado ao grupo; pontos bloqueados voltam trancados e os desafios recomeçam; os usos das habilidades limitadas dos participantes zeram; eventos disparados voltam a antes do gatilho.",
+      "ResetarPergunta": "Resetar \"{nome}\"? A rodada volta a 0; somem as descobertas de todos nos pontos desta cena e o que foi contado ao grupo; pontos bloqueados voltam trancados e os desafios recomeçam; os usos das habilidades limitadas dos participantes zeram; eventos disparados voltam a antes do gatilho. Se a cena estiver ligada ao Quadro Mental, os post-its dessas descobertas também saem.",
       "ResetarFica": "Fica o seu preparo: pontos, linhas e o estado delas (oculta/aberta), participantes e vínculos.",
       "ResetarSim": "Resetar",
       "Resetada": "Cena \"{nome}\" resetada."
@@ -622,7 +621,8 @@
       "SemMestreOnline": "Nenhum mestre online para registrar o resultado. Chame o mestre e tente de novo.",
       "DesafioAusente": "Desafio de acesso não encontrado.",
       "SemFerramenta": "Você não tem {ferramenta}.",
-      "SemPD": "PD insuficiente para {nome} (custa {custo})."
+      "SemPD": "PD insuficiente para {nome} (custa {custo}).",
+      "DuasJanelas": "{nome} está com o jogo aberto em duas janelas. Só a mais antiga executa as automações; feche a que não for usar."
     },
     "Config": {
       "dtPadrao": {
@@ -922,7 +922,9 @@
       "RadioDescartar": "Descartar peça",
       "RadioRecuperar": "Recuperar peça",
       "RadioMantidas": "Peças mantidas, na ordem:",
-      "RadioDescartadas": "Descartadas:"
+      "RadioDescartadas": "Descartadas:",
+      "EfeitosNome": "Animação das ferramentas da Ordem",
+      "EfeitosDica": "Mostra no token e toca o som quando alguém usa uma ferramenta. É igual com ou sem reação no ponto."
     },
     "Ferimento": {
       "RolarNaoLetal": "Com dano não letal (+d6, DT {dt})",
@@ -3034,7 +3036,8 @@
       "KitAcabou": "{item}: o dado dele tirou 1, os insumos acabaram e o item foi descartado.",
       "Flechas": "Flechas",
       "FlechasDeVolta": "{nome} recolhe {n} flecha(s) no fim da cena (metade das disparadas).",
-      "Passos": "{n} passos"
+      "Passos": "{n} passos",
+      "LuzApagada": "{luz} ({item} sem acender)"
     },
     "Resistir": {
       "Botao": "{nome}: resistir",
@@ -3245,7 +3248,10 @@
       "ChatSaiu": "Saiu:",
       "ChatManteve": "Manteve:",
       "ChatNada": "nada",
-      "ChatFechou": "O mestre fechou a van. Ninguém mais pega nem devolve itens."
+      "ChatFechou": "O mestre fechou a van. Ninguém mais pega nem devolve itens.",
+      "RoupaDemais": "{n} peças de vestir: só {max} dão benefício ao mesmo tempo. Pode levar, mas as outras não valem até trocar.",
+      "RoupaAMais": "Já leva {max}: esta não vale junto",
+      "ChatEquipe": "Tudo entra guardado: equipe na aba Inventário da ficha."
     },
     "Arquivo": {
       "emJogo": "Em jogo",
@@ -3279,12 +3285,12 @@
       "Girar": "Não espelhar (usa a rotação automática do Foundry)"
     },
     "Mesa": {
-      "Titulo": "Painel investigativo",
-      "TituloDe": "Painel investigativo: {nome}",
-      "Botao": "Painel investigativo (M)",
-      "Atalho": "Abrir ou fechar o painel investigativo",
+      "Titulo": "Quadro Mental",
+      "TituloDe": "Quadro Mental: {nome}",
+      "Botao": "Quadro Mental (M)",
+      "Atalho": "Abrir ou fechar o Quadro Mental",
       "AtalhoDica": "A mesa de evidências do grupo. Cada um abre a sua, sem mudar de cena.",
-      "Pasta": "Painéis investigativos",
+      "Pasta": "Quadros Mentais",
       "EmPreparacao": "Em preparação",
       "Casos": "Investigações",
       "CasosDica": "Uma pasta por missão. Os jogadores só veem as que estiverem com o olho aberto; das outras, nem o nome chega ao computador deles.",
@@ -3383,7 +3389,7 @@
       "EscritoVazio": "Escreva na mesa…",
       "LivroCom": "{livro} (com {nome}). Clique para folhear.",
       "LivroDoMestre": "{livro}. Os jogadores só o veem aqui quando alguém do grupo o tiver no inventário.",
-      "Simbolo": "Painel investigativo: símbolo do porta-copos",
+      "Simbolo": "Quadro Mental: símbolo do porta-copos",
       "SimboloDica": "Imagem de fundo transparente gravada no porta-copos da mesa. Vazio: um desenho simples.",
       "Objeto": {
         "portaCopos": "Porta-copos da Ordem",
@@ -3426,6 +3432,31 @@
         "escrever": "Escrever: texto direto na mesa",
         "fio": "Cordão: liga duas evidências. Clique no cordão para escrever o motivo ou cortar.",
         "apontar": "Apontar: mostra ao grupo onde olhar (ou Alt + clique)"
+      },
+      "TamanhoDica": "Puxe para mudar o tamanho. Com Shift, estica só para um lado.",
+      "Aumentar": "Aumentar (Alt + roda do mouse)",
+      "Diminuir": "Diminuir (Alt + roda do mouse)",
+      "AmpliarMesa": "Ampliar mesa",
+      "AmpliarMesaDica": "Mais espaço à direita e embaixo; nada do que já está na mesa sai do lugar. Vale para todos nesta investigação.",
+      "ReduzirMesa": "Reduzir mesa",
+      "ReduzirMesaDica": "Volta um tamanho, se tudo o que está na mesa couber.",
+      "MesaNoMaximo": "A mesa já está no maior tamanho.",
+      "MesaNaoCabe": "Há evidência ou risco no espaço que sairia. Traga para dentro antes de reduzir.",
+      "Ligacao": {
+        "Conectar": "Conectar ao Quadro Mental",
+        "Conectado": "Conectada ao Quadro Mental",
+        "Dica": "Leva ao quadro os pontos que os jogadores veem e, conforme descobrem, as pistas em post-its",
+        "LigadoA": "Ligada a: {nome}",
+        "Explica": "Os pontos de interesse visíveis de {nome} vão para o quadro. Cada informação descoberta vira um post-it ligado ao ponto dela. Pista que só um agente descobriu aparece só para ele, até ser contada ao grupo.",
+        "Qual": "Em qual quadro",
+        "Novo": "Quadro novo: {nome}",
+        "Aberto": "Abrir o quadro para os jogadores agora (eles passam a ver o nome dele)",
+        "Pronto": "Conectada. Os pontos visíveis estão indo para o quadro \"{nome}\".",
+        "Situacao": "{nome} está ligada ao quadro \"{quadro}\". Pontos e pistas novas chegam sozinhos.",
+        "SituacaoDica": "O que alguém apagou do quadro não volta sozinho: use Repor. Ao desconectar, o que já está no quadro fica.",
+        "Abrir": "Abrir o quadro",
+        "Repor": "Repor apagados",
+        "Desconectar": "Desconectar"
       }
     },
     "Rostos": {
@@ -3454,13 +3485,112 @@
       "Folha": "{livro}, p. {n}",
       "MarcasDe": "As marcas e anotações são do grupo, na investigação",
       "SemMesa": "Sem investigação aberta: dá para ler, mas não para marcar nem destacar.",
-      "AbrirPainel": "Painel investigativo",
+      "AbrirPainel": "Quadro Mental",
       "Marcar": "Marcar",
       "Escrever": "Escrever na página",
       "Ligar": "Escolher o diário do Compêndio",
       "LigarDica": "O livro é um diário com uma página de imagem para cada folha. Quem tiver o Compêndio da Ordem no inventário clica no item e folheia este diário.",
       "Diario": "Diário",
       "SemDiario": "Nenhum diário tem mais de uma página de imagem. Crie um com as páginas do Compêndio e tente de novo."
+    },
+    "Inventario": {
+      "armas": "Armas",
+      "vestuario": "Vestuário",
+      "municoes": "Munições",
+      "medicamentos": "Medicamentos",
+      "gerais": "Itens gerais",
+      "paranormais": "Itens paranormais",
+      "ferramentas": "Ferramentas da Ordem"
+    },
+    "Equipar": {
+      "Quadro": "Nas mãos e no corpo",
+      "Equipar": "Equipar",
+      "Vestir": "Vestir",
+      "Guardar": "Guardar",
+      "Livre": "Livre",
+      "NaMochila": "Guardado",
+      "Escolher": "Escolher",
+      "Onde": {
+        "esquerda": "Mão esquerda",
+        "direita": "Mão direita",
+        "ambas": "Duas mãos",
+        "vestido": "Vestido",
+        "semMao": "Sem mão livre"
+      },
+      "NaFrase": {
+        "esquerda": "na mão esquerda",
+        "direita": "na mão direita",
+        "ambas": "com as duas mãos",
+        "vestido": "",
+        "semMao": "sem mão livre"
+      },
+      "Destino": {
+        "esquerda": "Mão esquerda",
+        "direita": "Mão direita",
+        "ambas": "Nas duas mãos"
+      },
+      "VestidoN": "Vestido {n}",
+      "Dica": {
+        "mao": "Guardado. Clique para escolher em que mão ele fica.",
+        "vestir": "Guardado. Clique para vestir; só vestido ele dá o benefício."
+      },
+      "DicaTirar": {
+        "mao": "Na mão. Clique para trocar de mão ou guardar.",
+        "vestir": "Vestido e valendo. Clique para tirar."
+      },
+      "DicaSemBeneficio": "Vestido, mas sem benefício: já há dois itens vestidos. Tire um deles para este valer.",
+      "DicaEncaixe": "clique para trocar ou guardar",
+      "SoEmUso": "Só vale com o item em uso: vista ou empunhe.",
+      "SobraVestido": "{itens}: vestido, mas sem benefício. Só {n} peças valem ao mesmo tempo.",
+      "SobraMao": "{itens}: não cabe em nenhuma mão. Guarde algo.",
+      "UmaMao": "Mão Comprometida: só dá para empunhar um item.",
+      "DuasMaosUmaMao": "Com a mão comprometida, algo de duas mãos sofre redução de passo ou falha, a critério do mestre.",
+      "CustoTitulo": "Trocar de item: {nome}",
+      "CustoPergunta": "No conflito, sacar, guardar, vestir ou tirar um item custa a ação. Como vai ser?",
+      "Custo": {
+        "acao": "Gastar a ação",
+        "livre": "Ação livre: −1 passo em todos os testes da rodada",
+        "bandoleira": "{item}: sacar de graça (1 vez por rodada)",
+        "nada": "Sem custo (mestre)"
+      },
+      "Nota": {
+        "acao": "Gastou a ação da rodada: Sacar ou guardar item.",
+        "livre": "Ação livre: −1 passo em todos os testes até o fim da rodada.",
+        "bandoleira": "{item}: sacou de graça, uma vez por rodada."
+      },
+      "DoisVestidos": "Já há {n} peças valendo. {item} só dá benefício se outra sair.",
+      "TrocarPor": "Tirar {item}",
+      "VestirMesmoAssim": "Vestir assim mesmo, sem benefício",
+      "Guardado": "{item} está guardado, e precisa estar na mão para ser usado. Em que mão?",
+      "UsarMesmoAssim": "Usar assim mesmo",
+      "QualItem": "Sacar ou guardar: {nome}",
+      "ChatTitulo": "Equipamento",
+      "Chat": {
+        "sacou": "{nome} empunhou {item} {onde}.",
+        "guardou": "{nome} guardou {item}.",
+        "trocou": "{nome} passou a segurar {item} {onde}.",
+        "vestiu": "{nome} vestiu {item}.",
+        "tirou": "{nome} tirou {item}."
+      },
+      "ChatSemBeneficio": "Sem benefício: já há {n} peças vestidas valendo.",
+      "ChatPassaAValer": "{item} passa a valer: {efeito}"
+    },
+    "Lanterna": {
+      "Efeito": "{item} (acesa)",
+      "Acender": "Acender: {item}",
+      "Apagar": "Apagar: {item}",
+      "Acesa": "Acesa",
+      "Apagada": "Acender",
+      "ComoGirar": "Ctrl + roda do mouse sobre o token selecionado aponta a luz.",
+      "SemLanterna": "Este personagem não leva lanterna nem celular.",
+      "Atalho": "Acender ou apagar a lanterna",
+      "AtalhoDica": "Vale para o token selecionado ou para o seu personagem.",
+      "Config": {
+        "lanternaAlcance": "Alcance da lanterna",
+        "lanternaAlcanceDica": "Até onde o facho chega, na unidade da cena (metros). O celular chega a 40% disso.",
+        "lanternaAbertura": "Abertura da lanterna",
+        "lanternaAberturaDica": "O ângulo do facho, em graus."
+      }
     }
   }
 }

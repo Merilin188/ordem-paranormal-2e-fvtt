@@ -14,7 +14,7 @@
     <label class="op2-campo op2-campo--inline">
       <input type="checkbox" name="system.equipado" {{#if sistema.equipado}}checked{{/if}}
         {{#unless editavel}}disabled{{/unless}}>
-      <span>{{localize "OP2.Equipamento.Equipado"}}</span>
+      <span>{{localize "OP2.Equipamento.Equipado"}}{{#if sistema.mao}} ({{maoRotulo}}){{/if}}</span>
     </label>
     <label class="op2-campo">
       <span>{{localize "OP2.Equipamento.Espacos"}}</span>

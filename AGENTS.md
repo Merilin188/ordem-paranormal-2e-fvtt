@@ -118,11 +118,18 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   sai do cliente dele. O tracejado com os nomes é nosso (`cena/zonas-mapa.mjs`), não Drawing.
   **Fora do combate, nada na tela do jogador entrega que há zonas** (mapa, janela, aviso, card): evita
   metagame. Texto novo que cite zona passa por `emCombate(cena)`. `nextRound` espera o mestre decidir as trocas antes de virar.
-- **Painel investigativo** (`module/mesa/`): cada investigação é um diário na pasta "Painéis investigativos".
+- **Quadro Mental** (`module/mesa/`): cada investigação é um diário na pasta "Quadros Mentais".
   **O Foundry manda todo documento do mundo a todo cliente**, com ou sem permissão; por isso o que o jogador não
   pode ver (evidência oculta, investigação em preparação, até o nome dela) fica num arquivo de nome sorteado
   (`worlds/<mundo>/mesa/cofre/`) e só vai por socket a quem pode. Nunca grave segredo em flag. Imagem posta na
   mesa é copiada com nome sorteado: o caminho original diz o que é. Escrita passa por `mudar()` (fila no mestre).
+- **Investigação ligada ao quadro** (`mesa/ligacao.mjs`, regras puras em `ligacao-regras.mjs`): a mesma régua do
+  painel do jogador decide o que vai e para quem. Ids fixos por ponto e pista: nada em dobro, e o apagado à mão
+  não volta. Quem desfaz uma descoberta chama `tirarDoQuadro()`; encerrar a cena não chama.
+- **Automação que só pode acontecer uma vez pergunta `souOMestre()` ou `fuiEu()`** (`ui/janelas.mjs`), nunca
+  `activeGM` direto: a mesma pessoa pode estar em duas janelas. No `init`, `game.user` ainda é nulo: nada de socket.
+- **Equipar passa por `equipar()`** (`cena/equipar.mjs`): mão, roupa, custo no conflito e card. Bônus e luz só valem
+  com o item em uso. Usar algo guardado chama `garantirNaMao()`. A lanterna é um ActiveEffect com `token.light.*`.
 - **Nome de NPC é "???" para o jogador** (`mesa/rostos.mjs`) no token, no chat, no combate e em toda janela `op2`.
   Janela cujo texto vem do mestre para o grupo põe `semMascara = true`. A máscara é só da tela.
 - **Decisão do mestre vai para todos os mestres**, com `perguntarAosMestres()` (`ui/socket.mjs`): o
@@ -254,7 +261,9 @@ O servidor do Foundry v14 exige **Node 24**. O `npm test` do projeto roda em Nod
 - `npc.test.mjs` — a perícia do NPC a partir do diálogo: chave do sistema, Aptidão sem
   ponto na chave, "Outra" em slug.
 - `acoes-app.test.mjs` — a janela de ações fecha depois da ação e fica quando cancelada.
-- `mesa.test.mjs` — o painel investigativo: o que vai para o cofre, o que cada um pode mudar, geometria,
+- `ligacao-quadro.test.mjs` — o que a investigação leva ao Quadro Mental, para quem, e o que nunca vai.
+- `equipar.test.mjs` — mãos, roupas, custo no conflito, lanterna e janelas duplicadas.
+- `mesa.test.mjs` — o Quadro Mental: o que vai para o cofre, o que cada um pode mudar, geometria,
   borracha, lugar vazio, chave do rosto.
 - `filtros-painel.test.mjs` — os chips do painel (visibilidade, progresso, mapa, perícia,
   abordagem), a ordem e o progresso do ponto.

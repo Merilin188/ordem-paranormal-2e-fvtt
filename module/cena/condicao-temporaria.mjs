@@ -5,6 +5,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 
 const CHAVE = "condicoesTemporarias";
 
@@ -46,6 +47,6 @@ export function registrarCondicaoTemporaria() {
     await gravar(ator, [...outras, { condicao, restam: rodadas }]);
   });
   Hooks.on("deleteCombat", (combate) => {
-    if (game.users.activeGM?.id === game.user.id) void virarRodadaDasCondicoes(combate, { tudo: true });
+    if (souOMestre()) void virarRodadaDasCondicoes(combate, { tudo: true });
   });
 }

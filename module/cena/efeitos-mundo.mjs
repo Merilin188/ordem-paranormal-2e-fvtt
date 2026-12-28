@@ -15,6 +15,7 @@
  */
 import { SYSTEM_ID, ATRIBUTOS, PERICIAS } from "../config.mjs";
 import { registrarAcaoDeChat } from "../ui/chat.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 
 const CHAVE = "efeitosMundo";
 const VAZIA = { ocultos: [], nomes: {}, novos: {} };
@@ -87,7 +88,7 @@ export function registrarEfeitosDoMundo() {
   registrarAcaoDeChat("efeito-teste", testarParaEncerrar);
 }
 
-const souMestreAtivo = () => game.users.activeGM?.id === game.user.id;
+const souMestreAtivo = () => souOMestre();
 
 /* ================== passos (lido em prepareDerivedData) ================== */
 

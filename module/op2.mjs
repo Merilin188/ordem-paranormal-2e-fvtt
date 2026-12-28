@@ -3,6 +3,9 @@
  * Compatível com v13 e v14.
  */
 import { registrarArsenalDaVan } from "./cena/arsenal-van.mjs";
+import { equipar, registrarEquipar } from "./cena/equipar.mjs";
+import { alternarLuz, registrarLanterna } from "./cena/lanterna.mjs";
+import { registrarEfeitosDeFerramenta } from "./ui/efeitos-ferramenta.mjs";
 import { registrarItensExigidos } from "./cena/itens-exigidos.mjs";
 import { registrarCondicaoTemporaria } from "./cena/condicao-temporaria.mjs";
 import { registrarResistirHabilidade } from "./cena/resistir-habilidade.mjs";
@@ -162,6 +165,9 @@ Hooks.once("init", () => {
   registrarUsoDeItens();
   registrarItensExigidos();
   registrarArsenalDaVan();
+  registrarEquipar();
+  registrarLanterna();
+  registrarEfeitosDeFerramenta();
   registrarCondicaoTemporaria();
   registrarResistirHabilidade();
   registrarFasesDeCriatura();
@@ -222,7 +228,7 @@ Hooks.once("init", () => {
     hackTecnico, hackSocial, marcarHackSocialResolvido, marcarHackTecnicoResolvido, desafioGenerico,
     iniciarHackTecnico, encerrarHackTecnico,
     gerarSenhaDestrancar, tentarDestrancar, abrirDestrancar,
-    usarFerramenta, usarLaser, abrirLaboratorio, usarRadio, abrirRadio,
+    usarFerramenta, usarLaser, abrirLaboratorio, usarRadio, abrirRadio, equipar, alternarLuz,
     rolarTesteDeQueda, zerarContadoresDeQueda, ajudar, atacar, defender,
     usarHabilidadeOuItem, concederPasso,
     investigacaoAtiva, todasInvestigacoes, definirInvestigacaoAtiva, criarInvestigacao,

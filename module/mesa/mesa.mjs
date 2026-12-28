@@ -1,11 +1,12 @@
 /**
- * Porta de entrada do painel investigativo (a mesa): registro, botão e atalho.
+ * Porta de entrada do Quadro Mental (a mesa): registro, botão e atalho.
  *
  * Não confundir com o painel de investigação (`cena/painel-investigacao.mjs`), que conduz
  * a cena com pontos de interesse e rodadas: aqui é o quadro de evidências do grupo.
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { registrarDados } from "./dados.mjs";
+import { registrarLigacao } from "./ligacao.mjs";
 import { registrarRostos } from "./rostos.mjs";
 import { registrarLivro } from "./livro-app.mjs";
 import { registrarCenario } from "./cenario.mjs";
@@ -32,6 +33,7 @@ function criarBotao() {
 /** Chamar no `init`: configuração e atalho só se registram antes do `ready`. */
 export function registrarMesa() {
   registrarDados();
+  registrarLigacao();
   registrarRostos();
   registrarLivro();
   registrarCenario();

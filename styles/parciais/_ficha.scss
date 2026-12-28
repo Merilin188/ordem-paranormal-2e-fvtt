@@ -926,7 +926,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--op2-e1);
-    .op2-acoes-investigacao { flex: 1 1 8em; margin-top: 0; font-size: 0.82em; white-space: nowrap; }
+    .op2-acoes-investigacao { flex: 1 1 max-content; min-width: max-content; margin-top: 0; font-size: 0.82em; white-space: nowrap; }
   }
   .op2-acoes-combate__item summary {
     display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;

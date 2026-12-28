@@ -17,6 +17,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { INICIATIVA_AGUARDANDO, encaixarAntes, AGUARDAR_ATIVO } from "./poderes-regras.mjs";
 import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = (chave, dados) => (dados ? game.i18n.format(`OP2.Aguardar.${chave}`, dados) : game.i18n.localize(`OP2.Aguardar.${chave}`));
@@ -116,7 +117,7 @@ function verificar() {
   const combate = game.combat;
   // Mestre: a vez chegou sozinha em quem aguardava (fim da fila) — a espera acabou.
   const atual = combate?.combatant;
-  if (game.users.activeGM?.id === game.user.id && atual && filaAndando(combate) && estaAguardando(atual)) {
+  if (souOMestre() && atual && filaAndando(combate) && estaAguardando(atual)) {
     void atual.setFlag(SYSTEM_ID, "aguardar", null);
   }
 

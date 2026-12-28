@@ -10,6 +10,7 @@ import { AREAS_MISSAO_1, areasDaCena } from "./travessia-regras.mjs";
 import { SYSTEM_ID, PERICIAS } from "../config.mjs";
 import { TABELA_CRIATURAS, formulasDaLinha } from "./furtividade-regras.mjs";
 import { CONDICOES } from "./condicoes.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const L = (k, d) => (d ? game.i18n.format(`OP2.CenaConfig.${k}`, d) : game.i18n.localize(`OP2.CenaConfig.${k}`));
@@ -144,7 +145,7 @@ const PADROES = { perseguicao: PERSEGUICAO_PADRAO, furtividade: FURTIVIDADE_PADR
  * mestre a apagar depois, não volta).
  */
 export async function garantirPerseguicoesPadrao() {
-  if (game.users.activeGM?.id !== game.user.id) return;
+  if (!souOMestre()) return;
   if (game.settings.get(SYSTEM_ID, "perseguicaoEnxurradaCriada")) return;
   if (!listarCenas("perseguicao").some((c) => c.id === "enxurrada-missao-1")) {
     await salvarCena("perseguicao", PERSEGUICAO_ENXURRADA());
@@ -154,7 +155,7 @@ export async function garantirPerseguicoesPadrao() {
 
 /** Uma vez por mundo, a furtividade da Fase 3 do Krampus entra na lista já configurada. */
 export async function garantirFurtividadesPadrao() {
-  if (game.users.activeGM?.id !== game.user.id) return;
+  if (!souOMestre()) return;
   if (game.settings.get(SYSTEM_ID, "furtividadeKrampusCriada")) return;
   if (!listarCenas("furtividade").some((c) => c.id === "krampus-dobre-de-finados")) {
     await salvarCena("furtividade", FURTIVIDADE_KRAMPUS());

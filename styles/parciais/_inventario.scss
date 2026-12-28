@@ -1,0 +1,100 @@
+// Inventário da ficha: as mãos e o corpo em cima, e os itens nas seções do Arsenal da Van.
+// O texto é da cor do texto: a cor do perfil fica em fundo, borda e ícone, porque o azul
+// do Analista em letra miúda some no preto (achado em uso real).
+@layer system {
+  .op2-inv__novos { display: flex; flex-wrap: wrap; gap: 0.3rem; button { flex: none; width: auto; } }
+  .op2-inv__aviso {
+    display: flex; align-items: baseline; gap: 0.4rem; margin: 0.3rem 0; padding: 0.35rem 0.55rem;
+    border-left: 3px solid #e8b53a; background: rgb(232 181 58 / 12%); color: var(--op2-texto); font-size: 0.92rem; line-height: 1.3;
+    i { color: #e8b53a; }
+  }
+
+  /* -- mãos e corpo -- */
+  .op2-corpo { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); gap: 0.35rem; margin: 0 0 0.5rem; }
+  .op2-corpo .op2-corpo__vaga {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0.2rem; width: 100%; height: auto; min-height: 6.4rem; padding: 0.35rem;
+    border: 1px dashed var(--op2-linha-forte); border-radius: 0; background: rgb(255 255 255 / 3%); color: var(--op2-texto); text-align: center; line-height: 1.15; white-space: normal; opacity: 1; cursor: default;
+    img { width: 2.6rem; height: 2.6rem; border: 0; object-fit: contain; }
+    strong { font-family: var(--op2-fonte-display); font-weight: normal; font-size: 0.98rem; letter-spacing: 0.02em; overflow-wrap: anywhere; }
+    small { font-size: 0.82rem; color: var(--op2-texto); }
+    em { margin: auto 0; font-size: 0.92rem; color: var(--op2-texto-fraco); }
+    &--cheia { border: 1px solid var(--op2-acento); background: color-mix(in srgb, var(--op2-acento) 16%, transparent); cursor: pointer; &:hover { background: color-mix(in srgb, var(--op2-acento) 30%, transparent); } }
+    &--larga { grid-column: span 2; }
+  }
+  .op2-corpo__onde { font-size: 0.82rem; font-weight: bold; white-space: nowrap; i { margin-right: 0.15rem; } }
+  .op2-maos__espelho { transform: scaleX(-1); }
+
+  /* -- carga e armadura -- */
+  .op2-inv__contas { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.35rem; margin: 0 0 0.5rem; }
+  .op2-inv__conta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.6rem; padding: 0.4rem 0.6rem; border-left: 3px solid var(--op2-van-cor, var(--op2-acento)); background: rgb(0 0 0 / 22%); font-size: 0.95rem;
+    > span { flex: 1 1 auto; } strong { font-size: 1.1rem; color: var(--op2-van-cor, inherit); }
+    .op2-van__barra { flex: 1 0 100%; } small { flex: 1 0 100%; font-size: 0.84rem; color: var(--op2-texto); opacity: 0.85; }
+    label { font-size: 0.9rem; } input { width: 3rem; }
+  }
+
+  /* -- seções -- */
+  .op2-inv__secao { margin: 0 0 0.7rem; }
+  .op2-inv .op2-inv__secao > h3 {
+    display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.35rem; padding: 0.2rem 0.6rem; border: 0; border-left: 4px solid var(--op2-acento);
+    background: #000; color: #fff; font-family: var(--op2-fonte-display); font-size: 1.15rem; font-weight: normal; letter-spacing: 0.03em; text-transform: uppercase;
+    i { width: 1.2rem; text-align: center; font-size: 0.9em; color: var(--op2-acento-claro); } span { margin-left: auto; font-size: 0.85em; opacity: 0.75; }
+  }
+  .op2-inv .op2-lista-itens .op2-item.op2-linha { grid-template-columns: 2.9rem minmax(0, 1fr); padding: 0.45rem 0.55rem; }
+  .op2-inv .op2-item__icone { width: 2.9rem; height: 2.9rem; object-fit: contain; }
+  .op2-inv .op2-item--equipado { border-color: var(--op2-acento); background: color-mix(in srgb, var(--op2-acento) 10%, transparent); box-shadow: inset 3px 0 0 var(--op2-acento); }
+  .op2-inv .op2-linha__usar { justify-content: flex-start; padding: 0.15rem 0.35rem; }
+  .op2-inv .op2-linha__nome { font-size: 1.15rem; }
+  .op2-inv__q { font-weight: bold; }
+  .op2-inv__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.35rem; }
+  .op2-inv__etiqueta {
+    padding: 0.05rem 0.4rem; background: rgb(255 255 255 / 9%); color: var(--op2-texto); font-size: 0.86rem; line-height: 1.4;
+    &--forte { background: rgb(255 255 255 / 18%); font-weight: bold; }
+    &--apagada { background: none; outline: 1px dashed var(--op2-linha-forte); outline-offset: -1px; font-weight: normal; opacity: 0.8; }
+  }
+  .op2-inv .op2-item__cargas-valor { color: var(--op2-texto); font-size: 0.95rem; font-weight: bold; }
+  .op2-inv .op2-item__descricao { font-size: 0.92rem; }
+  .op2-inv .op2-item--equipado .op2-inv__aviso { margin-right: 0; }
+
+  /* -- o botão de equipar (ficha e van) -- */
+  .op2 .op2-equipar-botao {
+    display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 0.35rem; width: auto; min-width: 6.4rem; height: auto; min-height: 1.9rem; padding: 0.15rem 0.6rem;
+    border: 1px solid var(--op2-acento-claro); border-radius: 0; background: transparent; color: var(--op2-texto); font-size: 0.95rem; font-weight: bold; line-height: 1.1; white-space: nowrap; cursor: pointer;
+    i { font-size: 1.1rem; color: var(--op2-acento-claro); }
+    &:hover:not([disabled]) { background: color-mix(in srgb, var(--op2-acento) 35%, transparent); }
+    &--ativo { background: var(--op2-acento); border-color: var(--op2-acento); color: #fff; i { color: #fff; } }
+    &--aviso { background: #5b4712; border-color: #e8b53a; color: #fff; i { color: #e8b53a; } }
+  }
+  .op2-van__mochila .op2-equipar-botao { align-self: flex-start; min-width: 0; min-height: 1.6rem; margin-top: 0.2rem; font-size: 0.86rem; > span { display: inline; flex: none; } i { font-size: 1rem; } }
+  .op2-inv__luz { display: inline-flex; align-items: center; gap: 0.3rem; flex: none; width: auto; &--acesa { background: #e8b53a; border-color: #e8b53a; color: #1a1512; } }
+
+  /* -- a escolha da mão -- */
+  .op2-maos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin: 0.2rem 0 0.5rem; }
+  .op2-equipar .op2-maos__mao {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0.25rem; width: 100%; height: auto; min-height: 6.2rem; padding: 0.6rem; border: 1px solid var(--op2-acento-claro); border-radius: 0; background: rgb(255 255 255 / 6%); color: var(--op2-texto); font-size: 1rem; line-height: 1.2; text-align: center; white-space: normal; cursor: pointer;
+    &:hover:not([disabled]), &:focus-visible { background: color-mix(in srgb, var(--op2-acento) 40%, transparent); }
+    &[disabled] { border-color: var(--op2-linha-forte); border-style: dashed; opacity: 0.6; cursor: default; }
+    > i { font-size: 1.7rem; color: var(--op2-acento-claro); } img { width: 1.6rem; height: 1.6rem; border: 0; object-fit: contain; vertical-align: middle; }
+  }
+  // As mãos se escolhem no quadro: os botões delas ficam só para o teclado (Enter).
+  .op2-equipar .form-footer :is([data-action="esquerda"], [data-action="direita"]) { display: none !important; }
+  .op2-equipar .form-footer:not(:has(button:not([data-action="esquerda"], [data-action="direita"]))) { display: none; }
+  .op2-equipar .form-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); button { width: 100%; min-height: 2.2rem; } }
+  .op2-equipar__lista {
+    max-height: 22rem; margin: 0; padding: 0; overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 0.25rem;
+    li { margin: 0; } label { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.5rem; border: 1px solid var(--op2-linha); cursor: pointer; &:has(input:checked) { border-color: var(--op2-acento-claro); background: rgb(255 255 255 / 6%); } }
+    img { width: 1.9rem; height: 1.9rem; border: 0; object-fit: contain; } span { flex: 1; } small { font-size: 0.86rem; }
+  }
+
+  /* -- cards -- */
+  .op2-equipar-card {
+    ul { margin: 0.3rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.35rem; }
+    li { display: flex; align-items: center; gap: 0.5rem; margin: 0; } li img { flex: none; width: 2rem; height: 2rem; border: 0; object-fit: contain; }
+    li p { margin: 0; line-height: 1.3; } li small { display: block; font-size: 0.88em; }
+    .op2-equipar-card__guardou img, .op2-equipar-card__tirou img { opacity: 0.55; }
+    .op2-equipar-card__aviso { color: #e8b53a; }
+  }
+  .op2-van-card__aviso { margin: 0.4rem 0 0; padding: 0.35rem 0.55rem; border-left: 3px solid #e8b53a; background: rgb(232 181 58 / 12%); }
+  .op2-van__corpo .op2-van__roupas { margin: 0.4rem 0.5rem 0; padding: 0.4rem 0.55rem; border-left: 3px solid #e8b53a; background: rgb(232 181 58 / 14%); font-size: 0.92em; line-height: 1.3; i { color: #e8b53a; } }
+  .op2-van__corpo .op2-van__a-mais { color: #e8b53a; font-size: 0.82em; }
+}

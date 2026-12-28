@@ -178,7 +178,6 @@
       "UsaCargas": "Has limited charges",
       "Descricao": "Description",
       "NaoEquipado": "Not equipped",
-      "AlternarEquipado": "Equip or unequip",
       "AumentarCarga": "Add one charge (increase)",
       "DiminuirCarga": "Spend one charge (decrease)",
       "DanoBonus": "Modificador de dano (RA + mod.)",
@@ -478,7 +477,7 @@
       "Resetar": "Reset scene",
       "ResetarDica": "Takes the scene back to the start: round 0, discoveries and what was told to the group, locks and challenges, ability uses.",
       "ResetarTitulo": "Reset scene",
-      "ResetarPergunta": "Reset \"{nome}\"? The round goes back to 0; everyone's discoveries in this scene's points and what was told to the group are cleared; blocked points lock again and challenges start over; participants' limited ability uses are cleared; triggered events go back to before the trigger.",
+      "ResetarPergunta": "Reset \"{nome}\"? The round goes back to 0; everyone's discoveries in this scene's points and what was told to the group are cleared; blocked points lock again and challenges start over; participants' limited ability uses are cleared; triggered events go back to before the trigger. If the scene is linked to the Mind Board, the sticky notes of those discoveries are removed too.",
       "ResetarFica": "Your prep stays: points, lines and their state (hidden/open), participants and links.",
       "ResetarSim": "Reset",
       "Resetada": "Scene \"{nome}\" reset."
@@ -622,7 +621,8 @@
       "SemMestreOnline": "No GM online to record the result. Call the GM and try again.",
       "DesafioAusente": "Access challenge not found.",
       "SemFerramenta": "You don't have {ferramenta}.",
-      "SemPD": "Not enough DP for {nome} (costs {custo})."
+      "SemPD": "Not enough DP for {nome} (costs {custo}).",
+      "DuasJanelas": "{nome} has the game open in two windows. Only the oldest one runs the automation; close the one you don't need."
     },
     "Config": {
       "dtPadrao": {
@@ -922,7 +922,9 @@
       "RadioDescartar": "Discard piece",
       "RadioRecuperar": "Recover piece",
       "RadioMantidas": "Kept pieces, in order:",
-      "RadioDescartadas": "Discarded:"
+      "RadioDescartadas": "Discarded:",
+      "EfeitosNome": "Order tool animations",
+      "EfeitosDica": "Shows on the token and plays a sound when someone uses a tool. It is the same whether the point reacts or not."
     },
     "Ferimento": {
       "RolarNaoLetal": "With non-lethal damage (+d6, DC {dt})",
@@ -3034,7 +3036,8 @@
       "KitAcabou": "{item}: its die rolled 1, the supplies ran out and the item was discarded.",
       "Flechas": "Arrows",
       "FlechasDeVolta": "{nome} recovers {n} arrow(s) at the end of the scene (half of those shot).",
-      "Passos": "{n} steps"
+      "Passos": "{n} steps",
+      "LuzApagada": "{luz} ({item} not lit)"
     },
     "Resistir": {
       "Botao": "{nome}: resist",
@@ -3245,7 +3248,10 @@
       "ChatSaiu": "Out:",
       "ChatManteve": "Kept:",
       "ChatNada": "nothing",
-      "ChatFechou": "The GM closed the van. No one can take or return items any more."
+      "ChatFechou": "The GM closed the van. No one can take or return items any more.",
+      "RoupaDemais": "{n} pieces of clothing: only {max} help at a time. You can take them, but the others do nothing until you swap.",
+      "RoupaAMais": "Already has {max}: this one won't count too",
+      "ChatEquipe": "Everything comes in stowed: equip it on the sheet's Inventory tab."
     },
     "Arquivo": {
       "emJogo": "In play",
@@ -3279,12 +3285,12 @@
       "Girar": "Don't mirror (uses Foundry's automatic rotation)"
     },
     "Mesa": {
-      "Titulo": "Evidence board",
-      "TituloDe": "Evidence board: {nome}",
-      "Botao": "Evidence board (M)",
-      "Atalho": "Open or close the evidence board",
+      "Titulo": "Mind Board",
+      "TituloDe": "Mind Board: {nome}",
+      "Botao": "Mind Board (M)",
+      "Atalho": "Open or close the Mind Board",
       "AtalhoDica": "The group's evidence table. Everyone opens their own window, with no scene change.",
-      "Pasta": "Evidence boards",
+      "Pasta": "Mind Boards",
       "EmPreparacao": "In preparation",
       "Casos": "Investigations",
       "CasosDica": "One folder per mission. Players only see the ones with the eye open; not even the name of the others reaches their computers.",
@@ -3383,7 +3389,7 @@
       "EscritoVazio": "Write on the table…",
       "LivroCom": "{livro} (with {nome}). Click to browse.",
       "LivroDoMestre": "{livro}. Players only see it here once someone in the group carries it.",
-      "Simbolo": "Evidence board: coaster emblem",
+      "Simbolo": "Mind Board: coaster emblem",
       "SimboloDica": "Transparent image printed on the table's coaster. Empty: a simple drawing.",
       "Objeto": {
         "portaCopos": "Order coaster",
@@ -3426,6 +3432,31 @@
         "escrever": "Write: text straight on the table",
         "fio": "String: connects two pieces of evidence. Click a string to write why, or cut it.",
         "apontar": "Point: shows the group where to look (or Alt + click)"
+      },
+      "TamanhoDica": "Drag to resize. Hold Shift to stretch one side only.",
+      "Aumentar": "Bigger (Alt + mouse wheel)",
+      "Diminuir": "Smaller (Alt + mouse wheel)",
+      "AmpliarMesa": "Larger table",
+      "AmpliarMesaDica": "More room to the right and below; nothing already on the table moves. Applies to everyone in this investigation.",
+      "ReduzirMesa": "Smaller table",
+      "ReduzirMesaDica": "Goes back one size, if everything on the table fits.",
+      "MesaNoMaximo": "The table is already at its largest size.",
+      "MesaNaoCabe": "There is evidence or a stroke in the space that would go. Move it in before shrinking.",
+      "Ligacao": {
+        "Conectar": "Connect to the Mind Board",
+        "Conectado": "Connected to the Mind Board",
+        "Dica": "Puts the points players can see on the board and, as they discover them, the clues as sticky notes",
+        "LigadoA": "Linked to: {nome}",
+        "Explica": "The visible points of interest of {nome} go to the board. Each discovered piece of information becomes a sticky note tied to its point. A clue only one agent found shows only to them until it is shared with the group.",
+        "Qual": "On which board",
+        "Novo": "New board: {nome}",
+        "Aberto": "Open the board to the players now (they will see its name)",
+        "Pronto": "Connected. The visible points are on their way to the board \"{nome}\".",
+        "Situacao": "{nome} is linked to the board \"{quadro}\". New points and clues arrive on their own.",
+        "SituacaoDica": "What someone deleted from the board does not come back on its own: use Restore. When you disconnect, what is already on the board stays.",
+        "Abrir": "Open the board",
+        "Repor": "Restore deleted",
+        "Desconectar": "Disconnect"
       }
     },
     "Rostos": {
@@ -3454,13 +3485,112 @@
       "Folha": "{livro}, p. {n}",
       "MarcasDe": "Marks and notes are the group's, in the investigation",
       "SemMesa": "No open investigation: you can read, but not mark or tear out pages.",
-      "AbrirPainel": "Evidence board",
+      "AbrirPainel": "Mind Board",
       "Marcar": "Mark",
       "Escrever": "Write on the page",
       "Ligar": "Choose the Compendium journal",
       "LigarDica": "The book is a journal with one image page per sheet. Whoever carries the Order's Compendium clicks the item and browses this journal.",
       "Diario": "Journal",
       "SemDiario": "No journal has more than one image page. Create one with the Compendium pages and try again."
+    },
+    "Inventario": {
+      "armas": "Weapons",
+      "vestuario": "Clothing",
+      "municoes": "Ammunition",
+      "medicamentos": "Medicine",
+      "gerais": "General items",
+      "paranormais": "Paranormal items",
+      "ferramentas": "Order tools"
+    },
+    "Equipar": {
+      "Quadro": "In hand and worn",
+      "Equipar": "Equip",
+      "Vestir": "Wear",
+      "Guardar": "Stow",
+      "Livre": "Free",
+      "NaMochila": "Stowed",
+      "Escolher": "Choose",
+      "Onde": {
+        "esquerda": "Left hand",
+        "direita": "Right hand",
+        "ambas": "Both hands",
+        "vestido": "Worn",
+        "semMao": "No free hand"
+      },
+      "NaFrase": {
+        "esquerda": "in the left hand",
+        "direita": "in the right hand",
+        "ambas": "with both hands",
+        "vestido": "",
+        "semMao": "with no free hand"
+      },
+      "Destino": {
+        "esquerda": "Left hand",
+        "direita": "Right hand",
+        "ambas": "In both hands"
+      },
+      "VestidoN": "Worn {n}",
+      "Dica": {
+        "mao": "Stowed. Click to choose which hand holds it.",
+        "vestir": "Stowed. Click to wear it; it only helps while worn."
+      },
+      "DicaTirar": {
+        "mao": "In hand. Click to switch hands or stow it.",
+        "vestir": "Worn and working. Click to take it off."
+      },
+      "DicaSemBeneficio": "Worn, but giving nothing: two items are already worn. Take one off for this one to work.",
+      "DicaEncaixe": "click to switch or stow",
+      "SoEmUso": "Only counts while the item is worn or held.",
+      "SobraVestido": "{itens}: worn, but giving nothing. Only {n} pieces count at a time.",
+      "SobraMao": "{itens}: no hand left to hold it. Stow something.",
+      "UmaMao": "Impaired hand: only one item can be held.",
+      "DuasMaosUmaMao": "With an impaired hand, two-handed use takes a step reduction or fails, at the GM's discretion.",
+      "CustoTitulo": "Switching items: {nome}",
+      "CustoPergunta": "In a conflict, drawing, stowing, wearing or removing an item costs your action. How do you do it?",
+      "Custo": {
+        "acao": "Spend the action",
+        "livre": "Free action: −1 step on every test this round",
+        "bandoleira": "{item}: free draw (once per round)",
+        "nada": "No cost (GM)"
+      },
+      "Nota": {
+        "acao": "Spent the round's action: Draw or stow an item.",
+        "livre": "Free action: −1 step on every test until the end of the round.",
+        "bandoleira": "{item}: drew for free, once per round."
+      },
+      "DoisVestidos": "{n} pieces already count. {item} only helps if another comes off.",
+      "TrocarPor": "Take off {item}",
+      "VestirMesmoAssim": "Wear it anyway, with no benefit",
+      "Guardado": "{item} is stowed and must be held to be used. Which hand?",
+      "UsarMesmoAssim": "Use it anyway",
+      "QualItem": "Draw or stow: {nome}",
+      "ChatTitulo": "Equipment",
+      "Chat": {
+        "sacou": "{nome} drew {item} {onde}.",
+        "guardou": "{nome} stowed {item}.",
+        "trocou": "{nome} now holds {item} {onde}.",
+        "vestiu": "{nome} put on {item}.",
+        "tirou": "{nome} took off {item}."
+      },
+      "ChatSemBeneficio": "No benefit: {n} worn pieces already count.",
+      "ChatPassaAValer": "{item} now counts: {efeito}"
+    },
+    "Lanterna": {
+      "Efeito": "{item} (on)",
+      "Acender": "Turn on: {item}",
+      "Apagar": "Turn off: {item}",
+      "Acesa": "On",
+      "Apagada": "Turn on",
+      "ComoGirar": "Ctrl + mouse wheel with the token selected aims the light.",
+      "SemLanterna": "This character carries no flashlight or phone.",
+      "Atalho": "Turn the flashlight on or off",
+      "AtalhoDica": "Works on the selected token or on your character.",
+      "Config": {
+        "lanternaAlcance": "Flashlight range",
+        "lanternaAlcanceDica": "How far the beam reaches, in scene units (metres). The phone reaches 40% of it.",
+        "lanternaAbertura": "Flashlight angle",
+        "lanternaAberturaDica": "The beam's angle, in degrees."
+      }
     }
   }
 }

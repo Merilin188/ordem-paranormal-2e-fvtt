@@ -13,6 +13,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { FASES_COMBATE, faseDoValor } from "./tabelas-dados.mjs";
 import { INICIATIVA_AGUARDANDO, AGUARDAR_ATIVO } from "./poderes-regras.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const FLAG = "declaracao";
@@ -150,7 +151,7 @@ class DeclaracaoApp extends HandlebarsApplicationMixin(ApplicationV2) {
       barra.style.width = `${Math.min(100, (ms / (base * 1000)) * 100)}%`;
     }
     // Acabou o tempo: o mestre designado encerra.
-    if (e?.ativo && ms <= 0 && game.users.activeGM?.id === game.user.id) void encerrarDeclaracao(this.combate);
+    if (e?.ativo && ms <= 0 && souOMestre()) void encerrarDeclaracao(this.combate);
   }
 
   static async #fase(_evento, alvo) {

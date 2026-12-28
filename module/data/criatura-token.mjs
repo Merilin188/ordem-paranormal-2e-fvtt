@@ -3,6 +3,7 @@
  * passa o mouse (OWNER_HOVER). Jogadores não veem nada, nem passando o mouse.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 
 const PADRAO = () => ({
   displayName: CONST.TOKEN_DISPLAY_MODES.OWNER_HOVER,
@@ -11,7 +12,7 @@ const PADRAO = () => ({
 
 /** Uma vez por mundo: criaturas e tokens de criatura que já existem. */
 async function migrar() {
-  if (game.users.activeGM?.id !== game.user.id) return;
+  if (!souOMestre()) return;
   if (game.settings.get(SYSTEM_ID, "tokensCriaturaPassarMouse")) return;
   const modo = PADRAO();
   for (const ator of game.actors.filter((a) => a.type === "criatura")) {

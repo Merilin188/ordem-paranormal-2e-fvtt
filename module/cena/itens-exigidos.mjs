@@ -4,11 +4,13 @@
  * cena. A regra pura está em `itens-regras.mjs`; o card sempre diz o motivo.
  */
 import { iconeDaMunicao } from "./recarga.mjs";
+import { luzAcesa, papelDeLuz } from "./lanterna.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import {
   LUZES, SOCIAIS, exigenciasDoTeste, itemCom, luzComItens, luzDoEscuro, temPapel,
 } from "./itens-regras.mjs";
 import { municaoDoPacote, reserva, resumoDosDisparos } from "./municao-regras.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 
 const L = (k, d) => (d ? game.i18n.format(`OP2.Exigencia.${k}`, d) : game.i18n.localize(`OP2.Exigencia.${k}`));
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
@@ -48,17 +50,23 @@ export async function escolherLuz() {
 
 /* ---- antes do teste ---- */
 
-/** A luz que este personagem tem, contando a lanterna e o celular que ele leva. */
-export const luzDoAtor = (ator) => luzComItens(luzDaCena(), {
-  lanterna: Boolean(itemCom(ator, "lanterna")), celular: Boolean(itemCom(ator, "celular")),
-});
+/** A luz que este personagem tem, contando a lanterna ou o celular aceso na mão dele. */
+export const luzDoAtor = (ator) => {
+  const papel = papelDeLuz(luzAcesa(ator));
+  return luzComItens(luzDaCena(), { lanterna: papel === "lanterna", celular: papel === "celular" });
+};
+
+/** Leva lanterna e não acendeu: o motivo da redução já diz o que fazer. */
+const luzApagada = (ator) => (luzAcesa(ator) ? null : itemCom(ator, "lanterna") ?? itemCom(ator, "celular"));
 
 /** As reduções do inventário e da luz neste teste, com o texto que o jogador lê. */
 export function exigenciasDoAtor(ator, { pericia, uso = "", tipoDeTeste = "" }) {
   if (ator?.type !== "personagem") return [];
+  const apagada = luzApagada(ator);
+  const rotulo = (e) => (LUZES.includes(e.id) && apagada ? L("LuzApagada", { luz: L(`Item.${e.id}`), item: apagada.name }) : L(`Item.${e.id}`));
   return exigenciasDoTeste({
     pericia, uso, tipoDeTeste, luz: luzDoAtor(ator), tem: (papel) => Boolean(itemCom(ator, papel)),
-  }).map((e) => ({ ...e, rotulo: L(`Item.${e.id}`), nota: L("Nota", { motivo: L(`Item.${e.id}`), passos: e.passos }) }));
+  }).map((e) => ({ ...e, rotulo: rotulo(e), nota: L("Nota", { motivo: L(`Item.${e.id}`), passos: e.passos }) }));
 }
 
 /* ---- depois de rolar ---- */
@@ -156,7 +164,7 @@ async function devolverFlechas(ator, voltam) {
 export function registrarItensExigidos() {
   // Fim do combate é fim de cena.
   Hooks.on("deleteCombat", async (combate) => {
-    if (game.users.activeGM?.id !== game.user.id) return;
+    if (!souOMestre()) return;
     const atores = new Set([...(combate.combatants ?? [])].map((c) => c.actor).filter(Boolean));
     await encerrarCenaDosItens(atores);
   });

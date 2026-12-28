@@ -64,6 +64,7 @@ export class OP2ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       tiposDeDano: TIPOS_DANO.map((v) => ({ v, rotulo: game.i18n.localize(`OP2.TipoDano.${v}`), sel: v === this.item.system.danoTipo })),
       treinos: TREINOS_ARMA.map((v) => ({ v, rotulo: game.i18n.localize(`OP2.Van.Treino.${v}`), sel: v === this.item.system.treino })),
       empunhaduras: [1, 2].map((v) => ({ v, rotulo: game.i18n.localize(`OP2.Van.Maos${v}`), sel: v === this.item.system.maos })),
+      maoRotulo: this.item.system.mao ? game.i18n.localize(`OP2.Equipar.Onde.${this.item.system.mao}`) : "",
       precos: ["—", "I", "II", "III", "IV", "V", "VI"].map((rotulo, v) => ({ v, rotulo, sel: v === (this.item.system.preco ?? 0) })),
       condicoesAcerto: CONDICOES.map((c) => ({ v: c.id, rotulo: game.i18n.localize(c.name), sel: c.id === this.item.system.aoAcertar?.condicao })),
       protecoes: PROTECOES.map((v) => ({ v, rotulo: game.i18n.localize(`OP2.TipoDano.${v}`), sel: v === this.item.system.armaduraTipo })),

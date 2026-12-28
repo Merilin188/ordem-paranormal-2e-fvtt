@@ -20,6 +20,7 @@ import { enviarCardAoMestre } from "../ui/card-mestre.mjs";
 import { escolherPericia } from "../dice/pericia-dialog.mjs";
 import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
 import { lerConfig } from "../settings/register.mjs";
+import { tirarDoQuadro } from "../mesa/ligacao.mjs";
 import { renderDoPerfil } from "../ui/perfil.mjs";
 
 const CHAT = "systems/ordem-paranormal-2e/templates/chat";
@@ -77,6 +78,7 @@ export async function cicloVisibilidadeInfo(poiUuid, infoId) {
   // Botão de mestre, mas POI é documento de mundo: passa pela ponte por
   // segurança, do mesmo jeito que o resultado do desafio.
   await comoMestre("atualizarPoi", { uuid: poi.uuid, dados: { "system.informacoes": informacoes } });
+  tirarDoQuadro([{ uuid: poi.uuid, infos: [infoId] }]);
   return estado;
 }
 
@@ -125,6 +127,7 @@ export async function limparRevelacao(poiUuid, infoId) {
       "system.informacoes": poi.system.informacoes.map((info) => (info.id === infoId ? { ...info, contadaPor: [] } : info)),
     });
   }
+  tirarDoQuadro([{ uuid: poiUuid, infos: [infoId] }]);
   return afetados.map((ator) => ator.name);
 }
 
@@ -140,6 +143,7 @@ export async function descontarDoGrupo(poiUuid, infoId) {
   await poi.update({
     "system.informacoes": poi.system.informacoes.map((info) => (info.id === infoId ? { ...info, contadaPor: [] } : info)),
   });
+  tirarDoQuadro([{ uuid: poiUuid, infos: [infoId] }]);
   return true;
 }
 

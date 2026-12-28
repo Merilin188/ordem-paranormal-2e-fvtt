@@ -13,6 +13,7 @@ import { ESCADA, SYSTEM_ID } from "../config.mjs";
 import { sequenciaLaboratorio, rerrolagensLaboratorio, sequenciaValida } from "./ferramentas.mjs";
 import { renderizar, mostrarDados3D } from "../dice/teste.mjs";
 import { vestirPerfil } from "../ui/perfil.mjs";
+import { mostrarFerramenta } from "../ui/efeitos-ferramenta.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -51,6 +52,7 @@ export class LaboratorioApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async abrir(ator, qtdDados, poiUuid = null) {
     const app = new LaboratorioApp(ator, qtdDados, poiUuid);
+    mostrarFerramenta(ator, "laboratorio");
     await app.rolarTudo();
     app.render({ force: true });
     return app;

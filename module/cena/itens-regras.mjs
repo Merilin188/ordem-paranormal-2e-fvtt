@@ -20,11 +20,11 @@ const PAPEIS = {
 
 export const temPapel = (item, papel) => Boolean(PAPEIS[papel]?.test(String(item?.name ?? "").trim()));
 
-/** O item do ator que faz este papel (com `vestido`, só se estiver equipado), ou null. */
+/** O item do ator que faz este papel (com `vestido`, só se estiver em uso e valendo), ou null. */
 export function itemCom(ator, papel, { vestido = false } = {}) {
   const itens = [...(ator?.items ?? [])];
   return itens.find((i) => ["equipamento", "ferramenta"].includes(i.type) && temPapel(i, papel)
-    && (!vestido || i.system?.equipado) && (i.system?.quantidade ?? 1) > 0) ?? null;
+    && (!vestido || valendo(i, itens)) && (i.system?.quantidade ?? 1) > 0) ?? null;
 }
 
 /** Perícias de teste social (Carisma, Enganação, Intimidar). */
@@ -87,7 +87,9 @@ export const somarExigencias = (lista = []) => lista.reduce((t, e) => t + (e.ati
 export const MAX_VESTIDOS = 2;
 /** O que está vestido e conta no limite (o remédio injetado não conta). */
 export const vestidos = (itens) => [...(itens ?? [])].filter((i) => i.type === "equipamento"
-  && i.system?.vestuario && i.system.equipado && !i.system.temporario);
+  && i.system?.vestuario && i.system.equipado && !i.system.temporario)
+  // Na ordem em que foram vestidos: é o terceiro a entrar que fica sem benefício (p. 84).
+  .sort((a, b) => (a.system.vestidoEm ?? 0) - (b.system.vestidoEm ?? 0));
 /** Os vestidos que valem: os dois primeiros; o terceiro não dá benefício. */
 export function semBeneficio(item, itens) {
   if (!item?.system?.vestuario || !item.system.equipado || item.system.temporario) return false;

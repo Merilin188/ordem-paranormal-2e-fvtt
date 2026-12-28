@@ -13,6 +13,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { CONDICOES } from "./condicoes.mjs";
 import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
 const L = (k, d) => (d ? game.i18n.format(`OP2.Uso.${k}`, d) : game.i18n.localize(`OP2.Uso.${k}`));
@@ -236,7 +237,7 @@ export function statusDasPassivas(itens = []) {
 
 /** Liga e desliga os status das passivas do personagem conforme os itens. */
 export async function sincronizarPassivas(ator) {
-  if (!ator || ator.type !== "personagem" || game.users.activeGM?.id !== game.user.id) return;
+  if (!ator || ator.type !== "personagem" || !souOMestre()) return;
   const desejados = statusDasPassivas(ator.items.contents);
   const nossos = ator.getFlag(SYSTEM_ID, "statusDePassiva") ?? [];
   const { definirCondicao } = await import("./ferimentos.mjs");
@@ -301,7 +302,7 @@ export const RUNA_BRENNA = () => ({
 
 /** Uma vez por mundo, o mestre ganha a Runa de Brenna pronta nos Itens. */
 async function criarRunaDeBrenna() {
-  if (game.users.activeGM?.id !== game.user.id) return;
+  if (!souOMestre()) return;
   try {
     if (game.settings.get(SYSTEM_ID, "runaBrennaCriada")) return;
   } catch { return; }

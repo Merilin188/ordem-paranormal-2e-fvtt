@@ -8,6 +8,8 @@
       h2 { margin: 0; border: 0; color: var(--op2-vermelho-claro); font-family: var(--op2-fonte-display); text-transform: uppercase; letter-spacing: 0.06em; }
       p { margin: 0.15rem 0 0; color: var(--op2-tinta-fraca); }
     }
+    // Frase ao lado da caixinha se lê como frase, não como rótulo de campo.
+    .op2-campo--inline > span { font-family: var(--op2-fonte-corpo); font-size: 0.95rem; letter-spacing: 0; text-transform: none; }
     .op2-dlg__lados { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.6rem; }
     .op2-dlg__vs { font-family: var(--op2-fonte-display); color: var(--op2-tinta-fraca); }
     .op2-dlg__motivo { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85em; color: var(--op2-tinta-fraca); }
@@ -221,7 +223,7 @@
   // Abas da ficha: não quebram em duas linhas; encolhem e rolam se faltar espaço.
   .op2-ficha--personagem .op2-abas {
     display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin;
-    .op2-aba { flex: 1 1 auto; white-space: nowrap; min-width: max-content; padding-inline: 0.6rem; font-size: clamp(0.72rem, 1.4cqi, 0.95rem); }
+    .op2-aba { flex: 1 1 auto; white-space: nowrap; min-width: max-content; padding-inline: 0.15rem; font-size: clamp(0.72rem, 1.4cqi, 0.95rem) !important; letter-spacing: 0 !important; }
   }
   .op2-ficha--personagem .window-content { container-type: inline-size; }
 

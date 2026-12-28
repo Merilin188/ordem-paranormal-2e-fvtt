@@ -9,6 +9,7 @@ import { podeUsarCarga, temReacaoFerramenta, conjuntosFalsosRemovidos, conjuntos
 import { investigacaoAtiva } from "./investigacao-ativa.mjs";
 import { rolarTeste, renderizar } from "../dice/teste.mjs";
 import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
+import { mostrarFerramenta } from "../ui/efeitos-ferramenta.mjs";
 
 // POI é documento de mundo: o jogador não tem permissão de marcar o selo do laser.
 registrarAcaoDeMestre("marcarReveladoPorLaser", async ({ uuid }) => {
@@ -36,6 +37,12 @@ function sussurroPara(ator) {
 
 function editorDeTexto() {
   return foundry.applications?.ux?.TextEditor?.implementation ?? TextEditor;
+}
+
+/** Ferramenta de mão se usa empunhada (Gamma, p. 84): guardada, oferece sacar. */
+async function naMao(ator, item) {
+  const { garantirNaMao } = await import("./equipar.mjs");
+  return garantirNaMao(ator, item);
 }
 
 async function enviarCard(ator, contexto, whisper) {
@@ -73,9 +80,12 @@ export async function usarFerramenta(ator, poiUuid, subtipo) {
     ui.notifications.warn(game.i18n.format("OP2.Ferramenta.SemCargas", { ferramenta: rotulo }));
     return null;
   }
+  if (!(await naMao(ator, ferramentaItem))) return null;
   if (ferramentaItem.system.cargas.usa) {
     await ferramentaItem.update({ "system.cargas.value": ferramentaItem.system.cargas.value - 1 });
   }
+
+  mostrarFerramenta(ator, subtipo);
 
   const textoReacao = poi.system.ferramentas[subtipo];
   const temReacao = Boolean(textoReacao?.trim());
@@ -108,6 +118,7 @@ export async function usarLaser(ator) {
     return null;
   }
 
+  mostrarFerramenta(ator, "laser");
   const pois = (await Promise.all(investigacao.system.pois.map((uuid) => fromUuid(uuid))))
     .filter((poi) => poi?.type === "ponto-interesse");
   // O livro pode dizer de saída quem a varredura identifica (o Ato II lista os pontos
@@ -154,18 +165,20 @@ export async function usarRadio(ator, poiUuid, { rapido = false } = {}) {
   if (!poi) return null;
 
   const rotulo = game.i18n.localize("OP2.Ferramenta.Subtipo.radio");
-  const temRadio = ator.items.some((i) => i.type === "ferramenta" && i.system.subtipo === "radio");
-  if (!temRadio) {
+  const radio = ator.items.find((i) => i.type === "ferramenta" && i.system.subtipo === "radio");
+  if (!radio) {
     ui.notifications.warn(game.i18n.format("OP2.Aviso.SemFerramenta", { ferramenta: rotulo }));
     return null;
   }
 
+  if (!(await naMao(ator, radio))) return null;
   const conjuntos = poi.system.ferramentas.radio?.conjuntos ?? [];
   if (!conjuntos.length) {
     // Reação sem enigma (o Ídolo grita, nada para ordenar): revela como qualquer
     // outra ferramenta, sem teste — o teste de Tecnologia só serve para tirar falsos.
     const texto = poi.system.ferramentas.radio?.texto ?? "";
     if (texto.trim()) {
+      mostrarFerramenta(ator, "radio");
       await enviarCard(ator, {
         titulo: rotulo, poiNome: poi.name, temReacao: true,
         resultado: await editorDeTexto().enrichHTML(texto, { relativeTo: poi }),
@@ -176,6 +189,7 @@ export async function usarRadio(ator, poiUuid, { rapido = false } = {}) {
     return null;
   }
 
+  mostrarFerramenta(ator, "radio");
   const roll = await rolarTeste(ator, {
     chavePericia: "tecnologia",
     semDT: true,

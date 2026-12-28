@@ -8,6 +8,7 @@ import { pedirTesteDeQueda } from "./ferimentos.mjs";
 import { iniciarDeclaracao } from "./declaracao.mjs";
 import { SO_DO_MESTRE } from "./condicoes-regras.mjs";
 import { INICIATIVA_AGUARDANDO, ordenarCombatentes } from "./poderes-regras.mjs";
+import { fuiEu, souOMestre } from "../ui/janelas.mjs";
 
 const C = (id, img) => ({ id, img, name: `OP2.Condicao.${id}`, _id: `op2${id}`.padEnd(16, "0").slice(0, 16) });
 
@@ -165,7 +166,7 @@ async function cardDeCondicao(ator, id, texto) {
 
 /** Fustigado: d6 de dano no fim da rodada. Confuso: d6 do que faz no começo da próxima. */
 async function processarCondicoesDaRodada(combate) {
-  if (game.users.activeGM?.id !== game.user.id || !combate?.started) return;
+  if (!souOMestre() || !combate?.started) return;
   const { cardDeDano } = await import("./rodada.mjs");
   const { aplicarDano } = await import("../dice/falha-critica.mjs");
   const vistos = new Set();
@@ -189,7 +190,7 @@ async function processarCondicoesDaRodada(combate) {
 }
 
 async function processarFimDeRodada() {
-  if (game.users.activeGM?.id !== game.user.id) return;
+  if (!souOMestre()) return;
   for (const ator of game.actors.filter((a) => a.type === "personagem" && a.statuses?.has("moribundo"))) {
     if (ator.statuses.has("morto")) continue;
     // Não testa na rodada em que ficou moribundo.
@@ -215,7 +216,7 @@ export function registrarCondicoes() {
     const raiz = html instanceof HTMLElement ? html : html?.[0];
     for (const id of SO_DO_MESTRE) raiz?.querySelector(`[data-status-id="${id}"]`)?.remove();
   });
-  Hooks.on("deleteCombat", (combate) => { if (game.users.activeGM?.id === game.user.id) void tirarDefendendo(combate); });
+  Hooks.on("deleteCombat", (combate) => { if (souOMestre()) void tirarDefendendo(combate); });
 
   // PV ou PD chegando a 0 (por dano ou edição manual): pede o teste de lesão/trauma.
   Hooks.on("preUpdateActor", (ator, mudancas, opcoes) => {
@@ -223,7 +224,7 @@ export function registrarCondicoes() {
     opcoes.op2Antes = { pv: ator.system.recursos.pv.value, pd: ator.system.recursos.pd.value };
   });
   Hooks.on("updateActor", (ator, mudancas, opcoes, userId) => {
-    if (ator.type !== "personagem" || userId !== game.user.id || !opcoes.op2Antes || opcoes.op2SemQueda) return;
+    if (ator.type !== "personagem" || !fuiEu(userId) || !opcoes.op2Antes || opcoes.op2SemQueda) return;
     for (const recurso of ["pv", "pd"]) {
       const novo = foundry.utils.getProperty(mudancas, `system.recursos.${recurso}.value`);
       if (novo === 0 && opcoes.op2Antes[recurso] > 0) {

@@ -19,6 +19,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { paraTodos, registrarAcaoDeTodos } from "./socket.mjs";
 import { mesclarComLimites, criarJanelaDeCalibracao } from "./calibracao-efeitos.mjs";
+import { souOMestre } from "./janelas.mjs";
 
 const CHAVE = "efeitosPerseguicaoConfig";
 
@@ -400,7 +401,7 @@ export function pisada(cfg = lerConfig().pisadas, { ignorarTravas = false } = {}
 function agendarPisadas(cfg) {
   clearTimeout(relogioPisada);
   relogioPisada = null;
-  if (!cfg.ligado || game.users.activeGM?.id !== game.user.id) return;
+  if (!cfg.ligado || !souOMestre()) return;
   const proxima = () => {
     relogioPisada = setTimeout(() => {
       paraTodos("op2PisadaPerseguicao", {});

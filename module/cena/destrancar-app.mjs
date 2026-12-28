@@ -21,6 +21,7 @@ import {
 import { tentativasPorRodadaDeDestrancar, tentativasDeDestrancarNaRodada, facesDasPosicoes } from "./desafios.mjs";
 import { vestirPerfil } from "../ui/perfil.mjs";
 import { paraTodos, registrarAcaoDeTodos } from "../ui/socket.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = (chave) => game.i18n.localize(`OP2.Ferramentas.Destrancar.${chave}`);
@@ -306,7 +307,7 @@ Hooks.on("updateActor", (ator, mudancas) => {
   // redesenha agora, e a tentativa da rodada nova libera sem fechar e reabrir (achado
   // em uso real). Com sessão, o flag gravado abaixo redesenha de novo — inofensivo.
   for (const app of instancias.values()) if (app.rendered) app.render();
-  if (game.users.activeGM?.id !== game.user.id) return;
+  if (!souOMestre()) return;
   for (const item of game.items) {
     if (item.type === "desafio-acesso" && item.getFlag(SYSTEM_ID, "sessao")?.ativa) {
       void avancarRodadaDestrancar(item.uuid);

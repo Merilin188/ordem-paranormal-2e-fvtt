@@ -11,6 +11,7 @@
  * guarda no cliente do jogador esconde a barra da criatura mesmo sem o módulo.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { souOMestre } from "./janelas.mjs";
 
 /** Visibilidades do Bar Brawl (`BAR_VISIBILITY`). */
 const NENHUMA = 0;
@@ -53,7 +54,7 @@ function barrasPara(tipo, atuais) {
 
 /** Uma vez por mundo: protótipos e tokens que já estão nas cenas. */
 async function migrar() {
-  if (!temBarBrawl() || game.users.activeGM?.id !== game.user.id) return;
+  if (!temBarBrawl() || !souOMestre()) return;
   if (game.settings.get(SYSTEM_ID, "barrasTokenV1")) return;
   for (const ator of game.actors) {
     const barras = barrasPara(ator.type, ator.prototypeToken?.flags?.barbrawl?.resourceBars);
@@ -99,7 +100,7 @@ async function aplicarVisualDaMesa() {
 }
 
 async function gravarVisualDoMestre() {
-  if (!temBarBrawl() || game.users.activeGM?.id !== game.user.id) return;
+  if (!temBarBrawl() || !souOMestre()) return;
   const atual = visualLocal();
   if (Object.keys(diferencasDoVisual(atual, game.settings.get(SYSTEM_ID, "barrasVisualMesa") ?? {})).length) {
     await game.settings.set(SYSTEM_ID, "barrasVisualMesa", atual);

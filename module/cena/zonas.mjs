@@ -15,6 +15,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { registrarAcaoDeMestre, responsavelPor } from "../ui/socket.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 export const Z = (chave, dados) => (dados ? game.i18n.format(`OP2.Zonas.${chave}`, dados) : game.i18n.localize(`OP2.Zonas.${chave}`));
@@ -400,10 +401,10 @@ export function registrarZonas() {
   Hooks.on("preMoveToken", barrarNaBorda);
   // O normal é decidir antes de virar (`nextRound`). Aqui, só o que passou: um jogador virou a rodada.
   Hooks.on("updateCombat", (combate, mudancas, opcoes) => {
-    if ("round" in mudancas && opcoes.direction !== -1 && game.users.activeGM?.isSelf) void decidirTrocasDeZona(combate, { jaVirou: true });
+    if ("round" in mudancas && opcoes.direction !== -1 && souOMestre()) void decidirTrocasDeZona(combate, { jaVirou: true });
   });
   Hooks.on("deleteCombat", (combate) => {
-    if (!game.users.activeGM?.isSelf) return;
+    if (!souOMestre()) return;
     for (const { ator } of pedidosDeTroca(combate)) void ator.unsetFlag(SYSTEM_ID, "movimento");
   });
 }

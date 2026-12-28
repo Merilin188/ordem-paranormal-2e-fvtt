@@ -49,13 +49,16 @@ async function atacarSemLimpar(ator, { alvoUuid, armado, armaId = null, rapido =
   if (!escolha) return null;
   const { arma, pericia } = escolha;
   const distancia = pericia === "pontaria";
+  // Corpo a corpo só alcança a própria zona (Gamma, Zonas e Movimentação).
+  if (outraZona && !distancia) return void ui.notifications.warn(game.i18n.format("OP2.Zonas.ForaDeAlcance", { alvo: alvo.name }));
+  // A arma precisa estar na mão (p. 84): guardada, oferece sacar.
+  const { garantirNaMao } = await import("./equipar.mjs");
+  if (arma && !(await garantirNaMao(ator, arma))) return null;
   const nome = arma?.name ?? game.i18n.localize("OP2.Combate.Desarmado");
 
   // Fintar vencido (+2 passos) e Mirar (+1d6 à distância) contra este alvo.
   const { vantagensContra, consumirVantagem } = await import("./reducoes.mjs");
   const vantagens = await vantagensContra(ator, alvo);
-  // Corpo a corpo só alcança a própria zona (Gamma, Zonas e Movimentação).
-  if (outraZona && !distancia) return void ui.notifications.warn(game.i18n.format("OP2.Zonas.ForaDeAlcance", { alvo: alvo.name }));
   // A arma de disparo gasta munição atirando; a que tem carga sem ser de disparo (Taser), a cada golpe.
   const dispara = Boolean(municaoDaArma(arma));
   const municao = arma?.system.cargas?.usa && (distancia || !dispara) ? (escolha.rajada ? 10 : 1) : 0;
@@ -579,7 +582,7 @@ async function escolherArma(ator, { alvo = null, outraZona = false, armaId: pedi
   const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
   const padrao = armas.find((a) => a.id === pedida) ?? armas.find((a) => a.system.equipado) ?? armas[0] ?? null;
   const opcoes = [
-    ...armas.map((a) => `<option value="${a.id}" data-distancia="${armaADistancia(a)}" data-props="${[...(a.system.propriedades ?? [])].join(" ")}" ${a === padrao ? "selected" : ""}>${esc(a.name)}${
+    ...armas.map((a) => `<option value="${a.id}" data-distancia="${armaADistancia(a)}" data-mao="${a.system.mao ?? ""}" data-props="${[...(a.system.propriedades ?? [])].join(" ")}" ${a === padrao ? "selected" : ""}>${esc(a.name)}${
       a.system.danoBonus ? ` (RA+${a.system.danoBonus})` : " (RA)"}${a.system.cargas?.usa ? ` · ${a.system.cargas.value}/${a.system.cargas.max}` : ""}${a.system.equipado ? "" : ` — ${esc(game.i18n.localize("OP2.Equipamento.NaoEquipado"))}`}</option>`),
     `<option value="" data-distancia="false" data-props="" ${padrao ? "" : "selected"}>${esc(game.i18n.localize("OP2.Combate.Desarmado"))}</option>`,
   ].join("");
@@ -606,6 +609,9 @@ async function escolherArma(ator, { alvo = null, outraZona = false, armaId: pedi
           linha.hidden = !props.includes(linha.dataset.prop);
           if (linha.hidden) linha.querySelector("input").checked = false;
         }
+        // Adaptável já empunhada com as duas mãos: o +1 vem marcado.
+        const duas = raiz.querySelector("input[name=duasMaos]");
+        if (duas && !duas.closest("[data-prop]").hidden) duas.checked = arma.selectedOptions[0]?.dataset.mao === "ambas";
         const linhaLonge = raiz.querySelector("[data-so-distancia]");
         if (linhaLonge) linhaLonge.hidden = pericia.value !== "pontaria";
       };

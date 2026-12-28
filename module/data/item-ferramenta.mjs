@@ -12,6 +12,10 @@ export class FerramentaData extends foundry.abstract.TypeDataModel {
       subtipo: new StringField({ required: true, initial: "compendio", choices: FERRAMENTAS_ORDO, blank: false }),
       descricao: new HTMLField({ required: true, initial: "", blank: true }),
 
+      /** Na mão, e em qual. */
+      equipado: new BooleanField({ required: true, initial: false }),
+      mao: new StringField({ required: true, initial: "", blank: true, choices: ["", "esquerda", "direita", "ambas"] }),
+
       /** Espaços que ocupa na carga. */
       espacos: new NumberField({ required: true, initial: 1, min: 0, nullable: false }),
 

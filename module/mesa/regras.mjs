@@ -1,5 +1,5 @@
 /**
- * Mesa do painel investigativo — a parte pura: geometria da mesa, quem vê o quê e o que
+ * Mesa do Quadro Mental — a parte pura: geometria da mesa, quem vê o quê e o que
  * cada um pode mudar. Nada aqui toca no Foundry, para dar para testar de verdade.
  *
  * O estado de uma investigação é `{nome, aberta, arquivada, tampo, evidencias, fios,
@@ -9,8 +9,10 @@
 
 /** O tamanho da mesa, em pixels da mesa (o zoom da janela é por cima disto). */
 export const MESA = { w: 2400, h: 1500 };
+/** Mesa ampliada: quantas vezes o tamanho de sempre. Cresce para a direita e para baixo. */
+export const TAMANHOS = [1, 1.35, 1.75, 2.25, 2.9];
 export const TIPOS = ["foto", "documento", "recorte", "objeto", "rosto", "postit", "escrito", "pagina"];
-/** O que se lê: mudar o tamanho não estica o papel, só dá mais espaço. */
+/** O que se lê, em vez de se olhar. */
 export const DE_TEXTO = ["postit", "escrito", "recorte"];
 export const TAMPOS = ["madeira", "metal"];
 export const CORES_POSTIT = ["#f3d85b", "#f29ab8", "#9fd38a", "#8ec7ea", "#f4ad62"];
@@ -18,11 +20,30 @@ export const CORES_FIO = ["#b3201a", "#1f5fae", "#2c7a3d", "#d9a514", "#e9e4d8"]
 export const CORES_TINTA = ["#15151b", "#2450b8", "#c2201c", "#f1ece0"];
 export const COLECOES = ["evidencias", "fios", "tracos", "livro"];
 const MAX_PONTOS = 700;
+/** O menor e o maior lado de uma evidência. */
+const LADO = [40, 1500];
 
 const num = (v, min, max, padrao = min) => (Number.isFinite(Number(v)) ? Math.min(max, Math.max(min, Number(v))) : padrao);
 const txt = (v, max) => String(v ?? "").slice(0, max);
 const cor = (v, padrao) => (/^#[0-9a-f]{6}$/i.test(v ?? "") ? v : padrao);
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
+
+/** O tamanho desta mesa, e `k`: quantas vezes o de sempre. */
+export function mesaDe(estado) {
+  const k = TAMANHOS[estado?.tamanho] ?? 1;
+  return { w: Math.round(MESA.w * k), h: Math.round(MESA.h * k), k };
+}
+/** O menor tamanho em que nada do que está na mesa fica de fora. */
+export function menorTamanho(estado) {
+  const evs = Object.values(estado?.evidencias ?? {});
+  const soltos = Object.values(estado?.tracos ?? {}).filter((t) => !t.em).flatMap((t) => t.pts);
+  const x = Math.max(0, ...evs.map((e) => e.x + e.w / 2), ...soltos.filter((_, i) => i % 2 === 0));
+  const y = Math.max(0, ...evs.map((e) => e.y + e.h / 2), ...soltos.filter((_, i) => i % 2));
+  const n = TAMANHOS.findIndex((k) => x <= MESA.w * k + 60 && y <= MESA.h * k + 60);
+  return n < 0 ? TAMANHOS.length - 1 : n;
+}
+/** O que fica na beira de lá (café, relógio, livro) vai junto com a beira quando a mesa cresce. */
+export const naBeira = ({ x, y }, mesa) => ({ x: x > MESA.w / 2 ? x + mesa.w - MESA.w : x, y: y > MESA.h / 2 ? y + mesa.h - MESA.h : y });
 
 /* -- Quem vê --------------------------------------------------------- */
 
@@ -45,7 +66,7 @@ export function podeVer(ev, usuarioId, mestre = false) {
  * Investigação em preparação vai inteira para o cofre, com nome e tudo.
  */
 export function separar(estado) {
-  const publico = { aberta: Boolean(estado.aberta), arquivada: Boolean(estado.arquivada), nome: "", tampo: estado.tampo ?? "madeira", evidencias: {}, fios: {}, tracos: {}, livro: {} };
+  const publico = { aberta: Boolean(estado.aberta), arquivada: Boolean(estado.arquivada), nome: "", tampo: estado.tampo ?? "madeira", tamanho: estado.tamanho ?? 0, evidencias: {}, fios: {}, tracos: {}, livro: {} };
   const cofre = { nome: "", evidencias: {}, fios: {}, tracos: {}, livro: {} };
   (publico.aberta ? publico : cofre).nome = estado.nome ?? "";
   const lado = (visivel) => (publico.aberta && visivel ? publico : cofre);
@@ -80,7 +101,7 @@ export function privadasDe(estado, usuarioId) {
 /** A atualização do documento (chaves com ponto, `-=` para apagar) que leva `antes` a `depois`. */
 export function diferencas(antes, depois, prefixo) {
   const r = {};
-  for (const campo of ["nome", "aberta", "arquivada", "tampo"]) if (antes?.[campo] !== depois[campo]) r[`${prefixo}.${campo}`] = depois[campo];
+  for (const campo of ["nome", "aberta", "arquivada", "tampo", "tamanho"]) if (antes?.[campo] !== depois[campo]) r[`${prefixo}.${campo}`] = depois[campo];
   for (const col of COLECOES) {
     const a = antes?.[col] ?? {};
     const d = depois[col] ?? {};
@@ -92,19 +113,19 @@ export function diferencas(antes, depois, prefixo) {
 
 /* -- O que cada um pode mudar ----------------------------------------- */
 
-function sanearEvidencia(d, { mestre, usuario, novo }) {
+function sanearEvidencia(d, { mestre, usuario, novo, mesa }) {
   const r = {};
   const tem = (k) => k in d;
   if (novo) {
     if (!TIPOS.includes(d.tipo)) return null;
-    Object.assign(r, { tipo: d.tipo, autor: usuario, assina: txt(d.assina, 60), ver: "todos", travada: false, em: "", img: "", titulo: "", texto: "", cor: "", r: 0, z: 1, x: MESA.w / 2, y: MESA.h / 2, w: 300, h: 220 });
+    Object.assign(r, { tipo: d.tipo, autor: usuario, assina: txt(d.assina, 60), ver: "todos", travada: false, em: "", img: "", titulo: "", texto: "", cor: "", r: 0, z: 1, x: mesa.w / 2, y: mesa.h / 2, w: 300, h: 220 });
     if (d.tipo === "pagina") Object.assign(r, { livro: txt(d.livro, 60), pagina: txt(d.pagina, 40) });
     if (d.tipo === "rosto") r.rosto = txt(d.rosto, 40);
   }
-  if (tem("x")) r.x = Math.round(num(d.x, -60, MESA.w + 60));
-  if (tem("y")) r.y = Math.round(num(d.y, -60, MESA.h + 60));
-  if (tem("w")) r.w = Math.round(num(d.w, 50, 1500, 300));
-  if (tem("h")) r.h = Math.round(num(d.h, 40, 1500, 220));
+  if (tem("x")) r.x = Math.round(num(d.x, -60, mesa.w + 60));
+  if (tem("y")) r.y = Math.round(num(d.y, -60, mesa.h + 60));
+  if (tem("w")) r.w = Math.round(num(d.w, ...LADO, 300));
+  if (tem("h")) r.h = Math.round(num(d.h, ...LADO, 220));
   if (tem("r")) r.r = Math.round(((num(d.r, -3600, 3600, 0) % 360) + 540) % 360 - 180);
   if (tem("z")) r.z = Math.round(num(d.z, 0, 1e7));
   if (tem("titulo")) r.titulo = txt(d.titulo, 140);
@@ -147,7 +168,7 @@ export function sanearMudanca(m, estado, quem) {
   if (!d || typeof d !== "object") return null;
   if (m.col === "evidencias") {
     if (!novo && atual.travada && !quem.mestre) return null;
-    const dados = sanearEvidencia(d, { ...quem, novo });
+    const dados = sanearEvidencia(d, { ...quem, novo, mesa: mesaDe(estado) });
     return dados && Object.keys(dados).length ? { ...m, dados } : null;
   }
   if (m.col === "fios") {
@@ -161,9 +182,9 @@ export function sanearMudanca(m, estado, quem) {
     return Object.keys(dados).length ? { ...m, dados } : null;
   }
   if (!novo || !Array.isArray(d.pts)) return null; // risco não se edita: apaga e faz outro
-  const pts = d.pts.slice(0, MAX_PONTOS * 2).map((n) => Math.round(num(n, -3000, 3000, 0) * 10) / 10);
+  const pts = d.pts.slice(0, MAX_PONTOS * 2).map((n) => Math.round(num(n, -8000, 8000, 0) * 10) / 10);
   if (pts.length < 4 || pts.length % 2) return null;
-  return { ...m, dados: { pts, cor: cor(d.cor, CORES_TINTA[0]), esp: num(d.esp, 1, 40, 4), em: alcanca(d.em) ? d.em : "", autor: quem.usuario } };
+  return { ...m, dados: { pts, cor: cor(d.cor, CORES_TINTA[0]), esp: num(d.esp, 1, 40, 4), em: alcanca(d.em) ? d.em : "", autor: quem.usuario, ...(alcanca(d.em) ? { l: Math.round(num(d.l, ...LADO, estado.evidencias[d.em].w)) } : {}) } };
 }
 
 /** Aplica mudanças já saneadas. Apagar uma evidência leva os fios e riscos dela. */
@@ -194,6 +215,39 @@ export function paraDentro(ev, x, y) {
 export function paraFora(ev, x, y) {
   const a = ((ev.r ?? 0) * Math.PI) / 180;
   return { x: ev.x + x * Math.cos(a) - y * Math.sin(a), y: ev.y + x * Math.sin(a) + y * Math.cos(a) };
+}
+
+/** O risco guarda a largura do papel em que foi feito (`l`): o papel muda de tamanho e ele acompanha. */
+export const escalaDoRisco = (t, ev) => (t.l && ev?.w ? ev.w / t.l : 1);
+
+/** Quanto dá para multiplicar o tamanho sem passar do menor nem do maior lado. */
+export function fatorPossivel(ev, f) {
+  const min = Math.min(1, Math.max(LADO[0] / ev.w, LADO[0] / ev.h)), max = Math.max(1, Math.min(LADO[1] / ev.w, LADO[1] / ev.h));
+  return Math.min(max, Math.max(min, f));
+}
+
+/**
+ * Puxar um canto (`canto`: [±1, ±1]) até o ponto: o canto oposto fica parado, também no
+ * papel girado. Mantém a proporção; `livre` estica cada lado por si.
+ */
+export function esticar(ev, [sx, sy], x, y, livre = false) {
+  const p = paraDentro(ev, x, y);
+  let w = sx * p.x + ev.w / 2, h = sy * p.y + ev.h / 2;
+  if (livre) [w, h] = [w, h].map((v) => Math.min(LADO[1], Math.max(LADO[0], v)));
+  else {
+    const f = fatorPossivel(ev, (w * ev.w + h * ev.h) / (ev.w ** 2 + ev.h ** 2));
+    [w, h] = [ev.w * f, ev.h * f];
+  }
+  return { ...paraFora(ev, (sx * (w - ev.w)) / 2, (sy * (h - ev.h)) / 2), w, h };
+}
+
+/** O que está pregado no papel continua no mesmo lugar dele quando ele muda de tamanho. */
+export function levarPregados(evidencias, id, depois) {
+  const antes = evidencias[id];
+  return comFilhos(evidencias, id).slice(1).map((k) => {
+    const p = paraDentro(antes, evidencias[k].x, evidencias[k].y);
+    return [k, paraFora({ ...antes, ...depois }, (p.x * depois.w) / antes.w, (p.y * depois.h) / antes.h)];
+  });
 }
 
 /** A evidência de cima naquele ponto. `exceto`: ids que não contam; `serve`: filtro extra. */
@@ -266,8 +320,12 @@ const distancia = (px, py, ax, ay, bx, by) => {
 export function riscosEm({ evidencias = {}, tracos = {} }, x, y, raio) {
   const em = evidenciaEm(evidencias, x, y) ?? "";
   const p = em ? paraDentro(evidencias[em], x, y) : { x, y };
-  return Object.entries(tracos).filter(([, t]) => (t.em || "") === em && t.pts.some((_, i) => i % 2 === 0 && i + 3 < t.pts.length
-    && distancia(p.x, p.y, t.pts[i], t.pts[i + 1], t.pts[i + 2], t.pts[i + 3]) <= raio + t.esp / 2)).map(([id]) => id);
+  return Object.entries(tracos).filter(([, t]) => {
+    if ((t.em || "") !== em) return false;
+    const k = escalaDoRisco(t, evidencias[em]);
+    return t.pts.some((_, i) => i % 2 === 0 && i + 3 < t.pts.length
+      && distancia(p.x / k, p.y / k, t.pts[i], t.pts[i + 1], t.pts[i + 2], t.pts[i + 3]) <= raio / k + t.esp / 2);
+  }).map(([id]) => id);
 }
 
 /** O papel em volta da imagem: a polaroid tem borda e legenda; o resto é só a imagem. */
@@ -284,32 +342,44 @@ export function caixaDoTexto(titulo, texto) {
   return { w: 320, h: Math.round(Math.min(560, 40 + (titulo ? 24 * Math.ceil(titulo.length / 24) + 16 : 0) + linhas * 24)) };
 }
 
+/** A maior letra com que `n` caracteres cabem num post-it de 190 px (medido na tela, com assinatura). */
+const letraQueCabe = (n) => Math.min(28, Math.sqrt(25500 / Math.max(1, n)));
+/** A letra do post-it: a que cabe. No papel de sempre (`k` = 1) ela para em 12, e o resto rola. */
+export const letraDoPostit = (texto, k = 1) => Math.round(Math.max(12 / k, letraQueCabe(texto.length)) * 10) / 10;
+/** O post-it que já nasce com o texto: grande o bastante para ler tudo sem rolar. */
+export function caixaDoPostit(texto) {
+  const lado = Math.round(Math.min(500, 190 * Math.max(1, 15 / letraQueCabe(String(texto ?? "").length))));
+  return { w: lado, h: lado };
+}
+
 /** Onde ficam os objetos da mesa (luminária, café, relógio, livro): papel novo desvia deles. */
 const DECORADOS = [[190, 120, 260, 260], [2270, 330, 130, 260], [2170, 1240, 230, 230], [200, 1230, 280, 340]];
 
 /**
  * O lugar vazio mais perto de um ponto, para o que chega não cair em cima do que já está
- * lá. Mesa cheia: o lugar que cobre menos.
+ * lá. Mesa cheia: o lugar que cobre menos (e volta `cheia`).
  */
-export function vaga(evidencias, { w, h }, perto = { x: MESA.w / 2, y: MESA.h / 2 }) {
-  const ocupado = [...DECORADOS, ...Object.values(evidencias ?? {}).map((e) => [e.x, e.y, e.w, e.h])];
+export function vaga(evidencias, { w, h }, perto = null, mesa = mesaDe()) {
+  perto ??= { x: mesa.w / 2, y: mesa.h / 2 };
+  const beira = DECORADOS.map(([x, y, dw, dh]) => { const p = naBeira({ x, y }, mesa); return [p.x, p.y, dw, dh]; });
+  const ocupado = [...beira, ...Object.values(evidencias ?? {}).map((e) => [e.x, e.y, e.w, e.h])];
   const cobre = (x, y) => ocupado.reduce((s, [ox, oy, ow, oh]) => {
     const a = (w + ow) / 2 + 16 - Math.abs(x - ox), b = (h + oh) / 2 + 16 - Math.abs(y - oy);
     return a > 0 && b > 0 ? s + a * b : s;
   }, 0);
   const caber = (v, meio, total) => Math.round(Math.min(total - meio - 24, Math.max(meio + 24, v)));
   let melhor = null;
-  for (let raio = 0; raio <= 1500; raio += 60) {
+  for (let raio = 0; raio <= mesa.w * 0.625; raio += 60) {
     const voltas = raio ? Math.ceil(raio / 20) : 1;
     for (let i = 0; i < voltas; i++) {
       const ang = (i / voltas) * Math.PI * 2;
-      const x = caber(perto.x + Math.cos(ang) * raio, w / 2, MESA.w), y = caber(perto.y + Math.sin(ang) * raio, h / 2, MESA.h);
+      const x = caber(perto.x + Math.cos(ang) * raio, w / 2, mesa.w), y = caber(perto.y + Math.sin(ang) * raio, h / 2, mesa.h);
       const area = cobre(x, y);
       if (!area) return { x, y };
       if (!melhor || area < melhor.area) melhor = { x, y, area };
     }
   }
-  return { x: melhor.x, y: melhor.y };
+  return { x: melhor.x, y: melhor.y, cheia: true };
 }
 
 /** O `z` de quem chega por cima de tudo. */

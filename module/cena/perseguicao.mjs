@@ -17,6 +17,7 @@ import { animarSorteio, ligarVinheta, mostrarEncontrado } from "./furtividade.mj
 import { arquivarCena, cenasParaSeletor, listarCenas, obterCena, novaCena, ConfigCenaApp, PERSEGUICAO_PADRAO, salvarCena, garantirPerseguicoesPadrao } from "./cenas-config.mjs";
 import { enviarCaixasDeSussurro, jogadoresDe } from "../ui/sussurro.mjs";
 import { iniciarAmbientePerseguicao, pararAmbientePerseguicao, mostrarAlcancado, precarregarEfeitos } from "../ui/terror.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const CHAVE = "perseguicao";
@@ -811,7 +812,7 @@ export function registrarPerseguicao() {
   Hooks.on("op2CenasConfig", () => { if (painel?.rendered) painel.render(); });
   Hooks.on("renderChatMessageHTML", ligarCardDeEmpate);
   Hooks.on("updateChatMessage", (msg, mudancas) => {
-    if (!("rolls" in mudancas) || game.users.activeGM?.id !== game.user.id) return;
+    if (!("rolls" in mudancas) || !souOMestre()) return;
     if (estadoPerseguicao().participantes.some((p) => p.avancos?.[msg.id] !== undefined)) void executar({ op: "reavaliar", mensagemId: msg.id });
   });
   Hooks.once("ready", () => void garantirPerseguicoesPadrao());

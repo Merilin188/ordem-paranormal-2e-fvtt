@@ -4,6 +4,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { faseDaCriatura } from "../data/ataque-criatura.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 
 const L = (k, d) => (d ? game.i18n.format(`OP2.Criatura.${k}`, d) : game.i18n.localize(`OP2.Criatura.${k}`));
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
@@ -78,7 +79,7 @@ async function aoZerar(criatura) {
 
 export function registrarFasesDeCriatura() {
   Hooks.on("updateActor", (ator, mudancas) => {
-    if (ator.type !== "criatura" || game.users.activeGM?.id !== game.user.id) return;
+    if (ator.type !== "criatura" || !souOMestre()) return;
     if (foundry.utils.getProperty(mudancas, "system.recursos.pv.value") === 0) void aoZerar(ator);
   });
 }

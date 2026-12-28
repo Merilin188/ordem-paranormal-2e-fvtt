@@ -13,6 +13,7 @@ import { renderizar } from "../dice/teste.mjs";
 import { todasInvestigacoes, vincularDesafio, vincularDesafioAoPonto } from "./investigacao-ativa.mjs";
 import { CATEGORIAS_DESAFIO } from "./categorias-desafio.mjs";
 import { anunciarItensDoDesafio } from "./itens-pista.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 
 /** As abordagens oferecidas ao criar o desafio pelo ponto, com as marcadas de início. */
 const ABORDAGENS = [
@@ -188,7 +189,7 @@ async function ligarDesafioNovo(poi, desafio) {
  */
 export function registrarAcessoPoi() {
   Hooks.on("updateItem", (item) => {
-    if (item.type !== "desafio-acesso" || game.users.activeGM?.id !== game.user.id) return;
+    if (item.type !== "desafio-acesso" || !souOMestre()) return;
     if (!desafioResolvido(item.system)) return;
     // Itens guardados atrás do obstáculo: o card do mestre, uma vez.
     void anunciarItensDoDesafio(item);

@@ -1,4 +1,4 @@
-// O painel investigativo: a mesa vista de cima, as evidências, o estojo e o livro folheável.
+// O Quadro Mental: a mesa vista de cima, as evidências, o estojo e o livro folheável.
 // A letra de mão usa a que o computador tiver: nenhuma fonte a mais no pacote.
 $mao: "Segoe Print", "Ink Free", "Bradley Hand", "Chalkboard SE", "Comic Neue", cursive;
 
@@ -21,7 +21,7 @@ $mao: "Segoe Print", "Ink Free", "Bradley Hand", "Chalkboard SE", "Comic Neue", 
     &[data-ferramenta="escrever"] { cursor: text; }
     &[data-ferramenta="fio"], &[data-ferramenta="apontar"] { cursor: crosshair; }
   }
-  .op2-mesa__mundo { position: absolute; left: 0; top: 0; width: 2400px; height: 1500px; transform-origin: 0 0; }
+  .op2-mesa__mundo { position: absolute; left: 0; top: 0; width: var(--mw, 2400px); height: var(--mh, 1500px); transform-origin: 0 0; }
   .op2-mesa__mundo--indo { transition: transform 0.8s cubic-bezier(0.3, 0.8, 0.3, 1); }
   .op2-mesa__tampo {
     position: absolute; inset: 0; background-size: cover; box-shadow: 0 0 0 14px #1a0f09, 0 0 0 18px #3a2415, 0 40px 90px 30px #000;
@@ -40,8 +40,8 @@ $mao: "Segoe Print", "Ink Free", "Bradley Hand", "Chalkboard SE", "Comic Neue", 
   .op2-mesa__luz {
     inset: -300px; width: auto; height: auto; --lx: 1200px; --ly: 720px;
     background:
-      radial-gradient(circle at calc(var(--lx) + 300px) calc(var(--ly) + 300px), rgb(255 214 150 / 17%) 0, rgb(255 190 110 / 6%) 620px, transparent 1000px),
-      radial-gradient(circle at calc(var(--lx) + 300px) calc(var(--ly) + 300px), transparent 520px, rgb(8 4 2 / 46%) 1250px, rgb(4 2 1 / 80%) 1900px);
+      radial-gradient(circle at calc(var(--lx) + 300px) calc(var(--ly) + 300px), rgb(255 214 150 / 17%) 0, rgb(255 190 110 / 6%) calc(620px * var(--mk, 1)), transparent calc(1000px * var(--mk, 1))),
+      radial-gradient(circle at calc(var(--lx) + 300px) calc(var(--ly) + 300px), transparent calc(520px * var(--mk, 1)), rgb(8 4 2 / 46%) calc(1250px * var(--mk, 1)), rgb(4 2 1 / 80%) calc(1900px * var(--mk, 1)));
     &--apagada {
       background:
         radial-gradient(circle at calc(var(--lx) + 300px) calc(var(--ly) + 300px), rgb(225 238 255 / 13%) 0, transparent 330px),
@@ -90,12 +90,12 @@ $mao: "Segoe Print", "Ink Free", "Bradley Hand", "Chalkboard SE", "Comic Neue", 
   .op2-ev--foto > .op2-ev__papel {
     background: linear-gradient(160deg, #f7f3ea, #e6dfd1); padding: 5% 5% 0; display: flex; flex-direction: column;
     img, .op2-ev__sem-imagem { flex: 1; min-height: 0; width: 100%; object-fit: cover; box-shadow: inset 0 0 0 1px #0004; background: #1a1714; }
-    .op2-ev__legenda { flex: none; height: 50px; line-height: 50px; font-size: 21px; white-space: nowrap; text-overflow: ellipsis; }
+    .op2-ev__legenda { flex: none; height: calc(50px * var(--k, 1)); line-height: calc(50px * var(--k, 1)); font-size: calc(21px * var(--k, 1)); white-space: nowrap; text-overflow: ellipsis; }
   }
   .op2-ev--rosto > .op2-ev__papel {
     background: linear-gradient(170deg, #efe8d8, #d9cfb9); padding: 6% 6% 0; display: flex; flex-direction: column; border-top: 9px solid #7c1a14;
     img, .op2-ev__sem-imagem { flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: 50% 20%; background: radial-gradient(circle at 50% 35%, #6d675d, #26221e); filter: sepia(0.18) contrast(1.04); }
-    .op2-ev__legenda { flex: none; height: 54px; line-height: 54px; font-size: 25px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; &--longa { font-size: 16px; line-height: 21px; padding-top: 6px; white-space: normal; } }
+    .op2-ev__legenda { flex: none; height: calc(54px * var(--k, 1)); line-height: calc(54px * var(--k, 1)); font-size: calc(25px * var(--k, 1)); font-weight: 700; white-space: nowrap; text-overflow: ellipsis; &--longa { font-size: calc(16px * var(--k, 1)); line-height: calc(21px * var(--k, 1)); padding-top: calc(6px * var(--k, 1)); white-space: normal; } }
   }
   .op2-ev--documento > .op2-ev__papel { background: #ece4d3; img { width: 100%; height: 100%; object-fit: cover; } }
   .op2-ev--objeto {
@@ -103,7 +103,7 @@ $mao: "Segoe Print", "Ink Free", "Bradley Hand", "Chalkboard SE", "Comic Neue", 
     &.op2-ev--no-ar img { filter: drop-shadow(18px 34px 20px rgb(0 0 0 / 50%)); }
   }
   .op2-ev__etiqueta {
-    position: absolute; right: -4%; bottom: -14px; max-width: 105%; padding: 5px 14px 5px 28px; background: #d8b988; color: #2b1c0e; font: 700 17px/1.25 var(--op2-fonte-mono); clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); transform: rotate(-3deg);
+    position: absolute; right: -4%; bottom: -14px; max-width: 105%; padding: 5px 14px 5px 28px; background: #d8b988; color: #2b1c0e; font: 700 calc(17px * max(0.6, var(--k, 1)))/1.25 var(--op2-fonte-mono); clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); transform: rotate(-3deg);
     &::before { content: ""; position: absolute; left: 13px; top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: #3a2415; }
   }
   .op2-ev--recorte > .op2-ev__papel, .op2-mesa__recorte {
@@ -111,19 +111,34 @@ $mao: "Segoe Print", "Ink Free", "Bradley Hand", "Chalkboard SE", "Comic Neue", 
     strong { display: block; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 2px solid #241d1466; font-family: var(--op2-fonte-display); font-size: 22px; line-height: 1.1; text-transform: uppercase; color: inherit; }
     p { margin: 0; white-space: pre-wrap; }
   }
+  // O papel mudou de tamanho: a letra vai junto (só na mesa; de perto ela é a de sempre).
+  .op2-ev--recorte > .op2-ev__papel {
+    padding: calc(18px * var(--k, 1)) calc(20px * var(--k, 1)); font-size: calc(17px * var(--k, 1)); line-height: calc(24px * var(--k, 1));
+    strong { margin-bottom: calc(8px * var(--k, 1)); padding-bottom: calc(5px * var(--k, 1)); font-size: calc(22px * var(--k, 1)); }
+  }
   .op2-ev--recorte > .op2-ev__papel { overflow: hidden auto; clip-path: polygon(0 1%, 9% 0, 28% 1.2%, 47% 0, 70% 1%, 88% 0, 100% 1.2%, 100% 98%, 90% 100%, 71% 98.6%, 52% 100%, 30% 98.8%, 11% 100%, 0 98.4%); }
   .op2-ev--recorte { filter: drop-shadow(4px 8px 7px rgb(0 0 0 / 50%)); }
   .op2-ev--postit > .op2-ev__papel {
-    display: flex; flex-direction: column; padding: 16px 14px 8px; color: #2a2412; font-family: $mao;
+    display: flex; flex-direction: column; padding: calc(16px * var(--k, 1)) calc(14px * var(--k, 1)) calc(8px * var(--k, 1)); color: #2a2412; font-family: $mao;
     background: linear-gradient(180deg, rgb(0 0 0 / 9%) 0, transparent 16%), linear-gradient(135deg, transparent 60%, rgb(255 255 255 / 25%)), var(--papel);
     border-bottom-right-radius: 26px 9px;
-    p { flex: 1; margin: 0; overflow: auto; line-height: 1.24; white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; }
-    .op2-ev__assina { flex: none; font-size: 13px; text-align: right; opacity: 0.7; }
+    p { flex: 1; margin: 0; overflow: auto; font-size: calc(var(--letra, 22px) * var(--k, 1)); line-height: 1.24; white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; }
+    .op2-ev__assina { flex: none; font-size: calc(13px * var(--k, 1)); text-align: right; opacity: 0.7; }
   }
-  .op2-ev--escrito > .op2-ev__papel { box-shadow: none; overflow: visible; font: 34px/46px $mao; text-shadow: 0 1px 2px rgb(0 0 0 / 45%); p { margin: 8px 12px; white-space: pre; } }
+  .op2-ev--escrito > .op2-ev__papel { box-shadow: none; overflow: visible; font: calc(34px * var(--k, 1))/calc(46px * var(--k, 1)) $mao; text-shadow: 0 1px 2px rgb(0 0 0 / 45%); p { margin: calc(8px * var(--k, 1)) calc(12px * var(--k, 1)); white-space: pre; } }
   .op2-ev--pagina > .op2-ev__papel { overflow: visible; box-shadow: none; filter: drop-shadow(5px 10px 9px rgb(0 0 0 / 55%)); .op2-folha { height: 100%; clip-path: polygon(1.5% 0, 100% 0, 100% 100%, 0.6% 100%, 2.4% 93%, 0.4% 86%, 2.2% 78%, 0.8% 69%, 2.6% 61%, 0.5% 52%, 2.3% 43%, 0.7% 34%, 2.5% 25%, 0.5% 16%, 2.2% 8%); } }
-  .op2-ev textarea { width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: 22px; resize: none; box-shadow: none; user-select: text; &::placeholder { color: inherit; opacity: 0.45; } }
-  .op2-ev--escrito textarea { font-size: 34px; padding: 6px 12px; outline: 2px dashed currentcolor; }
+  .op2-ev textarea { width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: calc(22px * var(--k, 1)); resize: none; box-shadow: none; user-select: text; &::placeholder { color: inherit; opacity: 0.45; } }
+  .op2-ev--escrito textarea { font-size: calc(34px * var(--k, 1)); padding: 6px 12px; outline: 2px dashed currentcolor; }
+
+  // Os quatro cantos mudam o tamanho. Têm o mesmo tamanho na tela em qualquer zoom.
+  .op2-ev__canto {
+    --c: calc(17px / var(--zoom, 1)); position: absolute; z-index: 2; width: var(--c); height: var(--c); margin: calc(var(--c) / -2); border: calc(2px / var(--zoom, 1)) solid #1a0f09; background: #ffd98a; opacity: 0; transition: opacity 0.12s; pointer-events: none;
+    &::before { content: ""; position: absolute; inset: calc(-7px / var(--zoom, 1)); }
+    &--se { cursor: nwse-resize; } &--ne { cursor: nesw-resize; }
+    &:hover { background: #fff; }
+  }
+  .op2-mesa__tela:not(.op2-mesa__tela--parada)[data-ferramenta="mover"] .op2-ev:not(.op2-ev--fixa, .op2-ev--no-ar):is(:hover, :focus, .op2-ev--esticando) > .op2-ev__canto { opacity: 1; pointer-events: auto; }
+  .op2-ev--esticando > .op2-ev__alfinete { opacity: 0 !important; }
 
   .op2-ev__alfinete {
     position: absolute; left: 50%; top: min(14px, 12%); width: 30px; height: 30px; min-height: 0; margin: -15px 0 0 -15px; padding: 0; border: 0; border-radius: 50% !important; cursor: crosshair; opacity: 0; transition: opacity 0.15s;

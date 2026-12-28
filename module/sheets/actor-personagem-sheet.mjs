@@ -7,12 +7,16 @@
  */
 import { resetarUsos } from "../cena/efeitos-mundo.mjs";
 import { usarItem, temUso, itemGasto } from "../cena/usar-item.mjs";
-import { semBeneficio } from "../cena/itens-regras.mjs";
+import { valendo } from "../cena/itens-regras.mjs";
+import { SECOES, secaoDoItem } from "../cena/equipar-regras.mjs";
+import { abrirEquipar, botaoDeEquipar, quadroDoCorpo } from "../cena/equipar.mjs";
+import { alternarLuz, luzAcesa, papelDeLuz } from "../cena/lanterna.mjs";
+import { nivelDoMedidor } from "../cena/arsenal-van-regras.mjs";
 import { municaoDaArma, municaoDoPacote, reserva } from "../cena/municao-regras.mjs";
 import { iconeDaMunicao } from "../cena/recarga.mjs";
 import { vanAberta, abrirVan, medidoresDeCategoria } from "../cena/arsenal-van.mjs";
 import { posicionarMenuDeDado } from "./menu-dado.mjs";
-import { ESCADA, ATRIBUTOS, PERICIAS, PERFIS, APTIDOES_PADRAO } from "../config.mjs";
+import { SYSTEM_ID, ESCADA, ATRIBUTOS, PERICIAS, PERFIS, APTIDOES_PADRAO } from "../config.mjs";
 import { periciaVisivel, aptidaoVisivel } from "../settings/pericias.mjs";
 import { stepDie } from "../dice/escada.mjs";
 import { rolarTeste } from "../dice/teste.mjs";
@@ -33,23 +37,35 @@ import { removerPavor } from "../cena/pavor.mjs";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 
-/** "Arma · RA+3 · Perfuração · Disparo, Fogo" — o que decide o ataque, na linha do item. */
-function resumoDaArma(item) {
+/** O que decide o uso do item, em etiquetas: dano, proteção, bônus, espaços. `apagada`: guardado, não está valendo. */
+function etiquetasDoItem(item, itens) {
   const s = item.system;
-  if (!s.arma) return "";
-  const props = [...(s.propriedades ?? [])].map((p) => game.i18n.localize(`OP2.PropriedadeArma.${p}.nome`)).join(", ");
-  const bonus = s.danoBonus ? (s.danoBonus > 0 ? `+${s.danoBonus}` : s.danoBonus) : "";
-  return [`${game.i18n.localize("OP2.Equipamento.Arma")} RA${bonus}`,
-    s.danoTipo ? game.i18n.localize(`OP2.TipoDano.${s.danoTipo}`) : "", props].filter(Boolean).join(" · ");
+  const lista = [];
+  if (item.type === "ferramenta") lista.push({ texto: game.i18n.localize(`OP2.Ferramenta.Subtipo.${s.subtipo}`), forte: true });
+  if (s.arma) {
+    const bonus = s.danoBonus ? (s.danoBonus > 0 ? `+${s.danoBonus}` : s.danoBonus) : "";
+    lista.push({ texto: `RA${bonus}${s.danoTipo ? ` ${game.i18n.localize(`OP2.TipoDano.${s.danoTipo}`)}` : ""}`, forte: true });
+    for (const p of s.propriedades ?? []) lista.push({ texto: game.i18n.localize(`OP2.PropriedadeArma.${p}.nome`), dica: game.i18n.localize(`OP2.PropriedadeArma.${p}.texto`) });
+  }
+  const apagada = !valendo(item, itens);
+  const dica = apagada ? game.i18n.localize("OP2.Equipar.SoEmUso") : "";
+  if (s.armadura) {
+    const tipo = game.i18n.localize(s.armaduraTipo ? `OP2.TipoDano.${s.armaduraTipo}` : "OP2.Armadura.Qualquer");
+    lista.push({ texto: `${Math.max(0, s.armadura - (s.armaduraGastos ?? 0))}/${s.armadura} PA (${tipo})`, forte: true, apagada, dica });
+  }
+  if (s.bonusPericia?.valor && s.bonusPericia.pericia) {
+    lista.push({ texto: `${s.bonusPericia.valor > 0 ? "+" : ""}${s.bonusPericia.valor} ${game.i18n.localize(`OP2.Pericia.${s.bonusPericia.pericia}`)}`, forte: true, apagada, dica });
+  }
+  if (s.cargaExtra) lista.push({ texto: game.i18n.format("OP2.Van.MaisEspacos", { n: s.cargaExtra }), forte: true, apagada, dica });
+  if (s.dadoPericia?.pericia) lista.push({ texto: `+${s.dadoPericia.dado} ${game.i18n.localize(`OP2.Pericia.${s.dadoPericia.pericia}`)}`, forte: true });
+  const n = (s.espacos ?? 0) * (s.quantidade ?? 1);
+  lista.push({ texto: game.i18n.format(`OP2.Van.${n === 1 ? "EspacoUm" : "EspacosN"}`, { n: String(n).replace(".", ",") }) });
+  return lista;
 }
 
-/** "2/2 PA (Corte)": quanto a proteção ainda tem e contra o quê. */
-function resumoDaProtecao(item) {
-  const s = item.system;
-  if (!s.armadura) return "";
-  const tipo = game.i18n.localize(s.armaduraTipo ? `OP2.TipoDano.${s.armaduraTipo}` : "OP2.Armadura.Qualquer");
-  return `${Math.max(0, s.armadura - (s.armaduraGastos ?? 0))}/${s.armadura} PA (${tipo})`;
-}
+const ICONE_DA_SECAO = {
+  armas: "fa-gun", vestuario: "fa-shirt", municoes: "fa-boxes-stacked", medicamentos: "fa-syringe", gerais: "fa-suitcase", paranormais: "fa-eye", ferramentas: "fa-toolbox",
+};
 
 /** Clicar no nome da arma ataca com ela, a não ser que ela tenha um efeito próprio de uso. */
 const atacaComClique = (item) => item.type === "equipamento" && item.system.arma && !temUso(item);
@@ -70,7 +86,8 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       escolherDado: PersonagemSheet.#escolherDado,
       abrirSeletor: PersonagemSheet.#abrirSeletor,
       criarItem: PersonagemSheet.#criarItem,
-      alternarEquipado: PersonagemSheet.#alternarEquipado,
+      equipar: PersonagemSheet.#equipar,
+      alternarLuz: PersonagemSheet.#alternarLuz,
       usarItem: PersonagemSheet.#usarItem,
       usarLinha: PersonagemSheet.#usarLinha,
       ajustarCarga: PersonagemSheet.#ajustarCarga,
@@ -166,50 +183,14 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           : item.system.automacao === "arsenal" ? ["tonico", "balsamo", "vespa"].filter((p) => !item.system.arsenal[p]).map((p) => game.i18n.localize(`OP2.Poder.Arsenal.${p}`)).join(" · ") || game.i18n.localize("OP2.Poder.ArsenalVazio")
             : "",
       }))),
-      // Inventário e ferramentas na mesma linha das habilidades: clicar no nome usa,
-      // a descrição fica embaixo, lápis edita e lixeira apaga.
+      // Inventário na mesma linha das habilidades: clicar no nome usa, a descrição fica
+      // embaixo, lápis edita e lixeira apaga.
       vanAberta: vanAberta(),
       categoriasDeItem: medidoresDeCategoria(this.actor),
-      equipamentos: await Promise.all(this.actor.items.filter((i) => i.type === "equipamento").map(async (item) => {
-        const gasto = itemGasto(item.system);
-        return {
-          item,
-          descricao: await enriquecer(item.system.descricao, item),
-          meta: [
-            item.system.quantidade !== 1 ? `×${item.system.quantidade}` : "",
-            resumoDaArma(item),
-            resumoDaProtecao(item),
-            item.system.bonusPericia?.valor && item.system.bonusPericia.pericia
-              ? `${item.system.bonusPericia.valor > 0 ? "+" : ""}${item.system.bonusPericia.valor} ${game.i18n.localize(`OP2.Pericia.${item.system.bonusPericia.pericia}`)}` : "",
-            game.i18n.format("OP2.Carga.Espacos", { n: (item.system.espacos ?? 0) * (item.system.quantidade ?? 1) }),
-          ].filter(Boolean).join(" · "),
-          equipado: item.system.equipado,
-          semBeneficio: semBeneficio(item, this.actor.items),
-          // Arma de disparo: o botão de recarga com o que resta nos pacotes.
-          municao: municaoDaArma(item) ? {
-            pacote: iconeDaMunicao(municaoDaArma(item), this.actor),
-            dica: game.i18n.format("OP2.Municao.Dica", { n: reserva(this.actor.items, municaoDaArma(item)) }),
-            reserva: reserva(this.actor.items, municaoDaArma(item)),
-            pode: item.system.cargas.value < item.system.cargas.max && reserva(this.actor.items, municaoDaArma(item)) > 0,
-          } : null,
-          cargas: item.system.cargas.usa ? item.system.cargas : null,
-          simbolo: Boolean(item.system.passiva?.simbolo),
-          gasto,
-          dicaUsar: gasto && temUso(item)
-            ? (item.system.mensagemGasto?.trim() || game.i18n.localize("OP2.Uso.JaGastoCurto"))
-            : game.i18n.localize(temUso(item) ? "OP2.Uso.UsarDica" : atacaComClique(item) ? "OP2.Equipamento.AtacarDica"
-              : municaoDoPacote(item) ? "OP2.Municao.PacoteDica" : "OP2.Item.UsarDica"),
-          dicaSimbolo: gasto ? (item.system.mensagemGasto?.trim() || game.i18n.localize("OP2.Uso.PassivaApagada"))
-            : game.i18n.localize("OP2.Uso.PassivaAtiva"),
-        };
-      })),
-      ferramentas: await Promise.all(this.actor.items.filter((i) => i.type === "ferramenta").map(async (item) => ({
-        item,
-        descricao: await enriquecer(item.system.descricao, item),
-        meta: game.i18n.localize(`OP2.Ferramenta.Subtipo.${item.system.subtipo}`),
-        cargas: item.system.cargas?.usa ? item.system.cargas : null,
-        dicaUsar: game.i18n.localize("OP2.Item.UsarDica"),
-      }))),
+      corpo: quadroDoCorpo(this.actor),
+      cargaPorcento: Math.min(100, Math.round((sistema.carga.usados / Math.max(1, sistema.carga.limite)) * 100)),
+      cargaNivel: nivelDoMedidor(sistema.carga.usados, sistema.carga.limite),
+      secoesDoInventario: await this.#secoesDoInventario(),
       temReducao: Object.values(sistema.estado.reducoesTemporarias).some((n) => n > 0),
       // O aumento precisa aparecer na ficha: sem isso o jogador gasta os três espaços
       // do Ímpeto e não tem onde conferir que o dado subiu (achado em uso real).
@@ -359,6 +340,46 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #removerPavor() {
     if (!game.user.isGM) return;
     await removerPavor(this.actor);
+  }
+
+  /** O inventário nas mesmas seções do Arsenal da Van; seção vazia não aparece. */
+  async #secoesDoInventario() {
+    const itens = this.actor.items;
+    const acesa = luzAcesa(this.actor)?.id;
+    const linhas = await Promise.all(itens.filter((i) => ["equipamento", "ferramenta"].includes(i.type)).map(async (item) => {
+      const s = item.system;
+      const gasto = item.type === "equipamento" && itemGasto(s);
+      const tipo = municaoDaArma(item);
+      return {
+        secao: secaoDoItem(item, game.items?.get(item.getFlag(SYSTEM_ID, "van"))?.folder?.name ?? ""),
+        item, gasto,
+        descricao: await enriquecer(s.descricao, item),
+        quantidade: (s.quantidade ?? 1) !== 1 ? s.quantidade : 0,
+        etiquetas: etiquetasDoItem(item, itens),
+        equipar: botaoDeEquipar(item, itens),
+        // Arma de disparo: o botão de recarga com o que resta nos pacotes.
+        municao: tipo ? {
+          pacote: iconeDaMunicao(tipo, this.actor),
+          dica: game.i18n.format("OP2.Municao.Dica", { n: reserva(itens, tipo) }),
+          reserva: reserva(itens, tipo),
+          pode: s.cargas.value < s.cargas.max && reserva(itens, tipo) > 0,
+        } : null,
+        luz: papelDeLuz(item) ? { acesa: acesa === item.id, rotulo: game.i18n.localize(acesa === item.id ? "OP2.Lanterna.Acesa" : "OP2.Lanterna.Apagada") } : null,
+        cargas: s.cargas?.usa ? s.cargas : null,
+        simbolo: Boolean(s.passiva?.simbolo),
+        dicaUsar: gasto && temUso(item)
+          ? (s.mensagemGasto?.trim() || game.i18n.localize("OP2.Uso.JaGastoCurto"))
+          : game.i18n.localize(temUso(item) ? "OP2.Uso.UsarDica" : atacaComClique(item) ? "OP2.Equipamento.AtacarDica"
+            : municaoDoPacote(item) ? "OP2.Municao.PacoteDica" : "OP2.Item.UsarDica"),
+        dicaSimbolo: gasto ? (s.mensagemGasto?.trim() || game.i18n.localize("OP2.Uso.PassivaApagada"))
+          : game.i18n.localize("OP2.Uso.PassivaAtiva"),
+      };
+    }));
+    // O que está em uso vem primeiro dentro da seção.
+    linhas.sort((a, b) => Number(b.equipar?.ativo ?? 0) - Number(a.equipar?.ativo ?? 0) || a.item.name.localeCompare(b.item.name, "pt-BR"));
+    return SECOES.map((secao) => ({
+      nome: game.i18n.localize(`OP2.Inventario.${secao}`), icone: ICONE_DA_SECAO[secao], itens: linhas.filter((l) => l.secao === secao),
+    })).filter((s) => s.itens.length);
   }
 
   #atributos(sistema) {
@@ -560,9 +581,14 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (item) await usarItem(this.actor, item);
   }
 
-  static async #alternarEquipado(_evento, alvo) {
+  static async #equipar(evento, alvo) {
     const item = this.#itemDe(alvo);
-    if (item) await item.update({ "system.equipado": !item.system.equipado });
+    if (item && this.isEditable) await abrirEquipar(this.actor, item, evento);
+  }
+
+  static async #alternarLuz(_evento, alvo) {
+    const item = this.#itemDe(alvo);
+    if (item && this.isEditable) await alternarLuz(this.actor, item);
   }
 
   static async #ajustarCarga(_evento, alvo) {

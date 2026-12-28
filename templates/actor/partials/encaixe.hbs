@@ -1,0 +1,10 @@
+<button type="button" class="op2-corpo__vaga{{#if id}} op2-corpo__vaga--cheia{{/if}}{{#if larga}} op2-corpo__vaga--larga{{/if}}" {{#if id}}data-action="equipar" data-item-id="{{id}}" data-tooltip="{{nome}}: {{localize 'OP2.Equipar.DicaEncaixe'}}"{{/if}} {{#unless editavel}}disabled{{/unless}}{{#unless id}} disabled{{/unless}}>
+  <span class="op2-corpo__onde"><i class="fa-solid {{icone}}{{#if espelho}} op2-maos__espelho{{/if}}" aria-hidden="true"></i> {{rotulo}}</span>
+  {{#if id}}
+    <img src="{{img}}" alt="">
+    <strong>{{nome}}</strong>
+    {{#if efeito}}<small>{{efeito}}</small>{{/if}}
+  {{else}}
+    <em>{{localize "OP2.Equipar.Livre"}}</em>
+  {{/if}}
+</button>

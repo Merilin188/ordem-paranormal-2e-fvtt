@@ -13,7 +13,9 @@ import {
   FILTROS_DA_VAN, RIQUEZAS, ROMANO, TROCAS_SEM_TEMPO, casarImagens, comRascunho, contagemPorPreco, filtrosLigados,
   impedeConfirmar, nivelDoMedidor, ordenarAgentes, passaNosFiltros, podePegar, semAcento, tabelasDeArmas,
 } from "./arsenal-van-regras.mjs";
-import { temPapel, valendo, vestidos, MAX_VESTIDOS, semBeneficio } from "./itens-regras.mjs";
+import { temPapel, valendo, MAX_VESTIDOS } from "./itens-regras.mjs";
+import { pecasDeVestir, vestuarioDemais } from "./equipar-regras.mjs";
+import { abrirEquipar, botaoDeEquipar } from "./equipar.mjs";
 import { comoMestre, paraTodos, registrarAcaoDeMestre, registrarAcaoDeTodos } from "../ui/socket.mjs";
 import { registrarAcaoDeChat } from "../ui/chat.mjs";
 
@@ -60,14 +62,15 @@ const quantos = (item) => item.system.quantidade ?? 1;
 const levados = (ator) => ator.items.filter((i) => ["equipamento", "ferramenta"].includes(i.type) && !i.system.temporario && quantos(i) > 0);
 
 /** O card de quem confirmou: o que entrou, o que saiu e o que ficou, com a quantidade. */
-async function avisarTroca(ator, { entrou, saiu, manteve }) {
+async function avisarTroca(ator, { entrou, saiu, manteve, aviso }) {
   const bloco = (chave, lista) => `<p class="op2-card__texto"><strong>${esc(L(chave))}</strong> ${
     lista.length ? lista.map((l) => `${esc(l.nome)} ×${l.n}`).join(", ") : esc(L("ChatNada"))}</p>`;
   await ChatMessage.create({
     speaker: { alias: L("Titulo") },
     content: `<div class="op2 op2-card"><header class="op2-card__topo"><span class="op2-tag op2-tag--pequena">${esc(L("Titulo"))}</span></header>
       <p class="op2-card__texto">${esc(L("ChatConfirmou", { nome: ator.name }))}</p>
-      ${bloco("ChatEntrou", entrou)}${bloco("ChatSaiu", saiu)}${bloco("ChatManteve", manteve)}</div>`,
+      ${bloco("ChatEntrou", entrou)}${bloco("ChatSaiu", saiu)}${bloco("ChatManteve", manteve)}
+      ${entrou.length ? `<p class="op2-prontidao-nota">${esc(L("ChatEquipe"))}</p>` : ""}${aviso ? `<p class="op2-van-card__aviso">${esc(aviso)}</p>` : ""}</div>`,
   });
 }
 
@@ -80,14 +83,18 @@ function daVisita(item, e) {
   return Math.min(quantos(item), item.getFlag(SYSTEM_ID, "pegos") ?? quantos(item));
 }
 
+/** Quantas peças de vestir o agente leva depois do rascunho (só duas dão benefício). */
+const roupasCom = (ator, c) => pecasDeVestir(ator.items)
+  + c.pegar.filter(({ item }) => item.system.vestuario).reduce((t, { n }) => t + n, 0)
+  - c.devolver.filter(({ item }) => item.system.vestuario).reduce((t, { n }) => t + n, 0);
+const avisoDeRoupa = (n) => (vestuarioDemais(n) ? L("RoupaDemais", { n, max: MAX_VESTIDOS }) : "");
+
 /** As contas do agente já com o rascunho, e as linhas dele. */
 function contaDe(ator, e) {
   const plano = planoDe(e, ator.id);
   const devolver = Object.entries(plano.devolver).map(([id, n]) => ({ item: ator.items.get(id), n }))
     .filter((d) => d.item).map((d) => ({ ...d, n: Math.min(d.n, quantos(d.item)) }));
   const pegar = Object.entries(plano.pegar).map(([id, n]) => ({ item: game.items.get(id), n })).filter((p) => p.item);
-  // Só as duas primeiras peças vestidas valem: a mochila que passar disso não dá espaço.
-  let vagas = MAX_VESTIDOS - vestidos(ator.items).filter((i) => !devolver.some((d) => d.item === i && d.n >= quantos(i))).length;
   const linha = ({ item, n }, cargaExtra) => ({ espacos: item.system.espacos ?? 0, preco: item.system.preco ?? 0, n, cargaExtra });
   const conta = comRascunho({
     usados: ator.system.carga.usados, limite: ator.system.carga.limite, precos: precosDe(ator),
@@ -96,7 +103,8 @@ function contaDe(ator, e) {
     devolver: devolver.map((d) => ({
       ...linha(d, d.n >= quantos(d.item) && valendo(d.item, ator.items) ? d.item.system.cargaExtra ?? 0 : 0), daVisita: daVisita(d.item, e),
     })),
-    pegar: pegar.map((p) => linha(p, p.item.system.vestuario && vagas-- > 0 ? p.item.system.cargaExtra ?? 0 : 0)),
+    // O que se pega vai guardado: a mochila só dá espaço depois de vestida.
+    pegar: pegar.map((p) => linha(p, 0)),
   });
   return { ...conta, pegar, devolver, pendentes: [...pegar, ...devolver].reduce((t, x) => t + x.n, 0) };
 }
@@ -149,15 +157,18 @@ function mudarPlano(e, atorId, tipo, id, n) {
   return gravar({ ...e, planos });
 }
 
-/** Passa o rascunho para o inventário: primeiro o que volta para a van, depois o que sai dela. */
-async function efetivar(ator, e) {
-  const { pegar, devolver } = contaDe(ator, e);
+/**
+ * Passa o rascunho para o inventário: primeiro o que volta para a van, depois o que sai
+ * dela. Tudo entra guardado (equipar é escolha de quem joga) e de uma vez só.
+ */
+async function efetivar(ator, e, { pegar, devolver }) {
   const marca = (item) => item.flags?.[SYSTEM_ID] ?? {};
   for (const { item, n } of devolver) {
     if (quantos(item) > n) {
       await item.update({ "system.quantidade": quantos(item) - n, [`flags.${SYSTEM_ID}.pegos`]: Math.max(0, daVisita(item, e) - n) });
     } else await item.delete();
   }
+  const novos = [];
   for (const { item: origem, n } of pegar) {
     const s = origem.system;
     // Munição e remédio empilham; arma e peça de vestir são sempre uma nova linha.
@@ -176,11 +187,14 @@ async function efetivar(ator, e) {
       dados.flags = { ...(dados.flags ?? {}), [SYSTEM_ID]: { ...marca(dados), van: origem.id, visita: e.visita ?? "", pegos: empilha ? n : 1 } };
       if (origem.type === "equipamento") {
         dados.system.quantidade = empilha ? n : 1;
-        dados.system.equipado = s.vestuario ? vestidos(ator.items).length < MAX_VESTIDOS : Boolean(s.arma);
+        dados.system.vestidoEm = 0;
       }
-      await ator.createEmbeddedDocuments("Item", [dados]);
+      dados.system.equipado = false;
+      dados.system.mao = "";
+      novos.push(dados);
     }
   }
+  if (novos.length) await ator.createEmbeddedDocuments("Item", novos);
 }
 
 const OPS = {
@@ -210,7 +224,7 @@ const OPS = {
     const ator = game.actors.get(atorId);
     if (!ator) return;
     const conta = contaDe(ator, e);
-    if (impedeConfirmar(conta, e)) return;
+    if (!conta.pendentes || impedeConfirmar(conta, e)) return;
     // O que saiu some do inventário ao efetivar: nomes e quantidades são lidos antes.
     const linhas = (lista) => lista.map(({ item, n }) => ({ nome: item.name, n }));
     const saiu = new Map(conta.devolver.map(({ item, n }) => [item.id, n]));
@@ -218,9 +232,11 @@ const OPS = {
       entrou: linhas(conta.pegar), saiu: linhas(conta.devolver),
       manteve: linhas(levados(ator).map((item) => ({ item, n: quantos(item) - (saiu.get(item.id) ?? 0) })).filter((l) => l.n > 0)),
     };
-    await efetivar(ator, e);
+    resumo.aviso = avisoDeRoupa(roupasCom(ator, conta));
+    // O rascunho sai antes de os itens entrarem: um pedido repetido já encontra a lista vazia.
+    await OPS.descartar(e, { atorId });
+    await efetivar(ator, e, conta);
     await avisarTroca(ator, resumo);
-    await OPS.descartar(estadoDaVan(), { atorId });
   },
 };
 // Um de cada vez: dois jogadores não levam a mesma peça única.
@@ -277,6 +293,7 @@ class VanApp extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       agente: VanApp.#agente, pasta: VanApp.#pasta, filtro: VanApp.#filtro, limpar: VanApp.#limpar, pegar: VanApp.#pegar, devolver: VanApp.#pedir, desfazer: VanApp.#pedir,
       confirmar: VanApp.#pedir, descartar: VanApp.#pedir,
+      equipar: VanApp.#equipar,
       ver: VanApp.#ver, configurar: () => botaoDaVan(), imagens: () => buscarImagens(),
     },
   };
@@ -312,6 +329,7 @@ class VanApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const categorias = estoque();
     if (this.filtros.pasta && !categorias.some((c) => c.id === this.filtros.pasta)) this.filtros.pasta = "";
     this.dados = new Map();
+    const roupas = ator ? roupasCom(ator, c) : 0;
     const montar = (item, pasta) => {
       const s = ator ? situacao(ator, item, e, c) : { motivo: "" };
       const nosso = ator ? quantosCom(ator, item, e) : 0;
@@ -334,6 +352,7 @@ class VanApp extends HandlebarsApplicationMixin(ApplicationV2) {
         comOutro: s.outro && s.outro.id !== ator?.id ? L("ComOutro", { nome: s.outro.name }) : "",
         bloqueado: Boolean(s.motivo), motivo: textoDoMotivo(s.motivo, { outro: s.outro, origem: item, e }),
         lento: Boolean(s.lento),
+        roupaAMais: ator && sis.vestuario && roupas >= MAX_VESTIDOS ? L("RoupaAMais", { max: MAX_VESTIDOS }) : "",
       };
     };
     const ordem = ORDENS[this.ordem] ?? ORDENS.nome;
@@ -387,7 +406,8 @@ class VanApp extends HandlebarsApplicationMixin(ApplicationV2) {
       filtros: this.#opcoesDeFiltro(),
       categorias: grupos,
       mochila: ator ? levados(ator).map((i) => ({ i, n: quantos(i) - (c.devolver.find((d) => d.item === i)?.n ?? 0) })).filter((x) => x.n > 0)
-        .sort((x, y) => x.i.name.localeCompare(y.i.name, "pt-BR")).map(({ i, n }) => linhaDaMochila(i, n, { semBeneficio: semBeneficio(i, ator.items) })) : [],
+        .sort((x, y) => x.i.name.localeCompare(y.i.name, "pt-BR")).map(({ i, n }) => linhaDaMochila(i, n, { equipar: botaoDeEquipar(i, ator.items) })) : [],
+      roupas: ator ? { aviso: avisoDeRoupa(roupas) } : null,
     };
   }
 
@@ -490,8 +510,18 @@ class VanApp extends HandlebarsApplicationMixin(ApplicationV2) {
       window: { title: item.name, icon: "fa-solid fa-weight-hanging" }, classes: ["op2", "op2-dlg"], rejectClose: false,
       content: `<p>${esc(L("PerguntaLento", { nome: ator.name, limite: contaDe(ator, e).limite }))}</p>`,
     }))) return;
+    // Levar é livre; o aviso é que só duas peças vestidas dão benefício (p. 84).
+    const roupas = item.system.vestuario ? roupasCom(ator, contaDe(ator, e)) + 1 : 0;
+    if (vestuarioDemais(roupas)) ui.notifications.warn(avisoDeRoupa(roupas));
     alvo.disabled = true;
     await comoMestre("op2Van", { op: "pegar", atorId: ator.id, itemId: item.id });
+  }
+
+  /** Equipar ou guardar dali mesmo: o que já está com o agente. */
+  static async #equipar(ev, alvo) {
+    const ator = game.actors.get(this.atorId);
+    const item = ator?.items.get(alvo.dataset.id);
+    if (item) await abrirEquipar(ator, item, ev);
   }
 
   /** Devolver, desfazer, confirmar e descartar: o mestre executa, e a janela redesenha para todos. */

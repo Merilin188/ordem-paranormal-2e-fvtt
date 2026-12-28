@@ -7,10 +7,11 @@
  * (achado em uso real) — o teste é do personagem, mas gravar o resultado no
  * obstáculo é escrita de mundo.
  *
- * Só o GM "designado" (`game.users.activeGM`) executa: com dois mestres online,
- * os dois receberiam o pedido e a atualização aconteceria duas vezes.
+ * Só o GM "designado" (`game.users.activeGM`) executa, e numa janela só (`janelas.mjs`):
+ * com dois mestres online, ou o mesmo mestre em duas janelas, o pedido seria feito em dobro.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { receberJanela, registrarJanelas, souOMestre } from "./janelas.mjs";
 
 const CANAL = `system.${SYSTEM_ID}`;
 
@@ -108,7 +109,9 @@ export function responsavelPor(ator) {
 }
 
 export function registrarSocket() {
+  registrarJanelas();
   game.socket.on(CANAL, async (msg = {}) => {
+    if (msg.janela) return receberJanela(msg.janela);
     if (msg.pergunta) {
       if (msg.aosMestres ? !game.user.isGM || !PERGUNTAS[msg.pergunta] : msg.para !== game.user.id) return;
       const encerrada = new Promise((r) => { ENCERRAR.set(msg.id, r); });
@@ -127,7 +130,7 @@ export function registrarSocket() {
       if (!executar) return void console.warn(`${SYSTEM_ID} | ação de todos desconhecida: ${acao}`);
       return void await executar(dados);
     }
-    if (game.users.activeGM?.id !== game.user.id) return;
+    if (!souOMestre()) return;
     const executar = ACOES[acao];
     if (!executar) return void console.warn(`${SYSTEM_ID} | ação de mestre desconhecida: ${acao}`);
     await executar(dados);

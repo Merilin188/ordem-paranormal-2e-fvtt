@@ -1,8 +1,8 @@
 /* global Folder, JournalEntry */
 /**
- * Mesa do painel investigativo — onde as investigações moram.
+ * Mesa do Quadro Mental — onde as investigações moram.
  *
- * Cada investigação é um diário na pasta "Painéis investigativos", com o estado em
+ * Cada investigação é um diário na pasta "Quadros Mentais", com o estado em
  * `flags.<sistema>.mesa`. O servidor manda todo documento do mundo para todos os
  * clientes, com ou sem permissão; por isso o que está oculto NÃO fica no diário: vai para
  * o cofre, um arquivo por investigação com nome sorteado, numa pasta que o jogador não
@@ -176,7 +176,8 @@ async function gravarEstado(doc, depois) {
   avisar(doc.id);
 }
 
-function comEstado(id, mudar) {
+/** Uma mudança de cada vez, sobre o estado inteiro (público e cofre). Só no mestre. */
+export function comEstado(id, mudar) {
   return naFila(id, async () => {
     await abrirCofres();
     const doc = game.journal.get(id);
@@ -222,7 +223,7 @@ export async function criarMesa(nome) {
   await definirMesa(doc.id, { nome });
   return doc.id;
 }
-/** `campos`: nome, aberta, arquivada, tampo. */
+/** `campos`: nome, aberta, arquivada, tampo, tamanho. */
 export const definirMesa = (id, campos) => comEstado(id, (estado) => ({ ...estado, ...campos }));
 export async function apagarMesa(id) {
   await abrirCofres();

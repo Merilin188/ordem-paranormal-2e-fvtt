@@ -1,0 +1,93 @@
+/**
+ * A investigação ligada ao Quadro Mental — a parte pura: o que deveria estar no quadro e
+ * o que falta fazer para chegar lá.
+ *
+ * Cada ponto e cada pista têm um id fixo na mesa, e `postos` guarda o que já foi levado e
+ * para quem estava à vista. Assim nada chega em dobro, e o que alguém tirou do quadro
+ * não volta sozinho.
+ */
+import {
+  aplicar, caixaDaImagem, caixaDoPostit, caixaDoTexto, CORES_FIO, CORES_POSTIT, mesaDe, normalizarVer, sanearMudanca, TAMANHOS, topo, vaga,
+} from "./regras.mjs";
+
+const curto = (t) => { let h = 5381; for (const c of String(t)) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+export const idDoPonto = (poiId) => `p-${poiId}`;
+export const idDaPista = (poiId, infoId) => `i-${poiId}-${curto(infoId)}`;
+
+/**
+ * O que deveria estar no quadro, na mesma régua do painel do jogador: o ponto que não
+ * está oculto; a pista que o mestre abriu ou alguém contou ao grupo, para todos; a que só
+ * alguns descobriram, só para eles. `esconder`: não chega, e o que já chegou some.
+ * @param {{pontos: object[], agentes: {id: string, nome: string, usuarios: string[], reveladas: Set<string>}[]}} dados
+ */
+export function deveriaTer({ pontos, agentes }) {
+  const r = [];
+  for (const p of pontos) {
+    const de = idDoPonto(p.id);
+    r.push({ id: de, titulo: p.nome, texto: p.texto, img: p.img, ver: p.oculto ? "ninguem" : "todos", esconder: p.oculto });
+    for (const info of p.infos) {
+      const sabem = agentes.filter((a) => a.reveladas.has(`${p.uuid}:${info.id}`));
+      const deTodos = info.aberta || info.contadaPor.length > 0;
+      if (!info.texto || (!deTodos && !sabem.length)) continue;
+      const dono = agentes.find((a) => info.contadaPor.includes(a.id)) ?? sabem[0];
+      r.push({
+        id: idDaPista(p.id, info.id), de, titulo: p.nome, texto: info.texto, esconder: p.oculto,
+        ver: p.oculto ? "ninguem" : deTodos ? "todos" : normalizarVer(sabem.flatMap((a) => a.usuarios)),
+        autor: dono?.usuarios[0], assina: dono?.nome ?? "", cor: CORES_POSTIT[Math.max(0, agentes.indexOf(dono)) % CORES_POSTIT.length],
+      });
+    }
+  }
+  return r;
+}
+
+/** Falta levar, mostrar ou esconder algo? */
+export const temNovidade = (lista, postos, esquecer = []) => lista.some((e) => (postos.has(e.id) ? postos.get(e.id) !== JSON.stringify(e.ver) : !e.esconder))
+  || esquecer.some((id) => postos.has(id) && !lista.some((e) => e.id === id));
+
+/** O lugar de um papel que chega: mesa cheia cresce sozinha até caber. */
+function lugarPara(estado, caixa, folga, perto) {
+  for (let atual = estado; ; atual = { ...atual, tamanho: (atual.tamanho ?? 0) + 1 }) {
+    const { cheia, ...lugar } = vaga(atual.evidencias, { w: caixa.w + folga, h: caixa.h + folga }, perto, mesaDe(atual));
+    if (!cheia) return [atual, lugar];
+    if ((atual.tamanho ?? 0) >= TAMANHOS.length - 1) return [estado, lugar];
+  }
+}
+
+/**
+ * Leva ao quadro o que falta. `esquecer`: ids de pistas que o mestre desfez (saem, e podem
+ * voltar se forem descobertas de novo). `imagens`: id do ponto → {img, proporcao} já copiada.
+ * @returns {{estado: object, postos: Map<string, string>}}
+ */
+export function sincronizar(estado, lista, postos, { esquecer = [], imagens = {}, mestre = "", sorte = Math.random } = {}) {
+  let atual = estado;
+  const levados = new Map(postos);
+  const fazer = (m, usuario = mestre) => {
+    const limpa = sanearMudanca(m, atual, { mestre: true, usuario });
+    if (limpa) atual = aplicar(atual, [limpa]);
+  };
+  for (const id of esquecer) {
+    if (lista.some((e) => e.id === id) || !levados.delete(id)) continue;
+    fazer({ col: "evidencias", id, dados: null });
+  }
+  for (const e of lista) {
+    const quemVe = JSON.stringify(e.ver);
+    if (levados.has(e.id) || atual.evidencias[e.id]) {
+      if (levados.get(e.id) !== quemVe) fazer({ col: "evidencias", id: e.id, dados: { ver: e.ver } });
+      levados.set(e.id, quemVe);
+      continue;
+    }
+    if (e.esconder) continue;
+    const foto = imagens[e.id];
+    const caixa = e.de ? caixaDoPostit(e.texto) : foto ? caixaDaImagem("foto", 320, foto.proporcao) : caixaDoTexto(e.titulo, e.texto);
+    // Os pontos chegam espaçados, para os post-its caberem em volta de cada um.
+    const [cabendo, lugar] = lugarPara(atual, caixa, e.de ? 0 : 190, atual.evidencias[e.de]);
+    atual = cabendo;
+    fazer({ col: "evidencias", id: e.id, dados: {
+      tipo: e.de ? "postit" : foto ? "foto" : "recorte", titulo: e.titulo, texto: e.texto, img: foto?.img ?? "", cor: e.cor ?? "",
+      assina: e.assina ?? "", ver: e.ver, ...caixa, ...lugar, r: sorte() * 6 - 3, z: topo(atual.evidencias),
+    } }, e.autor ?? mestre);
+    if (e.de && atual.evidencias[e.de]) fazer({ col: "fios", id: `f${e.id}`, dados: { a: e.de, b: e.id, cor: CORES_FIO[0] } });
+    levados.set(e.id, quemVe);
+  }
+  return { estado: atual, postos: levados };
+}

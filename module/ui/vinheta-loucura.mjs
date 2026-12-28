@@ -8,6 +8,7 @@
  * escutam a ficha (aeris-damage-vignette) não reagiam.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { souOMestre } from "./janelas.mjs";
 
 /** 0 com metade dos PD ou mais; 1 com zero. */
 export function nivelDeLoucura(pd) {
@@ -75,7 +76,7 @@ function atualizar() {
 
 /** Uma vez por mundo: liga ficha e token dos personagens. */
 async function vincularTokens() {
-  if (!game.user.isGM || game.users.activeGM?.id !== game.user.id) return;
+  if (!souOMestre()) return;
   if (game.settings.get(SYSTEM_ID, "tokensVinculados")) return;
   let n = 0;
   for (const ator of game.actors.filter((a) => a.type === "personagem" && !a.prototypeToken.actorLink)) {

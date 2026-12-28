@@ -10,6 +10,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { investigacaoAtiva } from "./investigacao-ativa.mjs";
+import { tirarDoQuadro } from "../mesa/ligacao.mjs";
 
 /**
  * @param {object} [opcoes]
@@ -121,6 +122,8 @@ export async function resetarCena(investigacao = investigacaoAtiva()) {
       "system.acesso.liberado": false,
     });
   }
+  // Encerrar deixa os post-its no Quadro Mental; resetar é como se o grupo nunca tivesse vindo.
+  tirarDoQuadro(pois.map((p) => ({ uuid: p.uuid, infos: p.system.informacoes.map((i) => i.id) })));
   const desafios = new Map();
   for (const poi of pois) for (const d of desafiosDoPonto(poi)) desafios.set(d.uuid, d);
   for (const uuid of investigacao.system.desafios ?? []) {

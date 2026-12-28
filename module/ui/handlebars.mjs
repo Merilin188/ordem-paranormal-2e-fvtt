@@ -48,6 +48,8 @@ const TEMPLATES = [
   `${RAIZ}/cena/partials/painel-filtros.hbs`,
   `${RAIZ}/cena/partials/seletor-cenas.hbs`,
   `${RAIZ}/cena/partials/van-pegar.hbs`,
+  `${RAIZ}/actor/partials/encaixe.hbs`,
+  `${RAIZ}/actor/partials/item-linha.hbs`,
   `${RAIZ}/cena/destrancar.hbs`,
   `${RAIZ}/cena/laboratorio.hbs`,
   `${RAIZ}/cena/radio.hbs`,

@@ -125,6 +125,7 @@
                     <strong>{{nome}}</strong>
                     <small>{{#if preco}}{{preco}} · {{/if}}{{espacos}}</small>
                     {{#if resumo}}<small class="op2-van__resumo">{{resumo}}</small>{{/if}}
+                    {{#if roupaAMais}}<small class="op2-van__a-mais"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{roupaAMais}}</small>{{/if}}
                     {{#if comigo}}<span class="op2-van__selo">{{comigo}}</span>{{else if comOutro}}<span class="op2-van__selo op2-van__selo--outro">{{comOutro}}</span>{{else if unico}}<span class="op2-van__selo op2-van__selo--unico">{{localize "OP2.Van.Unico"}}</span>{{/if}}
                     {{> (op2Caminho "cena/partials/van-pegar")}}
                   </li>
@@ -139,6 +140,7 @@
     {{#if ator}}
       <aside class="op2-van__mochila">
         <h3>{{localize "OP2.Van.Inventario" nome=ator.name}}</h3>
+        {{#if roupas.aviso}}<p class="op2-van__roupas" role="status"><i class="fa-solid fa-shirt" aria-hidden="true"></i> {{roupas.aviso}}</p>{{/if}}
         <div class="op2-van__mochila-lista">
           {{#if rascunho}}
             <h4>{{localize "OP2.Van.AConfirmar"}}</h4>
@@ -157,7 +159,8 @@
             {{#each mochila}}
               <li>
                 <img src="{{img}}" alt="" data-action="ver" data-id="{{id}}">
-                <span>{{nome}} {{q}}<small>{{meta}}</small>{{#if semBeneficio}}<small class="op2-van__motivo">{{localize "OP2.Equipamento.SemBeneficio"}}</small>{{/if}}</span>
+                <span>{{nome}} {{q}}<small>{{meta}}</small>{{#if equipar.aviso}}<small class="op2-van__motivo">{{localize "OP2.Equipamento.SemBeneficio"}}</small>{{/if}}
+                  {{#if equipar}}{{#if @root.meu}}<button type="button" class="op2-equipar-botao{{#if equipar.ativo}} op2-equipar-botao--ativo{{/if}}{{#if equipar.aviso}} op2-equipar-botao--aviso{{/if}}" data-action="equipar" data-id="{{id}}" data-tooltip="{{equipar.dica}}"><i class="fa-solid {{equipar.icone}}{{#if (op2Eq equipar.onde 'direita')}} op2-maos__espelho{{/if}}" aria-hidden="true"></i> <span>{{equipar.rotulo}}</span></button>{{/if}}{{/if}}</span>
                 {{#if @root.meu}}<button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="devolver" data-id="{{id}}" data-tooltip="{{localize 'OP2.Van.DevolverDica'}}"><i class="fa-solid fa-van-shuttle" aria-hidden="true"></i> {{localize "OP2.Van.Devolver"}}</button>{{/if}}
               </li>
             {{else}}

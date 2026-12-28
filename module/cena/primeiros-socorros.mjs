@@ -7,6 +7,7 @@
  * em si mesmo, outras duas. A ação fica em Ações de combate → Ações gerais.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 
 export const DT_PRIMEIROS_SOCORROS = 7;
 export const INCREMENTO_PRIMEIROS_SOCORROS = 3;
@@ -119,7 +120,7 @@ export async function registrarPrimeirosSocorros() {
   registrarAcaoDeMestre("op2PrimeirosSocorros", aplicar);
   // Fim do combate é fim de cena: a escada da DT recomeça para todos.
   Hooks.on("deleteCombat", async () => {
-    if (game.users.activeGM?.id !== game.user.id) return;
+    if (!souOMestre()) return;
     for (const a of game.actors) await zerarPrimeirosSocorros(a);
   });
 }

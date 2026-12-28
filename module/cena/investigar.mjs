@@ -28,6 +28,7 @@ import { rolarTeste, rotuloDePericia, renderizar } from "../dice/teste.mjs";
 import { aplicarDano } from "../dice/falha-critica.mjs";
 import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
 import { registrarAcaoDeChat } from "../ui/chat.mjs";
+import { tirarDoQuadro } from "../mesa/ligacao.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const FLAG = "investigar";
@@ -202,6 +203,7 @@ async function prontidaoNoExaminar({ mensagemId, componentes, total, critico, fa
   const lista = [...ator.system.estado.infosReveladas].filter((c) => !tirar.has(c));
   for (const id of ganhar) if (!lista.includes(chaveInfo(estado.poiUuid, id))) lista.push(chaveInfo(estado.poiUuid, id));
   await ator.update({ "system.estado.infosReveladas": lista });
+  if (perder.length) tirarDoQuadro([{ uuid: estado.poiUuid, infos: perder }]);
   await salvar(mensagem, {
     ...estado,
     examinar: { ...ex, componentes, total, critico, falhaCritica, infos: revelaveis, notas: [...(ex.notas ?? []), nota] },

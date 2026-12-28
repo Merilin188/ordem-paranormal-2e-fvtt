@@ -5,7 +5,25 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
-- **Painel investigativo** (tecla M, botão do alfinete): uma mesa vista de cima, em janela própria de cada
+- **Equipar de verdade**: tudo o que vem da van entra guardado. O botão de mão ou de camisa de cada item, na
+  aba Inventário, pergunta em que mão (ou nas duas, ou vestir), e cada troca sai no chat. Item guardado não
+  dá bônus. Ao atacar ou usar uma ferramenta guardada, o sistema oferece sacar. No conflito, pergunta se gasta
+  a ação ou se é ação livre (−1 passo). Nova ação "Sacar ou guardar item".
+- **Aviso de roupa demais**: a van avisa quem leva mais de dois itens de vestir (só dois dão benefício), sem impedir.
+- **Inventário por seções**, como na van, com as mãos e as roupas no topo, letras maiores e azul mais claro
+  na ficha do Analista.
+- **Lanterna na mão**: facho de luz preso ao token, que gira com Ctrl + roda ou ao andar. Liga e desliga no
+  inventário, no menu do token ou com Shift+L. O celular ilumina menos. Alcance e abertura nas configurações.
+- **Ferramentas da Ordo Realitas com animação e som**, iguais com ou sem reação (não entregam a resposta).
+- **Quadro Mental: tamanho livre**: puxe qualquer canto de foto, papel ou post-it (Shift estica um lado), use
+  Alt + roda, ou + e − no botão direito. O mestre amplia a mesa em até cinco tamanhos.
+- **Conectar ao Quadro Mental**, no Painel de investigação: os pontos visíveis vão para o quadro e cada
+  informação descoberta vira um post-it com um fio até o ponto. A pista de um agente só ele vê, até contar ao
+  grupo. Esconder o ponto, limpar a pista ou resetar a cena acerta o quadro; encerrar a cena deixa tudo lá.
+- **Corrigido: tudo em dobro** com o mestre em duas janelas. Só uma automatiza, e um aviso pede para fechar a outra.
+- **Corrigido**: ataque fora de alcance avisa antes de oferecer sacar a arma.
+
+- **Quadro Mental** (tecla M, botão do alfinete): uma mesa vista de cima, em janela própria de cada
   um. Fotos, documentos, recortes, objetos, post-its, cordões com etiqueta e cor, caneta, canetão, texto
   solto e borracha, tudo ao vivo para o grupo. Duplo clique olha de perto, com lupa e anotações.
 - **Investigações separadas**: o mestre cria uma pasta por missão, com mesa de madeira ou de metal,

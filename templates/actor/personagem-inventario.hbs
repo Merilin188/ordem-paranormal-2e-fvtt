@@ -1,32 +1,39 @@
-<section class="op2-painel tab {{tabs.inventario.cssClass}}" data-group="principal" data-tab="inventario">
+<section class="op2-painel op2-inv tab {{tabs.inventario.cssClass}}" data-group="principal" data-tab="inventario">
   <div class="op2-painel__topo">
     <span class="op2-tag op2-tag--secao">{{localize "OP2.Secao.Inventario"}}</span>
     {{#if editavel}}
-      <button type="button" class="op2-botao op2-botao--fantasma" data-action="criarItem" data-tipo="equipamento">
-        <i class="fa-solid fa-plus"></i> {{localize "OP2.Equipamento.Adicionar"}}
-      </button>
+      <div class="op2-inv__novos">
+        <button type="button" class="op2-botao op2-botao--fantasma" data-action="criarItem" data-tipo="equipamento"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "OP2.Equipamento.Adicionar"}}</button>
+        <button type="button" class="op2-botao op2-botao--fantasma" data-action="criarItem" data-tipo="ferramenta"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "OP2.Ferramenta.Adicionar"}}</button>
+      </div>
     {{/if}}
   </div>
 
   {{#if vanAberta}}
     <button type="button" class="op2-botao op2-inv-van" data-action="abrirVan"><i class="fa-solid fa-van-shuttle" aria-hidden="true"></i> {{localize "OP2.Van.Abrir"}}</button>
   {{/if}}
-  <div class="op2-armadura-inv">
-    <div class="op2-armadura">
-      <span>{{localize "OP2.Armadura.Pontos"}}</span>
-      <strong class="op2-armadura__valor">{{sistema.armadura.value}} / {{sistema.armadura.max}}</strong>
+
+  {{!-- O que está nas mãos e no corpo, de relance. Clicar no encaixe ocupado troca ou guarda. --}}
+  <div class="op2-corpo" role="group" aria-label="{{localize 'OP2.Equipar.Quadro'}}">
+    {{#each corpo.maos}}{{> (op2Caminho "actor/partials/encaixe") editavel=@root.editavel}}{{/each}}
+    {{#each corpo.vestidos}}{{> (op2Caminho "actor/partials/encaixe") editavel=@root.editavel}}{{/each}}
+    {{#each corpo.outras}}{{> (op2Caminho "actor/partials/encaixe") editavel=@root.editavel}}{{/each}}
+  </div>
+  {{#each corpo.aviso}}<p class="op2-inv__aviso"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{this}}</p>{{/each}}
+
+  <div class="op2-inv__contas">
+    <div class="op2-inv__conta op2-van--{{cargaNivel}}">
+      <span><i class="fa-solid fa-box-open" aria-hidden="true"></i> {{localize "OP2.Carga.Titulo"}} <strong>{{sistema.carga.usados}} / {{sistema.carga.limite}}</strong></span>
+      <div class="op2-van__barra"><i style="width: {{cargaPorcento}}%"></i></div>
+      <small>{{#if sistema.carga.estourou}}{{localize "OP2.Carga.Estourou" maximo=sistema.carga.maximo}}{{else if sistema.carga.acima}}{{localize "OP2.Carga.Acima"}}{{else}}{{localize "OP2.Carga.Regra" maximo=sistema.carga.maximo}}{{/if}}</small>
+    </div>
+    <div class="op2-inv__conta" data-tooltip="{{localize 'OP2.Armadura.Regra'}}">
+      <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{localize "OP2.Armadura.Pontos"}} <strong>{{sistema.armadura.value}} / {{sistema.armadura.max}}</strong></span>
       <label class="op2-armadura__gastos">{{localize "OP2.Armadura.Gastos"}}
         <input type="number" name="system.armadura.gastos" value="{{sistema.armadura.gastos}}" min="0" {{#unless editavel}}disabled{{/unless}}>
       </label>
-      <small>{{#if sistema.armadura.fontes}}{{localize "OP2.Armadura.Fontes"}}: {{sistema.armadura.fontes}}{{else}}{{localize "OP2.Armadura.SemItens"}}{{/if}}</small>
+      <small>{{#if sistema.armadura.fontes}}{{sistema.armadura.fontes}}{{else}}{{localize "OP2.Armadura.SemItens"}}{{/if}}</small>
     </div>
-    <p class="op2-ajuda">{{localize "OP2.Armadura.Regra"}}</p>
-  </div>
-
-  <div class="op2-carga{{#if sistema.carga.acima}} op2-carga--acima{{/if}}">
-    <span>{{localize "OP2.Carga.Titulo"}}</span>
-    <strong>{{sistema.carga.usados}} / {{sistema.carga.limite}}</strong>
-    <small>{{#if sistema.carga.estourou}}{{localize "OP2.Carga.Estourou" maximo=sistema.carga.maximo}}{{else if sistema.carga.acima}}{{localize "OP2.Carga.Acima"}}{{else}}{{localize "OP2.Carga.Regra" maximo=sistema.carga.maximo}}{{/if}}</small>
   </div>
 
   {{#if categoriasDeItem.length}}
@@ -40,119 +47,14 @@
     </div>
   {{/if}}
 
-  {{#if equipamentos.length}}
-    <ul class="op2-lista-itens">
-      {{#each equipamentos}}
-        <li class="op2-item op2-linha{{#if equipado}} op2-item--equipado{{/if}}{{#if simbolo}} op2-item--passiva{{#if gasto}} op2-item--apagada{{/if}}{{/if}}" data-item-id="{{item.id}}">
-          <img class="op2-item__icone" src="{{item.img}}" alt="">
-          <div class="op2-linha__corpo">
-            <div class="op2-linha__cabeca">
-              {{!-- Clicar no nome USA o item: rola e aplica o efeito, ou leva ao chat. --}}
-              <button type="button" class="op2-linha__usar" data-action="usarLinha" data-tooltip="{{dicaUsar}}"
-                {{#unless @root.editavel}}disabled{{/unless}}>
-                <span class="op2-linha__nome">{{item.name}}</span>
-                {{#if simbolo}}
-                  <span class="op2-item__runa" data-tooltip="{{dicaSimbolo}}"><img src="systems/ordem-paranormal-2e/assets/icons/runa-brenna.svg" alt=""></span>
-                {{/if}}
-              </button>
-              <button type="button" class="op2-item__equipado{{#if equipado}} op2-item__equipado--ativo{{/if}}"
-                data-action="alternarEquipado" aria-pressed="{{equipado}}"
-                data-tooltip="{{#if equipado}}{{localize 'OP2.Equipamento.Equipado'}}{{else}}{{localize 'OP2.Equipamento.NaoEquipado'}}{{/if}}"
-                aria-label="{{localize 'OP2.Equipamento.AlternarEquipado'}}" {{#unless @root.editavel}}disabled{{/unless}}>
-                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-              </button>
-            {{#if cargas}}
-              <span class="op2-item__cargas" role="group" aria-label="{{localize 'OP2.Equipamento.Cargas'}}">
-                <button type="button" class="op2-botao-icone" data-action="ajustarCarga" data-delta="-1"
-                  aria-label="{{localize 'OP2.Equipamento.DiminuirCarga'}}" data-tooltip="{{localize 'OP2.Municao.AjusteDica'}}" {{#unless @root.editavel}}disabled{{/unless}}>
-                  <i class="fa-solid fa-minus" aria-hidden="true"></i>
-                </button>
-                <span class="op2-item__cargas-valor">{{cargas.value}}/{{cargas.max}}</span>
-                <button type="button" class="op2-botao-icone" data-action="ajustarCarga" data-delta="1"
-                  aria-label="{{localize 'OP2.Equipamento.AumentarCarga'}}" data-tooltip="{{localize 'OP2.Municao.AjusteDica'}}" {{#unless @root.editavel}}disabled{{/unless}}>
-                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                </button>
-              </span>
-            {{/if}}
-            {{#if municao}}
-              <button type="button" class="op2-botao op2-botao--pequeno op2-item__recarga" data-action="recarregar" data-tooltip="{{municao.dica}}"
-                aria-label="{{localize 'OP2.Municao.Recarregar'}}" {{#unless municao.pode}}disabled{{/unless}}>
-                <img src="{{municao.pacote}}" alt=""> {{municao.reserva}}
-              </button>
-            {{/if}}
-              {{#if @root.editavel}}
-                <button type="button" class="op2-botao-icone op2-linha__acao" data-action="editarItem"
-                  data-tooltip="{{localize 'OP2.Item.Editar'}}" aria-label="{{localize 'OP2.Item.Editar'}}">
-                  <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                </button>
-                <button type="button" class="op2-botao-icone op2-linha__acao op2-linha__acao--perigo" data-action="apagarItem"
-                  data-tooltip="{{localize 'OP2.Item.Apagar'}}" aria-label="{{localize 'OP2.Item.Apagar'}}">
-                  <i class="fa-solid fa-trash" aria-hidden="true"></i>
-                </button>
-              {{/if}}
-            </div>
-            {{#if meta}}<span class="op2-item__meta">{{meta}}</span>{{/if}}
-            {{#if semBeneficio}}<span class="op2-item__meta op2-item__meta--aviso">{{localize "OP2.Equipamento.SemBeneficio"}}</span>{{/if}}
-            {{#if descricao}}<div class="op2-item__descricao">{{{descricao}}}</div>{{/if}}
-          </div>
-        </li>
-      {{/each}}
-    </ul>
+  {{#each secoesDoInventario}}
+    <section class="op2-inv__secao">
+      <h3><i class="fa-solid {{icone}}" aria-hidden="true"></i> {{nome}} <span>{{itens.length}}</span></h3>
+      <ul class="op2-lista-itens">
+        {{#each itens}}{{> (op2Caminho "actor/partials/item-linha") editavel=@root.editavel}}{{/each}}
+      </ul>
+    </section>
   {{else}}
     <p class="op2-vazio">{{localize "OP2.Equipamento.Vazio"}}</p>
-  {{/if}}
-
-  <div class="op2-painel__topo">
-    <span class="op2-tag op2-tag--secao">{{localize "OP2.Secao.Ferramentas"}}</span>
-    {{#if editavel}}
-      <button type="button" class="op2-botao op2-botao--fantasma" data-action="criarItem" data-tipo="ferramenta">
-        <i class="fa-solid fa-plus"></i> {{localize "OP2.Ferramenta.Adicionar"}}
-      </button>
-    {{/if}}
-  </div>
-
-  {{#if ferramentas.length}}
-    <ul class="op2-lista-itens">
-      {{#each ferramentas}}
-        <li class="op2-item op2-linha" data-item-id="{{item.id}}">
-          <img class="op2-item__icone" src="{{item.img}}" alt="">
-          <div class="op2-linha__corpo">
-            <div class="op2-linha__cabeca">
-              <button type="button" class="op2-linha__usar" data-action="usarLinha" data-tooltip="{{dicaUsar}}"
-                {{#unless @root.editavel}}disabled{{/unless}}>
-                <span class="op2-linha__nome">{{item.name}}</span>
-              </button>
-            {{#if cargas}}
-              <span class="op2-item__cargas" role="group" aria-label="{{localize 'OP2.Equipamento.Cargas'}}">
-                <button type="button" class="op2-botao-icone" data-action="ajustarCarga" data-delta="-1"
-                  aria-label="{{localize 'OP2.Equipamento.DiminuirCarga'}}" data-tooltip="{{localize 'OP2.Municao.AjusteDica'}}" {{#unless @root.editavel}}disabled{{/unless}}>
-                  <i class="fa-solid fa-minus" aria-hidden="true"></i>
-                </button>
-                <span class="op2-item__cargas-valor">{{cargas.value}}/{{cargas.max}}</span>
-                <button type="button" class="op2-botao-icone" data-action="ajustarCarga" data-delta="1"
-                  aria-label="{{localize 'OP2.Equipamento.AumentarCarga'}}" data-tooltip="{{localize 'OP2.Municao.AjusteDica'}}" {{#unless @root.editavel}}disabled{{/unless}}>
-                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                </button>
-              </span>
-            {{/if}}
-              {{#if @root.editavel}}
-                <button type="button" class="op2-botao-icone op2-linha__acao" data-action="editarItem"
-                  data-tooltip="{{localize 'OP2.Item.Editar'}}" aria-label="{{localize 'OP2.Item.Editar'}}">
-                  <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                </button>
-                <button type="button" class="op2-botao-icone op2-linha__acao op2-linha__acao--perigo" data-action="apagarItem"
-                  data-tooltip="{{localize 'OP2.Item.Apagar'}}" aria-label="{{localize 'OP2.Item.Apagar'}}">
-                  <i class="fa-solid fa-trash" aria-hidden="true"></i>
-                </button>
-              {{/if}}
-            </div>
-            {{#if meta}}<span class="op2-item__meta">{{meta}}</span>{{/if}}
-            {{#if descricao}}<div class="op2-item__descricao">{{{descricao}}}</div>{{/if}}
-          </div>
-        </li>
-      {{/each}}
-    </ul>
-  {{else}}
-    <p class="op2-vazio">{{localize "OP2.Ferramenta.Vazio"}}</p>
-  {{/if}}
+  {{/each}}
 </section>

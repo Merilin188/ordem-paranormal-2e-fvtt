@@ -10,6 +10,7 @@ import { GUIA } from "../ui/guia-combate.mjs";
 import { registrarAcaoDeChat } from "../ui/chat.mjs";
 import { maiorDado, resolverOposto } from "../dice/desempate.mjs";
 import { semAcao } from "./condicoes-regras.mjs";
+import { valendo } from "./itens-regras.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const L = (chave, dados) => (dados ? game.i18n.format(`OP2.AcoesCombate.${chave}`, dados) : game.i18n.localize(`OP2.AcoesCombate.${chave}`));
@@ -229,7 +230,7 @@ async function comoSaca(ator) {
     buttons: [
       { action: "padrao", label: L("ErguerPadrao"), icon: "fa-solid fa-hourglass-end", default: true },
       { action: "livre", label: L("ErguerLivre"), icon: "fa-solid fa-bolt" },
-      ...(ator.items?.some((i) => i.type === "equipamento" && i.system.equipado && i.system.saqueLivre)
+      ...(ator.items?.some((i) => i.type === "equipamento" && i.system.saqueLivre && valendo(i, ator.items))
         ? [{ action: "bandoleira", label: L("SacarBandoleira"), icon: "fa-solid fa-person-rifle" }] : []),
     ],
     rejectClose: false,
@@ -255,6 +256,10 @@ export async function executarAcaoDeCombate(ator, titulo, texto) {
     return movimentarSe(ator);
   }
   if (titulo === "Sacar ou guardar item") {
+    // Com o que equipar na ficha, a escolha é a mesma do inventário (e o card também).
+    const { sacarOuGuardar } = await import("./equipar.mjs");
+    const feito = await sacarOuGuardar(ator);
+    if (feito !== null) return feito;
     const modo = await comoSaca(ator);
     if (!modo) return null;
     if (modo === "livre") {

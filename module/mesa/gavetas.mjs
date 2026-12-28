@@ -71,7 +71,7 @@ export function achados() {
 
 function achadosHtml(estado) {
   const evs = Object.values(estado?.evidencias ?? {});
-  const naMesa = (a) => evs.some((e) => e.titulo === a.titulo && (a.tipo === "item" ? ["objeto", "foto"].includes(e.tipo) : e.tipo === "recorte" && e.texto === a.texto));
+  const naMesa = (a) => evs.some((e) => e.titulo === a.titulo && (a.tipo === "item" ? ["objeto", "foto"].includes(e.tipo) : ["recorte", "postit"].includes(e.tipo) && e.texto === a.texto));
   const lista = achados();
   const linha = (a) => `<li class="op2-achado op2-achado--${a.tipo}${naMesa(a) ? " op2-achado--na-mesa" : ""}">${a.img ? `<img src="${rota(a.img)}" alt="">` : ""}
     <div><strong>${esc(a.titulo)}</strong>${a.texto ? `<p>${esc(a.texto)}</p>` : ""}<small>${esc(a.de)}${naMesa(a) ? ` · ${esc(L("JaNaMesa"))}` : ""}</small></div>

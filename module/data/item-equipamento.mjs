@@ -13,7 +13,11 @@ export class EquipamentoData extends foundry.abstract.TypeDataModel {
 
     return {
       quantidade: new NumberField({ required: true, initial: 1, min: 0, integer: true, nullable: false }),
+      /** Em uso: na mão ou no corpo. `mao` diz qual ("" = vestido, ou ficha antiga). */
       equipado: new BooleanField({ required: true, initial: false }),
+      mao: new StringField({ required: true, initial: "", blank: true, choices: ["", "esquerda", "direita", "ambas"] }),
+      /** A ordem em que as peças foram vestidas: só as duas primeiras valem. */
+      vestidoEm: new NumberField({ required: true, initial: 0, min: 0, integer: true, nullable: false }),
       descricao: new HTMLField({ required: true, initial: "", blank: true }),
       /** Espaços que cada unidade ocupa, e quantos ela acrescenta à carga (Mochila: +2). */
       espacos: new NumberField({ required: true, initial: 1, min: 0, nullable: false }),

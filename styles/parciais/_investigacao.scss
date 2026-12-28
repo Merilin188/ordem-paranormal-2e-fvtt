@@ -138,6 +138,10 @@
   &__info { display: flex; align-items: baseline; gap: var(--op2-e2); }
 
   &__acoes { display: flex; gap: var(--op2-e1); }
+
+  // Conectada ao Quadro Mental: outra cara, para se ver de relance.
+  &__quadro.op2-botao { height: auto; line-height: 1.2; padding-block: 0.25rem; }
+  &__quadro--ligado.op2-botao { border-color: #6aa84f; color: #a9d694; }
 }
 
 .op2-painel-rodada {

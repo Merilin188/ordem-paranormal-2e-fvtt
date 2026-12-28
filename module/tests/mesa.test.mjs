@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  aberturaDaPagina, aberturas, aplicar, caminhoDoTraco, chaveDoRosto, comFilhos, curvaDoFio, diferencas, evidenciaEm, juntar,
+  aberturaDaPagina, aberturas, aplicar, caminhoDoTraco, chaveDoRosto, comFilhos, curvaDoFio, diferencas, esticar, evidenciaEm, fatorPossivel, juntar, levarPregados, menorTamanho, mesaDe, naBeira,
   paraDentro, paraFora, podeVer, privadasDe, riscosEm, sanearMudanca, separar, simplificar, vaga,
 } from "../mesa/regras.mjs";
 
 const ev = (extra = {}) => ({ tipo: "foto", x: 100, y: 100, w: 100, h: 60, r: 0, z: 1, ver: "todos", autor: "ana", titulo: "", texto: "", em: "", ...extra });
-const mesa = (extra = {}) => ({ nome: "Krampus", aberta: true, arquivada: false, tampo: "madeira", evidencias: {}, fios: {}, tracos: {}, livro: {}, ...extra });
+const mesa = (extra = {}) => ({ nome: "Krampus", aberta: true, arquivada: false, tampo: "madeira", tamanho: 0, evidencias: {}, fios: {}, tracos: {}, livro: {}, ...extra });
 const ana = { mestre: false, usuario: "ana" };
 const gm = { mestre: true, usuario: "gm" };
 
@@ -144,4 +144,47 @@ test("a borracha pega o risco do papel de cima, e não o da mesa embaixo dele", 
   assert.deepEqual(riscosEm(e, 100, 108, 10), ["papel"]);
   assert.deepEqual(riscosEm(e, 300, 108, 10), ["mesa"]);
   assert.deepEqual(riscosEm(e, 300, 140, 10), []);
+});
+
+test("puxar um canto: o oposto fica parado, a proporção fica, e há limite", () => {
+  const perto = (a, b) => Math.abs(a - b) < 0.01;
+  for (const r of [0, 30, -75]) {
+    const a = ev({ x: 500, y: 400, w: 200, h: 100, r });
+    const oposto = paraFora(a, -100, -50);
+    const alvo = paraFora(a, 200, 100); // o canto de baixo vai para o dobro
+    const d = { ...a, ...esticar(a, [1, 1], alvo.x, alvo.y) };
+    assert.ok(perto(d.w, 300) && perto(d.h, 150), `${d.w}x${d.h}`);
+    const depois = paraFora(d, -d.w / 2, -d.h / 2);
+    assert.ok(perto(depois.x, oposto.x) && perto(depois.y, oposto.y));
+  }
+  const a = ev({ x: 500, y: 400, w: 200, h: 100 });
+  const livre = esticar(a, [1, 1], 700, 450, true);
+  assert.deepEqual([livre.w, livre.h], [300, 100]);
+  const minimo = esticar(a, [1, 1], -900, -900);
+  assert.deepEqual([minimo.w, minimo.h], [80, 40]);
+  assert.equal(fatorPossivel(ev({ w: 1000, h: 500 }), 9), 1.5);
+});
+
+test("mudou o tamanho: o post-it pregado e o risco acompanham o papel", () => {
+  const evs = { a: ev({ x: 500, y: 400, w: 200, h: 100 }), p: ev({ tipo: "postit", em: "a", x: 550, y: 425 }) };
+  assert.deepEqual(levarPregados(evs, "a", { x: 500, y: 400, w: 100, h: 50 }), [["p", { x: 525, y: 412.5 }]]);
+  const e = mesa({ evidencias: { a: ev({ x: 500, y: 400, w: 400, h: 200 }) }, tracos: { t: { em: "a", l: 200, esp: 4, pts: [0, 0, 50, 0] } } });
+  assert.deepEqual(riscosEm(e, 595, 400, 3), ["t"]);
+  assert.deepEqual(riscosEm(e, 610, 400, 3), []);
+  const novo = sanearMudanca({ col: "tracos", id: "n", dados: { em: "a", l: 400, pts: [0, 0, 1, 1] } }, e, ana);
+  assert.equal(novo.dados.l, 400);
+});
+
+test("mesa ampliada: cabe mais longe, não encolhe por cima de evidência, e a beira acompanha", () => {
+  const longe = { col: "evidencias", id: "a", dados: { x: 3900, y: 2500 } };
+  const normal = mesa({ evidencias: { a: ev() } });
+  assert.equal(sanearMudanca(longe, normal, ana).dados.x, 2460);
+  const grande = { ...normal, tamanho: 2 };
+  assert.deepEqual([mesaDe(grande).w, mesaDe(grande).h], [4200, 2625]);
+  assert.equal(sanearMudanca(longe, grande, ana).dados.x, 3900);
+  assert.equal(menorTamanho(grande), 0);
+  assert.equal(menorTamanho({ ...grande, evidencias: { a: ev({ x: 3900, y: 2500 }) } }), 2);
+  assert.deepEqual(naBeira({ x: 2200, y: 100 }, mesaDe(grande)), { x: 4000, y: 100 });
+  assert.equal(separar(grande).publico.tamanho, 2);
+  assert.equal(diferencas(separar(normal).publico, separar(grande).publico, "m")["m.tamanho"], 2);
 });

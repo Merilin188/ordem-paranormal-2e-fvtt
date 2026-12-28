@@ -1,5 +1,5 @@
 /**
- * O painel investigativo: a mesa vista de cima, numa janela de cada um.
+ * O Quadro Mental: a mesa vista de cima, numa janela de cada um.
  *
  * O `render()` do ApplicationV2 desenha só a moldura. O que está na mesa é casado por id
  * em `sincronizar()`, sem refazer a tela: outra pessoa mexendo não tira o que você está
@@ -10,13 +10,14 @@ import { SYSTEM_ID } from "../config.mjs";
 import { paraTodos, registrarAcaoDeTodos } from "../ui/socket.mjs";
 import {
   alfinete, aplicar, caixaDaImagem, caixaDoTexto, caminhoDoTraco, comFilhos, CORES_FIO, CORES_POSTIT, CORES_TINTA,
-  curvaDoFio, DE_TEXTO, evidenciaEm, MESA, paraDentro, podeApagar, publica, riscosEm, sanearMudanca, simplificar, TAMPOS, topo, vaga,
+  curvaDoFio, DE_TEXTO, esticar, evidenciaEm, fatorPossivel, levarPregados, menorTamanho, mesaDe, naBeira, paraDentro, paraFora, podeApagar,
+  publica, riscosEm, sanearMudanca, simplificar, TAMANHOS, TAMPOS, topo, vaga,
 } from "./regras.mjs";
 import {
   apagarMesa, copiarImagem, criarMesa, definirMesa, ehMesa, estadoDa, lembrarMesa, mandarImagem, mesaAtual, mesasVisiveis, mudar, prepararLeitura, reduzirImagem,
 } from "./dados.mjs";
 import { acertarRelogio, FERRAMENTAS, gravarCenario, lerCenario, OBJETOS, simboloDaMesa } from "./cenario.mjs";
-import { assinatura, caixaDoEscrito, imagemDa, montar, rotaDa, tituloDa } from "./evidencia.mjs";
+import { assinatura, caixaDoEscrito, escalaDoPapel, imagemDa, montar, rotaDa, tituloDa } from "./evidencia.mjs";
 import { achados, gaveta } from "./gavetas.mjs";
 import { abrirLivro, folha, ligarCompendio, livrosDoGrupo, paginasDoLivro } from "./livro-app.mjs";
 import { chaveDoToken, esquecer, guardarRosto, revelar, rotular, rotuloDoRosto, SEM_NOME } from "./rostos.mjs";
@@ -43,6 +44,8 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       doServidor() { this.#doServidor(); },
       chegaOculta(_e, alvo) { this.#chegaOculta = !this.#chegaOculta; alvo.setAttribute("aria-pressed", String(this.#chegaOculta)); },
       enquadrar() { this.enquadrar(); },
+      ampliarMesa() { return this.#mudarTamanho(1); },
+      reduzirMesa() { return this.#mudarTamanho(-1); },
       arrumar() { void gravarCenario({ cenario: !lerCenario().cenario }).then(() => this.#montarCenario()); },
       chamar() { this.#chamar(); },
       tinta(_e, alvo) { this.#cores[this.#tipoDeCor] = alvo.dataset.cor; this.#mostrarTintas(); },
@@ -109,6 +112,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
   _onRender(contexto, opcoes) {
     super._onRender(contexto, opcoes);
     this.#elementos.clear();
+    this.#medida = 1;
     const tela = this.#el("tela");
     tela.addEventListener("pointerdown", (e) => this.#aoApertar(e));
     tela.addEventListener("contextmenu", (e) => this.#aoBotaoDireito(e));
@@ -230,6 +234,8 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.element.querySelector(".op2-mesa__caso span").textContent = e?.nome ?? L("SemCasoAberto");
     this.#el("tampo").className = `op2-mesa__tampo op2-mesa__tampo--${e?.tampo ?? "madeira"}`;
     this.#el("estojo").classList.toggle("op2-mesa__estojo--parado", !this.#podeMexer);
+    this.#el("tela").classList.toggle("op2-mesa__tela--parada", !this.#podeMexer);
+    this.#medir();
     this.#pintarPresentes();
     // Um recado passageiro não é atropelado pelo aviso fixo.
     if (this.#el("aviso").hidden || this.#el("aviso").dataset.fixo) {
@@ -271,11 +277,36 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#desenharFios();
   }
 
+  #medida = 1;
+  /** A mesa desta investigação pode ter sido ampliada: o tampo, a luz e os objetos da beira acompanham. */
+  #medir() {
+    const mesa = mesaDe(this.estado);
+    const menor = this.element.querySelector("[data-action=reduzirMesa]");
+    if (menor) menor.hidden = !this.estado?.tamanho;
+    if (mesa.k === this.#medida) return;
+    this.#medida = mesa.k;
+    const mundo = this.#el("mundo").style;
+    mundo.setProperty("--mw", `${mesa.w}px`); mundo.setProperty("--mh", `${mesa.h}px`); mundo.setProperty("--mk", mesa.k);
+    this.#montarCenario();
+    if (this.#vista.auto) this.enquadrar();
+  }
+
+  async #mudarTamanho(passo) {
+    if (!this.estado || !game.user.isGM) return;
+    const agora = this.estado.tamanho ?? 0;
+    const tamanho = Math.max(0, Math.min(TAMANHOS.length - 1, agora + passo));
+    if (tamanho === agora) return this.#avisar(L("MesaNoMaximo"), 3500);
+    if (passo < 0 && tamanho < menorTamanho(this.estado)) return this.#avisar(L("MesaNaoCabe"), 5000);
+    this.#vista = { ...this.#vista, auto: true };
+    await definirMesa(this.mesaId, { tamanho });
+  }
+
   #colocar(id) {
     const ev = this.#ev(id);
     const el = this.#elementos.get(id);
     if (!ev || !el) return;
     Object.assign(el.style, { left: `${ev.x - ev.w / 2}px`, top: `${ev.y - ev.h / 2}px`, width: `${ev.w}px`, height: `${ev.h}px`, transform: `rotate(${ev.r}deg)`, zIndex: ev.z });
+    el.style.setProperty("--k", escalaDoPapel(ev));
   }
 
   #desenharFios() {
@@ -306,6 +337,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
   #montarCenario() {
     const caixa = this.#el("cenario");
     const c = lerCenario();
+    const mesa = mesaDe(this.estado);
     const objetos = Object.entries(OBJETOS).map(([nome, o]) => ({ nome, ...o, html: o.desenho({ simbolo: simboloDaMesa(), cafe: c.cafe }) }));
     livrosDoGrupo().forEach(({ diario, com }, i) => {
       const capa = paginasDoLivro(diario)[0];
@@ -316,7 +348,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const el = document.createElement("div");
       el.className = `op2-obj op2-obj--${o.livro ? "livro" : o.nome}`;
       Object.assign(el.dataset, { obj: o.nome, ...(o.livro ? { livro: o.livro } : {}), tooltip: o.dica ?? L(`Objeto.${o.nome}`) });
-      const p = c.pos[o.nome] ?? o;
+      const p = c.pos[o.nome] ? { x: Math.min(mesa.w, c.pos[o.nome].x), y: Math.min(mesa.h, c.pos[o.nome].y) } : naBeira(o, mesa);
       Object.assign(el.style, { left: `${p.x}px`, top: `${p.y}px`, width: `${o.tamanho}px`, transform: `translate(-50%, -50%) rotate(${o.giro ?? 0}deg)` });
       el.innerHTML = o.html;
       return el;
@@ -326,7 +358,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const luz = this.#el("luz");
     luz.classList.toggle("op2-mesa__luz--apagada", !c.luz);
     this.element.classList.toggle("op2-mesa--no-escuro", !c.luz);
-    if (c.luz) { luz.style.setProperty("--lx", `${lamp.x + 1010}px`); luz.style.setProperty("--ly", `${lamp.y + 600}px`); }
+    if (c.luz) { luz.style.setProperty("--lx", `${lamp.x + 1010 * mesa.k}px`); luz.style.setProperty("--ly", `${lamp.y + 600 * mesa.k}px`); }
   }
 
   /** Luminária apagada: a lanterna acompanha o ponteiro. */
@@ -356,7 +388,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Onde a evidência cai: no ponto pedido, ou no vazio mais perto do meio da tela (que vai até lá se preciso). */
   #lugar(caixa, p = null) {
     if (p) return { x: p.x, y: p.y };
-    const lugar = vaga(this.estado?.evidencias, caixa, this.#centro());
+    const lugar = vaga(this.estado?.evidencias, caixa, this.#centro(), mesaDe(this.estado));
     const r = this.#el("tela").getBoundingClientRect(), v = this.#vista;
     const x = lugar.x * v.zoom + v.x, y = lugar.y * v.zoom + v.y;
     if (x < 40 || y < 60 || x > r.width - 40 || y > r.height - 90) {
@@ -368,13 +400,14 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
   enquadrar() {
     const r = this.#el("tela").getBoundingClientRect();
     if (!r.width) return;
-    const zoom = Math.min(r.width / (MESA.w + 40), (r.height - 96) / (MESA.h + 20));
-    this.#vista = { zoom, x: (r.width - MESA.w * zoom) / 2, y: 44 + (r.height - 96 - 44 - MESA.h * zoom) / 2 + 10, auto: true };
+    const mesa = mesaDe(this.estado);
+    const zoom = Math.min(r.width / (mesa.w + 40), (r.height - 96) / (mesa.h + 20));
+    this.#vista = { zoom, x: (r.width - mesa.w * zoom) / 2, y: 44 + (r.height - 96 - 44 - mesa.h * zoom) / 2 + 10, auto: true };
     this.#aplicarVista();
   }
   #zoomEm(fator, cx, cy) {
     const v = this.#vista;
-    const zoom = Math.min(3, Math.max(0.18, v.zoom * fator));
+    const zoom = Math.min(3, Math.max(0.08, v.zoom * fator));
     this.#vista = { zoom, x: cx - ((cx - v.x) * zoom) / v.zoom, y: cy - ((cy - v.y) * zoom) / v.zoom };
     this.#aplicarVista();
   }
@@ -404,6 +437,14 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       this.#colocar(id); this.#desenharFios();
       clearTimeout(this.giroAdiado);
       this.giroAdiado = setTimeout(() => { const r = this.#vivo.get(id)?.r; this.#vivo.delete(id); if (r !== undefined) this.#mudar([{ col: "evidencias", id, dados: { r } }]); }, 350);
+      return;
+    }
+    // Alt + roda muda o tamanho do papel.
+    if (e.altKey && id && this.#podeMexer) {
+      if (this.estado.evidencias[id].travada && !game.user.isGM) return;
+      this.#passoDeTamanho(id, 1.06 ** -Math.sign(e.deltaY || e.deltaX));
+      clearTimeout(this.tamanhoAdiado);
+      this.tamanhoAdiado = setTimeout(() => { if (this.rendered && this.estado?.evidencias[id]) this.#soltarTamanho(id); }, 350);
       return;
     }
     const r = this.#el("tela").getBoundingClientRect();
@@ -454,6 +495,8 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const p = this.#ponto(e);
     const id = e.target.closest(".op2-ev")?.dataset.id ?? null;
     if (e.altKey || this.#ferramenta === "apontar") return this.#apontar(p);
+    const canto = e.target.closest(".op2-ev__canto")?.dataset.canto;
+    if (canto && id) return this.#puxarCanto(e, id, canto.split(",").map(Number));
     // O alfinete puxa cordão novo, seja o do papel solto, seja o que já segura outro cordão.
     const pino = e.target.closest(".op2-ev__alfinete") ? id : e.target.closest(".op2-fio__alfinete")?.dataset.ev;
     if (pino && this.#podeMexer) return this.#puxarFio(e, pino);
@@ -514,6 +557,43 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     });
   }
 
+  /** Puxar um canto muda o tamanho ali mesmo; com Shift, estica só para um lado. */
+  #puxarCanto(e, id, canto) {
+    const ev = this.estado.evidencias[id];
+    if (!this.#podeMexer || (ev.travada && !game.user.isGM)) return;
+    const p0 = this.#ponto(e);
+    const quina = paraFora(ev, (canto[0] * ev.w) / 2, (canto[1] * ev.h) / 2);
+    const folga = { x: quina.x - p0.x, y: quina.y - p0.y };
+    this.#elementos.get(id)?.classList.add("op2-ev--esticando");
+    this.#seguir(e, (x) => {
+      const p = this.#ponto(x);
+      if (!this.#moveu && Math.hypot(p.x - p0.x, p.y - p0.y) * this.#vista.zoom < 3) return;
+      this.#moveu = true;
+      this.#dimensionar(id, esticar(ev, canto, p.x + folga.x, p.y + folga.y, x.shiftKey));
+    }, () => { this.#elementos.get(id)?.classList.remove("op2-ev--esticando"); this.#soltarTamanho(id); });
+  }
+
+  /** Mostra a evidência num tamanho novo, com o que está pregado nela, sem gravar ainda. */
+  #dimensionar(id, caixa) {
+    const evs = this.estado.evidencias;
+    this.#vivo.set(id, { x: evs[id].x, y: evs[id].y, ...caixa });
+    this.#colocar(id);
+    for (const [k, pos] of levarPregados(evs, id, this.#vivo.get(id))) { this.#vivo.set(k, pos); this.#colocar(k); }
+    this.#desenharFios();
+  }
+  #soltarTamanho(id) {
+    const ids = comFilhos(this.estado.evidencias, id).filter((k) => this.#vivo.has(k));
+    const mudancas = ids.map((k) => ({ col: "evidencias", id: k, dados: this.#vivo.get(k) }));
+    for (const k of ids) this.#vivo.delete(k);
+    if (mudancas.length) this.#mudar(mudancas);
+  }
+  /** Um passo para mais ou para menos, a partir do centro (menu do botão direito e Alt + roda). */
+  #passoDeTamanho(id, f) {
+    const ev = this.#ev(id);
+    const k = fatorPossivel(ev, f);
+    this.#dimensionar(id, { x: ev.x, y: ev.y, w: ev.w * k, h: ev.h * k });
+  }
+
   #tocar(id, el) {
     const agora = Date.now();
     el?.focus({ preventScroll: true });
@@ -562,7 +642,8 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       el.style.left = `${pos.x}px`; el.style.top = `${pos.y}px`;
     }, async () => {
       const c = lerCenario();
-      if (this.#moveu) await gravarCenario({ pos: { ...c.pos, [nome]: { x: Math.min(MESA.w, Math.max(0, pos.x)), y: Math.min(MESA.h, Math.max(0, pos.y)) } } });
+      const mesa = mesaDe(this.estado);
+      if (this.#moveu) await gravarCenario({ pos: { ...c.pos, [nome]: { x: Math.min(mesa.w, Math.max(0, pos.x)), y: Math.min(mesa.h, Math.max(0, pos.y)) } } });
       else if (el.dataset.livro) return void abrirLivro(game.journal.get(el.dataset.livro));
       else if (nome === "xicara") await gravarCenario({ cafe: c.cafe > 0 ? c.cafe - 1 : 4 });
       else if (nome === "luminaria") await gravarCenario({ luz: !c.luz });
@@ -592,7 +673,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       let finais = simplificar(pts, 0.7 / this.#vista.zoom);
       const ev = em ? this.#ev(em) : null;
       if (ev) finais = Array.from({ length: finais.length / 2 }, (_, i) => paraDentro(ev, finais[i * 2], finais[i * 2 + 1])).flatMap((q) => [q.x, q.y]);
-      this.#mudar([{ col: "tracos", id: novoId(), dados: { pts: finais, cor, esp, em } }]);
+      this.#mudar([{ col: "tracos", id: novoId(), dados: { pts: finais, cor, esp, em, ...(ev ? { l: ev.w } : {}) } }]);
     });
   }
 
@@ -686,7 +767,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       el.sinal = null;
       const texto = area.value.trim();
       if (!texto && (novo || guardar)) this.#mudar([{ col: "evidencias", id, dados: podeApagar("evidencias", ev, this.#quem) ? null : { texto: "" } }]);
-      else if (guardar && texto !== ev.texto) this.#mudar([{ col: "evidencias", id, dados: { texto, ...(ev.tipo === "escrito" ? caixaDoEscrito(texto) : {}) } }]);
+      else if (guardar && texto !== ev.texto) this.#mudar([{ col: "evidencias", id, dados: { texto, ...(ev.tipo === "escrito" ? this.#caixaEscrita(ev, texto) : {}) } }]);
       else this.sincronizar();
     };
     area.addEventListener("blur", () => fechar(true));
@@ -695,6 +776,12 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       if (e.key === "Escape") { e.preventDefault(); fechar(novo); this.#el("tela").focus(); }
       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); area.blur(); }
     });
+  }
+
+  /** O escrito aumentado continua com a letra grande depois de editar. */
+  #caixaEscrita(ev, texto) {
+    const c = caixaDoEscrito(texto), k = escalaDoPapel(ev);
+    return { w: c.w * k, h: c.h * k };
   }
 
   /* -- Ver de perto ------------------------------------------------------------ */
@@ -764,6 +851,8 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const direita = [
       b("abrir", DE_TEXTO.includes(ev.tipo) && ev.tipo !== "recorte" ? "fa-pen" : "fa-magnifying-glass", DE_TEXTO.includes(ev.tipo) && ev.tipo !== "recorte" ? "Editar" : "VerDePerto"),
       b("anotar", "fa-note-sticky", "ColarPostit"),
+      livre && b("maior", "fa-magnifying-glass-plus", "Aumentar"),
+      livre && b("menor", "fa-magnifying-glass-minus", "Diminuir"),
       livre && b("frente", "fa-arrow-up", "ParaFrente"),
       livre && b("fundo", "fa-arrow-down", "ParaFundo"),
       podeApagar("evidencias", ev, this.#quem) && b("apagar", "fa-trash", "ApagarEvidencia"),
@@ -793,11 +882,12 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const r = ev.r + ((Math.atan2(p.y - ev.y, p.x - ev.x) - a0) * 180) / Math.PI;
         this.#vivo.set(id, { r: x.shiftKey ? Math.round(r / 15) * 15 : r });
       } else {
-        const f = Math.max(0.25, Math.min(5, Math.hypot(p.x - ev.x, p.y - ev.y) / d0));
-        this.#vivo.set(id, { w: Math.max(60, ev.w * f), h: Math.max(40, ev.h * f) });
+        const f = fatorPossivel(ev, Math.hypot(p.x - ev.x, p.y - ev.y) / d0);
+        return this.#dimensionar(id, { w: ev.w * f, h: ev.h * f });
       }
       this.#colocar(id); this.#desenharFios();
     }, () => {
+      if (modo === "tamanho") { this.#fecharHud(); return this.#soltarTamanho(id); }
       const v = this.#vivo.get(id);
       this.#vivo.delete(id);
       this.#fecharHud();
@@ -854,6 +944,13 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const marcados = [...this.#el("hud").querySelectorAll(".op2-hud__quem input:checked")].map((i) => i.value);
       const todos = this.#jogadores().length;
       return void this.#mudar([{ col: "evidencias", id, dados: { ver: marcados.length === todos ? "todos" : marcados } }]);
+    }
+    if (op === "maior" || op === "menor") {
+      // O menu continua aberto: quem muda o tamanho clica mais de uma vez.
+      this.#passoDeTamanho(id, op === "maior" ? 1.2 : 1 / 1.2);
+      this.#soltarTamanho(id);
+      this.#hudDaEvidencia(id);
+      return void this.#el("hud").querySelector(`[data-op=${op}]`)?.focus();
     }
     this.#fecharHud();
     const muda = (dados) => this.#mudar([{ col: "evidencias", id, dados }]);
@@ -1065,7 +1162,7 @@ const presentes = new Map();
 const anunciar = (mesa, responder = true) => paraTodos("mesaPresenca", { de: game.user.id, mesa, responder });
 
 let janela = null;
-/** Abre o painel investigativo, na investigação `id` ou na última aberta. */
+/** Abre o Quadro Mental, na investigação `id` ou na última aberta. */
 export async function abrirMesa(id = null) {
   await prepararLeitura();
   janela ??= new MesaApp();

@@ -1,5 +1,5 @@
 /** O papel de cada evidência: monta o elemento a partir dos dados (a mesa cuida do lugar e do toque). */
-import { caminhoDoTraco } from "./regras.mjs";
+import { caminhoDoTraco, escalaDoRisco, letraDoPostit } from "./regras.mjs";
 import { folha, paginasDoLivro } from "./livro-app.mjs";
 import { rosto, rotuloDoRosto } from "./rostos.mjs";
 
@@ -7,13 +7,17 @@ const L = (chave, dados) => (dados ? game.i18n.format(`OP2.Mesa.${chave}`, dados
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
 export const rotaDa = (src) => (src ? foundry.utils.getRoute(src) : "");
 
-/** Quanto mais texto, menor a letra: o post-it não cresce. */
-const letraDoPostit = (texto) => (texto.length <= 36 ? 28 : texto.length <= 80 ? 22 : texto.length <= 160 ? 17 : 14);
-
 /** O tamanho do que foi escrito direto na mesa. */
 export function caixaDoEscrito(texto) {
   const linhas = String(texto).split("\n");
   return { w: Math.min(1100, Math.max(90, Math.max(...linhas.map((l) => l.length)) * 19 + 30)), h: linhas.length * 46 + 16 };
+}
+
+/** Quantas vezes o papel está maior que o de sempre: a letra e a legenda acompanham. */
+export function escalaDoPapel(ev) {
+  if (ev.tipo === "postit") return Math.min(ev.w, ev.h) / 190;
+  if (ev.tipo === "escrito") return ev.h / caixaDoEscrito(ev.texto).h;
+  return ev.w / ({ foto: 320, rosto: 230, recorte: 320, objeto: 300 }[ev.tipo] ?? ev.w);
 }
 
 export const tituloDa = (ev) => (ev.tipo === "rosto" ? rotuloDoRosto(ev.rosto) : ev.titulo || (["postit", "escrito"].includes(ev.tipo) ? ev.texto.slice(0, 60) : "") || L(`Tipo.${ev.tipo}`));
@@ -29,7 +33,7 @@ function papel(ev, marcas) {
     }
     case "objeto": return `${img(ev.img)}${ev.titulo ? `<span class="op2-ev__etiqueta">${esc(ev.titulo)}</span>` : ""}`;
     case "recorte": return `${ev.titulo ? `<strong>${esc(ev.titulo)}</strong>` : ""}<p>${esc(ev.texto)}</p>`;
-    case "postit": return `<p style="font-size:${letraDoPostit(ev.texto)}px">${esc(ev.texto)}</p>${ev.assina ? `<span class="op2-ev__assina">${esc(ev.assina)}</span>` : ""}`;
+    case "postit": return `<p style="--letra:${letraDoPostit(ev.texto, escalaDoPapel(ev))}px">${esc(ev.texto)}</p>${ev.assina ? `<span class="op2-ev__assina">${esc(ev.assina)}</span>` : ""}`;
     case "escrito": return `<p>${esc(ev.texto)}</p>`;
     case "pagina": {
       const p = paginasDoLivro(game.journal.get(ev.livro)).find((x) => x.id === ev.pagina);
@@ -49,7 +53,7 @@ export function assinatura(ev, tracos, marcas, extra) {
 export function montar(el, ev, { tracos, marcas, preso }) {
   const oculta = ev.ver === "ninguem";
   const alguns = Array.isArray(ev.ver);
-  el.className = `op2-ev op2-ev--${ev.tipo}${oculta ? " op2-ev--oculta" : ""}${alguns ? " op2-ev--alguns" : ""}${ev.travada ? " op2-ev--travada" : ""}${preso ? " op2-ev--presa" : ""}`;
+  el.className = `op2-ev op2-ev--${ev.tipo}${oculta ? " op2-ev--oculta" : ""}${alguns ? " op2-ev--alguns" : ""}${ev.travada ? ` op2-ev--travada${game.user.isGM ? "" : " op2-ev--fixa"}` : ""}${preso ? " op2-ev--presa" : ""}`;
   el.setAttribute("aria-label", `${L(`Tipo.${ev.tipo}`)}: ${tituloDa(ev)}`);
   const corpo = document.createElement("div");
   corpo.className = "op2-ev__papel";
@@ -58,7 +62,7 @@ export function montar(el, ev, { tracos, marcas, preso }) {
   if (ev.tipo === "postit") corpo.style.setProperty("--papel", ev.cor || "#f3d85b");
   if (ev.tipo === "escrito") corpo.style.color = ev.cor || "#f1ece0";
   el.replaceChildren(corpo);
-  const riscos = tracos.length ? `<svg class="op2-ev__tracos" viewBox="${-ev.w / 2} ${-ev.h / 2} ${ev.w} ${ev.h}" aria-hidden="true">${tracos.map(([id, t]) => `<path data-traco="${id}" d="${caminhoDoTraco(t.pts)}" stroke="${t.cor}" stroke-width="${t.esp}"/>`).join("")}</svg>` : "";
+  const riscos = tracos.length ? `<svg class="op2-ev__tracos" viewBox="${-ev.w / 2} ${-ev.h / 2} ${ev.w} ${ev.h}" aria-hidden="true">${tracos.map(([id, t]) => `<path data-traco="${id}" d="${caminhoDoTraco(t.pts)}" stroke="${t.cor}" stroke-width="${t.esp}" transform="scale(${escalaDoRisco(t, ev)})"/>`).join("")}</svg>` : "";
   const selos = [
     game.user.isGM && oculta ? ["fa-eye-slash", L("SoVoceVe")] : null,
     game.user.isGM && alguns ? ["fa-user-check", L("SoAlguns", { nomes: ev.ver.map((id) => game.users.get(id)?.name).filter(Boolean).join(", ") })] : null,
@@ -66,5 +70,6 @@ export function montar(el, ev, { tracos, marcas, preso }) {
     ev.travada ? ["fa-lock", L("Travada")] : null,
     ev.texto && ["foto", "documento", "objeto", "rosto", "pagina"].includes(ev.tipo) ? ["fa-note-sticky", L("TemAnotacao")] : null,
   ].filter(Boolean).map(([fa, dica]) => `<i class="fa-solid ${fa}" data-tooltip="${esc(dica)}"></i>`).join("");
-  el.insertAdjacentHTML("beforeend", `${riscos}${selos ? `<span class="op2-ev__selos">${selos}</span>` : ""}<button type="button" class="op2-ev__alfinete" tabindex="-1" data-tooltip="${esc(L("PuxarFio"))}" aria-label="${esc(L("PuxarFio"))}"></button>`);
+  el.insertAdjacentHTML("beforeend", `${riscos}${selos ? `<span class="op2-ev__selos">${selos}</span>` : ""}<button type="button" class="op2-ev__alfinete" tabindex="-1" data-tooltip="${esc(L("PuxarFio"))}" aria-label="${esc(L("PuxarFio"))}"></button>${CANTOS.map(([x, y]) => `<i class="op2-ev__canto op2-ev__canto--${x === y ? "se" : "ne"}" data-canto="${x},${y}" style="left:${(x + 1) * 50}%;top:${(y + 1) * 50}%" data-tooltip="${esc(L("TamanhoDica"))}"></i>`).join("")}`);
 }
+const CANTOS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];

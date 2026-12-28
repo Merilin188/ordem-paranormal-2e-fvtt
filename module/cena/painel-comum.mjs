@@ -40,6 +40,7 @@ import { filtrosVazios, filtrando, progressoDoPonto } from "./filtros-painel.mjs
 import {
   ROTULOS_ABORDAGEM, chavesDasAbordagens, contextoBarra, ligarBarra, alternarChip, aplicarBarra, limparBarra,
 } from "./barra-filtros.mjs";
+import { abrirLigacao, quadroDe } from "../mesa/ligacao.mjs";
 import { guardarRolagem, restaurarRolagem, esquecerRolagem } from "../ui/rolagem.mjs";
 
 /** As opções de ambiente da sobrecarga, com a que bate com a tabela atual ("personalizada" se nenhuma). */
@@ -96,6 +97,7 @@ export function PainelInvestigacaoMixin(Base) {
         voltarRodada: PainelInvestigacaoComum.#voltarRodada,
         encerrarCena: PainelInvestigacaoComum.#encerrarCena,
         resetarCena: PainelInvestigacaoComum.#resetarCena,
+        conectarQuadro() { return abrirLigacao(this.investigacao); },
         descontarDoGrupo: PainelInvestigacaoComum.#descontarDoGrupo,
         alternarSobrecarga: PainelInvestigacaoComum.#alternarSobrecarga,
         adicionarLinhaSobrecarga: PainelInvestigacaoComum.#adicionarLinhaSobrecarga,
@@ -218,6 +220,7 @@ export function PainelInvestigacaoMixin(Base) {
         // Os desafios vêm antes: o card de cada ponto lista os seus (`poi.system.desafios`).
         pois: [],
         nomeInvestigacao: investigacao?.name ?? "",
+        quadro: ehGM ? quadroDe(investigacao) : null,
         investigacaoEstaEmJogo: investigacao ? estaAtiva(investigacao) : false,
         arquivada: estaArquivada(investigacao),
         rodada,
