@@ -8,6 +8,7 @@
  * estrutura da investigação e não são zerados — só rodada, sobrecarga e as travas,
  * que são estado de sessão.
  */
+import { SYSTEM_ID } from "../config.mjs";
 import { investigacaoAtiva } from "./investigacao-ativa.mjs";
 
 /**
@@ -58,6 +59,7 @@ export async function encerrarCena({ atores, avisar = true, investigacao = inves
       "system.recapitularUsado": { usado: false, atorId: "", nome: "" },
       "system.compartilharUsado": { usado: false, atorId: "", nome: "" },
       "system.ordemParticipantes": [],
+      [`flags.${SYSTEM_ID}.desfeitas`]: [],
     });
   }
 
@@ -113,7 +115,6 @@ export async function resetarCena(investigacao = investigacaoAtiva()) {
 
   // Pontos: nada contado ao grupo; quem era bloqueado volta trancado, desafios do zero.
   const { dadosParaTrancar, desafiosDoPonto } = await import("./acesso-poi.mjs");
-  const { SYSTEM_ID } = await import("../config.mjs");
   for (const poi of pois) {
     await poi.update({
       "system.informacoes": poi.system.informacoes.map((info) => ({ ...info, contadaPor: [] })),
@@ -144,6 +145,7 @@ export async function resetarCena(investigacao = investigacaoAtiva()) {
     "system.ordemParticipantes": [],
     "system.recapitularUsado": { usado: false, atorId: "", nome: "" },
     "system.compartilharUsado": { usado: false, atorId: "", nome: "" },
+    [`flags.${SYSTEM_ID}.desfeitas`]: [],
   });
   const { eventosDaInvestigacao, reiniciarEvento } = await import("./investigacao-ativa.mjs");
   for (const evento of eventosDaInvestigacao(investigacao)) {

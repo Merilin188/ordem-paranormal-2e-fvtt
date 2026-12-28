@@ -592,7 +592,9 @@
         "perturbador": "Death, rot or fear close by.",
         "abominavel": "Horror in sight or a strong paranormal presence.",
         "personalizado": "The table you built for this scene."
-      }
+      },
+      "VoltarRodada": "Previous round",
+      "VoltarRodadaDica": "Goes back to the previous round and to who had already acted in it. Lost DP are not restored, and whoever already took the damage does not take it again."
     },
     "Rodada": {
       "Titulo": "Round {rodada}",
@@ -603,7 +605,11 @@
       "RolarDano": "roll {dano}",
       "DanoFixo": "{dano} PD",
       "DanoAplicado": "{total} damage to {recurso}.",
-      "SemDanoRolado": "No damage this time."
+      "SemDanoRolado": "No damage this time.",
+      "Desfeita": "The GM undid the move to round {desfeita}. The group is back in round {nova}.",
+      "DesfeitaSofreram": "Already took the damage for the end of round {nova} and won't take it again: {nomes}.",
+      "JaSofreu": "{nome} · damage applied ({total})",
+      "CardDesfeito": "Round undone by the GM."
     },
     "Aviso": {
       "TetoDeDados": "At most {max} dice rolled per check.",

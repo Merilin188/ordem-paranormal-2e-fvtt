@@ -33,7 +33,7 @@ import {
   vincularEvento, removerEvento, eventosDaInvestigacao, dispararEvento, reiniciarEvento,
 } from "./investigacao-ativa.mjs";
 import { ambienteDaTabela, escolherAmbiente } from "./sobrecarga-ambiente.mjs";
-import { rodadaAtual, sobrecargaDaCena, definirSobrecarga, avancarRodada, publicarLinhaDoEvento } from "./rodada.mjs";
+import { rodadaAtual, sobrecargaDaCena, definirSobrecarga, avancarRodada, voltarRodada, publicarLinhaDoEvento } from "./rodada.mjs";
 import { TRAVAS_DE_CENA, alternarTravaDeCena, cicloVisibilidadeInfo, limparRevelacao, contarAoGrupo, descontarDoGrupo } from "./acoes-investigacao.mjs";
 import { rotuloDePericia } from "../dice/teste.mjs";
 import { filtrosVazios, filtrando, progressoDoPonto } from "./filtros-painel.mjs";
@@ -93,6 +93,7 @@ export function PainelInvestigacaoMixin(Base) {
         removerDesafio: PainelInvestigacaoComum.#removerDesafio,
         ajustarPontuacaoDesafio: PainelInvestigacaoComum.#ajustarPontuacaoDesafio,
         novaRodada: PainelInvestigacaoComum.#novaRodada,
+        voltarRodada: PainelInvestigacaoComum.#voltarRodada,
         encerrarCena: PainelInvestigacaoComum.#encerrarCena,
         resetarCena: PainelInvestigacaoComum.#resetarCena,
         descontarDoGrupo: PainelInvestigacaoComum.#descontarDoGrupo,
@@ -850,6 +851,10 @@ export function PainelInvestigacaoMixin(Base) {
 
     static async #novaRodada() {
       await avancarRodada(this.investigacao);
+    }
+
+    static async #voltarRodada() {
+      await voltarRodada(this.investigacao);
     }
 
     static async #encerrarCena() {

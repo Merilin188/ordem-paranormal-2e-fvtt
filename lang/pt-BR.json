@@ -592,7 +592,9 @@
         "perturbador": "Morte, podridão ou medo por perto.",
         "abominavel": "Horror à vista ou forte presença paranormal.",
         "personalizado": "A tabela que você montou nesta cena."
-      }
+      },
+      "VoltarRodada": "Voltar rodada",
+      "VoltarRodadaDica": "Volta para a rodada anterior e para quem já tinha agido nela. Os PD perdidos não voltam, e quem já sofreu o dano não sofre de novo."
     },
     "Rodada": {
       "Titulo": "Rodada {rodada}",
@@ -603,7 +605,11 @@
       "RolarDano": "rolar {dano}",
       "DanoFixo": "{dano} PD",
       "DanoAplicado": "{total} de dano em {recurso}.",
-      "SemDanoRolado": "Sem dano desta vez."
+      "SemDanoRolado": "Sem dano desta vez.",
+      "Desfeita": "O mestre desfez a passagem para a rodada {desfeita}. O grupo está de volta à rodada {nova}.",
+      "DesfeitaSofreram": "Já sofreram o dano do fim da rodada {nova} e não sofrem de novo: {nomes}.",
+      "JaSofreu": "{nome} · dano aplicado ({total})",
+      "CardDesfeito": "Rodada desfeita pelo mestre."
     },
     "Aviso": {
       "TetoDeDados": "Máximo de {max} dados rolados por teste.",

@@ -60,7 +60,7 @@ import { registrarSocket } from "./ui/socket.mjs";
 import { registrarExtrasDeAventura } from "./ui/extras-aventura.mjs";
 import { encerrarCena } from "./cena/encerrar-investigacao.mjs";
 import { registrarPainelInvestigacao, abrirPainelInvestigacao } from "./cena/painel-investigacao.mjs";
-import { avancarRodada, rodadaAtual } from "./cena/rodada.mjs";
+import { avancarRodada, voltarRodada, rodadaAtual, registrarRodada } from "./cena/rodada.mjs";
 import {
   investigacaoAtiva, todasInvestigacoes, definirInvestigacaoAtiva, criarInvestigacao,
   adicionarParticipante, removerParticipante, vincularPoi, removerPoi, vincularDesafio, removerDesafio,
@@ -198,6 +198,7 @@ Hooks.once("init", () => {
   registrarAguardar();
   registrarZonas();
   registrarMovimentarSe();
+  registrarRodada();
   registrarLadoDosTokens();
   registrarInvestigar();
   registrarJanelaAlcancar();
@@ -211,7 +212,7 @@ Hooks.once("init", () => {
     rolarTeste, encerrarCena, stepDie, faces, OP2Roll,
     investigar: iniciarInvestigacao, examinar, interagir, recapitular, compartilhar, dialogoExaminar, cicloVisibilidadeInfo,
     limparRevelacao, contarAoGrupo,
-    painelInvestigacao: abrirPainelInvestigacao, acoesInvestigacao: abrirAcoesInvestigacao, avancarRodada,
+    painelInvestigacao: abrirPainelInvestigacao, acoesInvestigacao: abrirAcoesInvestigacao, avancarRodada, voltarRodada,
     arrombar, alcancar, sustentar, pararDeSustentar,
     hackTecnico, hackSocial, marcarHackSocialResolvido, marcarHackTecnicoResolvido, desafioGenerico,
     iniciarHackTecnico, encerrarHackTecnico,

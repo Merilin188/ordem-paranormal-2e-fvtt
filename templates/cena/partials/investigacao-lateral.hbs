@@ -17,6 +17,10 @@
       <span>{{localize "OP2.Arquivo.Arquivada"}}</span>
     </label>
     <div class="op2-painel-topo__acoes">
+      <button type="button" class="op2-botao op2-botao--pequeno" data-action="voltarRodada" {{#unless rodada}}disabled{{/unless}}
+        data-tooltip="{{localize 'OP2.Painel.VoltarRodadaDica'}}">
+        <i class="fa-solid fa-backward-step" aria-hidden="true"></i> {{localize "OP2.Painel.VoltarRodada"}}
+      </button>
       <button type="button" class="op2-botao op2-botao--pequeno" data-action="novaRodada">
         <i class="fa-solid fa-forward-step" aria-hidden="true"></i> {{localize "OP2.Painel.NovaRodada"}}
       </button>

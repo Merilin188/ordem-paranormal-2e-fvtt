@@ -7,7 +7,7 @@
 import { SYSTEM_ID, CUSTO_PD_EXAMINAR } from "../config.mjs";
 import { rolarFalhaCritica, aplicarFalhaCritica, aplicarDano } from "../dice/falha-critica.mjs";
 import { testarCompartilhamento, registrarTravaDeCena, contarAoGrupo, solicitarTesteDoInteragir } from "../cena/acoes-investigacao.mjs";
-import { rolarSobrecarga } from "../cena/rodada.mjs";
+import { rolarSobrecarga, travarSobrecarga } from "../cena/rodada.mjs";
 import { marcarHackSocialResolvido, marcarHackTecnicoResolvido } from "../cena/acoes-desafio.mjs";
 import { iniciarHackTecnico, encerrarHackTecnico } from "../cena/timer-hack.mjs";
 import { rolarTesteDeQueda } from "../cena/ferimentos.mjs";
@@ -134,7 +134,7 @@ const ACOES = {
       ui.notifications.warn(game.i18n.localize("OP2.Aviso.SemPermissao"));
       return;
     }
-    await rolarSobrecarga(ator, dataset.expressao);
+    await rolarSobrecarga(ator, dataset.expressao, dataset.mensagemId);
   },
   // Comparar a resposta falada do jogador com o gabarito é julgamento de mesa —
   // o botão só existe pro mestre (`data-op2-gm`, removido do DOM pro jogador).
@@ -240,6 +240,7 @@ export function registrarChat() {
       const corpo = html.querySelector(".message-content");
       if (corpo) corpo.innerHTML = `<div class="op2 op2-card op2-furt-card"><p><i class="fa-solid fa-eye-slash"></i> ${game.i18n.localize("OP2.Furtividade.OcultoDoMestre")}</p></div>`;
     }
+    travarSobrecarga(msg, html);
     teatralizarEnvelope(html);
     ligar(html);
   });

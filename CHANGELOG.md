@@ -16,6 +16,10 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 - **Voltar fase** na ficha da criatura, com os PV cheios da fase anterior.
 - **Zonas adjacentes**: Movimentar-se calcula as vizinhas pelo desenho e o jogador só escolhe entre
   elas; o mestre vê a distância das outras.
+- **Voltar rodada** no painel de investigação, só para o mestre: volta o número e quem já tinha agido,
+  avisa no chat e não mexe nos PD.
+- **Sobrecarga mental**: o botão de dano do card vale uma vez por personagem. O segundo clique tirava
+  PD de novo. Quem já sofreu numa rodada desfeita não sofre outra vez quando ela é encerrada.
 - **Movimentar-se passa pelo mestre**: pela ficha ou arrastando o token para outra zona, o pedido abre
   nos mestres conectados (vale a primeira resposta). Ele confere o destino, escolhe se há teste e a DT,
   e autoriza ou não; o jogador vê a janela de espera e pode desistir. No fim da rodada, quem arrastou
