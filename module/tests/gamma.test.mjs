@@ -74,7 +74,7 @@ test("zona: o token vai para o ponto livre mais perto dentro da região", async 
 });
 
 test("zonas vizinhas: saem do desenho, com folga pequena; longe não é adjacente", async () => {
-  const { mapaDeVizinhas, distanciaEntreZonas } = await import("../cena/zonas.mjs");
+  const { mapaDeVizinhas, distanciaEntreZonas, primeiraNoCaminho } = await import("../cena/zonas.mjs");
   // Faixas: telhado | (folga) | arredores | praça, com o pinheiro dentro da praça.
   const zonaEm = (x, y) => {
     if (x < 100) return "telhado";
@@ -88,6 +88,9 @@ test("zonas vizinhas: saem do desenho, com folga pequena; longe não é adjacent
   assert.equal(distanciaEntreZonas(m, "praca", "pinheiro"), 1);
   assert.equal(distanciaEntreZonas(m, "pinheiro", "telhado"), 3);
   assert.equal(distanciaEntreZonas(m, "pinheiro", "ilha"), null);
+  assert.equal(primeiraNoCaminho(m, "praca", "pinheiro"), "pinheiro");
+  assert.equal(distanciaEntreZonas(m, primeiraNoCaminho(m, "pinheiro", "telhado"), "telhado"), 2);
+  assert.equal(primeiraNoCaminho(m, "pinheiro", "ilha"), null);
 });
 
 test("borda da zona: o caminho é cortado onde sai, com folga; dentro passa inteiro", async () => {
@@ -122,10 +125,12 @@ test("borda da zona: Movimentar-se leva o token até encostar na zona escolhida,
 test("arrastar para outra zona: vale onde soltou, se for vizinha; senão, a primeira do caminho", async () => {
   const { destinoDoArraste } = await import("../cena/movimentar-se.mjs");
   const vizinhas = new Map([["a", new Set(["b", "d"])], ["b", new Set(["a", "c"])]]);
-  assert.equal(destinoDoArraste({ atual: "a", solto: "d", saida: "b", vizinhas }), "d");
-  assert.equal(destinoDoArraste({ atual: "a", solto: "c", saida: "b", vizinhas }), "b");
-  assert.equal(destinoDoArraste({ atual: "a", solto: "a", saida: "b", vizinhas }), "b", "saiu e voltou");
-  assert.equal(destinoDoArraste({ atual: "a", solto: null, saida: null, vizinhas }), null);
+  const ir = (dados) => destinoDoArraste({ atual: "a", vizinhas, ...dados });
+  assert.deepEqual(ir({ solto: "d", saida: "b" }), { zonaId: "d", desvio: false });
+  assert.deepEqual(ir({ solto: "c", saida: "b" }), { zonaId: "b", desvio: true }, "longe: para na do meio");
+  assert.deepEqual(ir({ solto: "a", saida: "b" }), { zonaId: "b", desvio: false }, "saiu e voltou");
+  assert.deepEqual(ir({ solto: null, saida: null }), { zonaId: null, desvio: false });
+  assert.deepEqual(ir({ solto: "c", saida: null }), { zonaId: "b", desvio: true }, "passou por fora das zonas: a primeira do caminho");
 });
 
 test("pergunta aos mestres: vale a primeira resposta, as outras janelas fecham, e dá para desistir", async () => {

@@ -8,6 +8,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { textoPuroDaLinha } from "../cena/texto-linha.mjs";
+import { fotosParaOQuadro } from "../cena/transicoes.mjs";
 import { souOMestre } from "../ui/janelas.mjs";
 import { paraTodos, registrarAcaoDeTodos } from "../ui/socket.mjs";
 import { comEstado, copiarImagem, criarMesa, definirMesa, estadoDa, lembrarMesa, mesaAtual, mesasVisiveis, prepararLeitura } from "./dados.mjs";
@@ -40,6 +41,7 @@ function reunir(investigacao) {
   })).filter((a) => a.reveladas.size || a.usuarios.length);
   const pontos = pois.map((uuid) => fromUuidSync(uuid)).filter((p) => p?.type === "ponto-interesse" && p.system?.informacoes).map((p) => ({
     id: p.id, uuid: p.uuid, nome: p.name, img: imagemPropria(p.img), texto: textoCorrido(p.system.descricaoBasica), oculto: poisOcultos.includes(p.uuid),
+    fotos: fotosParaOQuadro(p).filter((f) => f.img !== p.img),
     infos: p.system.informacoes.map((i) => ({ id: i.id, texto: textoCorrido(i.texto), aberta: i.aberta, contadaPor: i.contadaPor ?? [] })),
   }));
   return deveriaTer({ pontos, agentes });
@@ -53,7 +55,7 @@ async function atualizar(investigacao, esquecer) {
   if (!temNovidade(lista, postos, esquecer)) return;
   const imagens = {};
   for (const e of lista) {
-    if (!e.img || e.de || e.esconder || postos.has(e.id)) continue;
+    if (!e.img || e.esconder || postos.has(e.id)) continue;
     try { imagens[e.id] = await copiarImagem(e.img); } catch (erro) { console.warn(`${SYSTEM_ID} | imagem do ponto "${e.titulo}"`, erro); }
   }
   let depois = null;

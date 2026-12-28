@@ -395,7 +395,10 @@
         "AjusteNumerico": "GM bonus or penalty",
         "BonusTotal": "Bonus to the total: {total}.",
         "BonusCortado": "The limit is +2 per test: the excess doesn't count.",
-        "PassosCortados": "A test gets at most two step increases: the excess doesn't count."
+        "PassosCortados": "Limit reached: a test takes at most two step increases.",
+        "Motivos": "What already changes this test",
+        "NoTopo": "The die is already at its maximum",
+        "NoPiso": "The die is already at its minimum (d4)"
       },
       "Selecao": {
         "Titulo": "Pick your dice",
@@ -468,7 +471,8 @@
       "DanoNosSelecionados": "Applies to the tokens selected on the scene; with no selection, to whoever rolled.",
       "FalhaCriticaExplica": "All dice on 1: roll 1d8 on the critical failure table (spec §4.4). The GM decides the effect.",
       "SoMestre": "Only you can see this.",
-      "DanoArma": "Dano com {nome}"
+      "DanoArma": "Dano com {nome}",
+      "DanoReduzido": "{alvos}: damage reduction held back {segurou}. Lost {quantidade} HP."
     },
     "Cena": {
       "Encerrar": "End scene",
@@ -1954,7 +1958,7 @@
       "Salvar": "Save",
       "UsarAjuda": "On the sheet, clicking the name uses the ability: the card goes to the chat, the damage is rolled and, with targets marked (T key), damage and condition are applied to them.",
       "AplicadoEm": "On {alvos}: {efeito}.",
-      "RdPergunta": "{nome} has damage reduction {rd}, except against {excecoes}. Apply it to this damage?",
+      "RdPergunta": "<strong>{nome}</strong> has damage reduction {rd}, except against {excecoes}. The card doesn't say this damage's type: what happens?",
       "RdExcecoes": "Doesn't reduce:",
       "RdExcecoesAjuda": "Check the damage that bypasses the reduction.",
       "UsarNoAlvo": "{habilidade} on {alvo}",
@@ -1980,7 +1984,9 @@
       "ImunesPeloNex": "Not affected (NEX {nex}% or higher): {nomes}.",
       "RdSemExcecao": "reduces all damage",
       "RdPerfuracaoSemFogo": "Piercing (except from firearms)",
-      "RdExcecoesTitulo": "What the reduction doesn't cover: {nome}"
+      "RdExcecoesTitulo": "What the reduction doesn't cover: {nome}",
+      "RdReduzir": "Apply the reduction: {de} → {para}",
+      "RdPassar": "Ignore the reduction: {n} damage"
     },
     "Perseguicao": {
       "Titulo": "Chase",
@@ -2426,7 +2432,16 @@
       "EscolherCena": "Choose a scene…",
       "Imagem": "Image",
       "SemCena": "This transition has no scene chosen yet.",
-      "Pasta": "Scene transitions"
+      "Pasta": "Scene transitions",
+      "Quadro": {
+        "Rotulo": "On the Mind Board",
+        "Dica": "The picture becomes a photo pinned next to the point, if the investigation is connected to a board.",
+        "autoPonto": "Automatic: arrives with the point",
+        "autoMostrar": "Automatic: arrives when you show it to the players",
+        "ponto": "With the point",
+        "mostrar": "Only when I show it to the players",
+        "nunca": "Never"
+      }
     },
     "ItensPista": {
       "Titulo": "Clue items",
@@ -2766,7 +2781,7 @@
       "Chegou": "{nome} reaches {destino}.",
       "Impedido": "{nome} was stopped from reaching {destino}.",
       "ForaDeAlcance": "{alvo} is in another zone: out of melee reach.",
-      "Longe": "too far: {n} zones",
+      "Longe": "{n} zones away",
       "BordaEspera": "{nome} enters {zona} at the end of the round if the GM confirms.",
       "BordaFora": "That isn't a combat zone: the token stops at the border.",
       "TrocaTitulo": "Zone changes: end of round {n}",
@@ -2806,7 +2821,15 @@
       "QuerLivre": "{nome} wants to move.",
       "AjudaLivre": "The GM decides whether there is a check and authorizes it.",
       "AjudaMestreLivre": "No combat running: arrives right away, and only you see the zones. The cards mention only the written spot.",
-      "MapaSempre": "Lines and names, always"
+      "MapaSempre": "Lines and names, always",
+      "Vizinha": "adjacent",
+      "SemCaminho": "no path",
+      "LongeDica": "Too far for this round: you can only go to an adjacent zone. The path starts through {zona}.",
+      "SemCaminhoDica": "No adjacent zone leads here.",
+      "Excecao": "Allow distant zones for this move",
+      "ExcecaoDica": "For someone who flies, leaps or uses a power: the rule is one zone per round.",
+      "Desvio": "You can only cross one zone per round. {nome} wanted to reach {queria}, but will stop in {para}.",
+      "JaTrocou": "{nome} already changed zones this round."
     },
     "Situacao": {
       "Titulo": "Attack circumstances",
@@ -3352,7 +3375,7 @@
       "DoServidor": "Archive",
       "DoServidorDica": "An image already on the server. You can also drag an item, an actor or a journal page onto the table.",
       "ChegaOculta": "Hidden",
-      "ChegaOcultaDica": "On: what you place arrives hidden, and you reveal it when the time comes. Sticky notes and writing always show.",
+      "ChegaOcultaDica": "On: everything you put on the board (picture, sticky note, text, stroke and string) is only yours to see until you choose Show with a right click. Off: players see it at once.",
       "Enquadrar": "Fit table",
       "EnquadrarDica": "See the whole table",
       "Arrumar": "Props",
@@ -3405,7 +3428,7 @@
         "portaCopos": "Order coaster",
         "xicara": "Coffee. Click to take a sip.",
         "relogio": "Shows the real time",
-        "luminaria": "Click to switch off and use the flashlight",
+        "luminaria": "Click to switch it off or on for everyone. While off, the flashlight follows the pointer of whoever switched it off.",
         "clipes": "Paper clips"
       },
       "Tipo": {
@@ -3467,7 +3490,11 @@
         "Abrir": "Open the board",
         "Repor": "Restore deleted",
         "Desconectar": "Disconnect"
-      }
+      },
+      "OcultaLigada": "Hidden on: only you see what you add now.",
+      "OcultaDesligada": "Hidden off: everyone sees what you add now.",
+      "RiscoMostrado": "Players can now see that stroke.",
+      "LanternaDe": "{nome} switched the lamp off: the flashlight follows {nome}'s pointer."
     },
     "Rostos": {
       "Config": "NPC names for players",

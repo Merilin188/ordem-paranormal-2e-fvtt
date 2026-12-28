@@ -63,7 +63,8 @@ export function podeVer(ev, usuarioId, mestre = false) {
  * Separa o que vai no documento do mundo (que o servidor manda para todo mundo, sem
  * olhar permissão) do que fica no cofre do mestre. Fio e risco de uma evidência
  * escondida vão junto com ela: a etiqueta "matou" num fio já contaria a história.
- * Investigação em preparação vai inteira para o cofre, com nome e tudo.
+ * Investigação em preparação vai inteira para o cofre, com nome e tudo. `oculto` num fio ou
+ * num risco: o mestre fez com a "Oculta" ligada, e só ele vê.
  */
 export function separar(estado) {
   const publico = { aberta: Boolean(estado.aberta), arquivada: Boolean(estado.arquivada), nome: "", tampo: estado.tampo ?? "madeira", tamanho: estado.tamanho ?? 0, evidencias: {}, fios: {}, tracos: {}, livro: {} };
@@ -73,8 +74,8 @@ export function separar(estado) {
   const evs = estado.evidencias ?? {};
   const aVista = (id) => !id || !evs[id] || publica(evs[id]);
   for (const [id, ev] of Object.entries(evs)) lado(publica(ev)).evidencias[id] = ev;
-  for (const [id, fio] of Object.entries(estado.fios ?? {})) lado(aVista(fio.a) && aVista(fio.b)).fios[id] = fio;
-  for (const [id, t] of Object.entries(estado.tracos ?? {})) lado(aVista(t.em)).tracos[id] = t;
+  for (const [id, fio] of Object.entries(estado.fios ?? {})) lado(!fio.oculto && aVista(fio.a) && aVista(fio.b)).fios[id] = fio;
+  for (const [id, t] of Object.entries(estado.tracos ?? {})) lado(!t.oculto && aVista(t.em)).tracos[id] = t;
   for (const [id, v] of Object.entries(estado.livro ?? {})) lado(true).livro[id] = v;
   return { publico, cofre };
 }
@@ -93,8 +94,8 @@ export function privadasDe(estado, usuarioId) {
   const evs = estado.evidencias ?? {};
   const ve = (id) => !id || (evs[id] && podeVer(evs[id], usuarioId));
   for (const [id, ev] of Object.entries(evs)) if (!publica(ev) && podeVer(ev, usuarioId)) r.evidencias[id] = ev;
-  for (const [id, f] of Object.entries(estado.fios ?? {})) if ((r.evidencias[f.a] || r.evidencias[f.b]) && ve(f.a) && ve(f.b)) r.fios[id] = f;
-  for (const [id, t] of Object.entries(estado.tracos ?? {})) if (r.evidencias[t.em]) r.tracos[id] = t;
+  for (const [id, f] of Object.entries(estado.fios ?? {})) if (!f.oculto && (r.evidencias[f.a] || r.evidencias[f.b]) && ve(f.a) && ve(f.b)) r.fios[id] = f;
+  for (const [id, t] of Object.entries(estado.tracos ?? {})) if (!t.oculto && r.evidencias[t.em]) r.tracos[id] = t;
   return r;
 }
 
@@ -179,12 +180,15 @@ export function sanearMudanca(m, estado, quem) {
     }
     if ("cor" in d) dados.cor = cor(d.cor, CORES_FIO[0]);
     if ("texto" in d) dados.texto = txt(d.texto, 80);
+    if ("oculto" in d && quem.mestre) dados.oculto = Boolean(d.oculto);
     return Object.keys(dados).length ? { ...m, dados } : null;
   }
-  if (!novo || !Array.isArray(d.pts)) return null; // risco não se edita: apaga e faz outro
+  // Risco não se edita (apaga e faz outro); o mestre só mostra o que estava oculto.
+  if (!novo) return quem.mestre && "oculto" in d ? { ...m, dados: { oculto: Boolean(d.oculto) } } : null;
+  if (!Array.isArray(d.pts)) return null;
   const pts = d.pts.slice(0, MAX_PONTOS * 2).map((n) => Math.round(num(n, -8000, 8000, 0) * 10) / 10);
   if (pts.length < 4 || pts.length % 2) return null;
-  return { ...m, dados: { pts, cor: cor(d.cor, CORES_TINTA[0]), esp: num(d.esp, 1, 40, 4), em: alcanca(d.em) ? d.em : "", autor: quem.usuario, ...(alcanca(d.em) ? { l: Math.round(num(d.l, ...LADO, estado.evidencias[d.em].w)) } : {}) } };
+  return { ...m, dados: { pts, cor: cor(d.cor, CORES_TINTA[0]), esp: num(d.esp, 1, 40, 4), em: alcanca(d.em) ? d.em : "", autor: quem.usuario, ...(quem.mestre && d.oculto ? { oculto: true } : {}), ...(alcanca(d.em) ? { l: Math.round(num(d.l, ...LADO, estado.evidencias[d.em].w)) } : {}) } };
 }
 
 /** Aplica mudanças já saneadas. Apagar uma evidência leva os fios e riscos dela. */

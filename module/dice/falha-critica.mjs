@@ -120,17 +120,27 @@ export function rotuloDeExcecao(id) {
   return game.i18n.has(chave) ? game.i18n.localize(chave) : id;
 }
 
-/** A redução de dano da criatura vale para este dano? Sem o tipo, quem aplica decide. */
-async function reducaoQueVale(ator, dano) {
+/**
+ * A redução de dano da criatura vale para este dano? Sem o tipo, quem aplica decide, e
+ * cada botão diz quanto vai sair dos PV. null = fechou a janela: não aplica nada.
+ */
+async function reducaoQueVale(ator, quantidade, dano) {
   const rd = ator.system.reducaoDano ?? 0;
   if (!rd) return 0;
   const ignora = ignoraReducao(ator.system.rdExcecoes, dano);
   if (ignora !== null) return ignora ? 0 : rd;
-  const passa = await foundry.applications.api.DialogV2.confirm({
-    window: { title: game.i18n.localize("OP2.Criatura.ReducaoDano") }, rejectClose: false,
-    content: `<p>${game.i18n.format("OP2.Criatura.RdPergunta", { nome: foundry.utils.escapeHTML(ator.name), rd, excecoes: foundry.utils.escapeHTML(excecoesDaReducao(ator.system.rdExcecoes).map(rotuloDeExcecao).join(", ")) })}</p>`,
+  const L = (chave, dados) => game.i18n.format(`OP2.Criatura.${chave}`, dados);
+  const excecoes = excecoesDaReducao(ator.system.rdExcecoes).map(rotuloDeExcecao).join(", ");
+  const escolha = await foundry.applications.api.DialogV2.wait({
+    window: { title: "OP2.Criatura.ReducaoDano", icon: "fa-solid fa-shield-halved" }, classes: ["op2", "op2-ferr-dialogo"], position: { width: 440 },
+    content: `<p>${L("RdPergunta", { nome: foundry.utils.escapeHTML(ator.name), rd, excecoes: foundry.utils.escapeHTML(excecoes) })}</p>`,
+    buttons: [
+      { action: "reduzir", icon: "fa-solid fa-shield-halved", default: true, label: L("RdReduzir", { de: quantidade, para: reduzirDano(quantidade, rd, dano) }) },
+      { action: "passar", icon: "fa-solid fa-droplet", label: L("RdPassar", { n: quantidade }) },
+    ],
+    rejectClose: false,
   });
-  return passa ? 0 : rd;
+  return { reduzir: rd, passar: 0 }[escolha] ?? null;
 }
 
 /**
@@ -138,6 +148,8 @@ async function reducaoQueVale(ator, dano) {
  * @param {number} quantidade
  * @param {"pv"|"pd"} recurso
  * @param {{tipo?: string, fogo?: boolean, pungente?: boolean, elemento?: string}} [dano]
+ * @returns {Promise<{nome: string, dano: number, segurou: number}|null>} o que o alvo perdeu de
+ *   verdade e quanto a redução de dano segurou; null = quem aplicava desistiu
  */
 export async function aplicarDano(ator, quantidade, recurso = "pv", dano = {}) {
   if (recurso === "pd") dano = { ...dano, tipo: "emocional" };
@@ -151,13 +163,21 @@ export async function aplicarDano(ator, quantidade, recurso = "pv", dano = {}) {
   }
 
   // Criatura com redução de dano (bloco do bestiário): só no dano físico.
-  if (recurso === "pv" && quantidade > 0) quantidade = reduzirDano(quantidade, await reducaoQueVale(ator, dano), dano);
+  let segurou = 0;
+  if (recurso === "pv" && quantidade > 0) {
+    const rd = await reducaoQueVale(ator, quantidade, dano);
+    if (rd === null) return null;
+    const passa = reduzirDano(quantidade, rd, dano);
+    segurou = quantidade - passa;
+    quantidade = passa;
+  }
+  const resultado = { nome: ator.name, dano: quantidade, segurou };
   const atual = ator.system.recursos[recurso].value;
   const novo = Math.max(0, atual - quantidade);
   await ator.update({ [`system.recursos.${recurso}.value`]: novo });
   // Chegar a 0 é tratado pelo gancho de updateActor (vale também para edição manual);
   // aqui só o caso "sofrer dano já estando em 0".
-  if (atual > 0) return;
+  if (atual > 0) return resultado;
 
   // Chegar a 0 — ou tomar dano já em 0 — pede teste de Vigor (PV) ou Disciplina
   // (PD), com DT que escala (spec §8.2/§8.3). O card só PEDE: quem rola é a mesa,
@@ -166,4 +186,5 @@ export async function aplicarDano(ator, quantidade, recurso = "pv", dano = {}) {
   if (ator.type === "personagem" && devidoTesteDeQueda(novo, quantidade)) {
     await pedirTesteDeQueda(ator, recurso === "pd" ? "trauma" : "ferimento");
   }
+  return resultado;
 }

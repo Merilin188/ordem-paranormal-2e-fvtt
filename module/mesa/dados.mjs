@@ -10,6 +10,7 @@
  * quem pode ver. Quem escreve é sempre um mestre, em fila.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 import { registrarAcaoDeMestre, registrarAcaoDeTodos, paraUsuarios, soAoMestre } from "../ui/socket.mjs";
 import { aplicar, diferencas, juntar, privadasDe, sanearMudanca, separar } from "./regras.mjs";
 
@@ -125,11 +126,28 @@ export function estadoDa(id) {
   return juntar(publico, game.user.isGM ? cofres.get(id)?.dados ?? {} : publico.aberta ? privadas.get(id) ?? {} : {});
 }
 
+/** As cenas de investigação ligadas a este quadro. */
+export const investigacoesDa = (id) => game.actors.filter((a) => a.type === "investigacao" && a.getFlag(SYSTEM_ID, "quadro")?.mesa === id);
+
+/**
+ * Este usuário entra neste quadro? Quadro ligado a uma investigação é de quem participa dela;
+ * sem ligação nenhuma, é do grupo todo. O mestre entra em qualquer um.
+ */
+export function participa(id, usuario = game.user) {
+  if (usuario.isGM) return true;
+  const ligadas = investigacoesDa(id);
+  if (!ligadas.length) return true;
+  return ligadas.flatMap((a) => a.system.participantes ?? []).some((uuid) => {
+    const ator = fromUuidSync(uuid);
+    return ator && (usuario.character?.id === ator.id || ator.testUserPermission(usuario, "OWNER"));
+  });
+}
+
 /** As investigações que este usuário pode abrir; as encerradas por último. */
 export function mesasVisiveis() {
   return game.journal.filter(ehMesa)
     .map((doc) => ({ id: doc.id, ordem: doc.sort, ...estadoDa(doc.id) }))
-    .filter((m) => m.aberta || game.user.isGM)
+    .filter((m) => game.user.isGM || (m.aberta && participa(m.id)))
     .sort((a, b) => a.arquivada - b.arquivada || b.aberta - a.aberta || a.ordem - b.ordem || a.nome.localeCompare(b.nome));
 }
 
@@ -151,7 +169,7 @@ function naFila(id, fazer) {
 
 const ultimas = new Map();
 function mandarPrivadas(id, estado, usuarios = game.users.filter((u) => u.active && !u.isGM), forcar = false) {
-  for (const u of usuarios) {
+  for (const u of usuarios.filter((x) => participa(id, x))) {
     const dados = privadasDe(estado, u.id);
     const texto = JSON.stringify(dados);
     const chave = `${id}.${u.id}`;
@@ -192,7 +210,7 @@ export function comEstado(id, mudar) {
 /** Aplica as mudanças pedidas por um usuário. Só roda no mestre. */
 function executar({ id, mudancas, de }) {
   const usuario = game.users.get(de);
-  if (!usuario) return null;
+  if (!usuario || !participa(id, usuario)) return null;
   return comEstado(id, (estado) => {
     let atual = estado;
     for (const m of mudancas.slice(0, 200)) {
@@ -250,6 +268,14 @@ export function registrarDados() {
   });
   registrarAcaoDeTodos("mesaPrivadas", ({ id, dados }) => { privadas.set(id, dados); avisar(id); });
   registrarAcaoDeTodos("mesaCofre", ({ id, arquivo, dados }) => { if (game.user.isGM) { cofres.set(id, { arquivo, dados }); avisar(id); } });
+  // Entrou ou saiu da investigação, ou ela mudou de quadro: cada tela refaz o que enxerga, e quem
+  // acabou de entrar recebe o que é só dele.
+  const mudouQuemVe = foundry.utils.debounce(() => {
+    avisar(null);
+    if (souOMestre()) for (const m of mesasVisiveis()) if (m.aberta) mandarPrivadas(m.id, m, undefined, true);
+  }, 200);
+  Hooks.on("updateActor", (ator, mudou) => { if (ator.type === "investigacao" && (mudou.system?.participantes || mudou.flags?.[SYSTEM_ID])) mudouQuemVe(); });
+  Hooks.on("deleteActor", (ator) => { if (ator.type === "investigacao") mudouQuemVe(); });
   Hooks.on("updateJournalEntry", (doc) => { if (ehMesa(doc)) avisar(doc.id); });
   Hooks.on("createJournalEntry", (doc) => { if (ehMesa(doc)) avisar(doc.id); });
   Hooks.on("deleteJournalEntry", (doc) => { if (ehMesa(doc)) avisar(doc.id); });

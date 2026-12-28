@@ -1,7 +1,7 @@
 /** A investigação ligada ao Quadro Mental: o que vai para a mesa, para quem, e o que nunca vai. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deveriaTer, idDaPista, idDoPonto, sincronizar, temNovidade } from "../mesa/ligacao-regras.mjs";
+import { deveriaTer, idDaFoto, idDaPista, idDoPonto, sincronizar, temNovidade } from "../mesa/ligacao-regras.mjs";
 import { caixaDoPostit, evidenciaEm, letraDoPostit, privadasDe } from "../mesa/regras.mjs";
 
 const vazio = () => ({ aberta: true, nome: "Caso", tamanho: 0, evidencias: {}, fios: {}, tracos: {}, livro: {} });
@@ -79,4 +79,23 @@ test("post-it automático: o papel cresce com o texto e a letra continua legíve
     assert.ok(letraDoPostit("x".repeat(n), k) * k >= 14, `${n} letras`);
   }
   assert.equal(letraDoPostit("x".repeat(600)), 12, "no papel de sempre a letra não some");
+});
+
+test("imagem da transição de cena vira foto presa ao ponto; a que ainda não foi mostrada não vai", () => {
+  const fotos = [{ id: "sem", nome: "Nicho", img: "a.webp", mostrar: true }, { id: "com", nome: "Runas certas", img: "b.webp", mostrar: false }];
+  const imagens = { [idDaFoto("a", "sem")]: { img: "mesa/x.webp", proporcao: 1.5 }, [idDaFoto("a", "com")]: { img: "mesa/y.webp", proporcao: 1.5 } };
+  const um = levar({ pontos: [ponto("a", [], { fotos })], agentes: [] }, undefined, undefined, { imagens });
+  const foto = um.estado.evidencias[idDaFoto("a", "sem")];
+  assert.equal(foto.tipo, "foto");
+  assert.equal(foto.titulo, "Nicho");
+  assert.equal(um.estado.evidencias[idDaFoto("a", "com")], undefined, "a resposta não chega antes da hora");
+  assert.equal(Object.values(um.estado.fios).filter((f) => f.b === idDaFoto("a", "sem")).length, 1);
+  const p = um.estado.evidencias[idDoPonto("a")];
+  assert.ok(Math.hypot(foto.x - p.x, foto.y - p.y) < 700, "fica ao lado do ponto");
+  const dois = levar({ pontos: [ponto("a", [], { fotos: fotos.map((f) => ({ ...f, mostrar: true })) })], agentes: [] }, um.estado, um.postos, { imagens });
+  assert.equal(dois.estado.evidencias[idDaFoto("a", "com")].ver, "todos", "mostrada, chega");
+  const sumiu = levar({ pontos: [ponto("a", [], { fotos, oculto: true })], agentes: [] }, dois.estado, dois.postos, { imagens });
+  assert.ok(Object.values(sumiu.estado.evidencias).every((e) => e.ver === "ninguem"));
+  const semImagem = levar({ pontos: [ponto("a", [], { fotos })], agentes: [] });
+  assert.equal(semImagem.postos.has(idDaFoto("a", "sem")), false, "imagem que não abriu tenta de novo depois");
 });

@@ -17,6 +17,12 @@
     {{/each}}
   {{/if}}
 
+  {{#if motivos.length}}
+    <ul class="op2-teste__motivos" aria-label="{{localize 'OP2.Dialog.Teste.Motivos'}}">
+      {{#each motivos}}<li><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{this}}</li>{{/each}}
+    </ul>
+  {{/if}}
+
   <ol class="op2-teste__componentes">
     {{#each componentes}}
       <li class="op2-teste__componente op2-teste__componente--{{tipo}}">
@@ -24,10 +30,10 @@
         <span class="op2-teste__dado">{{{icone}}}</span>
         {{#unless (op2Eq tipo "extra")}}
           <div class="op2-passo" role="group" aria-label="{{localize 'OP2.Dialog.Teste.Passos'}}">
-            <button type="button" data-action="passo" data-alvo="{{tipo}}" data-delta="-1"
-              aria-label="{{localize 'OP2.StepDown'}}">−</button>
-            <button type="button" data-action="passo" data-alvo="{{tipo}}" data-delta="1"
-              aria-label="{{localize 'OP2.StepUp'}}">+</button>
+            <span data-tooltip="{{localize dicaMenos}}"><button type="button" data-action="passo" data-alvo="{{tipo}}" data-delta="-1"
+              aria-label="{{localize dicaMenos}}" {{#if semMenos}}disabled{{/if}}>−</button></span>
+            <span data-tooltip="{{localize dicaMais}}"><button type="button" data-action="passo" data-alvo="{{tipo}}" data-delta="1"
+              aria-label="{{localize dicaMais}}" {{#if semMais}}disabled{{/if}}>+</button></span>
           </div>
         {{/unless}}
       </li>

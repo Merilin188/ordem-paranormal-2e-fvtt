@@ -312,3 +312,45 @@
 .op2-destaque { color: var(--op2-vermelho-claro); font-weight: 700; }
 
 }
+
+// Um passo que não mudaria o dado fica apagado, e a dica diz por quê.
+.op2-passo > span { display: inline-flex; }
+.op2-passo button:disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
+
+.op2-teste__motivos {
+  margin: 0 0 0.5rem;
+  padding: 0.4rem 0.6rem;
+  list-style: none;
+  border-left: 3px solid var(--op2-vermelho);
+  background: color-mix(in srgb, var(--op2-vermelho) 10%, transparent);
+  font-size: 0.85rem;
+
+  li { margin: 0; }
+  li + li { margin-top: 0.2rem; }
+}
+
+// Movimentar-se: as zonas à vista, com as distantes apagadas e o motivo na dica.
+.op2-zonas-lista {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 0.6rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--op2-linha-forte);
+  border-radius: var(--op2-raio);
+}
+
+.op2-zona-opcao {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: var(--op2-raio);
+  cursor: pointer;
+
+  > span { flex: 1; }
+  small { opacity: 0.7; }
+  &:hover:not(:has(:disabled)) { background: color-mix(in srgb, var(--op2-vermelho) 14%, transparent); }
+  &:has(:checked) { background: color-mix(in srgb, var(--op2-vermelho) 22%, transparent); }
+  &:has(:disabled) { opacity: 0.45; cursor: not-allowed; }
+  &--excecao { margin-top: 0.3rem; border-top: 1px dashed var(--op2-linha-forte); border-radius: 0; font-size: 0.85rem; }
+}

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { stepDie, faces, passosDeAjuda, distanciaEmPassos, naEscada } from "../dice/escada.mjs";
+import { dadoComPassos, stepDie, faces, passosDeAjuda, distanciaEmPassos, naEscada } from "../dice/escada.mjs";
 
 test("sobe e desce um degrau", () => {
   assert.equal(stepDie("d6", 1), "d8");
@@ -11,6 +11,15 @@ test("sobe e desce um degrau", () => {
 test("piso é d4", () => {
   assert.equal(stepDie("d4", -1), "d4");
   assert.equal(stepDie("d6", -5), "d4");
+});
+
+test("redução num d4 se perde: os dois aumentos do teste levam o dado a d8", () => {
+  assert.equal(dadoComPassos("d4", { reducoes: 1, aumentos: 0 }), "d4");
+  assert.equal(dadoComPassos("d4", { reducoes: 1, aumentos: 1 }), "d6", "o primeiro clique já conta");
+  assert.equal(dadoComPassos("d4", { reducoes: 2, aumentos: 2 }), "d8");
+  assert.equal(dadoComPassos("d8", { reducoes: 1, aumentos: 1 }), "d8", "no meio da escada, um anula o outro");
+  assert.equal(dadoComPassos("d8", { aumentos: -1 }), "d6");
+  assert.equal(dadoComPassos("d12", { aumentos: 1, permitirD20: true }), "d20");
 });
 
 test("teto normal é d12", () => {

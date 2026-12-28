@@ -122,6 +122,9 @@ export class PontoInteresseData extends foundry.abstract.TypeDataModel {
         padrao: new BooleanField({ required: true, initial: false }),
         // A cena criada no primeiro uso (modo "cena") ou a escolhida (modo "existente").
         cenaUuid: new StringField({ required: true, initial: "", blank: true }),
+        // Quando a imagem vai para o Quadro Mental: "" = automático (`vaiParaOQuadro`).
+        quadro: new StringField({ required: true, initial: "", blank: true, choices: ["", "ponto", "mostrar", "nunca"] }),
+        mostrada: new BooleanField({ required: true, initial: false }),
       }), { initial: [] }),
       // Desafios de acesso deste ponto (uuids de Item): a porta trancada do Depósito A
       // é do Depósito A. Um desafio também pode ficar solto, sem ponto (achado em uso

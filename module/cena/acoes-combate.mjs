@@ -639,7 +639,7 @@ async function escolherArma(ator, { alvo = null, outraZona = false, armaId: pedi
 /**
  * O jogador clica no token do alvo ("Clique contra quem quer realizar sua ação").
  * Vale qualquer token visível — inclusive um aliado, em conflito entre jogadores.
- * Esc ou o botão direito cancelam. Sem mapa, cai na lista.
+ * Só o Esc cancela: o botão direito continua arrastando o mapa. Sem mapa, cai na lista.
  */
 function alvoPorClique(ator) {
   const vista = globalThis.canvas;
@@ -656,7 +656,6 @@ function alvoPorClique(ator) {
     };
     const tecla = (e) => { if (e.key === "Escape") { e.preventDefault(); fim(null); } };
     const clique = (e) => {
-      if (e.button === 2) return fim(null);
       if (e.button !== 0) return;
       const p = vista.canvasCoordinatesFromClient({ x: e.clientX, y: e.clientY });
       const tokens = (vista.tokens?.placeables ?? []).filter((t) => t.visible !== false && t.actor && t.bounds?.contains(p.x, p.y));

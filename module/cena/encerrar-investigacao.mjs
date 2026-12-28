@@ -120,6 +120,7 @@ export async function resetarCena(investigacao = investigacaoAtiva()) {
     await poi.update({
       "system.informacoes": poi.system.informacoes.map((info) => ({ ...info, contadaPor: [] })),
       "system.acesso.liberado": false,
+      "system.transicoes": poi.system.toObject().transicoes.map((t) => ({ ...t, mostrada: false })),
     });
   }
   // Encerrar deixa os post-its no Quadro Mental; resetar é como se o grupo nunca tivesse vindo.

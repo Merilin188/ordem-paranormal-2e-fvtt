@@ -20,6 +20,13 @@ import {
   novaTransicao, marcarPadrao, nomeDaTransicao, mostrarTransicao, escolherEMostrar, transicaoValida,
 } from "../cena/transicoes.mjs";
 
+/** Lista enviada pelo formulário sobre a guardada, item a item pelo id: o que não tem campo na tela não se perde. */
+function mesclarPeloId(enviadas, guardadas) {
+  const lista = Array.isArray(enviadas) ? enviadas : Object.keys(enviadas).sort((a, b) => a - b).map((k) => enviadas[k]);
+  const antes = new Map(guardadas.map((x) => [x.id, x]));
+  return lista.filter(Boolean).map((x) => ({ ...antes.get(x.id), ...x }));
+}
+
 export class PontoInteresseSheet extends OP2ItemSheet {
   static DEFAULT_OPTIONS = {
     classes: ["op2", "op2-ficha--poi"],
@@ -155,7 +162,7 @@ export class PontoInteresseSheet extends OP2ItemSheet {
    * O envio do formulário manda só o que tem campo (perícia, DT, texto…), e o
    * Foundry troca o quadro INTEIRO pelo que chegou: o resto da linha voltava ao
    * padrão (rascunho/aberta, contada ao grupo, alternativas). Cada linha enviada é
-   * mesclada sobre a linha guardada, pelo id.
+   * mesclada sobre a linha guardada, pelo id. O mesmo vale para as transições.
    */
   _processFormData(evento, form, formData) {
     const dados = super._processFormData(evento, form, formData);
@@ -173,6 +180,7 @@ export class PontoInteresseSheet extends OP2ItemSheet {
         return linha;
       });
     }
+    if (dados?.system?.transicoes) dados.system.transicoes = mesclarPeloId(dados.system.transicoes, this.item.system.toObject().transicoes);
     return dados;
   }
 
@@ -341,6 +349,10 @@ export class PontoInteresseSheet extends OP2ItemSheet {
           // A miniatura: a imagem, ou a da cena escolhida.
           miniatura: t.modo === "existente" ? (cena?.thumb ?? "") : t.imagem,
           cenaCriada: t.modo === "cena" && Boolean(cena),
+          quandoNoQuadro: ["", "ponto", "mostrar", "nunca"].map((valor) => ({
+            valor, atual: t.quadro === valor,
+            rotulo: game.i18n.localize(`OP2.Transicao.Quadro.${valor || (this.item.system.transicoes.length === 1 ? "autoPonto" : "autoMostrar")}`),
+          })),
         };
       }),
       // As cenas do mundo para "levar para cena existente" (as de transição por último).

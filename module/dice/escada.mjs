@@ -46,6 +46,19 @@ export function stepDie(dado, passos = 0, { permitirD20 = false } = {}) {
 }
 
 /**
+ * O dado depois das reduções e dos aumentos do teste (Gamma, p. 52). Cada passo é aplicado
+ * em separado e o dado nunca desce de d4: a redução entra primeiro, e a que cai num d4 se
+ * perde em vez de comer o aumento que vem depois.
+ * @param {Dado} dado
+ * @param {{reducoes?: number, aumentos?: number, permitirD20?: boolean}} passos  `reducoes`
+ *   em módulo; `aumentos` pode ser negativo (o jogador desceu o dado à mão)
+ * @returns {Dado}
+ */
+export function dadoComPassos(dado, { reducoes = 0, aumentos = 0, permitirD20 = false } = {}) {
+  return stepDie(stepDie(dado, -Math.max(0, reducoes)), aumentos, { permitirD20 });
+}
+
+/**
  * Quantos degraus separam dois dados. Positivo = `destino` é maior.
  * @param {Dado} origem @param {Dado} destino @returns {number}
  */

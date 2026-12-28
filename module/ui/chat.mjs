@@ -17,6 +17,13 @@ import { preencherImpeto } from "../cena/impeto.mjs";
 /** O tipo do dano que o botão do card leva (para armadura e redução de dano). */
 const infoDoDano = (d) => ({ tipo: d.tipo ?? "", fogo: d.fogo === "1", pungente: d.pungente === "1", elemento: d.elemento ?? "" });
 
+/** Diz o que cada alvo perdeu de verdade: a redução de dano pode ter segurado parte, ou tudo. */
+function avisarDano(resultados) {
+  for (const r of resultados.filter(Boolean)) {
+    ui.notifications.info(game.i18n.format(r.segurou ? "OP2.Chat.DanoReduzido" : "OP2.Chat.DanoAplicado", { quantidade: r.dano, alvos: r.nome, segurou: r.segurou }));
+  }
+}
+
 /** @type {Record<string, (ator: Actor, dataset: DOMStringMap) => Promise<void>>} */
 const ACOES = {
   async "rolar-falha-critica"(ator) {
@@ -36,20 +43,13 @@ const ACOES = {
   // forçou. Antes isto ia para os tokens selecionados, então cair de um telhado
   // machucava quem o mestre tivesse clicado na cena (achado em uso real).
   async "aplicar-dano"(ator, dataset) {
-    await aplicarDano(ator, Number(dataset.quantidade), dataset.recurso ?? "pv");
-    ui.notifications.info(game.i18n.format("OP2.Chat.DanoAplicado", {
-      quantidade: dataset.quantidade, alvos: ator.name,
-    }));
+    avisarDano([await aplicarDano(ator, Number(dataset.quantidade), dataset.recurso ?? "pv")]);
   },
   // Dano improvisado a partir de um teste qualquer: aí sim vale a seleção da cena,
   // porque o card não sabe em quem cai. É julgamento de mestre, e só ele vê o botão.
   async "aplicar-dano-selecionado"(ator, dataset) {
     const alvos = atoresSelecionados(ator);
-    for (const alvo of alvos) await aplicarDano(alvo, Number(dataset.quantidade), dataset.recurso ?? "pv");
-    ui.notifications.info(game.i18n.format("OP2.Chat.DanoAplicado", {
-      quantidade: dataset.quantidade,
-      alvos: alvos.map((a) => a.name).join(", "),
-    }));
+    for (const alvo of alvos) avisarDano([await aplicarDano(alvo, Number(dataset.quantidade), dataset.recurso ?? "pv", infoDoDano(dataset))]);
   },
   // Examinar é uma aposta (spec §6.3.1): não revelou nada novo, paga 1 PD.
   async "pagar-custo-examinar"(ator) {
@@ -81,15 +81,11 @@ const ACOES = {
   async "dano-ataque"(ator, dataset) {
     const { marcarAtaqueRespondido } = await import("../cena/guardia.mjs");
     await marcarAtaqueRespondido(dataset.mensagemId);
-    await aplicarDano(ator, Number(dataset.quantidade), "pv", infoDoDano(dataset));
-    ui.notifications.info(game.i18n.format("OP2.Chat.DanoAplicado", { quantidade: dataset.quantidade, alvos: ator.name }));
+    avisarDano([await aplicarDano(ator, Number(dataset.quantidade), "pv", infoDoDano(dataset))]);
   },
   // O dano do combate já sabe em quem cai — não usa a seleção de tokens.
   async "aplicar-dano-alvo"(ator, dataset) {
-    await aplicarDano(ator, Number(dataset.quantidade), dataset.recurso ?? "pv", infoDoDano(dataset));
-    ui.notifications.info(game.i18n.format("OP2.Chat.DanoAplicado", {
-      quantidade: dataset.quantidade, alvos: ator.name,
-    }));
+    avisarDano([await aplicarDano(ator, Number(dataset.quantidade), dataset.recurso ?? "pv", infoDoDano(dataset))]);
   },
   // Habilidade ou item na investigação (spec §6.6): o efeito é decisão do mestre,
   // e o padrão sugerido pelo texto é um aumento de passo.

@@ -47,7 +47,7 @@ function papel(ev, marcas) {
 export function assinatura(ev, tracos, marcas, extra) {
   const nome = ev.tipo === "rosto" ? [rotuloDoRosto(ev.rosto), imagemDa(ev)] : "";
   const pag = ev.tipo === "pagina" ? marcas : "";
-  return JSON.stringify([ev.tipo, ev.img, ev.titulo, ev.texto, ev.cor, ev.w, ev.h, ev.ver, ev.travada, ev.assina, nome, pag, tracos.map(([id]) => id), extra]);
+  return JSON.stringify([ev.tipo, ev.img, ev.titulo, ev.texto, ev.cor, ev.w, ev.h, ev.ver, ev.travada, ev.assina, nome, pag, tracos.map(([id, t]) => [id, t.oculto]), extra]);
 }
 
 export function montar(el, ev, { tracos, marcas, preso }) {
@@ -62,7 +62,7 @@ export function montar(el, ev, { tracos, marcas, preso }) {
   if (ev.tipo === "postit") corpo.style.setProperty("--papel", ev.cor || "#f3d85b");
   if (ev.tipo === "escrito") corpo.style.color = ev.cor || "#f1ece0";
   el.replaceChildren(corpo);
-  const riscos = tracos.length ? `<svg class="op2-ev__tracos" viewBox="${-ev.w / 2} ${-ev.h / 2} ${ev.w} ${ev.h}" aria-hidden="true">${tracos.map(([id, t]) => `<path data-traco="${id}" d="${caminhoDoTraco(t.pts)}" stroke="${t.cor}" stroke-width="${t.esp}" transform="scale(${escalaDoRisco(t, ev)})"/>`).join("")}</svg>` : "";
+  const riscos = tracos.length ? `<svg class="op2-ev__tracos" viewBox="${-ev.w / 2} ${-ev.h / 2} ${ev.w} ${ev.h}" aria-hidden="true">${tracos.map(([id, t]) => `<path data-traco="${id}" ${t.oculto ? 'class="op2-mesa__risco--oculto"' : ""} d="${caminhoDoTraco(t.pts)}" stroke="${t.cor}" stroke-width="${t.esp}" transform="scale(${escalaDoRisco(t, ev)})"/>`).join("")}</svg>` : "";
   const selos = [
     game.user.isGM && oculta ? ["fa-eye-slash", L("SoVoceVe")] : null,
     game.user.isGM && alguns ? ["fa-user-check", L("SoAlguns", { nomes: ev.ver.map((id) => game.users.get(id)?.name).filter(Boolean).join(", ") })] : null,

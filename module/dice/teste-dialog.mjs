@@ -7,8 +7,8 @@
  * (spec §4.5).
  */
 import { MAX_DADOS_ROLADOS, MAX_DADOS_CONTADOS, MAX_DADOS_BONUS, ATRIBUTOS } from "../config.mjs";
-import { stepDie } from "./escada.mjs";
-import { limitarPassos, somarBonus } from "./limites.mjs";
+import { dadoComPassos } from "./escada.mjs";
+import { limitarPassos, MAX_AUMENTOS, somarBonus } from "./limites.mjs";
 import { iconeDado } from "../ui/dice-icons.mjs";
 import { lerConfig } from "../settings/register.mjs";
 import { impetoDisponivel, impetoTemD10, DADO_DO_IMPETO } from "../cena/impeto.mjs";
@@ -66,8 +66,8 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       // Item que falta e luz da cena: o que já é certo vem marcado; o resto, a mesa marca.
       exigencias: (base.exigencias ?? []).map((e) => ({ ...e })),
       passos: {
-        pericia: (ajuda?.alvo === "pericia" ? ajuda.passos : 0) + (base.passos?.pericia ?? 0),
-        atributo: (ajuda?.alvo === "atributo" ? ajuda.passos : 0) + (base.passos?.atributo ?? 0),
+        pericia: (ajuda?.alvo === "pericia" ? ajuda.passos : 0) + Math.max(0, base.passos?.pericia ?? 0),
+        atributo: (ajuda?.alvo === "atributo" ? ajuda.passos : 0) + Math.max(0, base.passos?.atributo ?? 0),
       },
       // Estoico, Observador e Obcecado: o dado (ou passo) é de graça e vale sempre, então já vem marcado.
       // Instinto de Sobrevivência: com metade ou menos dos PV, o passo já vem marcado.
@@ -154,15 +154,18 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     // Gamma: até 2 aumentos por teste, contando os que a ficha já traz (Ímpeto, passo
     // concedido). Redução não tem limite — por isso a da rodada entra depois do corte.
     const limite = limitarPassos(passosPericia, this.estado.passos.atributo, this.base.aumentosDaFicha);
-    const passos = { pericia: limite.pericia + (this.base.reducaoPassos ?? 0) + somarExigencias(this.estado.exigencias), atributo: limite.atributo };
     this.passosCortados = limite.cortados;
+    this.aumentosUsados = Math.max(0, limite.pericia) + Math.max(0, limite.atributo) + Math.max(0, this.base.aumentosDaFicha ?? 0);
+    // Item que falta, luz da cena e a redução da rodada descem o dado antes dos aumentos.
+    const imposto = (this.base.reducaoPassos ?? 0) + somarExigencias(this.estado.exigencias) + Math.min(0, this.base.passos?.pericia ?? 0);
+    const reducoes = { pericia: Math.max(0, -imposto), atributo: Math.max(0, -(this.base.passos?.atributo ?? 0)) };
 
     const lista = [
       {
         chave: `pericia.${this.base.chavePericia}`,
         rotulo: this.base.rotuloPericia,
         tipo: "pericia",
-        dado: stepDie(perfilPericia.dadoEfetivo, passos.pericia, { permitirD20 }),
+        dado: dadoComPassos(perfilPericia.dadoEfetivo, { reducoes: reducoes.pericia, aumentos: limite.pericia + Math.max(0, imposto), permitirD20 }),
       },
     ];
 
@@ -174,7 +177,7 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         chave: `atributo.${this.estado.chaveAtributo}`,
         rotulo: game.i18n.localize(`OP2.Atributo.${this.estado.chaveAtributo}`),
         tipo: "atributo",
-        dado: stepDie(atributo.dadoEfetivo, passos.atributo, { permitirD20 }),
+        dado: dadoComPassos(atributo.dadoEfetivo, { reducoes: reducoes.atributo, aumentos: limite.atributo, permitirD20 }),
       });
     }
 
@@ -221,7 +224,10 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         dado: this.ator.system.atributos[chave].dadoEfetivo,
         selecionado: chave === this.estado.chaveAtributo,
       })),
-      componentes: componentes.map((c) => ({ ...c, icone: iconeDado(c.dado) })),
+      componentes: componentes.map((c) => ({ ...c, icone: iconeDado(c.dado), ...this.#limitesDoPasso(c) })),
+      // O que já desce o dado: sem isto na janela, o "+" parecia não funcionar.
+      motivos: this.base.motivos ?? [],
+      aumentosUsados: this.aumentosUsados, maxAumentos: MAX_AUMENTOS,
       extras,
       temExtras: extras.length > 0,
       // Rolar mais do que se soma obriga a escolher depois da rolagem (spec §4.5).
@@ -235,6 +241,19 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       buttons: [
         { type: "submit", icon: "fa-solid fa-dice", label: "OP2.Dialog.Teste.Rolar" },
       ],
+    };
+  }
+
+  /** O "+" e o "−" só ficam acesos quando mudam o dado: nenhum clique cai no vazio. */
+  #limitesDoPasso({ tipo, dado }) {
+    const subido = (this.estado.passos[tipo] ?? 0) > 0;
+    const noTopo = dado === "d20" || (dado === "d12" && !this.#algumExtraPermiteD20());
+    const noLimite = this.aumentosUsados >= MAX_AUMENTOS && (this.estado.passos[tipo] ?? 0) >= 0;
+    return {
+      semMais: noTopo || noLimite,
+      dicaMais: noTopo ? "OP2.Dialog.Teste.NoTopo" : noLimite ? "OP2.Dialog.Teste.PassosCortados" : "OP2.StepUp",
+      semMenos: dado === "d4" && !subido,
+      dicaMenos: dado === "d4" && !subido ? "OP2.Dialog.Teste.NoPiso" : "OP2.StepDown",
     };
   }
 

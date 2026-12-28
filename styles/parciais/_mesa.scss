@@ -37,6 +37,9 @@ $mao: "Segoe Print", "Ink Free", "Bradley Hand", "Chalkboard SE", "Comic Neue", 
   .op2-mesa__tela[data-ferramenta="borracha"] :is(.op2-mesa__tracos, .op2-ev__tracos) path { pointer-events: stroke; &:hover { opacity: 0.35; } }
 
   // A luz de cima: o centro quente, as bordas caindo no escuro.
+  @property --lx { syntax: "<length>"; inherits: true; initial-value: 0px; }
+  @property --ly { syntax: "<length>"; inherits: true; initial-value: 0px; }
+  .op2-mesa__luz--seguindo { transition: --lx 0.06s linear, --ly 0.06s linear; }
   .op2-mesa__luz {
     inset: -300px; width: auto; height: auto; --lx: 1200px; --ly: 720px;
     background:
@@ -159,6 +162,9 @@ $mao: "Segoe Print", "Ink Free", "Bradley Hand", "Chalkboard SE", "Comic Neue", 
   .op2-fio__toque { stroke: transparent; stroke-width: 26; pointer-events: stroke; cursor: pointer; }
   .op2-fio__alfinete { pointer-events: all; cursor: crosshair; fill: #c4261b; stroke: #6b0f0a; stroke-width: 1.5; filter: drop-shadow(2px 4px 2px rgb(0 0 0 / 55%)); }
   .op2-fio__brilho { fill: #ffc9bf; pointer-events: none; }
+  // Só o mestre vê: fio e risco feitos com a "Oculta" ligada.
+  .op2-fio--oculto { opacity: 0.45; path { stroke-dasharray: 10 8; } }
+  .op2-mesa__tracos path.op2-mesa__risco--oculto, .op2-ev__tracos path.op2-mesa__risco--oculto { opacity: 0.6; stroke-dasharray: 9 11; }
   .op2-fio__solto { stroke: var(--fio); stroke-width: 5; stroke-dasharray: 14 9; }
   .op2-fio__nota { display: grid; place-items: center; width: 100%; height: 100%; span { max-width: 230px; padding: 4px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #f3ead6; color: #2a1d12; font: 19px/1.3 $mao; box-shadow: 1px 3px 5px rgb(0 0 0 / 50%); transform: rotate(-2deg); } }
   .op2-mesa__tela:not([data-ferramenta="mover"]) .op2-fio__toque { pointer-events: none; }
@@ -168,6 +174,13 @@ $mao: "Segoe Print", "Ink Free", "Bradley Hand", "Chalkboard SE", "Comic Neue", 
     position: absolute; color: #fff;
     i { position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; border: 9px solid var(--cor); border-radius: 50%; opacity: 0; animation: op2-sinal 1.2s ease-out 2; + i { animation-delay: 0.35s; } }
     span { position: absolute; left: 0; top: 78px; transform: translateX(-50%); padding: 3px 14px; background: var(--cor); font: 700 24px/1.3 var(--op2-fonte-display); white-space: nowrap; text-shadow: 0 1px 3px #000; }
+  }
+  // O ponteiro dos outros: a cor do perfil e o nome de quem a pessoa joga. Não encolhe com o zoom da mesa.
+  .op2-mesa__cursor {
+    position: absolute; left: 0; top: 0; transform: scale(calc(1 / var(--zoom, 1))); transform-origin: 0 0; transition: left 0.06s linear, top 0.06s linear, opacity 0.4s;
+    svg { position: absolute; left: -4px; top: -2px; width: 24px; height: 24px; fill: var(--cor); stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; filter: drop-shadow(1px 2px 2px rgb(0 0 0 / 60%)); }
+    span { position: absolute; left: 14px; top: 18px; max-width: 160px; padding: 1px 7px; overflow: hidden; text-overflow: ellipsis; background: var(--cor); color: #fff; font: 600 12px/1.45 var(--op2-fonte-corpo); white-space: nowrap; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
+    &--parado { opacity: 0.35; }
   }
   @keyframes op2-sinal { from { opacity: 1; transform: scale(0.15); } to { opacity: 0; transform: scale(1.25); } }
 

@@ -13,11 +13,13 @@ import {
 const curto = (t) => { let h = 5381; for (const c of String(t)) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
 export const idDoPonto = (poiId) => `p-${poiId}`;
 export const idDaPista = (poiId, infoId) => `i-${poiId}-${curto(infoId)}`;
+export const idDaFoto = (poiId, transicaoId) => `t-${poiId}-${curto(transicaoId)}`;
 
 /**
  * O que deveria estar no quadro, na mesma régua do painel do jogador: o ponto que não
  * está oculto; a pista que o mestre abriu ou alguém contou ao grupo, para todos; a que só
  * alguns descobriram, só para eles. `esconder`: não chega, e o que já chegou some.
+ * `fotos` são as imagens das transições de cena do ponto; `mostrar`: já podem ser vistas.
  * @param {{pontos: object[], agentes: {id: string, nome: string, usuarios: string[], reveladas: Set<string>}[]}} dados
  */
 export function deveriaTer({ pontos, agentes }) {
@@ -25,6 +27,10 @@ export function deveriaTer({ pontos, agentes }) {
   for (const p of pontos) {
     const de = idDoPonto(p.id);
     r.push({ id: de, titulo: p.nome, texto: p.texto, img: p.img, ver: p.oculto ? "ninguem" : "todos", esconder: p.oculto });
+    for (const f of p.fotos ?? []) {
+      const some = p.oculto || !f.mostrar;
+      r.push({ id: idDaFoto(p.id, f.id), de, foto: true, titulo: f.nome, texto: "", img: f.img, ver: some ? "ninguem" : "todos", esconder: some });
+    }
     for (const info of p.infos) {
       const sabem = agentes.filter((a) => a.reveladas.has(`${p.uuid}:${info.id}`));
       const deTodos = info.aberta || info.contadaPor.length > 0;
@@ -78,12 +84,13 @@ export function sincronizar(estado, lista, postos, { esquecer = [], imagens = {}
     }
     if (e.esconder) continue;
     const foto = imagens[e.id];
-    const caixa = e.de ? caixaDoPostit(e.texto) : foto ? caixaDaImagem("foto", 320, foto.proporcao) : caixaDoTexto(e.titulo, e.texto);
+    if (e.foto && !foto) continue; // a imagem não abriu: tenta de novo na próxima mudança
+    const caixa = foto ? caixaDaImagem("foto", e.de ? 260 : 320, foto.proporcao) : e.de ? caixaDoPostit(e.texto) : caixaDoTexto(e.titulo, e.texto);
     // Os pontos chegam espaçados, para os post-its caberem em volta de cada um.
     const [cabendo, lugar] = lugarPara(atual, caixa, e.de ? 0 : 190, atual.evidencias[e.de]);
     atual = cabendo;
     fazer({ col: "evidencias", id: e.id, dados: {
-      tipo: e.de ? "postit" : foto ? "foto" : "recorte", titulo: e.titulo, texto: e.texto, img: foto?.img ?? "", cor: e.cor ?? "",
+      tipo: foto ? "foto" : e.de ? "postit" : "recorte", titulo: e.titulo, texto: e.texto, img: foto?.img ?? "", cor: e.cor ?? "",
       assina: e.assina ?? "", ver: e.ver, ...caixa, ...lugar, r: sorte() * 6 - 3, z: topo(atual.evidencias),
     } }, e.autor ?? mestre);
     if (e.de && atual.evidencias[e.de]) fazer({ col: "fios", id: `f${e.id}`, dados: { a: e.de, b: e.id, cor: CORES_FIO[0] } });

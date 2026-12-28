@@ -298,6 +298,12 @@
                     {{#unless @root.editavel}}disabled{{/unless}}></file-picker>
                 </div>
               {{/if}}
+              <label class="op2-campo">
+                <span>{{localize "OP2.Transicao.Quadro.Rotulo"}}</span>
+                <select name="system.transicoes.{{indice}}.quadro" data-tooltip="{{localize 'OP2.Transicao.Quadro.Dica'}}" {{#unless @root.editavel}}disabled{{/unless}}>
+                  {{#each quandoNoQuadro}}<option value="{{valor}}" {{#if atual}}selected{{/if}}>{{rotulo}}</option>{{/each}}
+                </select>
+              </label>
               <div class="op2-poi__transicao-acoes">
                 <button type="button" class="op2-botao op2-botao--pequeno op2-poi__transicao-mostrar" data-action="mostrarTransicao" data-id="{{id}}"
                   data-tooltip="{{#if (op2Eq modo 'janela')}}{{localize 'OP2.Transicao.MostrarJanelaDica'}}{{else if ehExistente}}{{localize 'OP2.Transicao.MostrarExistenteDica'}}{{else}}{{localize 'OP2.Transicao.MostrarCenaDica'}}{{/if}}">

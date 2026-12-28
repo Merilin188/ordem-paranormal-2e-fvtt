@@ -188,3 +188,21 @@ test("mesa ampliada: cabe mais longe, não encolhe por cima de evidência, e a b
   assert.equal(separar(grande).publico.tamanho, 2);
   assert.equal(diferencas(separar(normal).publico, separar(grande).publico, "m")["m.tamanho"], 2);
 });
+
+test("fio e risco ocultos ficam só com o mestre, e só ele pode mostrar", () => {
+  const ev = (x) => ({ tipo: "foto", ver: "todos", x, y: 300, w: 100, h: 100, em: "" });
+  const estado = {
+    aberta: true, evidencias: { a: ev(200), b: ev(600) }, livro: {},
+    fios: { f: { a: "a", b: "b", oculto: true }, g: { a: "a", b: "b" } }, tracos: { t: { pts: [1, 1, 5, 5], em: "a", oculto: true }, s: { pts: [1, 1, 5, 5], em: "" } },
+  };
+  const { publico, cofre } = separar(estado);
+  assert.deepEqual(Object.keys(publico.fios), ["g"]);
+  assert.deepEqual(Object.keys(publico.tracos), ["s"]);
+  assert.ok(cofre.fios.f && cofre.tracos.t);
+  assert.deepEqual(Object.keys(privadasDe(estado, "u1").fios), []);
+  const mostrar = { col: "tracos", id: "t", dados: { oculto: false } };
+  assert.deepEqual(sanearMudanca(mostrar, estado, { mestre: true, usuario: "gm" }).dados, { oculto: false });
+  assert.equal(sanearMudanca(mostrar, estado, { mestre: false, usuario: "u1" }), null);
+  const doJogador = sanearMudanca({ col: "fios", id: "g", dados: { oculto: true } }, estado, { mestre: false, usuario: "u1" });
+  assert.equal(doJogador?.dados.oculto, undefined, "jogador não esconde o que é da mesa");
+});

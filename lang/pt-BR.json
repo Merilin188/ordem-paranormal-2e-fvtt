@@ -395,7 +395,10 @@
         "AjusteNumerico": "Bônus ou penalidade do mestre",
         "BonusTotal": "Bônus no total: {total}.",
         "BonusCortado": "O limite é +2 por teste: o que passou não conta.",
-        "PassosCortados": "Um teste recebe no máximo dois aumentos de passo: o que passou não conta."
+        "PassosCortados": "Limite atingido: um teste recebe no máximo dois aumentos de passo.",
+        "Motivos": "O que já muda este teste",
+        "NoTopo": "O dado já está no máximo",
+        "NoPiso": "O dado já está no mínimo (d4)"
       },
       "Selecao": {
         "Titulo": "Escolha os dados",
@@ -468,7 +471,8 @@
       "DanoNosSelecionados": "Aplica nos tokens selecionados na cena; sem seleção, em quem rolou.",
       "FalhaCriticaExplica": "Todos os dados em 1: rola 1d8 na tabela de falha crítica (spec §4.4). O mestre decide o efeito.",
       "SoMestre": "Só você vê isto.",
-      "DanoArma": "Dano com {nome}"
+      "DanoArma": "Dano com {nome}",
+      "DanoReduzido": "{alvos}: a redução de dano segurou {segurou}. Perdeu {quantidade} PV."
     },
     "Cena": {
       "Encerrar": "Encerrar cena",
@@ -1954,7 +1958,7 @@
       "Salvar": "Salvar",
       "UsarAjuda": "Na ficha, clicar no nome usa a habilidade: o card vai ao chat, o dano é rolado e, se houver alvos marcados (tecla T), dano e condição já são aplicados neles.",
       "AplicadoEm": "Em {alvos}: {efeito}.",
-      "RdPergunta": "{nome} tem redução de dano {rd}, exceto contra {excecoes}. Aplicar a redução neste dano?",
+      "RdPergunta": "<strong>{nome}</strong> tem redução de dano {rd}, exceto contra {excecoes}. O card não diz o tipo deste dano: o que acontece?",
       "RdExcecoes": "Não reduz:",
       "RdExcecoesAjuda": "Marque os danos que passam por cima da redução.",
       "UsarNoAlvo": "{habilidade} em {alvo}",
@@ -1980,7 +1984,9 @@
       "ImunesPeloNex": "Não são afetados (NEX {nex}% ou mais): {nomes}.",
       "RdSemExcecao": "reduz todos os danos",
       "RdPerfuracaoSemFogo": "Perfuração (menos de arma de fogo)",
-      "RdExcecoesTitulo": "O que a redução não cobre: {nome}"
+      "RdExcecoesTitulo": "O que a redução não cobre: {nome}",
+      "RdReduzir": "Aplicar a redução: {de} → {para}",
+      "RdPassar": "Ignorar a redução: {n} de dano"
     },
     "Perseguicao": {
       "Titulo": "Perseguição",
@@ -2426,7 +2432,16 @@
       "EscolherCena": "Escolha uma cena…",
       "Imagem": "Imagem",
       "SemCena": "Esta transição ainda não tem cena escolhida.",
-      "Pasta": "Transições de cena"
+      "Pasta": "Transições de cena",
+      "Quadro": {
+        "Rotulo": "No Quadro Mental",
+        "Dica": "A imagem vira uma foto presa ao lado do ponto, se a investigação estiver conectada a um quadro.",
+        "autoPonto": "Automático: chega junto com o ponto",
+        "autoMostrar": "Automático: chega quando você mostrar aos jogadores",
+        "ponto": "Junto com o ponto",
+        "mostrar": "Só quando eu mostrar aos jogadores",
+        "nunca": "Nunca"
+      }
     },
     "ItensPista": {
       "Titulo": "Itens da pista",
@@ -2766,7 +2781,7 @@
       "Chegou": "{nome} chega a {destino}.",
       "Impedido": "{nome} foi impedido de chegar a {destino}.",
       "ForaDeAlcance": "{alvo} está em outra zona: fora do alcance corpo a corpo.",
-      "Longe": "longe: {n} zonas",
+      "Longe": "a {n} zonas daqui",
       "BordaEspera": "{nome} entra em {zona} no fim da rodada, se o mestre confirmar.",
       "BordaFora": "Ali não é zona de combate: o token para na borda.",
       "TrocaTitulo": "Trocas de zona: fim da rodada {n}",
@@ -2806,7 +2821,15 @@
       "QuerLivre": "{nome} quer se movimentar.",
       "AjudaLivre": "O mestre decide se há teste e autoriza.",
       "AjudaMestreLivre": "Sem combate iniciado: chega na hora, e só você vê as zonas. Os cards citam apenas o lugar escrito.",
-      "MapaSempre": "Linhas e nomes, sempre"
+      "MapaSempre": "Linhas e nomes, sempre",
+      "Vizinha": "vizinha",
+      "SemCaminho": "sem caminho",
+      "LongeDica": "Longe demais para esta rodada: só dá para ir a uma zona vizinha. O caminho começa por {zona}.",
+      "SemCaminhoDica": "Nenhuma zona vizinha leva até aqui.",
+      "Excecao": "Liberar zonas distantes neste movimento",
+      "ExcecaoDica": "Para quem voa, salta ou usa um poder: a regra é uma zona por rodada.",
+      "Desvio": "Só dá para atravessar uma zona por rodada. {nome} queria ir para {queria}, mas vai parar em {para}.",
+      "JaTrocou": "{nome} já trocou de zona nesta rodada."
     },
     "Situacao": {
       "Titulo": "Situação do ataque",
@@ -3352,7 +3375,7 @@
       "DoServidor": "Arquivo",
       "DoServidorDica": "Imagem que já está no servidor. Também dá para arrastar para a mesa um item, um ator ou uma página de diário.",
       "ChegaOculta": "Oculta",
-      "ChegaOcultaDica": "Ligado: o que você põe na mesa chega oculto, e você revela na hora certa. Post-its e o que você escreve sempre aparecem.",
+      "ChegaOcultaDica": "Ligado: tudo o que você põe na mesa (imagem, post-it, texto, risco e cordão) só você vê, até escolher Mostrar no botão direito. Desligado: aparece na hora para os jogadores.",
       "Enquadrar": "Mesa toda",
       "EnquadrarDica": "Ver a mesa inteira",
       "Arrumar": "Objetos",
@@ -3405,7 +3428,7 @@
         "portaCopos": "Porta-copos da Ordem",
         "xicara": "Café. Clique para dar um gole.",
         "relogio": "Marca a hora de verdade",
-        "luminaria": "Clique para apagar e usar a lanterna",
+        "luminaria": "Clique para apagar ou acender para todos. Apagada, a lanterna segue o ponteiro de quem apagou.",
         "clipes": "Clipes"
       },
       "Tipo": {
@@ -3467,7 +3490,11 @@
         "Abrir": "Abrir o quadro",
         "Repor": "Repor apagados",
         "Desconectar": "Desconectar"
-      }
+      },
+      "OcultaLigada": "Oculta ligada: o que você puser agora, só você vê.",
+      "OcultaDesligada": "Oculta desligada: o que você puser agora, todos veem.",
+      "RiscoMostrado": "O risco agora aparece para os jogadores.",
+      "LanternaDe": "{nome} apagou a luminária: a lanterna segue o ponteiro de {nome}."
     },
     "Rostos": {
       "Config": "Nome dos NPCs para os jogadores",

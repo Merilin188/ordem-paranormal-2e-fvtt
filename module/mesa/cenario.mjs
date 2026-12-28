@@ -51,7 +51,7 @@ export const OBJETOS = {
   clipes: { x: 2010, y: 700, tamanho: 130, giro: 12, desenho: clipes },
 };
 
-const PADRAO = { pos: {}, cafe: 4, luz: true, cenario: true, foco: null };
+const PADRAO = { pos: {}, cafe: 4, cenario: true, foco: null };
 export const lerCenario = () => ({ ...PADRAO, ...(game.settings.get(SYSTEM_ID, "mesaCenario") ?? {}) });
 export const gravarCenario = (parte) => game.settings.set(SYSTEM_ID, "mesaCenario", { ...lerCenario(), ...parte });
 export const simboloDaMesa = () => game.settings.get(SYSTEM_ID, "mesaSimbolo") ?? "";

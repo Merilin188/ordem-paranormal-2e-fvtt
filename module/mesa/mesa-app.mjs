@@ -7,7 +7,7 @@
  * mestre grava; se ele não gravar, volta para o lugar e a mesa avisa.
  */
 import { SYSTEM_ID } from "../config.mjs";
-import { paraTodos, registrarAcaoDeTodos } from "../ui/socket.mjs";
+import { paraTodos, paraUsuarios, registrarAcaoDeTodos } from "../ui/socket.mjs";
 import {
   alfinete, aplicar, caixaDaImagem, caixaDoTexto, caminhoDoTraco, comFilhos, CORES_FIO, CORES_POSTIT, CORES_TINTA,
   curvaDoFio, DE_TEXTO, esticar, evidenciaEm, fatorPossivel, levarPregados, menorTamanho, mesaDe, naBeira, paraDentro, paraFora, podeApagar,
@@ -42,7 +42,11 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       ferramenta(_e, alvo) { this.#usar(alvo.dataset.nome); },
       enviar() { this.element.querySelector("input[type=file]").click(); },
       doServidor() { this.#doServidor(); },
-      chegaOculta(_e, alvo) { this.#chegaOculta = !this.#chegaOculta; alvo.setAttribute("aria-pressed", String(this.#chegaOculta)); },
+      chegaOculta(_e, alvo) {
+        this.#chegaOculta = !this.#chegaOculta;
+        alvo.setAttribute("aria-pressed", String(this.#chegaOculta));
+        this.#avisar(L(this.#chegaOculta ? "OcultaLigada" : "OcultaDesligada"), 4000);
+      },
       enquadrar() { this.enquadrar(); },
       ampliarMesa() { return this.#mudarTamanho(1); },
       reduzirMesa() { return this.#mudarTamanho(-1); },
@@ -97,6 +101,8 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   get title() { return this.estado?.nome ? L("TituloDe", { nome: this.estado.nome }) : L("Titulo"); }
   get #quem() { return { mestre: game.user.isGM, usuario: game.user.id }; }
+  /** Quem está com a lanterna desta mesa, se ela está no escuro. */
+  get #lanterna() { return (this.estado && lanternas.get(this.mesaId)) || null; }
   get #podeMexer() { return Boolean(this.estado) && (game.user.isGM || (this.estado.aberta && !this.estado.arquivada)); }
   get #tipoDeCor() { return { postit: "postit", fio: "fio", escrever: "escrito" }[this.#ferramenta] ?? "tinta"; }
   #el(seletor) { return this.element.querySelector(`.op2-mesa__${seletor}`); }
@@ -121,7 +127,8 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     tela.addEventListener("dragover", (e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; });
     tela.addEventListener("drop", (e) => void this.#aoSoltar(e));
     tela.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files ?? [])].find((x) => x.type.startsWith("image/")); if (f) { e.preventDefault(); void this.#receberArquivo(f); } });
-    tela.addEventListener("pointermove", (e) => this.#lanterna(e));
+    tela.addEventListener("pointermove", (e) => this.#aoMoverPonteiro(e));
+    tela.addEventListener("pointerleave", () => this.#mandarCursor(null));
     this.element.querySelector("input[type=file]").addEventListener("change", (e) => { const [f] = e.target.files; e.target.value = ""; if (f) void this.#receberArquivo(f); });
     this.#el("gaveta").addEventListener("change", (e) => { if (e.target.dataset.rosto) void rotular(e.target.dataset.rosto, e.target.value); });
     this.#observador?.disconnect();
@@ -215,9 +222,12 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   #criar(dados, id = novoId()) {
     const z = this.#topo();
-    const ok = this.#mudar([{ col: "evidencias", id, dados: { assina: eu(), z, r: giroSolto(), ...(game.user.isGM && this.#chegaOculta && !["postit", "escrito"].includes(dados.tipo) ? { ver: "ninguem" } : {}), ...dados } }]);
+    const ok = this.#mudar([{ col: "evidencias", id, dados: { assina: eu(), z, r: giroSolto(), ...(this.#soParaMim ? { ver: "ninguem" } : {}), ...dados } }]);
     return ok ? id : null;
   }
+
+  /** O mestre com a "Oculta" ligada: tudo o que ele põe na mesa fica só com ele até mostrar. */
+  get #soParaMim() { return game.user.isGM && this.#chegaOculta; }
 
   #topo() { return topo(this.estado?.evidencias); }
   /** A evidência com a posição de agora. */
@@ -236,6 +246,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#el("estojo").classList.toggle("op2-mesa__estojo--parado", !this.#podeMexer);
     this.#el("tela").classList.toggle("op2-mesa__tela--parada", !this.#podeMexer);
     this.#medir();
+    if (Boolean(this.#lanterna) !== this.element.classList.contains("op2-mesa--no-escuro")) this.#montarCenario();
     this.#pintarPresentes();
     // Um recado passageiro não é atropelado pelo aviso fixo.
     if (this.#el("aviso").hidden || this.#el("aviso").dataset.fixo) {
@@ -269,10 +280,10 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const soltos = riscos[""] ?? [];
     const svg = this.#el("tracos");
-    const sinal = soltos.map(([id]) => id).join();
+    const sinal = soltos.map(([id, t]) => `${id}${t.oculto ? "*" : ""}`).join();
     if (svg.dataset.sinal !== sinal) {
       svg.dataset.sinal = sinal;
-      svg.innerHTML = soltos.map(([id, t]) => `<path data-traco="${id}" d="${caminhoDoTraco(t.pts)}" stroke="${t.cor}" stroke-width="${t.esp}"/>`).join("");
+      svg.innerHTML = soltos.map(([id, t]) => `<path data-traco="${id}" ${t.oculto ? 'class="op2-mesa__risco--oculto"' : ""} d="${caminhoDoTraco(t.pts)}" stroke="${t.cor}" stroke-width="${t.esp}"/>`).join("");
     }
     this.#desenharFios();
   }
@@ -325,6 +336,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const c = curvaDoFio(p, q);
       for (const c2 of g.querySelectorAll("path")) c2.setAttribute("d", c.d);
       g.style.setProperty("--fio", f.cor);
+      g.classList.toggle("op2-fio--oculto", Boolean(f.oculto));
       g.querySelectorAll(".op2-fio__alfinete").forEach((o, i) => { o.dataset.ev = [f.a, f.b][i]; o.setAttribute("cx", [p, q][i].x); o.setAttribute("cy", [p, q][i].y); });
       g.querySelectorAll(".op2-fio__brilho").forEach((o, i) => { o.setAttribute("cx", [p, q][i].x - 2.5); o.setAttribute("cy", [p, q][i].y - 2.5); });
       const nota = g.querySelector("foreignObject");
@@ -356,17 +368,82 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     acertarRelogio(this.element);
     const lamp = c.pos.luminaria ?? OBJETOS.luminaria;
     const luz = this.#el("luz");
-    luz.classList.toggle("op2-mesa__luz--apagada", !c.luz);
-    this.element.classList.toggle("op2-mesa--no-escuro", !c.luz);
-    if (c.luz) { luz.style.setProperty("--lx", `${lamp.x + 1010 * mesa.k}px`); luz.style.setProperty("--ly", `${lamp.y + 600 * mesa.k}px`); }
+    const dono = this.#lanterna;
+    luz.classList.toggle("op2-mesa__luz--apagada", Boolean(dono));
+    luz.classList.toggle("op2-mesa__luz--seguindo", Boolean(dono) && dono.de !== game.user.id);
+    this.element.classList.toggle("op2-mesa--no-escuro", Boolean(dono));
+    if (dono) this.#mirar(dono); else { luz.style.setProperty("--lx", `${lamp.x + 1010 * mesa.k}px`); luz.style.setProperty("--ly", `${lamp.y + 600 * mesa.k}px`); }
   }
 
-  /** Luminária apagada: a lanterna acompanha o ponteiro. */
-  #lanterna(e) {
-    if (!this.element.classList.contains("op2-mesa--no-escuro")) return;
-    const p = this.#ponto(e);
+  /* -- Lanterna e ponteiros: o que os outros veem de cada um ------------------ */
+
+  #mirar({ x, y }) {
     const luz = this.#el("luz");
-    luz.style.setProperty("--lx", `${p.x}px`); luz.style.setProperty("--ly", `${p.y}px`);
+    luz.style.setProperty("--lx", `${x}px`); luz.style.setProperty("--ly", `${y}px`);
+  }
+
+  /** Um toque na luminária apaga a mesa para todos; a luz segue o ponteiro de quem apagou. Outro toque, de qualquer um, acende. */
+  #alternarLanterna(p) {
+    const dono = lanternas.has(this.mesaId) ? null : { de: game.user.id, x: Math.round(p.x), y: Math.round(p.y) };
+    lembrarLanterna(this.mesaId, dono);
+    this.#aosPresentes("mesaLanterna", { mesa: this.mesaId, dono });
+    this.pintarLanterna();
+  }
+  pintarLanterna() {
+    if (!this.rendered) return;
+    this.#montarCenario();
+    const dono = this.#lanterna;
+    if (dono && dono.de !== game.user.id) this.#avisar(L("LanternaDe", { nome: nomeNaMesa(game.users.get(dono.de)) }), 4000);
+  }
+
+  #aosPresentes(nome, dados) {
+    if (this.estado?.aberta) paraUsuarios([...presentes].filter(([, mesa]) => mesa === this.mesaId).map(([id]) => id), nome, dados);
+  }
+
+  #ultimoPonto = null;
+  #cursorAdiado = null;
+  #aoMoverPonteiro(e) {
+    const p = this.#ponto(e);
+    const dono = lanternas.get(this.mesaId);
+    if (dono?.de === game.user.id) { Object.assign(dono, { x: Math.round(p.x), y: Math.round(p.y) }); this.#mirar(dono); }
+    this.#mandarCursor(p);
+  }
+  /**
+   * Manda onde está o ponteiro, no máximo a cada 50 ms (o último lugar sempre chega). O do mestre
+   * só vai com a lanterna na mão: parado sobre uma pista oculta, ele a entregaria.
+   */
+  #mandarCursor(p) {
+    if (game.user.isGM && lanternas.get(this.mesaId)?.de !== game.user.id) return;
+    this.#ultimoPonto = p;
+    this.#cursorAdiado ??= setTimeout(() => {
+      this.#cursorAdiado = null;
+      const q = this.#ultimoPonto;
+      if (this.rendered) this.#aosPresentes("mesaCursor", { mesa: this.mesaId, de: game.user.id, x: q ? Math.round(q.x) : null, y: q ? Math.round(q.y) : null });
+    }, 50);
+  }
+  receberCursor({ de, x, y }) {
+    const dono = lanternas.get(this.mesaId);
+    if (dono?.de === de && x !== null) { Object.assign(dono, { x, y }); this.#mirar(dono); }
+    const u = game.users.get(de);
+    if (!u || u.isGM) return;
+    let el = this.#el("sinais").querySelector(`[data-ponteiro="${de}"]`);
+    if (x === null) return void el?.remove();
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "op2-mesa__cursor";
+      el.dataset.ponteiro = de;
+      el.style.setProperty("--cor", u.color?.css ?? u.color ?? "#e0472f");
+      el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l15 11-7 1.2L8.5 21z"/></svg><span>${esc(nomeNaMesa(u))}</span>`;
+      this.#el("sinais").append(el);
+    }
+    el.style.left = `${x}px`; el.style.top = `${y}px`;
+    el.classList.remove("op2-mesa__cursor--parado");
+    clearTimeout(el.parado);
+    el.parado = setTimeout(() => el.classList.add("op2-mesa__cursor--parado"), 6000);
+  }
+  /** Some o ponteiro de quem saiu desta mesa. */
+  #varrerCursores() {
+    for (const el of this.#el("sinais").querySelectorAll("[data-ponteiro]")) if (presentes.get(el.dataset.ponteiro) !== this.mesaId) el.remove();
   }
 
   /* -- Vista --------------------------------------------------------------- */
@@ -646,7 +723,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       if (this.#moveu) await gravarCenario({ pos: { ...c.pos, [nome]: { x: Math.min(mesa.w, Math.max(0, pos.x)), y: Math.min(mesa.h, Math.max(0, pos.y)) } } });
       else if (el.dataset.livro) return void abrirLivro(game.journal.get(el.dataset.livro));
       else if (nome === "xicara") await gravarCenario({ cafe: c.cafe > 0 ? c.cafe - 1 : 4 });
-      else if (nome === "luminaria") await gravarCenario({ luz: !c.luz });
+      else if (nome === "luminaria") return this.#alternarLanterna(p0);
       else return;
       this.#montarCenario();
     });
@@ -673,7 +750,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       let finais = simplificar(pts, 0.7 / this.#vista.zoom);
       const ev = em ? this.#ev(em) : null;
       if (ev) finais = Array.from({ length: finais.length / 2 }, (_, i) => paraDentro(ev, finais[i * 2], finais[i * 2 + 1])).flatMap((q) => [q.x, q.y]);
-      this.#mudar([{ col: "tracos", id: novoId(), dados: { pts: finais, cor, esp, em, ...(ev ? { l: ev.w } : {}) } }]);
+      this.#mudar([{ col: "tracos", id: novoId(), dados: { pts: finais, cor, esp, em, ...(ev ? { l: ev.w } : {}), ...(this.#soParaMim ? { oculto: true } : {}) } }]);
     });
   }
 
@@ -721,7 +798,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#fioDe = null;
     this.#el("fios").querySelector(".op2-fio__solto")?.remove();
     if (Object.values(this.estado.fios).some((f) => (f.a === a && f.b === b) || (f.a === b && f.b === a))) return this.#avisar(L("JaLigadas"), 2500);
-    this.#mudar([{ col: "fios", id: novoId(), dados: { a, b, cor: this.#cores.fio } }]);
+    this.#mudar([{ col: "fios", id: novoId(), dados: { a, b, cor: this.#cores.fio, ...(this.#soParaMim ? { oculto: true } : {}) } }]);
   }
 
   #apontar(p) {
@@ -833,7 +910,12 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const fio = e.target.closest("[data-fio]")?.dataset.fio;
     if (fio) return this.#hudDoFio(fio, e);
     const id = e.target.closest(".op2-ev")?.dataset.id ?? document.activeElement?.closest?.(".op2-ev")?.dataset.id;
-    return id ? this.#hudDaEvidencia(id) : this.#fecharHud();
+    if (id) return this.#hudDaEvidencia(id);
+    // Risco solto que só o mestre vê: o botão direito em cima dele mostra ao grupo.
+    const p = this.#ponto(e);
+    const riscos = game.user.isGM && this.estado ? riscosEm(this.estado, p.x, p.y, 12 / this.#vista.zoom).filter((k) => this.estado.tracos[k].oculto) : [];
+    if (riscos.length) { this.#mudar(riscos.map((k) => ({ col: "tracos", id: k, dados: { oculto: false } }))); return this.#avisar(L("RiscoMostrado"), 3000); }
+    return this.#fecharHud();
   }
 
   #hudDaEvidencia(id) {
@@ -902,6 +984,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const hud = this.#abrirHud({ tipo: "fio", id }, e.clientX - r.left, e.clientY - r.top, "op2-mesa__hud--fio");
     hud.innerHTML = `<input type="text" maxlength="80" value="${esc(f.texto)}" placeholder="${esc(L("FioNota"))}" aria-label="${esc(L("FioNota"))}">
       <div class="op2-hud__cores">${CORES_FIO.map((c) => `<button type="button" class="op2-mesa__tinta" data-action="hud" data-op="cor" data-cor="${c}" style="--c:${c}" aria-pressed="${c === f.cor}" aria-label="${c}"></button>`).join("")}
+      ${game.user.isGM ? `<button type="button" data-action="hud" data-op="fioOculto" class="${f.oculto ? "ativo" : ""}" aria-pressed="${Boolean(f.oculto)}" data-tooltip="${esc(L(f.oculto ? "Mostrar" : "Ocultar"))}" aria-label="${esc(L(f.oculto ? "Mostrar" : "Ocultar"))}"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i></button>` : ""}
       <button type="button" data-action="hud" data-op="cortar" data-tooltip="${esc(L("CortarFio"))}" aria-label="${esc(L("CortarFio"))}"><i class="fa-solid fa-scissors" aria-hidden="true"></i></button></div>`;
     const campo = hud.querySelector("input");
     const guardar = () => { if (campo.value.trim() !== f.texto) this.#mudar([{ col: "fios", id, dados: { texto: campo.value.trim() } }]); };
@@ -935,7 +1018,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!id) return;
     if (tipo === "fio") {
       this.#fecharHud();
-      this.#mudar([{ col: "fios", id, dados: op === "cortar" ? null : { cor } }]);
+      this.#mudar([{ col: "fios", id, dados: op === "cortar" ? null : op === "fioOculto" ? { oculto: !this.estado.fios[id].oculto } : { cor } }]);
       return;
     }
     const ev = this.estado.evidencias[id];
@@ -1039,7 +1122,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#esperando = id;
     this.#avisar(L("Enviando"), 8000);
     const caixa = caixaDaImagem(resposta.tipo, { foto: 320, documento: 380, objeto: 300 }[resposta.tipo], r.proporcao);
-    await mandarImagem(this.mesaId, r.blob, { id, dados: { ...resposta, assina: eu(), ...caixa, ...this.#lugar(caixa, p), r: giroSolto(), z: this.#topo(), ...(game.user.isGM && this.#chegaOculta ? { ver: "ninguem" } : {}) } });
+    await mandarImagem(this.mesaId, r.blob, { id, dados: { ...resposta, assina: eu(), ...caixa, ...this.#lugar(caixa, p), r: giroSolto(), z: this.#topo(), ...(this.#soParaMim ? { ver: "ninguem" } : {}) } });
   }
 
   /** O mestre põe uma imagem que já está no servidor: vai uma cópia, com nome sorteado. */
@@ -1150,6 +1233,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   #pintarPresentes() {
+    this.#varrerCursores();
     const aqui = game.users.filter((u) => u.active && (u.id === game.user.id || presentes.get(u.id) === this.mesaId));
     this.#el("presentes").innerHTML = this.mesaId ? aqui.map((u) => `<i style="background:${esc(u.color?.css ?? u.color)}" data-tooltip="${esc(u.character?.name ?? u.name)}">${esc((u.character?.name ?? u.name).slice(0, 1))}</i>`).join("") : "";
   }
@@ -1159,7 +1243,22 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 /* -- Quem está na mesa ---------------------------------------------------------------- */
 
 const presentes = new Map();
-const anunciar = (mesa, responder = true) => paraTodos("mesaPresenca", { de: game.user.id, mesa, responder });
+/** Quem apagou a luminária de cada mesa e para onde aponta a lanterna: `mesa → {de, x, y}`. Só vive enquanto essa pessoa está nela. */
+const lanternas = new Map();
+const nomeNaMesa = (u) => u?.character?.name ?? u?.name ?? "?";
+const lembrarLanterna = (mesa, dono) => (dono ? lanternas.set(mesa, dono) : lanternas.delete(mesa));
+/** Quem saiu de uma mesa leva a lanterna junto. Volta a mesa em que a luz acendeu, ou null. */
+function largarLanterna(de, exceto = null) {
+  const mesa = [...lanternas].find(([id, dono]) => dono.de === de && id !== exceto)?.[0] ?? null;
+  if (mesa) lanternas.delete(mesa);
+  return mesa;
+}
+/** Diz em que mesa estou; quem chega depois recebe junto a lanterna que eu tiver na mão. */
+function anunciar(mesa, responder = true) {
+  largarLanterna(game.user.id, mesa);
+  const minha = lanternas.get(mesa);
+  paraTodos("mesaPresenca", { de: game.user.id, mesa, responder, lanterna: minha?.de === game.user.id ? minha : null });
+}
 
 let janela = null;
 /** Abre o Quadro Mental, na investigação `id` ou na última aberta. */
@@ -1185,17 +1284,22 @@ export function registrarMesaApp() {
   const outra = foundry.utils.debounce(() => janela?.atualizar(null), 400);
   Hooks.on("updateActor", (ator) => { if (ator.type === "personagem") outra(); });
   for (const g of ["createItem", "deleteItem"]) Hooks.on(g, (item) => { if (item.parent?.type === "personagem") outra(); });
-  Hooks.on("userConnected", (u, ligado) => { if (!ligado) presentes.delete(u.id); janela?.pintarPresentes(); });
+  Hooks.on("userConnected", (u, ligado) => { if (!ligado) { presentes.delete(u.id); if (largarLanterna(u.id)) janela?.pintarLanterna(); } janela?.pintarPresentes(); });
   // Clicar no diário da investigação abre a mesa: dentro dele não há página nenhuma.
   Hooks.on("renderJournalEntrySheet", (app) => { if (ehMesa(app.document)) { void app.close({ animate: false }); void abrirMesa(app.document.id); } });
 
   const nesta = (mesa) => janela?.rendered && janela.mesaId === mesa;
-  registrarAcaoDeTodos("mesaPresenca", ({ de, mesa, responder }) => {
+  registrarAcaoDeTodos("mesaPresenca", ({ de, mesa, responder, lanterna = null }) => {
     if (mesa) presentes.set(de, mesa); else presentes.delete(de);
+    const apagada = largarLanterna(de, mesa);
+    if (lanterna) lembrarLanterna(mesa, lanterna);
+    if (apagada || lanterna) janela?.pintarLanterna();
     if (responder && mesa && janela?.rendered && janela.mesaId) anunciar(janela.mesaId, false);
     janela?.pintarPresentes();
   });
   registrarAcaoDeTodos("mesaArrasto", ({ mesa, pos }) => { if (nesta(mesa)) janela.receberArrasto(pos); });
+  registrarAcaoDeTodos("mesaCursor", (c) => { if (nesta(c.mesa)) janela.receberCursor(c); });
+  registrarAcaoDeTodos("mesaLanterna", ({ mesa, dono }) => { lembrarLanterna(mesa, dono); if (nesta(mesa)) janela.pintarLanterna(); });
   registrarAcaoDeTodos("mesaApontar", (s) => { if (nesta(s.mesa)) janela.sinalizar(s); });
   registrarAcaoDeTodos("mesaAbrir", async ({ id, ev }) => {
     if (!mesasVisiveis().some((m) => m.id === id)) return;

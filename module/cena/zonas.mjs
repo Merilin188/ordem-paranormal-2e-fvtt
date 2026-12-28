@@ -156,6 +156,13 @@ export function distanciaEntreZonas(mapa, de, para) {
   return null;
 }
 
+/** A primeira zona do caminho mais curto entre duas (a própria `para`, se for vizinha); null sem caminho. Pura. */
+export function primeiraNoCaminho(mapa, de, para) {
+  const total = distanciaEntreZonas(mapa, de, para);
+  if (!total) return null;
+  return [...(mapa.get(de) ?? [])].find((z) => distanciaEntreZonas(mapa, z, para) === total - 1) ?? null;
+}
+
 export function desenhoDaCena(cena, zonas) {
   const { sceneX: x = 0, sceneY: y = 0, sceneWidth: largura = cena.width, sceneHeight: altura = cena.height } = cena.dimensions ?? {};
   return {
@@ -207,14 +214,12 @@ async function pedirPeloArraste(token, { atual, alvo, solto, saida, zonas }) {
   const { destinoDoArraste, movimentarSe, movimentoDeclarado, pedidoAberto } = await import("./movimentar-se.mjs");
   const ator = token.actor;
   const declarado = movimentoDeclarado(ator);
-  // O mestre pode mandar para longe (a criatura voa, salta…); o jogador, só para a vizinha.
-  const zonaId = game.user.isGM && solto !== atual.id ? solto
-    : destinoDoArraste({ atual: atual.id, solto, saida, vizinhas: mapaDeVizinhas(desenhoDaCena(token.parent, zonas)) });
+  const { zonaId, desvio } = destinoDoArraste({ atual: atual.id, solto, saida, vizinhas: mapaDeVizinhas(desenhoDaCena(token.parent, zonas)) });
   if (pedidoAberto(ator)) return avisarBorda("info", Z("BordaPedido", { nome: ator.name }));
   if (declarado && !game.user.isGM) return avisarBorda("info", Z("BordaEspera", { nome: ator.name, zona: declarado.zona }));
   if (!ator || !zonaId) return avisarBorda("warn", Z("BordaFora"));
-  // Soltou noutro lugar que não a zona pedida: vale a borda, não o ponto.
-  await movimentarSe(ator, { zonaId, alvo: solto === zonaId ? alvo : null });
+  // Soltou longe demais: fica na zona do meio do caminho, e a janela diz por quê.
+  await movimentarSe(ator, { zonaId, alvo, soltoId: solto, queria: desvio ? zonas.find((z) => z.id === solto)?.nome ?? "" : "" });
 }
 
 let ultimoAviso = 0;
@@ -393,6 +398,7 @@ export function registrarZonas() {
     // Sem combate não há fim de rodada para esperar; "Mover agora" dispensa a espera.
     if (movimento.zonaId && (agora || !emCombate(game.scenes.get(movimento.cenaId)))) {
       await ator.unsetFlag(SYSTEM_ID, "movimento");
+      if (agora) await ator.setFlag(SYSTEM_ID, "trocouZona", movimento.rodada);
       return void chegar(ator, movimento);
     }
     await ator.setFlag(SYSTEM_ID, "movimento", movimento);

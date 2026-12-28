@@ -8,7 +8,7 @@ import { OP2Roll } from "./op2-roll.mjs";
 import { TesteDialog } from "./teste-dialog.mjs";
 import { SelecaoDados } from "./selecao-dados.mjs";
 import { lerConfig } from "../settings/register.mjs";
-import { stepDie } from "./escada.mjs";
+import { dadoComPassos } from "./escada.mjs";
 import { limitarPassos, somarBonus } from "./limites.mjs";
 import { consumirAjuda } from "../cena/acoes-ajuda.mjs";
 import { gastarImpeto, podePreencherImpeto } from "../cena/impeto.mjs";
@@ -85,6 +85,8 @@ export async function rolarTeste(ator, {
     // Passos que a cena impõe (perseguição: esforço extra, vala oculta).
     passos,
     reducaoPassos: -reducao.passos,
+    // O que já muda o dado neste teste, dito na janela antes de rolar (o card repete).
+    motivos: [...reducao.notas.map((n) => game.i18n.format("OP2.Poder.ReducaoNota", n)), ...notas],
     // O que falta no inventário (gazua, maleta…) e a luz da cena: o diálogo mostra e deixa mudar.
     exigencias: exigenciasDoAtor(ator, { pericia: chavePericia, uso, tipoDeTeste }),
     aumentosDaFicha: aumentosDaFicha(ator, chavePericia, somenteAtributo ? chavePericia : chaveAtributo ?? sistema.atributoDe(chavePericia)),
@@ -179,6 +181,8 @@ export async function rolarTeste(ator, {
     atorId: ator.id,
     chavePericia,
     modificador: somaBonus.total,
+    // A arma deste ataque: os botões de dano do card já sabem o tipo dela.
+    ...(armaDoAtaque ? { armaId: armaDoAtaque.id } : {}),
   });
   if (notasDeHabilidade.length) roll.options.ajustes = [...(roll.options.ajustes ?? []), ...notasDeHabilidade];
 
@@ -337,16 +341,17 @@ function configuracaoRapida(ator, base) {
   // Sem diálogo, a ajuda pendente precisa entrar aqui — senão o modo rápido
   // (macros, cards, testes) ignoraria silenciosamente o passo do aliado.
   const instinto = instintoAtivo(ator);
-  const passosPedidos = (tipo) => (base.ajuda && base.ajuda.alvo === tipo ? base.ajuda.passos : 0) + (base.passos?.[tipo] ?? 0)
+  const passosPedidos = (tipo) => (base.ajuda && base.ajuda.alvo === tipo ? base.ajuda.passos : 0) + Math.max(0, base.passos?.[tipo] ?? 0)
     + (tipo === "pericia" && instinto ? instinto.system.efeito?.passos ?? 1 : 0);
   const limite = limitarPassos(passosPedidos("pericia"), passosPedidos("atributo"), base.aumentosDaFicha);
+  const imposto = (base.reducaoPassos ?? 0) + somarExigencias(base.exigencias) + Math.min(0, base.passos?.pericia ?? 0);
 
   const componentes = [
     {
       chave: `pericia.${base.chavePericia}`,
       rotulo: base.rotuloPericia,
       tipo: "pericia",
-      dado: stepDie(base.pericia.dado, limite.pericia + (base.reducaoPassos ?? 0) + somarExigencias(base.exigencias)),
+      dado: dadoComPassos(base.pericia.dado, { reducoes: Math.max(0, -imposto), aumentos: limite.pericia + Math.max(0, imposto) }),
     },
   ];
 
@@ -356,7 +361,7 @@ function configuracaoRapida(ator, base) {
       chave: `atributo.${base.chaveAtributo}`,
       rotulo: game.i18n.localize(`OP2.Atributo.${base.chaveAtributo}`),
       tipo: "atributo",
-      dado: stepDie(atributo.dadoEfetivo, limite.atributo),
+      dado: dadoComPassos(atributo.dadoEfetivo, { reducoes: Math.max(0, -(base.passos?.atributo ?? 0)), aumentos: limite.atributo }),
     });
   }
 
@@ -445,7 +450,8 @@ export function htmlDoTeste(roll, ator) {
   const ehAtaque = ["luta", "pontaria"].includes(roll.options.chavePericia);
   // Criatura: o dano vem do próprio ataque ("RA+1", "RB+2").
   const danoCriatura = roll.options.danoCriatura ?? null;
-  const armaItem = ehAtaque && !roll.options.semArma ? melhorArma(ator) : null;
+  const armaItem = ehAtaque && !roll.options.semArma ? ator.items?.get?.(roll.options.armaId) ?? melhorArma(ator) : null;
+  const propriedades = [...(armaItem?.system?.propriedades ?? [])];
   const arma = danoCriatura
     ? { name: danoCriatura.nome, system: { danoBonus: danoCriatura.bonus } }
     : armaItem;
@@ -458,6 +464,8 @@ export function htmlDoTeste(roll, ator) {
     total: resultado.total,
     notasAjuste: notasDeAjuste(roll.options.ajustes),
     arma: arma ? { nome: arma.name, bonus: arma.system.danoBonus, base: baseDano, dano: baseDano + arma.system.danoBonus } : null,
+    // Sem isto, o dano aplicado por aqui chegava sem tipo e a redução da criatura virava pergunta.
+    tipoDoDano: armaItem ? { tipo: armaItem.system.danoTipo ?? "", fogo: propriedades.includes("fogo"), pungente: propriedades.includes("pungente") } : null,
     atorId: ator.id,
     ehGM: game.user.isGM,
     // "Sempre que falha em um teste, você preenche um espaço" (ficha do Ato I).

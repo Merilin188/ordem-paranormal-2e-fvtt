@@ -38,6 +38,33 @@ export function marcarPadrao(transicoes = [], id) {
   return transicoes.map((t) => ({ ...t, padrao: t.id === id }));
 }
 
+/**
+ * A imagem desta transição já pode ir para o Quadro Mental? O mestre decide em cada uma
+ * (`quadro`): junto com o ponto, só depois de mostrada, ou nunca. No automático, a única
+ * imagem do ponto vai com ele; se há mais de uma, cada uma espera ser mostrada — entre elas
+ * costuma estar a resposta (os nichos já com as runas certas). Pura.
+ */
+export function vaiParaOQuadro(t, total) {
+  const quando = t.quadro || (total === 1 ? "ponto" : "mostrar");
+  return quando === "ponto" || (quando === "mostrar" && Boolean(t.mostrada));
+}
+
+const imagemDaCena = (cena) => (ehV14() ? (cena?.initialLevel ?? cena?.firstLevel ?? cena?.levels?.contents?.[0])?.background?.src : cena?.background?.src) ?? "";
+
+/** As imagens das transições de um ponto, para o Quadro Mental: `{id, nome, img, mostrar}`. */
+export function fotosParaOQuadro(poi) {
+  const lista = (poi.system.transicoes ?? []).map((t) => ({
+    t, img: t.modo === "existente" ? imagemDaCena(fromUuidSync(t.cenaUuid)) || t.imagem : t.imagem,
+  })).filter(({ t, img }) => img && !/\.(webm|mp4|m4v|ogv)$/i.test(img) && t.quadro !== "nunca");
+  return lista.map(({ t, img }) => ({ id: t.id, nome: nomeDaTransicao(t, poi), img, mostrar: vaiParaOQuadro(t, lista.length) }));
+}
+
+/** Foi mostrada: a partir daí a imagem pode ir para o Quadro Mental. */
+async function marcarMostrada(poi, id) {
+  if (poi.system.transicoes.find((t) => t.id === id)?.mostrada) return;
+  await poi.update({ "system.transicoes": poi.system.toObject().transicoes.map((t) => (t.id === id ? { ...t, mostrada: true } : t)) });
+}
+
 /** O nome que aparece no botão e na cena: o da transição, senão o arquivo. */
 export function nomeDaTransicao(t, poi) {
   if (t.nome?.trim()) return t.nome.trim();
@@ -139,6 +166,7 @@ export async function mostrarTransicao(poi, id) {
     const janela = new Popout({ src: t.imagem, window: { title: nome }, showTitle: true });
     await janela.render(true);
     janela.shareImage();
+    await marcarMostrada(poi, id);
     return;
   }
 
@@ -146,6 +174,7 @@ export async function mostrarTransicao(poi, id) {
   const cena = await cenaDaTransicao(poi, t);
   if (!cena) return void ui.notifications.warn(game.i18n.localize("OP2.Transicao.SemCena"));
   await cena.activate();
+  await marcarMostrada(poi, id);
   ui.notifications.info(game.i18n.format("OP2.Transicao.Levou", {
     cena: cena.name, volta: anterior && anterior.id !== cena.id ? anterior.name : "—",
   }));
