@@ -3503,7 +3503,8 @@
         "rosto": "Face",
         "postit": "Sticky note",
         "escrito": "Writing",
-        "pagina": "Page"
+        "pagina": "Page",
+        "fita": "Tape recording"
       },
       "TipoDica": {
         "foto": "polaroid, with the title below",
@@ -3559,7 +3560,21 @@
       "OcultaDesligada": "Hidden off: everyone sees what you add now.",
       "RiscoMostrado": "Players can now see that stroke.",
       "LanternaDe": "{nome} switched the lamp off: the flashlight follows {nome}'s pointer.",
-      "Ouvir": "Play or stop (only for you)"
+      "Fita": {
+        "Botao": "Audio",
+        "BotaoDica": "Puts an audio file on the table as a cassette player. You can also drop an audio file or a playlist track here.",
+        "Nova": "New tape",
+        "Etiqueta": "What the label says",
+        "EtiquetaDica": "Anyone who sees the tape can read its label.",
+        "Tocar": "Play (only for you)",
+        "Pausar": "Pause",
+        "Inicio": "Back to start",
+        "Voltar": "Back 10 seconds",
+        "Avancar": "Forward 10 seconds",
+        "Posicao": "Tape position",
+        "NaoAbriu": "This audio did not open. The file may have been moved or deleted.",
+        "SemVolume": "Your Foundry Interface volume is at zero: the tape is playing, but silent. You can change it in the playlists tab."
+      }
     },
     "Rostos": {
       "Config": "NPC names for players",

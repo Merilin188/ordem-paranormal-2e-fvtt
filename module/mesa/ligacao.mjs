@@ -13,7 +13,7 @@ import { fotosParaOQuadro } from "../cena/transicoes.mjs";
 import { souOMestre } from "../ui/janelas.mjs";
 import { paraTodos, registrarAcaoDeTodos } from "../ui/socket.mjs";
 import { comEstado, copiarImagem, criarMesa, definirMesa, estadoDa, lembrarMesa, mesaAtual, mesasVisiveis, prepararLeitura } from "./dados.mjs";
-import { deveriaTer, fotoDaPista, idDaPista, sincronizar, temNovidade } from "./ligacao-regras.mjs";
+import { deveriaTer, fotoDaPista, idDaPista, sincronizar, somDaPista, temNovidade } from "./ligacao-regras.mjs";
 
 const L = (chave, dados) => (dados ? game.i18n.format(`OP2.Mesa.Ligacao.${chave}`, dados) : game.i18n.localize(`OP2.Mesa.Ligacao.${chave}`));
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
@@ -33,11 +33,11 @@ const textoCorrido = (html) => textoPuroDaLinha(html).replace(/@\w+\[[^\]]*\]\{(
 /** Ícone do sistema ou do Foundry não é a imagem do ponto. */
 const imagemPropria = (img) => (/^(icons\/|systems\/)/.test(img ?? "") ? "" : img ?? "");
 
-/** O que uma ferramenta revelou, como papel: texto e áudio viram post-it, a foto vira polaroid. */
+/** O que uma ferramenta revelou, como papel: o texto vira post-it; a foto, polaroid; o áudio, toca-fitas. */
 function daFerramenta(poi, id) {
   const { ferramenta, texto, imagem = "", audio = "", contadaPor } = linhaDoPonto(poi.system, id);
   const nome = game.i18n.localize(`OP2.POI.Ferramenta.${ferramenta}`);
-  return { id, titulo: nome, texto: imagem ? "" : texto ? `${nome}: ${textoCorrido(texto)}` : `${nome} (${game.i18n.localize("OP2.Ferramenta.Peca.audio").toLowerCase()})`, img: imagem, som: audio, contadaPor };
+  return { id, titulo: nome, texto: texto && !imagem && !audio ? `${nome}: ${textoCorrido(texto)}` : "", img: imagem, som: audio, contadaPor };
 }
 
 function reunir(investigacao) {
@@ -54,8 +54,9 @@ function reunir(investigacao) {
       ...p.system.informacoes.flatMap((i) => {
         const deQuem = { pista: i.id, aberta: i.aberta, contadaPor: i.contadaPor ?? [] };
         return [
-          { ...deQuem, id: i.id, texto: textoCorrido(i.texto), som: i.audio },
+          { ...deQuem, id: i.id, texto: textoCorrido(i.texto) },
           ...(i.imagem ? [{ ...deQuem, id: fotoDaPista(i.id), texto: "", img: i.imagem }] : []),
+          ...(i.audio ? [{ ...deQuem, id: somDaPista(i.id), texto: "", som: i.audio }] : []),
         ];
       }),
       ...FERRAMENTAS_POI.flatMap((f) => pecasDaFerramenta(p.system, f).map(({ id }) => daFerramenta(p, id))),
@@ -106,7 +107,7 @@ function agendar(ids = []) {
  * @param {{uuid: string, infos: string[]}[]} pistas
  */
 export function tirarDoQuadro(pistas) {
-  const ids = pistas.flatMap(({ uuid, infos }) => infos.flatMap((infoId) => [infoId, fotoDaPista(infoId)].map((id) => idDaPista(uuid.split(".").pop(), id))));
+  const ids = pistas.flatMap(({ uuid, infos }) => infos.flatMap((infoId) => [infoId, fotoDaPista(infoId), somDaPista(infoId)].map((id) => idDaPista(uuid.split(".").pop(), id))));
   if (!ids.length) return;
   paraTodos("quadroEsquecer", { ids });
   agendar(ids);

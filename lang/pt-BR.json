@@ -3503,7 +3503,8 @@
         "rosto": "Rosto",
         "postit": "Post-it",
         "escrito": "Escrito na mesa",
-        "pagina": "Página"
+        "pagina": "Página",
+        "fita": "Fita gravada"
       },
       "TipoDica": {
         "foto": "polaroid, com o título embaixo",
@@ -3559,7 +3560,21 @@
       "OcultaDesligada": "Oculta desligada: o que você puser agora, todos veem.",
       "RiscoMostrado": "O risco agora aparece para os jogadores.",
       "LanternaDe": "{nome} apagou a luminária: a lanterna segue o ponteiro de {nome}.",
-      "Ouvir": "Ouvir ou parar (só para você)"
+      "Fita": {
+        "Botao": "Áudio",
+        "BotaoDica": "Põe um áudio na mesa, como um toca-fitas. Também dá para soltar aqui um arquivo de áudio ou uma faixa de playlist.",
+        "Nova": "Fita nova",
+        "Etiqueta": "O que vai escrito na etiqueta",
+        "EtiquetaDica": "Quem vê a fita lê a etiqueta.",
+        "Tocar": "Tocar (só para você)",
+        "Pausar": "Pausar",
+        "Inicio": "Voltar ao início",
+        "Voltar": "Voltar 10 segundos",
+        "Avancar": "Avançar 10 segundos",
+        "Posicao": "Posição da fita",
+        "NaoAbriu": "Esse áudio não abriu. O arquivo pode ter sido movido ou apagado.",
+        "SemVolume": "O volume de Interface do seu Foundry está no zero: a fita está tocando, mas sem som. Ele fica na aba de playlists."
+      }
     },
     "Rostos": {
       "Config": "Nome dos NPCs para os jogadores",

@@ -11,7 +11,7 @@
 export const MESA = { w: 2400, h: 1500 };
 /** Mesa ampliada: quantas vezes o tamanho de sempre. Cresce para a direita e para baixo. */
 export const TAMANHOS = [1, 1.35, 1.75, 2.25, 2.9];
-export const TIPOS = ["foto", "documento", "recorte", "objeto", "rosto", "postit", "escrito", "pagina"];
+export const TIPOS = ["foto", "documento", "recorte", "objeto", "rosto", "postit", "escrito", "pagina", "fita"];
 /** O que se lê, em vez de se olhar. */
 export const DE_TEXTO = ["postit", "escrito", "recorte"];
 export const TAMPOS = ["madeira", "metal"];
@@ -339,6 +339,14 @@ export function caixaDaImagem(tipo, w, proporcao) {
   if (tipo === "foto") return { w, h: Math.round((w * 0.9) * p + w * 0.05 + w * 0.17) };
   if (tipo === "rosto") return { w, h: Math.round(w * 0.88 + w * 0.06 + w * 0.24) };
   return { w, h: Math.round(w * p) };
+}
+
+/** O toca-fitas, sempre na mesma proporção. */
+export const CAIXA_FITA = { w: 340, h: 238 };
+/** "0:07 / 1:23"; sem saber quanto dura, só o que já tocou. */
+export function relogioDaFita(agora, total = 0) {
+  const m = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  return total > 0 ? `${m(Math.min(agora, total))} / ${m(total)}` : m(Math.max(0, agora || 0));
 }
 
 /** O tamanho do papel de uma pista escrita, pelo tanto de texto. */

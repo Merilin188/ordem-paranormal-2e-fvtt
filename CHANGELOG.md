@@ -9,9 +9,12 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
   ponto tem para aquela ferramenta, marca e desmarca, acrescenta um recado e envia (só a quem usou ou ao grupo).
   Vale para as dez, inclusive o laser, o laboratório e o rádio depois do enigma.
 - **Foto e áudio nas ferramentas**: cada uma aceita imagem e áudio no ponto. Aparecem no chat, no Painel de
-  investigação e no Quadro Mental (a foto como polaroid, o áudio como papel com botão de ouvir).
+  investigação e no Quadro Mental (a foto como polaroid, o áudio como toca-fitas).
 - **Foto e áudio na pista**: cada linha do quadro de informações também aceita imagem e áudio (o recado no celular, a
   foto do monograma). Vão junto no card, no painel e no Quadro Mental.
+- **Toca-fitas no Quadro Mental**: todo áudio que chega ao quadro vira um toca-fitas, com o nome na etiqueta, tocar e
+  pausar, voltar e avançar 10 segundos, tempo e trilho. Só quem aperta ouve. O mestre também põe um áudio à mão, pelo
+  botão "Áudio" ou soltando na mesa um arquivo ou uma faixa de playlist.
 - **Configuração das ferramentas refeita** na ficha do ponto: um cartão por ferramenta, com o que ela faz, prévia da
   imagem e do áudio, e mais de uma descoberta por ferramenta. O rádio mostra as peças separadas enquanto se digita.
 - **Rádio**: as peças também se separam por ponto e vírgula.

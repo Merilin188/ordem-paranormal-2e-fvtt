@@ -1,8 +1,8 @@
 /** A investigação ligada ao Quadro Mental: o que vai para a mesa, para quem, e o que nunca vai. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deveriaTer, idDaFoto, fotoDaPista, idDaPista, idDoPonto, sincronizar, temNovidade } from "../mesa/ligacao-regras.mjs";
-import { caixaDoPostit, evidenciaEm, letraDoPostit, privadasDe } from "../mesa/regras.mjs";
+import { deveriaTer, idDaFoto, fotoDaPista, somDaPista, idDaPista, idDoPonto, sincronizar, temNovidade } from "../mesa/ligacao-regras.mjs";
+import { caixaDoPostit, evidenciaEm, letraDoPostit, privadasDe, relogioDaFita, sanearMudanca } from "../mesa/regras.mjs";
 
 const vazio = () => ({ aberta: true, nome: "Caso", tamanho: 0, evidencias: {}, fios: {}, tracos: {}, livro: {} });
 const info = (id, extra = {}) => ({ id, texto: `texto ${id}`, aberta: false, contadaPor: [], ...extra });
@@ -100,16 +100,31 @@ test("imagem da transição de cena vira foto presa ao ponto; a que ainda não f
   assert.equal(semImagem.postos.has(idDaFoto("a", "sem")), false, "imagem que não abriu tenta de novo depois");
 });
 
-test("pista com foto e áudio: o texto leva o som, a foto vira polaroid, e só quem achou vê", () => {
+test("pista com foto e áudio: post-it, polaroid e toca-fitas, e só quem achou vê", () => {
   const foto = fotoDaPista("1");
   const id = idDaPista("a", foto);
+  const fita = idDaPista("a", somDaPista("1"));
   const imagens = { [id]: { img: "mesa/m.webp", proporcao: 1 } };
-  const infos = [{ ...info("1"), pista: "1", som: "recado.mp3" }, { ...info(foto), pista: "1", texto: "", img: "monograma.webp" }];
+  const infos = [{ ...info("1"), pista: "1" }, { ...info(foto), pista: "1", texto: "", img: "monograma.webp" }, { ...info(somDaPista("1")), pista: "1", texto: "", som: "recado.mp3" }];
   assert.equal(levar({ pontos: [ponto("a", infos)], agentes: [agente("x", "u1")] }, undefined, undefined, { imagens }).estado.evidencias[id], undefined);
   const { estado, postos } = levar({ pontos: [ponto("a", infos)], agentes: [agente("x", "u1", "Item.a:1")] }, undefined, undefined, { imagens });
-  assert.equal(estado.evidencias[idDaPista("a", "1")].som, "recado.mp3");
+  assert.equal(estado.evidencias[idDaPista("a", "1")].tipo, "postit");
+  assert.equal(estado.evidencias[fita].tipo, "fita");
+  assert.equal(estado.evidencias[fita].som, "recado.mp3");
+  assert.deepEqual(estado.evidencias[fita].ver, ["u1"]);
   assert.equal(estado.evidencias[id].tipo, "foto");
   assert.deepEqual(estado.evidencias[id].ver, ["u1"]);
-  const desfeita = levar({ pontos: [ponto("a", infos)], agentes: [agente("x", "u1")] }, estado, postos, { esquecer: [idDaPista("a", "1"), id], imagens });
+  const desfeita = levar({ pontos: [ponto("a", infos)], agentes: [agente("x", "u1")] }, estado, postos, { esquecer: [idDaPista("a", "1"), id, fita], imagens });
   assert.deepEqual(Object.keys(desfeita.estado.evidencias), [idDoPonto("a")]);
+});
+
+test("toca-fitas: só o mestre escolhe o áudio, e o tempo se lê como num aparelho", () => {
+  const estado = { nome: "x", aberta: true, evidencias: {}, fios: {}, tracos: {}, livro: {} };
+  const pedido = { col: "evidencias", id: "fita1", dados: { tipo: "fita", titulo: "Recado", som: "https://longe.example/a.mp3" } };
+  assert.equal(sanearMudanca(pedido, estado, { mestre: false, usuario: "u1" }).dados.som, undefined, "jogador não aponta a mesa dos outros para um endereço");
+  assert.equal(sanearMudanca(pedido, estado, { mestre: true, usuario: "gm" }).dados.som, "https://longe.example/a.mp3");
+  assert.equal(relogioDaFita(7.9, 83), "0:07 / 1:23");
+  assert.equal(relogioDaFita(90, 83), "1:23 / 1:23");
+  assert.equal(relogioDaFita(0), "0:00");
+  assert.equal(relogioDaFita(undefined, NaN), "0:00");
 });

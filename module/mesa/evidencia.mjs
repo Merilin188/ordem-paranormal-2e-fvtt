@@ -1,5 +1,6 @@
 /** O papel de cada evidência: monta o elemento a partir dos dados (a mesa cuida do lugar e do toque). */
 import { caminhoDoTraco, escalaDoRisco, letraDoPostit } from "./regras.mjs";
+import { botaoDeSom, desenhoDaFita, ligarTrilho } from "./fita.mjs";
 import { folha, paginasDoLivro } from "./livro-app.mjs";
 import { rosto, rotuloDoRosto } from "./rostos.mjs";
 
@@ -17,13 +18,13 @@ export function caixaDoEscrito(texto) {
 export function escalaDoPapel(ev) {
   if (ev.tipo === "postit") return Math.min(ev.w, ev.h) / 190;
   if (ev.tipo === "escrito") return ev.h / caixaDoEscrito(ev.texto).h;
-  return ev.w / ({ foto: 320, rosto: 230, recorte: 320, objeto: 300 }[ev.tipo] ?? ev.w);
+  return ev.w / ({ foto: 320, rosto: 230, recorte: 320, objeto: 300, fita: 340 }[ev.tipo] ?? ev.w);
 }
 
 export const tituloDa = (ev) => (ev.tipo === "rosto" ? rotuloDoRosto(ev.rosto) : ev.titulo || (["postit", "escrito"].includes(ev.tipo) ? ev.texto.slice(0, 60) : "") || L(`Tipo.${ev.tipo}`));
 export const imagemDa = (ev) => (ev.tipo === "rosto" ? rosto(ev.rosto)?.img || ev.img : ev.img);
 
-function papel(ev, marcas) {
+function papel(id, ev, marcas) {
   const img = (src) => (src ? `<img src="${esc(rotaDa(src))}" alt="" draggable="false">` : '<span class="op2-ev__sem-imagem"><i class="fa-solid fa-image" aria-hidden="true"></i></span>');
   switch (ev.tipo) {
     case "foto": return `${img(ev.img)}<span class="op2-ev__legenda">${esc(ev.titulo)}</span>`;
@@ -34,6 +35,7 @@ function papel(ev, marcas) {
     case "objeto": return `${img(ev.img)}${ev.titulo ? `<span class="op2-ev__etiqueta">${esc(ev.titulo)}</span>` : ""}`;
     case "recorte": return `${ev.titulo ? `<strong>${esc(ev.titulo)}</strong>` : ""}<p>${esc(ev.texto)}</p>`;
     case "postit": return `<p style="--letra:${letraDoPostit(ev.texto, escalaDoPapel(ev))}px">${esc(ev.texto)}</p>${ev.assina ? `<span class="op2-ev__assina">${esc(ev.assina)}</span>` : ""}`;
+    case "fita": return desenhoDaFita(id, ev);
     case "escrito": return `<p>${esc(ev.texto)}</p>`;
     case "pagina": {
       const p = paginasDoLivro(game.journal.get(ev.livro)).find((x) => x.id === ev.pagina);
@@ -57,7 +59,7 @@ export function montar(el, ev, { tracos, marcas, preso }) {
   el.setAttribute("aria-label", `${L(`Tipo.${ev.tipo}`)}: ${tituloDa(ev)}`);
   const corpo = document.createElement("div");
   corpo.className = "op2-ev__papel";
-  const conteudo = papel(ev, marcas);
+  const conteudo = papel(el.dataset.id, ev, marcas);
   if (typeof conteudo === "string") corpo.innerHTML = conteudo; else corpo.append(conteudo);
   if (ev.tipo === "postit") corpo.style.setProperty("--papel", ev.cor || "#f3d85b");
   if (ev.tipo === "escrito") corpo.style.color = ev.cor || "#f1ece0";
@@ -68,8 +70,9 @@ export function montar(el, ev, { tracos, marcas, preso }) {
     game.user.isGM && alguns ? ["fa-user-check", L("SoAlguns", { nomes: ev.ver.map((id) => game.users.get(id)?.name).filter(Boolean).join(", ") })] : null,
     !game.user.isGM && alguns ? ["fa-user-secret", L("SoVoceSabe")] : null,
     ev.travada ? ["fa-lock", L("Travada")] : null,
-    ev.texto && ["foto", "documento", "objeto", "rosto", "pagina"].includes(ev.tipo) ? ["fa-note-sticky", L("TemAnotacao")] : null,
+    ev.texto && ["foto", "documento", "objeto", "rosto", "pagina", "fita"].includes(ev.tipo) ? ["fa-note-sticky", L("TemAnotacao")] : null,
   ].filter(Boolean).map(([fa, dica]) => `<i class="fa-solid ${fa}" data-tooltip="${esc(dica)}"></i>`).join("");
-  el.insertAdjacentHTML("beforeend", `${riscos}${selos ? `<span class="op2-ev__selos">${selos}</span>` : ""}${ev.som ? `<button type="button" class="op2-ev__som" data-som="${esc(ev.som)}" data-tooltip="${esc(L("Ouvir"))}" aria-label="${esc(L("Ouvir"))}"><i class="fa-solid fa-play" aria-hidden="true"></i></button>` : ""}<button type="button" class="op2-ev__alfinete" tabindex="-1" data-tooltip="${esc(L("PuxarFio"))}" aria-label="${esc(L("PuxarFio"))}"></button>${CANTOS.map(([x, y]) => `<i class="op2-ev__canto op2-ev__canto--${x === y ? "se" : "ne"}" data-canto="${x},${y}" style="left:${(x + 1) * 50}%;top:${(y + 1) * 50}%" data-tooltip="${esc(L("TamanhoDica"))}"></i>`).join("")}`);
+  el.insertAdjacentHTML("beforeend", `${riscos}${selos ? `<span class="op2-ev__selos">${selos}</span>` : ""}${ev.som && ev.tipo !== "fita" ? botaoDeSom(el.dataset.id, ev.som) : ""}<button type="button" class="op2-ev__alfinete" tabindex="-1" data-tooltip="${esc(L("PuxarFio"))}" aria-label="${esc(L("PuxarFio"))}"></button>${CANTOS.map(([x, y]) => `<i class="op2-ev__canto op2-ev__canto--${x === y ? "se" : "ne"}" data-canto="${x},${y}" style="left:${(x + 1) * 50}%;top:${(y + 1) * 50}%" data-tooltip="${esc(L("TamanhoDica"))}"></i>`).join("")}`);
+  ligarTrilho(el);
 }
 const CANTOS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];

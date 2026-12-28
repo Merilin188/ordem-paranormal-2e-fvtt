@@ -125,6 +125,9 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
 - **Investigação ligada ao quadro** (`mesa/ligacao.mjs`, regras puras em `ligacao-regras.mjs`): a mesma régua do
   painel do jogador decide o que vai e para quem. Ids fixos por ponto e pista: nada em dobro, e o apagado à mão
   não volta. Quem desfaz uma descoberta chama `tirarDoQuadro()`; encerrar a cena não chama.
+  Texto vira post-it, imagem vira foto e áudio vira `fita`, cada um com id próprio (`fotoDaPista`, `somDaPista`).
+- **Toca-fitas** (`mesa/fita.mjs`): quem toca, e onde parou, vive no módulo, não no elemento (o papel é refeito a cada
+  mudança). Uma fita por vez, só nesta tela.
 - **Ferramenta da Ordem passa pelo mestre** (`cena/ferramenta-mestre.mjs`): quem usa chama `pedirAoMestre()`; o estado vive na
   flag `ferramenta` da mensagem. O ponto guarda `ferramentas` (texto), `midias` (imagem e áudio) e `leituras` (outras
   descobertas); `pecasDaFerramenta()` junta tudo em peças com id fixo (`f-<ferramenta>-<leitura>-<tipo>`), e a peça anda

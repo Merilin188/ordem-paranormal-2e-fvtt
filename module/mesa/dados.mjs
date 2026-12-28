@@ -79,6 +79,9 @@ export async function copiarImagem(src, lado) {
   return { img: await subir(raiz(), new File([blob], nomeSorteado(), { type: "image/webp" })), proporcao, vazado };
 }
 
+/** Áudio que o mestre soltou na mesa: sobe com nome sorteado, pela mesma razão da imagem. */
+export const guardarAudio = (arquivo) => subir(raiz(), new File([arquivo], `${foundry.utils.randomID(20)}.${arquivo.name.split(".").pop().toLowerCase()}`, { type: arquivo.type }));
+
 /* -- Cofre (só no cliente do mestre) ------------------------------------ */
 
 /** @type {Map<string, {arquivo: string|null, dados: object}>} */

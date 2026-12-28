@@ -7,18 +7,18 @@
  * mestre grava; se ele não gravar, volta para o lugar e a mesa avisa.
  */
 import { SYSTEM_ID } from "../config.mjs";
-import { tocarAqui } from "../cena/leituras.mjs";
 import { paraTodos, paraUsuarios, registrarAcaoDeTodos } from "../ui/socket.mjs";
 import {
-  alfinete, aplicar, caixaDaImagem, caixaDoTexto, caminhoDoTraco, comFilhos, CORES_FIO, CORES_POSTIT, CORES_TINTA,
+  alfinete, aplicar, CAIXA_FITA, caixaDaImagem, caixaDoTexto, caminhoDoTraco, comFilhos, CORES_FIO, CORES_POSTIT, CORES_TINTA,
   curvaDoFio, DE_TEXTO, esticar, evidenciaEm, fatorPossivel, levarPregados, menorTamanho, mesaDe, naBeira, paraDentro, paraFora, podeApagar,
   publica, riscosEm, sanearMudanca, simplificar, TAMANHOS, TAMPOS, topo, vaga,
 } from "./regras.mjs";
 import {
-  apagarMesa, copiarImagem, criarMesa, definirMesa, ehMesa, estadoDa, lembrarMesa, mandarImagem, mesaAtual, mesasVisiveis, mudar, prepararLeitura, reduzirImagem,
+  apagarMesa, copiarImagem, criarMesa, definirMesa, ehMesa, estadoDa, guardarAudio, lembrarMesa, mandarImagem, mesaAtual, mesasVisiveis, mudar, prepararLeitura, reduzirImagem,
 } from "./dados.mjs";
 import { acertarRelogio, FERRAMENTAS, gravarCenario, lerCenario, OBJETOS, simboloDaMesa } from "./cenario.mjs";
 import { assinatura, caixaDoEscrito, escalaDoPapel, imagemDa, montar, rotaDa, tituloDa } from "./evidencia.mjs";
+import { acionarFita, desenhoDaFita, fitaNoAparelho, ligarTrilho, pararFita, pintarFitas } from "./fita.mjs";
 import { achados, gaveta } from "./gavetas.mjs";
 import { abrirLivro, folha, ligarCompendio, livrosDoGrupo, paginasDoLivro } from "./livro-app.mjs";
 import { chaveDoToken, esquecer, guardarRosto, revelar, rotular, rotuloDoRosto, SEM_NOME } from "./rostos.mjs";
@@ -43,6 +43,8 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       ferramenta(_e, alvo) { this.#usar(alvo.dataset.nome); },
       enviar() { this.element.querySelector("input[type=file]").click(); },
       doServidor() { this.#doServidor(); },
+      audio() { this.#escolherAudio(); },
+      fita(_e, alvo) { acionarFita(alvo); },
       chegaOculta(_e, alvo) {
         this.#chegaOculta = !this.#chegaOculta;
         alvo.setAttribute("aria-pressed", String(this.#chegaOculta));
@@ -149,6 +151,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onClose(opcoes);
     clearInterval(this.#relogio);
     this.#observador?.disconnect();
+    pararFita();
     this.#editando = this.#perto = this.#hud = this.#fioDe = null;
     anunciar(null);
   }
@@ -161,6 +164,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.mesaId = mesa?.id ?? null;
     this.#pendentes = [];
     this.#vivo.clear();
+    pararFita();
     if (this.mesaId) await lembrarMesa(this.mesaId);
     anunciar(this.mesaId);
     if (!this.rendered) return;
@@ -258,6 +262,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.#esperando && evs[this.#esperando]) { this.#esperando = null; this.#avisar(""); }
     const caixa = this.#el("evidencias");
     for (const [id, el] of this.#elementos) if (!evs[id]) { el.remove(); this.#elementos.delete(id); if (this.#hud?.id === id) this.#fecharHud(); if (this.#perto === id) this.#fecharPerto(); }
+    if (fitaNoAparelho() && !evs[fitaNoAparelho()]) pararFita();
     const presas = new Set(Object.values(e?.fios ?? {}).flatMap((f) => [f.a, f.b]));
     const riscos = {};
     for (const par of Object.entries(e?.tracos ?? {})) (riscos[par[1].em || ""] ??= []).push(par);
@@ -287,6 +292,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       svg.innerHTML = soltos.map(([id, t]) => `<path data-traco="${id}" ${t.oculto ? 'class="op2-mesa__risco--oculto"' : ""} d="${caminhoDoTraco(t.pts)}" stroke="${t.cor}" stroke-width="${t.esp}"/>`).join("");
     }
     this.#desenharFios();
+    pintarFitas();
   }
 
   #medida = 1;
@@ -564,8 +570,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   #aoApertar(e) {
     if (e.target.closest("textarea, input")) return;
-    const som = e.button === 0 && e.target.closest("[data-som]");
-    if (som) { e.preventDefault(); return void alternarSom(som); }
+    if (e.button === 0 && e.target.closest("[data-action=fita]")) return; // a tecla do toca-fitas não arrasta o papel
     this.#el("tela").focus({ preventScroll: true });
     this.#fecharHud();
     this.#moveu = false;
@@ -886,10 +891,13 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const p = ev.tipo === "pagina" ? paginasDoLivro(game.journal.get(ev.livro)).find((x) => x.id === ev.pagina) : null;
     if (p) visor.append(folha(p, this.estado.livro));
     else if (ev.tipo === "recorte") visor.innerHTML = `<div class="op2-ev__papel op2-mesa__recorte">${ev.titulo ? `<strong>${esc(ev.titulo)}</strong>` : ""}<p>${esc(ev.texto)}</p></div>`;
+    else if (ev.tipo === "fita") visor.innerHTML = `<div class="op2-mesa__fita">${desenhoDaFita(id, ev)}</div>`;
     else visor.innerHTML = `<img src="${esc(rotaDa(imagemDa(ev)))}" alt="${esc(tituloDa(ev))}" draggable="false">`;
     // A lupa: clicar aproxima onde está o ponteiro.
     visor.addEventListener("pointermove", (e) => { const r = visor.getBoundingClientRect(); visor.style.setProperty("--ox", `${((e.clientX - r.left) / r.width) * 100}%`); visor.style.setProperty("--oy", `${((e.clientY - r.top) / r.height) * 100}%`); });
-    visor.addEventListener("click", () => visor.classList.toggle("op2-mesa__visor--lupa"));
+    if (ev.tipo !== "fita") visor.addEventListener("click", () => visor.classList.toggle("op2-mesa__visor--lupa"));
+    ligarTrilho(visor);
+    pintarFitas();
     caixa.querySelector("[name=titulo]").addEventListener("change", (e) => (rostoDela ? void rotular(ev.rosto, e.target.value) : this.#mudar([{ col: "evidencias", id, dados: { titulo: e.target.value } }])));
     caixa.querySelector("[name=texto]").addEventListener("change", (e) => this.#mudar([{ col: "evidencias", id, dados: { texto: e.target.value } }]));
     caixa.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); document.activeElement?.blur(); this.#fecharPerto(); } };
@@ -1081,6 +1089,8 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
   /* -- Teclado ------------------------------------------------------------------ */
 
   #aoTeclar(e) {
+    // No toca-fitas, Enter e espaço apertam a tecla (e espaço não pausa o jogo); as setas andam no trilho.
+    if (e.target.matches?.("[data-action=fita], .op2-fita__trilho") && ["Enter", " ", ...(e.target.matches("input") ? ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"] : [])].includes(e.key)) return e.stopPropagation();
     const id = e.target.closest?.(".op2-ev")?.dataset.id;
     const parar = () => { e.preventDefault(); e.stopPropagation(); };
     if (e.key === "Escape") {
@@ -1143,17 +1153,40 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     void new FP({ type: "image", callback: (caminho) => void this.#porImagem(caminho) }).render(true);
   }
 
+  #escolherAudio() {
+    if (!this.estado) return;
+    const FP = foundry.applications.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+    void new FP({ type: "audio", callback: (caminho) => void this.#porAudio(caminho) }).render(true);
+  }
+  /** O mestre põe um áudio: vira um toca-fitas. O nome do arquivo não vai na etiqueta sem ele querer. */
+  async #porAudio(som, { titulo = "", p = null } = {}) {
+    const nome = await DialogV2.prompt({
+      window: { title: "OP2.Mesa.Fita.Nova", icon: "fa-solid fa-cassette-tape" }, classes: ["op2", "op2-ferr-dialogo"], rejectClose: false,
+      content: `<div class="form-group"><label>${L("Fita.Etiqueta")}</label><input type="text" name="titulo" maxlength="140" value="${esc(titulo)}" placeholder="${esc(L("Tipo.fita"))}" autofocus></div><p class="hint">${L("Fita.EtiquetaDica")}</p>`,
+      ok: { label: "OP2.Mesa.PorNaMesa", icon: "fa-solid fa-thumbtack", callback: (_e, b) => ({ titulo: b.form.elements.titulo.value.trim() }) },
+    });
+    if (nome) this.#criar({ tipo: "fita", som, ...nome, ...CAIXA_FITA, ...this.#lugar(CAIXA_FITA, p) });
+  }
+
   async #aoSoltar(e) {
     e.preventDefault(); e.stopPropagation();
     if (!this.#podeMexer) return;
     const p = this.#ponto(e);
     const arquivo = [...(e.dataTransfer.files ?? [])].find((f) => f.type.startsWith("image/"));
     if (arquivo) return void this.#receberArquivo(arquivo, p);
+    const gravacao = game.user.isGM && [...(e.dataTransfer.files ?? [])].find((f) => f.type.startsWith("audio/"));
+    if (gravacao) {
+      this.#avisar(L("Enviando"), 8000);
+      const som = await guardarAudio(gravacao);
+      this.#avisar("");
+      return void this.#porAudio(som, { p });
+    }
     const dados = foundry.applications.ux.TextEditor.implementation.getDragEventData(e);
     const doc = dados?.uuid ? await fromUuid(dados.uuid) : null;
     if (!doc) return;
     if (doc.documentName === "Item") return void this.#porItem(doc, p);
     if (!game.user.isGM) return this.#avisar(L("SoltarNao"), 4000);
+    if (doc.documentName === "PlaylistSound") return void this.#porAudio(doc.path, { titulo: doc.name, p });
     if (doc.documentName === "Actor") {
       const token = doc.token ?? canvas?.scene?.tokens.find((t) => t.actorId === doc.id) ?? await doc.getTokenDocument();
       await guardarRosto({ hidden: false, isSecret: false, actor: doc, actorId: doc.id, actorLink: token.actorLink, hasPlayerOwner: doc.hasPlayerOwner, texture: token.texture });
@@ -1246,22 +1279,6 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 /* -- Quem está na mesa ---------------------------------------------------------------- */
 
 const presentes = new Map();
-let tocando = null;
-/** O áudio de um papel, só para quem clicou: um toque toca, outro para. */
-async function alternarSom(botao) {
-  const antes = tocando;
-  tocando = null;
-  antes?.som.stop();
-  if (antes?.botao === botao) return;
-  const icone = botao.querySelector("i");
-  const som = await tocarAqui(botao.dataset.som);
-  if (!som) return;
-  const agora = tocando = { som, botao };
-  icone.className = "fa-solid fa-stop";
-  const fim = () => { icone.className = "fa-solid fa-play"; if (tocando === agora) tocando = null; };
-  som.addEventListener("end", fim, { once: true });
-  som.addEventListener("stop", fim, { once: true });
-}
 /** Quem apagou a luminária de cada mesa e para onde aponta a lanterna: `mesa → {de, x, y}`. Só vive enquanto essa pessoa está nela. */
 const lanternas = new Map();
 const nomeNaMesa = (u) => u?.character?.name ?? u?.name ?? "?";
