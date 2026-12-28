@@ -1,7 +1,7 @@
 /** A investigação ligada ao Quadro Mental: o que vai para a mesa, para quem, e o que nunca vai. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deveriaTer, idDaFoto, idDaPista, idDoPonto, sincronizar, temNovidade } from "../mesa/ligacao-regras.mjs";
+import { deveriaTer, idDaFoto, fotoDaPista, idDaPista, idDoPonto, sincronizar, temNovidade } from "../mesa/ligacao-regras.mjs";
 import { caixaDoPostit, evidenciaEm, letraDoPostit, privadasDe } from "../mesa/regras.mjs";
 
 const vazio = () => ({ aberta: true, nome: "Caso", tamanho: 0, evidencias: {}, fios: {}, tracos: {}, livro: {} });
@@ -98,4 +98,18 @@ test("imagem da transição de cena vira foto presa ao ponto; a que ainda não f
   assert.ok(Object.values(sumiu.estado.evidencias).every((e) => e.ver === "ninguem"));
   const semImagem = levar({ pontos: [ponto("a", [], { fotos })], agentes: [] });
   assert.equal(semImagem.postos.has(idDaFoto("a", "sem")), false, "imagem que não abriu tenta de novo depois");
+});
+
+test("pista com foto e áudio: o texto leva o som, a foto vira polaroid, e só quem achou vê", () => {
+  const foto = fotoDaPista("1");
+  const id = idDaPista("a", foto);
+  const imagens = { [id]: { img: "mesa/m.webp", proporcao: 1 } };
+  const infos = [{ ...info("1"), pista: "1", som: "recado.mp3" }, { ...info(foto), pista: "1", texto: "", img: "monograma.webp" }];
+  assert.equal(levar({ pontos: [ponto("a", infos)], agentes: [agente("x", "u1")] }, undefined, undefined, { imagens }).estado.evidencias[id], undefined);
+  const { estado, postos } = levar({ pontos: [ponto("a", infos)], agentes: [agente("x", "u1", "Item.a:1")] }, undefined, undefined, { imagens });
+  assert.equal(estado.evidencias[idDaPista("a", "1")].som, "recado.mp3");
+  assert.equal(estado.evidencias[id].tipo, "foto");
+  assert.deepEqual(estado.evidencias[id].ver, ["u1"]);
+  const desfeita = levar({ pontos: [ponto("a", infos)], agentes: [agente("x", "u1")] }, estado, postos, { esquecer: [idDaPista("a", "1"), id], imagens });
+  assert.deepEqual(Object.keys(desfeita.estado.evidencias), [idDoPonto("a")]);
 });

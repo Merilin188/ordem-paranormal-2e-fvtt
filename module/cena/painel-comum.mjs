@@ -21,7 +21,7 @@ import { quemSustenta } from "./acoes-desafio.mjs";
 import { escolherCategoria, criarDesafioDaCategoria, rotuloCategoria } from "./categorias-desafio.mjs";
 import { FERRAMENTAS_POI, ICONES_FERRAMENTA, SYSTEM_ID, SOBRECARGA_AMBIENTES, tabelaDoAmbiente } from "../config.mjs";
 import { linhaDoPonto, pecasDaFerramenta } from "./ferramentas.mjs";
-import { htmlDaLinha } from "./leituras.mjs";
+import { htmlDaLinha, pistaEmHtml } from "./leituras.mjs";
 import { periciasDoQuadro, chaveInfo, danoSobrecarga, grupoDaLinha } from "./investigacao.mjs";
 import { pontoTrancado, desafiosAVista } from "./acesso-poi.mjs";
 import { semPrefixoDoPonto, desafioResolvido } from "./desafios.mjs";
@@ -351,6 +351,7 @@ export function PainelInvestigacaoMixin(Base) {
                 && (ehGM || info.aberta || contada(info) || this.#jaDescobriu(uuid, info.id)))
               .map((info) => ({
                 ...info,
+                texto: pistaEmHtml(info),
                 // O mestre vê a DT e quem já descobriu cada informação.
                 dt: ehGM ? info.dt : null,
                 estado: info.oculta ? "rascunho" : (info.aberta ? "aberta" : "descobrivel"),

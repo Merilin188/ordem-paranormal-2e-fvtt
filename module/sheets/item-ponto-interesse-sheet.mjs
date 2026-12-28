@@ -313,6 +313,8 @@ export class PontoInteresseSheet extends OP2ItemSheet {
         texto: textoPuroDaLinha(info.texto),
         alternativas: (info.periciasAlternativas ?? []).map((chave, j) => ({ chave, j })),
         itensDaPista: itensDaLinha(info),
+        temMidia: Boolean(info.imagem || info.audio),
+        midia: { imagem: info.imagem, audio: info.audio, campo: `system.informacoes.${indice}` },
         // Três estados por linha, um botão só (o mesmo do painel).
         estado: info.oculta ? "rascunho" : (info.aberta ? "aberta" : "descobrivel"),
         reveladoPor: ehGM ? personagens.filter((a) => a.system.estado?.infosReveladas?.has(chaveInfo(uuid, info.id))).map((a) => a.name).join(", ") : "",

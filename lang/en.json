@@ -313,7 +313,8 @@
         "radio": "Voices, static, a scream…",
         "termometro": "Colder than its surroundings…"
       },
-      "EscolherArquivo": "Choose a file →"
+      "EscolherArquivo": "Choose a file →",
+      "FotoOuAudio": "Photo or audio for this clue"
     },
     "Acoes": {
       "Titulo": "Investigation actions",

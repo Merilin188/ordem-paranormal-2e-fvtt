@@ -313,7 +313,8 @@
         "radio": "Vozes, estática, um grito…",
         "termometro": "Mais frio que o ambiente…"
       },
-      "EscolherArquivo": "Escolha um arquivo →"
+      "EscolherArquivo": "Escolha um arquivo →",
+      "FotoOuAudio": "Foto ou áudio desta pista"
     },
     "Acoes": {
       "Titulo": "Ações de investigação",

@@ -10,6 +10,8 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
   Vale para as dez, inclusive o laser, o laboratório e o rádio depois do enigma.
 - **Foto e áudio nas ferramentas**: cada uma aceita imagem e áudio no ponto. Aparecem no chat, no Painel de
   investigação e no Quadro Mental (a foto como polaroid, o áudio como papel com botão de ouvir).
+- **Foto e áudio na pista**: cada linha do quadro de informações também aceita imagem e áudio (o recado no celular, a
+  foto do monograma). Vão junto no card, no painel e no Quadro Mental.
 - **Configuração das ferramentas refeita** na ficha do ponto: um cartão por ferramenta, com o que ela faz, prévia da
   imagem e do áudio, e mais de uma descoberta por ferramenta. O rádio mostra as peças separadas enquanto se digita.
 - **Rádio**: as peças também se separam por ponto e vírgula.
@@ -18,6 +20,7 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
   de cena chegam como polaroids ao lado do ponto. **Corrigido**: a opção "Oculta" valia só para parte das coisas.
 - **Zonas**: na janela, as que não são vizinhas ficam desabilitadas e dizem por quê; arrastar por mais de uma para na do
   meio e explica. O mestre pode liberar a exceção.
+- **Corrigido**: a etiqueta do card quebrava ao meio quando o nome do ponto era longo.
 - **Corrigido**: na janela do teste, o primeiro clique no "+" se perdia e d4 não chegava a d8; botão direito não cancela
   mais a escolha do alvo; na redução de dano, os dois botões davam no mesmo.
 

@@ -13,7 +13,7 @@ import { fotosParaOQuadro } from "../cena/transicoes.mjs";
 import { souOMestre } from "../ui/janelas.mjs";
 import { paraTodos, registrarAcaoDeTodos } from "../ui/socket.mjs";
 import { comEstado, copiarImagem, criarMesa, definirMesa, estadoDa, lembrarMesa, mesaAtual, mesasVisiveis, prepararLeitura } from "./dados.mjs";
-import { deveriaTer, idDaPista, sincronizar, temNovidade } from "./ligacao-regras.mjs";
+import { deveriaTer, fotoDaPista, idDaPista, sincronizar, temNovidade } from "./ligacao-regras.mjs";
 
 const L = (chave, dados) => (dados ? game.i18n.format(`OP2.Mesa.Ligacao.${chave}`, dados) : game.i18n.localize(`OP2.Mesa.Ligacao.${chave}`));
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
@@ -51,7 +51,13 @@ function reunir(investigacao) {
     id: p.id, uuid: p.uuid, nome: p.name, img: imagemPropria(p.img), texto: textoCorrido(p.system.descricaoBasica), oculto: poisOcultos.includes(p.uuid),
     fotos: fotosParaOQuadro(p).filter((f) => f.img !== p.img),
     infos: [
-      ...p.system.informacoes.map((i) => ({ id: i.id, texto: textoCorrido(i.texto), aberta: i.aberta, contadaPor: i.contadaPor ?? [] })),
+      ...p.system.informacoes.flatMap((i) => {
+        const deQuem = { pista: i.id, aberta: i.aberta, contadaPor: i.contadaPor ?? [] };
+        return [
+          { ...deQuem, id: i.id, texto: textoCorrido(i.texto), som: i.audio },
+          ...(i.imagem ? [{ ...deQuem, id: fotoDaPista(i.id), texto: "", img: i.imagem }] : []),
+        ];
+      }),
       ...FERRAMENTAS_POI.flatMap((f) => pecasDaFerramenta(p.system, f).map(({ id }) => daFerramenta(p, id))),
     ],
   }));
@@ -100,7 +106,7 @@ function agendar(ids = []) {
  * @param {{uuid: string, infos: string[]}[]} pistas
  */
 export function tirarDoQuadro(pistas) {
-  const ids = pistas.flatMap(({ uuid, infos }) => infos.map((infoId) => idDaPista(uuid.split(".").pop(), infoId)));
+  const ids = pistas.flatMap(({ uuid, infos }) => infos.flatMap((infoId) => [infoId, fotoDaPista(infoId)].map((id) => idDaPista(uuid.split(".").pop(), id))));
   if (!ids.length) return;
   paraTodos("quadroEsquecer", { ids });
   agendar(ids);

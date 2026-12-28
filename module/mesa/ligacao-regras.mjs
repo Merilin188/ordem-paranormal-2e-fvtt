@@ -13,6 +13,8 @@ import {
 const curto = (t) => { let h = 5381; for (const c of String(t)) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
 export const idDoPonto = (poiId) => `p-${poiId}`;
 export const idDaPista = (poiId, infoId) => `i-${poiId}-${curto(infoId)}`;
+/** A foto que acompanha uma pista: papel próprio, com a mesma régua de quem vê. */
+export const fotoDaPista = (infoId) => `${infoId}/foto`;
 export const idDaFoto = (poiId, transicaoId) => `t-${poiId}-${curto(transicaoId)}`;
 
 /**
@@ -32,7 +34,7 @@ export function deveriaTer({ pontos, agentes }) {
       r.push({ id: idDaFoto(p.id, f.id), de, foto: true, titulo: f.nome, texto: "", img: f.img, ver: some ? "ninguem" : "todos", esconder: some });
     }
     for (const info of p.infos) {
-      const sabem = agentes.filter((a) => a.reveladas.has(`${p.uuid}:${info.id}`));
+      const sabem = agentes.filter((a) => a.reveladas.has(`${p.uuid}:${info.pista ?? info.id}`));
       const deTodos = info.aberta || info.contadaPor.length > 0;
       if (!(info.texto || info.img) || (!deTodos && !sabem.length)) continue;
       const dono = agentes.find((a) => info.contadaPor.includes(a.id)) ?? sabem[0];

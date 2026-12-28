@@ -1,3 +1,17 @@
+{{#*inline "midia"}}
+  <div class="op2-poi__midias">
+    <div class="op2-campo">
+      <span><i class="fa-solid fa-image" aria-hidden="true"></i> {{localize "OP2.POI.Foto"}}</span>
+      <file-picker name="{{campo}}.imagem" type="image" value="{{imagem}}" placeholder="{{localize 'OP2.POI.EscolherArquivo'}}" {{#unless @root.editavel}}disabled{{/unless}}></file-picker>
+      {{#if imagem}}<img class="op2-poi__miniatura" src="{{imagem}}" alt="">{{/if}}
+    </div>
+    <div class="op2-campo">
+      <span><i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{localize "OP2.POI.Audio"}}</span>
+      <file-picker name="{{campo}}.audio" type="audio" value="{{audio}}" placeholder="{{localize 'OP2.POI.EscolherArquivo'}}" {{#unless @root.editavel}}disabled{{/unless}}></file-picker>
+      {{#if audio}}<audio class="op2-peca__audio" controls preload="none" src="{{audio}}"></audio>{{/if}}
+    </div>
+  </div>
+{{/inline}}
 <div class="op2-item-ficha op2-poi">
   <header class="op2-item-ficha__topo">
     <img src="{{item.img}}" alt="" data-action="editImage" data-edit="img">
@@ -203,6 +217,12 @@
             </div>
             <textarea name="system.informacoes.{{indice}}.texto" rows="2"
               {{#unless @root.editavel}}disabled{{/unless}}>{{texto}}</textarea>
+            {{#if @root.ehGM}}
+              <details class="op2-poi__info-midia" {{#if temMidia}}open{{/if}}>
+                <summary><i class="fa-solid fa-paperclip" aria-hidden="true"></i> {{localize "OP2.POI.FotoOuAudio"}}</summary>
+                {{> midia midia}}
+              </details>
+            {{/if}}
             {{!-- Itens que esta pista guarda: arraste um item (do diretório ou de uma
                   ficha) para a linha. O mestre transfere pelo card, não é automático. --}}
             {{#if @root.ehGM}}
@@ -348,21 +368,6 @@
       <fieldset class="op2-poi__ferramentas">
         <legend>{{localize "OP2.POI.Ferramentas"}}</legend>
         <p class="op2-ajuda">{{localize "OP2.POI.FerramentasAjuda"}}</p>
-
-        {{#*inline "midia"}}
-          <div class="op2-poi__midias">
-            <div class="op2-campo">
-              <span><i class="fa-solid fa-image" aria-hidden="true"></i> {{localize "OP2.POI.Foto"}}</span>
-              <file-picker name="{{campo}}.imagem" type="image" value="{{imagem}}" placeholder="{{localize 'OP2.POI.EscolherArquivo'}}" {{#unless @root.editavel}}disabled{{/unless}}></file-picker>
-              {{#if imagem}}<img class="op2-poi__miniatura" src="{{imagem}}" alt="">{{/if}}
-            </div>
-            <div class="op2-campo">
-              <span><i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{localize "OP2.POI.Audio"}}</span>
-              <file-picker name="{{campo}}.audio" type="audio" value="{{audio}}" placeholder="{{localize 'OP2.POI.EscolherArquivo'}}" {{#unless @root.editavel}}disabled{{/unless}}></file-picker>
-              {{#if audio}}<audio class="op2-peca__audio" controls preload="none" src="{{audio}}"></audio>{{/if}}
-            </div>
-          </div>
-        {{/inline}}
 
         {{#each ferramentasConfiguradas}}
           <section class="op2-poi__ferramenta">

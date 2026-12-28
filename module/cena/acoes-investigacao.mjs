@@ -14,7 +14,7 @@ import { resolverInvestigacao, resolverExaminar, chaveInfo, motivoSemRevelacao, 
 import { pontoTrancado } from "./acesso-poi.mjs";
 import { itensDaLinha } from "./itens-pista.mjs";
 import { ehPeca, linhaDoPonto } from "./ferramentas.mjs";
-import { htmlDaLinha } from "./leituras.mjs";
+import { htmlDaLinha, pistaEmHtml } from "./leituras.mjs";
 import { alvosDaCenaAtiva, alvosMarcados } from "./encerrar-investigacao.mjs";
 import { investigacaoAtiva } from "./investigacao-ativa.mjs";
 import { rolarTeste, rotuloDePericia, renderizar } from "../dice/teste.mjs";
@@ -190,7 +190,7 @@ registrarAcaoDeMestre("contarLinha", async ({ uuid, infoId, atorId }) => {
     poiNome: poi.name,
     rotuloPericia: info.ferramenta ? game.i18n.localize(`OP2.POI.Ferramenta.${info.ferramenta}`)
       : periciasDaLinha(info).map(rotuloDePericia).join(` ${game.i18n.localize("OP2.POI.Ou")} `),
-    texto: info.ferramenta ? await htmlDaLinha(info, poi) : info.texto,
+    texto: info.ferramenta ? await htmlDaLinha(info, poi) : pistaEmHtml(info),
   });
 });
 
@@ -335,7 +335,7 @@ export async function examinar(ator, poiUuid, chavePericia, { rapido = false } =
     .map((info) => {
       const itens = itensDaLinha(info);
       return {
-        ...info, rotuloPericia: rotuloDePericia(chavePericia), semRolar,
+        ...info, texto: pistaEmHtml(info), rotuloPericia: rotuloDePericia(chavePericia), semRolar,
         itens, itensUuids: itens.map((i) => i.uuid).join(","),
       };
     });
@@ -426,7 +426,7 @@ export async function interagir(ator, poiUuid) {
   const guardados = [];
   for (const info of poi.system.informacoes.filter((i) => i.oculta && i.itens?.length)) {
     const itens = itensDaLinha(info);
-    if (itens.length) guardados.push({ infoId: info.id, texto: await editorDeTexto().enrichHTML(info.texto ?? "", { relativeTo: poi }), itens });
+    if (itens.length) guardados.push({ infoId: info.id, texto: await editorDeTexto().enrichHTML(pistaEmHtml(info), { relativeTo: poi }), itens });
   }
   return enviarCardAoMestre(ator, "interagir", {
     poiNome: poi.name,

@@ -24,6 +24,7 @@ import {
 } from "./acoes-investigacao.mjs";
 import { pontoTrancado } from "./acesso-poi.mjs";
 import { itensDaLinha } from "./itens-pista.mjs";
+import { pistaEmHtml } from "./leituras.mjs";
 import { rolarTeste, rotuloDePericia, renderizar } from "../dice/teste.mjs";
 import { aplicarDano } from "../dice/falha-critica.mjs";
 import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
@@ -57,7 +58,7 @@ async function conteudo(estado) {
   const linhas = (ids, chave, novas = null) => (ids ?? []).map((id) => porId.get(id)).filter(Boolean).map((info) => {
     const itens = itensDaLinha(info);
     return {
-      ...info, rotuloPericia: rotuloDePericia(chave), itens, itensUuids: itens.map((i) => i.uuid).join(","),
+      ...info, texto: pistaEmHtml(info), rotuloPericia: rotuloDePericia(chave), itens, itensUuids: itens.map((i) => i.uuid).join(","),
       jaSabia: Array.isArray(novas) && !novas.includes(info.id),
     };
   });
@@ -272,7 +273,7 @@ class JanelaDoMestre extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#marcadas ??= new Set(linhas.filter((l) => l.marcada).map((l) => l.id));
     const editor = editorDeTexto();
     const comTexto = await Promise.all(linhas.map(async (l) => ({
-      ...l, texto: await editor.enrichHTML(l.texto ?? "", { relativeTo: poi }), marcada: this.#marcadas.has(l.id),
+      ...l, texto: await editor.enrichHTML(pistaEmHtml(l), { relativeTo: poi }), marcada: this.#marcadas.has(l.id),
     })));
     return {
       atorImg: ator.img,

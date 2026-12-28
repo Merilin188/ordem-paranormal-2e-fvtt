@@ -64,6 +64,7 @@
   &--falha-critica { border-left-color: var(--op2-vermelho); }
 
   &__topo {
+    > .op2-tag { flex-shrink: 0; white-space: nowrap; }
     display: flex;
     align-items: center;
     justify-content: space-between;

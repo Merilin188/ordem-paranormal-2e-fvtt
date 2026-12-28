@@ -157,7 +157,7 @@ export function linhasParaOMestre(informacoes, chavePericia, dado, idsJaRevelado
       const trancada = Boolean(trancado && !info.foraDaTranca);
       const alcanca = info.dt <= dado;
       return {
-        id: info.id, dt: info.dt, texto: info.texto,
+        id: info.id, dt: info.dt, texto: info.texto, imagem: info.imagem, audio: info.audio,
         oculta: Boolean(info.oculta), aberta: Boolean(info.aberta),
         conhecida: idsJaRevelados.has(info.id) || Boolean(info.aberta) || contadaAoGrupo(info),
         alcanca, trancada,
