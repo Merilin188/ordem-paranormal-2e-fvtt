@@ -3016,8 +3016,8 @@
       "SemGazuaCurto": "No lockpicks: −2 steps on Crime",
       "LuzBotao": "Scene light",
       "LuzTitulo": "Light: {cena}",
-      "LuzAjuda": "Dim light costs 1 step and darkness costs 2 on tests that rely on sight. A flashlight cancels it; a phone improves it one level.",
-      "LuzAgora": "Now: {luz}.",
+      "LuzAjuda": "This applies to the scene open on your screen. Dim light removes 1 step and darkness removes 2 from tests that rely on sight. A lit flashlight in hand cancels it; a phone improves it by one level.",
+      "LuzAgora": "Now: map {escuro}% dark; in tests, {luz}.",
       "Luz": {
         "clara": "bright",
         "penumbra": "dim (−1 step)",
@@ -3027,7 +3027,7 @@
         "clara": "Bright",
         "penumbra": "Dim (−1 step)",
         "escuridao": "Dark (−2 steps)",
-        "mapa": "Follow the map darkness"
+        "original": "Back to the original map"
       },
       "OculosPergunta": "Once per scene, you may reroll one die of this social test. The new result stands.",
       "OculosDado": "Reroll {rotulo} (d{faces}): rolled {valor}",
@@ -3037,7 +3037,11 @@
       "Flechas": "Arrows",
       "FlechasDeVolta": "{nome} recovers {n} arrow(s) at the end of the scene (half of those shot).",
       "Passos": "{n} steps",
-      "LuzApagada": "{luz} ({item} not lit)"
+      "LuzApagada": "{luz} ({item} not lit)",
+      "LuzMapa": "Darken or brighten the map for everyone",
+      "LuzMapaTravado": "Darkness is locked in this scene's configuration",
+      "LuzTestes": "Apply the reduction to tests",
+      "LuzNada": "Check the map, the tests, or both."
     },
     "Resistir": {
       "Botao": "{nome}: resist",

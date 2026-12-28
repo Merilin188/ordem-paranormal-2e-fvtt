@@ -23,6 +23,7 @@ import {
   registrarEfeitosDePerseguicao,
 } from "./efeitos-perseguicao.mjs";
 import { CENAS_DO_NATAL, iniciarNatal, pararNatal } from "./efeitos-natal.mjs";
+import { iniciarLuzinhas, pararLuzinhas, registrarLuzinhas } from "./luzinhas.mjs";
 import { lerConfigMata, acoesDaMata, ritmoCalibrado, corHex, registrarCalibracaoDaMata } from "./efeitos-mata.mjs";
 
 /** Os valores do painel do mestre (Screen Shake, Blur, Smear), "Run until stopped". */
@@ -426,6 +427,7 @@ function atualizar() {
   else pararAssombracao();
   if (preset?.natal) iniciarNatal({ texturaDoBrilho, areaVisivel, corPorPeso });
   else pararNatal();
+  void iniciarLuzinhas({ parado: bloqueado() });
   if (preset?.perseguicao) iniciarPerseguicaoVisual(bloqueado);
   else pararPerseguicaoVisual();
   if (!game.modules.get("fxbus")?.active) return;
@@ -505,7 +507,8 @@ export function registrarEfeitosDeCena() {
   const recalibrar = () => { ligados = true; pararVagalumes(); pararAssombracao(); quandoPronto(); };
   registrarEfeitosDePerseguicao(recalibrar);
   registrarCalibracaoDaMata(recalibrar);
-  Hooks.on("canvasTearDown", () => { ligados = false; pararVagalumes(); pararAssombracao(); pararNatal(); pararPerseguicaoVisual(); });
+  registrarLuzinhas(quandoPronto);
+  Hooks.on("canvasTearDown", () => { ligados = false; pararVagalumes(); pararAssombracao(); pararNatal(); pararLuzinhas(); pararPerseguicaoVisual(); });
   Hooks.on("canvasReady", quandoPronto);
   // Depois do enquadramento inicial do core e do LockView.
   Hooks.on("canvasReady", () => setTimeout(cobrirATela, 400));

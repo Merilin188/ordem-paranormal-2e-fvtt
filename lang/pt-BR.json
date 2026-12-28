@@ -3016,8 +3016,8 @@
       "SemGazuaCurto": "Sem gazua: −2 passos em Crime",
       "LuzBotao": "Luz da cena",
       "LuzTitulo": "Luz: {cena}",
-      "LuzAjuda": "Penumbra tira 1 passo e escuridão tira 2 dos testes que dependem de enxergar. Quem tem lanterna não sofre; com celular, melhora um nível.",
-      "LuzAgora": "Agora: {luz}.",
+      "LuzAjuda": "A escolha vale para a cena aberta na sua tela. Penumbra tira 1 passo e escuridão tira 2 dos testes que dependem de enxergar. Com a lanterna acesa na mão não há redução; o celular melhora um nível.",
+      "LuzAgora": "Agora: mapa {escuro}% escuro; nos testes, {luz}.",
       "Luz": {
         "clara": "claridade",
         "penumbra": "penumbra (−1 passo)",
@@ -3027,7 +3027,7 @@
         "clara": "Claridade",
         "penumbra": "Penumbra (−1 passo)",
         "escuridao": "Escuridão (−2 passos)",
-        "mapa": "Seguir a escuridão do mapa"
+        "original": "Voltar ao mapa original"
       },
       "OculosPergunta": "Uma vez por cena, você pode rolar de novo um dos dados deste teste social. Fica o resultado novo.",
       "OculosDado": "Rolar de novo {rotulo} (d{faces}): tirou {valor}",
@@ -3037,7 +3037,11 @@
       "Flechas": "Flechas",
       "FlechasDeVolta": "{nome} recolhe {n} flecha(s) no fim da cena (metade das disparadas).",
       "Passos": "{n} passos",
-      "LuzApagada": "{luz} ({item} sem acender)"
+      "LuzApagada": "{luz} ({item} sem acender)",
+      "LuzMapa": "Escurecer ou clarear o mapa para todos",
+      "LuzMapaTravado": "O escuro está travado na configuração desta cena",
+      "LuzTestes": "Aplicar a redução nos testes",
+      "LuzNada": "Marque o mapa, os testes ou os dois."
     },
     "Resistir": {
       "Botao": "{nome}: resistir",

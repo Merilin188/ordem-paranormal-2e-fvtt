@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { custoReal } from "../cena/gasto-pd.mjs";
 import { semAcao } from "../cena/condicoes-regras.mjs";
 import {
-  temPapel, itemCom, exigenciasDoTeste, somarExigencias, luzComItens, luzDoEscuro, vestidos, semBeneficio, rolagemAMais,
+  temPapel, itemCom, exigenciasDoTeste, somarExigencias, luzComItens, luzDoEscuro, planoDaLuz, ESCURO_DA_LUZ, LUZES, vestidos, semBeneficio, rolagemAMais,
 } from "../cena/itens-regras.mjs";
 import { municaoDaArma, municaoDoPacote, restamNoPacote, tirarDosPacotes, reserva, flechasDeVolta, nivelDaMunicao, resumoDosDisparos } from "../cena/municao-regras.mjs";
 import { cabeNaRiqueza, contagemPorPreco, nivelDoMedidor, podePegar, casarImagens, tabelasDeArmas, passaNosFiltros, filtrosLigados, FILTROS_DA_VAN, comRascunho, impedeConfirmar, ordenarAgentes } from "../cena/arsenal-van-regras.mjs";
@@ -52,6 +52,30 @@ test("luz: escuridão −2, penumbra −1; lanterna resolve e celular melhora um
   assert.equal(somarExigencias(exigenciasDoTeste({ pericia: "percepcao", luz: "escuridao" })), -2);
   assert.equal(somarExigencias(exigenciasDoTeste({ pericia: "disciplina", luz: "escuridao" })), 0);
   assert.deepEqual(exigenciasDoTeste({ pericia: "pontaria", luz: "penumbra", tipoDeTeste: "ataque" }), []);
+});
+
+test("luz da cena: o mapa escurece e os testes leem o mesmo nível de volta", () => {
+  for (const nivel of LUZES) assert.equal(luzDoEscuro(ESCURO_DA_LUZ[nivel]), nivel);
+  assert.deepEqual(planoDaLuz({ escolha: "escuridao", escuro: 0.15 }), { escuro: 0.85, luz: "", guardado: { de: 0.15, para: 0.85 } });
+  assert.equal(planoDaLuz({ escolha: "escuridao", mapa: false, testes: false }), null);
+});
+
+test("luz da cena: clarear e voltar devolvem o escuro que o mapa tinha", () => {
+  const guardado = { de: 0.15, para: 0.85 };
+  const inicio = { escuro: 0.15, luz: "", guardado: null };
+  assert.deepEqual(planoDaLuz({ escolha: "clara", escuro: 0.85, guardado }), inicio);
+  assert.deepEqual(planoDaLuz({ escolha: "original", escuro: 0.85, guardado }), inicio);
+  // De um nível para outro, o original continua sendo o do começo.
+  assert.deepEqual(planoDaLuz({ escolha: "penumbra", escuro: 0.85, guardado }).guardado, { de: 0.15, para: 0.55 });
+  // O mestre mexeu no escuro à mão: agora o original é esse.
+  assert.equal(planoDaLuz({ escolha: "original", escuro: 0.3, guardado }).escuro, 0.3);
+});
+
+test("luz da cena: dá para mudar só o mapa ou só os testes", () => {
+  assert.deepEqual(planoDaLuz({ escolha: "escuridao", testes: false, regra: "clara" }), { escuro: 0.85, luz: "clara", guardado: { de: 0, para: 0.85 } });
+  assert.deepEqual(planoDaLuz({ escolha: "penumbra", mapa: false }), { escuro: 0, luz: "penumbra", guardado: null });
+  // Voltar a aplicar nos testes desfaz a separação.
+  assert.equal(planoDaLuz({ escolha: "escuridao", escuro: 0.85, guardado: { de: 0, para: 0.85 }, regra: "clara" }).luz, "");
 });
 
 test("dois itens vestidos valem; o terceiro não", () => {

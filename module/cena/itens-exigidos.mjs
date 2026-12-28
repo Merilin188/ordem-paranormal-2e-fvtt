@@ -7,7 +7,7 @@ import { iconeDaMunicao } from "./recarga.mjs";
 import { luzAcesa, papelDeLuz } from "./lanterna.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import {
-  LUZES, SOCIAIS, exigenciasDoTeste, itemCom, luzComItens, luzDoEscuro, temPapel,
+  LUZES, SOCIAIS, exigenciasDoTeste, itemCom, luzComItens, luzDoEscuro, planoDaLuz, temPapel,
 } from "./itens-regras.mjs";
 import { municaoDoPacote, reserva, resumoDosDisparos } from "./municao-regras.mjs";
 import { souOMestre } from "../ui/janelas.mjs";
@@ -17,36 +17,52 @@ const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
 
 /* ---- luz da cena ---- */
 
-/** O nível de luz do mapa: o que o mestre escolheu ou, sem escolha, o escuro da cena. */
+/** Quanto dura o escurecer do mapa, na tela de todos. */
+const TEMPO_DO_ESCURO = 3000;
+const escuroDaCena = (cena) => cena?.environment?.darknessLevel ?? cena?.darkness ?? 0;
+
+/** O nível de luz dos testes: segue o escuro do mapa, a não ser que o mestre tenha separado os dois. */
 export function luzDaCena(cena = globalThis.canvas?.scene) {
   const escolhida = cena?.getFlag?.(SYSTEM_ID, "luz");
   if (LUZES.includes(escolhida)) return escolhida;
-  return luzDoEscuro(cena?.environment?.darknessLevel ?? cena?.darkness ?? 0);
+  return luzDoEscuro(escuroDaCena(cena));
 }
 
-/** Só o mestre: claridade, penumbra, escuridão ou seguir o escuro do mapa. */
+/** Só o mestre: clareia ou escurece a cena aberta, e os testes acompanham. */
 export async function escolherLuz() {
   const cena = globalThis.canvas?.scene;
   if (!game.user.isGM || !cena) return;
-  const atual = cena.getFlag(SYSTEM_ID, "luz") ?? "";
-  const escolha = await foundry.applications.api.DialogV2.wait({
+  const atual = luzDaCena(cena);
+  const travado = Boolean(cena.environment?.darknessLock);
+  const botao = (action, icon) => ({
+    action, icon: `fa-solid ${icon}`, label: L(`LuzOpcao.${action}`), default: action === atual,
+    callback: (_evento, { form }) => ({ escolha: action, mapa: form.elements.mapa.checked, testes: form.elements.testes.checked }),
+  });
+  const pedido = await foundry.applications.api.DialogV2.wait({
     window: { title: L("LuzTitulo", { cena: cena.name }), icon: "fa-solid fa-lightbulb" },
     classes: ["op2", "op2-dlg", "op2-defesa-janela"],
-    position: { width: 400 },
-    content: `<p>${esc(L("LuzAjuda"))}</p><p class="op2-ajuda">${esc(L("LuzAgora", { luz: L(`Luz.${luzDaCena(cena)}`) }))}</p>`,
+    position: { width: 440 },
+    content: `<p>${esc(L("LuzAjuda"))}</p>
+      <label class="op2-campo op2-campo--inline"><input type="checkbox" name="mapa" ${travado ? "disabled" : "checked"}> <span>${esc(L(travado ? "LuzMapaTravado" : "LuzMapa"))}</span></label>
+      <label class="op2-campo op2-campo--inline"><input type="checkbox" name="testes" checked> <span>${esc(L("LuzTestes"))}</span></label>
+      <p class="op2-ajuda">${esc(situacaoDaLuz(cena))}</p>`,
     buttons: [
-      { action: "clara", label: L("LuzOpcao.clara"), icon: "fa-solid fa-sun", default: atual === "clara" },
-      { action: "penumbra", label: L("LuzOpcao.penumbra"), icon: "fa-solid fa-cloud-moon", default: atual === "penumbra" },
-      { action: "escuridao", label: L("LuzOpcao.escuridao"), icon: "fa-solid fa-moon", default: atual === "escuridao" },
-      { action: "mapa", label: L("LuzOpcao.mapa"), icon: "fa-solid fa-map", default: !atual },
+      botao("clara", "fa-sun"), botao("penumbra", "fa-cloud-moon"), botao("escuridao", "fa-moon"), botao("original", "fa-rotate-left"),
     ],
     rejectClose: false,
   });
-  if (!escolha) return;
-  if (escolha === "mapa") await cena.unsetFlag(SYSTEM_ID, "luz");
-  else await cena.setFlag(SYSTEM_ID, "luz", escolha);
-  ui.notifications.info(L("LuzAgora", { luz: L(`Luz.${luzDaCena(cena)}`) }));
+  if (!pedido?.escolha) return;
+  const plano = planoDaLuz({ ...pedido, escuro: escuroDaCena(cena), guardado: cena.getFlag(SYSTEM_ID, "escuroGuardado"), regra: atual });
+  if (!plano) return void ui.notifications.warn(L("LuzNada"));
+  if (travado) plano.escuro = escuroDaCena(cena);
+  await cena.update({
+    "environment.darknessLevel": plano.escuro,
+    [`flags.${SYSTEM_ID}`]: { luz: plano.luz, escuroGuardado: plano.guardado },
+  }, { animateDarkness: TEMPO_DO_ESCURO });
+  ui.notifications.info(situacaoDaLuz(cena));
 }
+
+const situacaoDaLuz = (cena) => L("LuzAgora", { luz: L(`Luz.${luzDaCena(cena)}`), escuro: Math.round(escuroDaCena(cena) * 100) });
 
 /* ---- antes do teste ---- */
 

@@ -15,6 +15,11 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 - **Lanterna na mão**: facho de luz preso ao token, que gira com Ctrl + roda ou ao andar. Liga e desliga no
   inventário, no menu do token ou com Shift+L. O celular ilumina menos. Alcance e abertura nas configurações.
 - **Ferramentas da Ordo Realitas com animação e som**, iguais com ou sem reação (não entregam a resposta).
+- **Luz da cena escurece o mapa**: claridade, penumbra ou escuridão mudam o mapa na tela de todos, aos poucos, e
+  os testes acompanham. Dá para mudar só o mapa ou só os testes, e voltar ao escuro original. Mexer no escuro
+  pelo próprio Foundry também vale para os testes.
+- **Luzinhas de Natal no mapa**: acendem coloridas em cima das lâmpadas desenhadas, piscam devagar, brilham no
+  escuro e somem embaixo dos tokens. Ficam paradas no modo fotossensível.
 - **Quadro Mental: tamanho livre**: puxe qualquer canto de foto, papel ou post-it (Shift estica um lado), use
   Alt + roda, ou + e − no botão direito. O mestre amplia a mesa em até cinco tamanhos.
 - **Conectar ao Quadro Mental**, no Painel de investigação: os pontos visíveis vão para o quadro e cada

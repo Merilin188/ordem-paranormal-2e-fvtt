@@ -42,6 +42,34 @@ export function luzDoEscuro(escuro = 0) {
   return escuro >= 0.4 ? "penumbra" : "clara";
 }
 
+/** Quanto o mapa escurece em cada nível, dentro da faixa que `luzDoEscuro` lê de volta. */
+export const ESCURO_DA_LUZ = Object.freeze({ clara: 0, penumbra: 0.55, escuridao: 0.85 });
+
+const quase = (a, b) => Math.abs((a ?? 0) - (b ?? 0)) < 0.005;
+
+/**
+ * O que a escolha do mestre muda na cena. O escuro do mapa manda e os testes o seguem; só
+ * quando ele quer um sem o outro (a noite enfeitada, escura e sem redução) a regra fica
+ * escolhida à parte, em `luz`. `guardado` é o escuro que o mapa tinha antes, para voltar.
+ * @param {{escolha: string, mapa?: boolean, testes?: boolean, escuro?: number, guardado?: {de: number, para: number}|null, regra?: string}} pedido
+ *   `escolha`: um nível ou "original"; `regra`: a luz que vale nos testes agora
+ * @returns {{escuro: number, luz: string, guardado: {de: number, para: number}|null}|null}
+ */
+export function planoDaLuz({ escolha, mapa = true, testes = true, escuro = 0, guardado = null, regra = "clara" }) {
+  // Mexeram no escuro à mão depois de nós: o que está lá agora é o original.
+  const original = guardado && quase(guardado.para, escuro) ? guardado.de : escuro;
+  if (escolha === "original") return { escuro: original, luz: "", guardado: null };
+  if (!LUZES.includes(escolha) || (!mapa && !testes)) return null;
+  const novo = !mapa ? escuro
+    : escolha === luzDoEscuro(original) ? original : ESCURO_DA_LUZ[escolha];
+  const nosTestes = testes ? escolha : regra;
+  return {
+    escuro: novo,
+    luz: luzDoEscuro(novo) === nosTestes ? "" : nosTestes,
+    guardado: quase(novo, original) ? null : { de: original, para: novo },
+  };
+}
+
 /** A luz que o personagem tem: a lanterna resolve; o celular melhora um nível. */
 export function luzComItens(luz, { lanterna = false, celular = false } = {}) {
   if (lanterna || !LUZES.includes(luz)) return "clara";
