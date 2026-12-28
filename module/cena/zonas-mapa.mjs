@@ -6,6 +6,7 @@
  * mapa não pode entregar que ali vai ter luta.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { nomesNoMapa } from "../ui/luzinhas.mjs";
 import { emCombate, zonasDaCena } from "./zonas.mjs";
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -142,6 +143,7 @@ let camada = null;
 function limpar() {
   if (camada && !camada.destroyed) camada.destroy({ children: true });
   camada = null;
+  nomesNoMapa([]);
 }
 
 /** "ZONA · PRAÇA (ARREDORES)": tarja preta, com a palavra em negrito. */
@@ -189,6 +191,7 @@ export function desenharZonas() {
   }
   camada.addChild(g);
 
+  const tarjas = [];
   if (game.settings.get(SYSTEM_ID, "zonasNoMapa") !== "linhas") {
     for (const zona of zonas) {
       const { caixa, largura, altura } = etiqueta(zona.nome.toLocaleUpperCase(), passo * 0.24);
@@ -197,9 +200,12 @@ export function desenharZonas() {
       caixa.position.set(lugar.x, lugar.y);
       if (lugar.emPe) caixa.rotation = -Math.PI / 2;
       camada.addChild(caixa);
+      tarjas.push({ x: lugar.x, y: lugar.y, w: lugar.emPe ? altura : largura, h: lugar.emPe ? largura : altura });
     }
   }
   canvas.primary.addChild(camada);
+  // As luzinhas do mapa ficam acima de tudo: em cima dos nomes, não.
+  nomesNoMapa(tarjas);
 }
 
 export function registrarZonasNoMapa() {

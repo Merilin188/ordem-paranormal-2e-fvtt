@@ -248,7 +248,7 @@ export function rgbDe(hex) {
 }
 
 /** Nuvens suaves, na cor da névoa, num quadrado que emenda nas bordas (repete sem costura). */
-function urlDaNevoa(cor) {
+export function urlDaNevoa(cor) {
   if (texturasNevoa.has(cor)) return texturasNevoa.get(cor);
   const rgb = rgbDe(cor);
   const lado = 512;

@@ -43,9 +43,12 @@ test("apagada, a lâmpada é o vidro escuro da mesma cor", () => {
   assert.equal(escurecer(0xff8040, 0.5), 0x804020);
 });
 
-test("só some a que está embaixo do token", () => {
+test("só some a que está embaixo do token ou do nome da zona", () => {
   const circulos = [{ x: 0, y: 0, r: 10 }];
   assert.equal(coberta({ x: 6, y: 6 }, circulos), true);
   assert.equal(coberta({ x: 9, y: 9 }, circulos), false);
   assert.equal(coberta({ x: 0, y: 0 }, []), false);
+  const nome = [{ x: 0, y: 0, w: 100, h: 20 }];
+  assert.equal(coberta({ x: 48, y: 5, raio: 3 }, nome), true);
+  assert.equal(coberta({ x: 48, y: 30, raio: 3 }, nome), false);
 });

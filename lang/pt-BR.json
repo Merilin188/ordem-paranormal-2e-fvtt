@@ -2250,7 +2250,9 @@
       "NomeProfundezas": "Cenas da mata que observa",
       "DicaProfundezas": "Nomes (ou ids) das cenas com vagalumes, olhos na mata, tremor e rastro mais leves (sem desfoque) e, na furtividade, a mata mais atenta e um batimento nas bordas. Separe as cenas com ponto e vírgula. Deixe vazio para desligar.",
       "NomePerseguicao": "Cenas de perseguição",
-      "DicaPerseguicao": "Nomes (ou ids) das cenas com tremor forte, pisadas da criatura, névoa densa e as chamas da Ellén Trechend (sem os olhos). Separe com ponto e vírgula; vazio desliga. Os valores ficam em \"Efeitos da perseguição\"."
+      "DicaPerseguicao": "Nomes (ou ids) das cenas com tremor forte, pisadas da criatura, névoa densa e as chamas da Ellén Trechend (sem os olhos). Separe com ponto e vírgula; vazio desliga. Os valores ficam em \"Efeitos da perseguição\".",
+      "LuzinhasReagem": "Luzinhas seguem as fases da criatura",
+      "LuzinhasReagemDica": "Nas cenas com luzinhas de Natal, elas falham, queimam e voltam a brilhar conforme a fase da criatura em cena (Krampus). Na fase 1, só depois de iniciar o combate. No modo fotossensível nada pisca."
     },
     "Dados3D": {
       "Nome": "Dados 3D padronizados",

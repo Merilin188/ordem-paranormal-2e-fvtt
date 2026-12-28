@@ -2250,7 +2250,9 @@
       "NomeProfundezas": "Watching forest scenes",
       "DicaProfundezas": "Names (or ids) of the scenes with fireflies, eyes in the woods, lighter shake and smear (no blur) and, during stealth, a more watchful forest and a heartbeat on the edges. Separate scenes with semicolons. Leave empty to turn off.",
       "NomePerseguicao": "Chase scenes",
-      "DicaPerseguicao": "Names (or ids) of the scenes with strong shake, creature stomps, thick fog and Ellén Trechend's flames (no eyes). Separate with semicolons; empty turns it off. The values are in \"Chase effects\"."
+      "DicaPerseguicao": "Names (or ids) of the scenes with strong shake, creature stomps, thick fog and Ellén Trechend's flames (no eyes). Separate with semicolons; empty turns it off. The values are in \"Chase effects\".",
+      "LuzinhasReagem": "String lights follow the creature's phases",
+      "LuzinhasReagemDica": "In scenes with Christmas lights, they falter, burn out and shine again following the phase of the creature in the scene (Krampus). In phase 1, only after combat starts. Nothing blinks in photosensitive mode."
     },
     "Dados3D": {
       "Nome": "Standard 3D dice",

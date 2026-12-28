@@ -134,6 +134,9 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   a flag `luz` só existe quando o mestre separa os dois.
 - **Luzinhas do mapa** (`ui/luzinhas.mjs`): a flag `luzinhas: { arquivo, estilo }` da cena aponta um JSON do mundo com
   as posições. Nada do mapa vai no pacote, e só token visível nesta tela apaga a luz embaixo dele.
+  O confronto em fases muda o humor delas (`luzinhas-clima.mjs`, puro): cada tela calcula, nada é gravado.
+- **Névoa** (`module/ui/nevoa.mjs`): flag `nevoa: { arquivo, forca?, velocidade? }` na cena; a imagem (só a névoa do mapa,
+  borrada, com transparência) fica no mundo, nunca no pacote. É um shader em `canvas.primary`.
 - **Nome de NPC é "???" para o jogador** (`mesa/rostos.mjs`) no token, no chat, no combate e em toda janela `op2`.
   Janela cujo texto vem do mestre para o grupo põe `semMascara = true`. A máscara é só da tela.
 - **Decisão do mestre vai para todos os mestres**, com `perguntarAosMestres()` (`ui/socket.mjs`): o
@@ -266,6 +269,8 @@ O servidor do Foundry v14 exige **Node 24**. O `npm test` do projeto roda em Nod
   ponto na chave, "Outra" em slug.
 - `acoes-app.test.mjs` — a janela de ações fecha depois da ação e fica quando cancelada.
 - `ligacao-quadro.test.mjs` — o que a investigação leva ao Quadro Mental, para quem, e o que nunca vai.
+- `luzinhas-clima.test.mjs` — o clima de cada fase, o que não entrega a luta e o limite contra estrobo.
+- `nevoa.test.mjs` — limites da flag e deriva lenta, sem salto.
 - `luzinhas.test.mjs` — onde cada luz cai, o ritmo do pisca-pisca e o que some embaixo do token.
 - `equipar.test.mjs` — mãos, roupas, custo no conflito, lanterna e janelas duplicadas.
 - `mesa.test.mjs` — o Quadro Mental: o que vai para o cofre, o que cada um pode mudar, geometria,

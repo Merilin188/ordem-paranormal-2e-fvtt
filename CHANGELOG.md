@@ -20,6 +20,11 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
   pelo próprio Foundry também vale para os testes.
 - **Luzinhas de Natal no mapa**: acendem coloridas em cima das lâmpadas desenhadas, piscam devagar, brilham no
   escuro e somem embaixo dos tokens. Ficam paradas no modo fotossensível.
+- **As luzinhas seguem as fases do Krampus**: falham quando o combate começa, algumas queimam na 2ª rodada, sombras
+  passam por elas na fase 2, quase metade estoura em faíscas na fase 3 e todas voltam quando ele cai. Fora do
+  combate, a fase 1 não muda nada. Dá para desligar nas configurações.
+- **Névoa em movimento** nas cenas que apontam a imagem dela: a névoa pintada no mapa ondula devagar, embaixo dos
+  tokens e do nome das zonas. Parada no modo fotossensível.
 - **Quadro Mental: tamanho livre**: puxe qualquer canto de foto, papel ou post-it (Shift estica um lado), use
   Alt + roda, ou + e − no botão direito. O mestre amplia a mesa em até cinco tamanhos.
 - **Conectar ao Quadro Mental**, no Painel de investigação: os pontos visíveis vão para o quadro e cada
