@@ -5,6 +5,10 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+- **A foto da transição de cena entra oculta no Quadro Mental**: chega sozinha com o ponto, mas só o mestre vê, até
+  escolher "Mostrar a todos" nela. Antes, a única imagem do ponto aparecia para o grupo junto com ele. Em cada
+  transição ainda dá para escolher: à vista com o ponto, quando mostrar aos jogadores, ou nunca. Resetar a cena esconde
+  de novo.
 - **Volume em cada fita do Quadro Mental**: um controle deslizante na própria fita. Vale só para aquele computador e
   para todas as fitas. Gravação baixa demais é reforçada sozinha, sem distorcer.
 - **Corrigido**: tirar todas as investigações de "Em jogo" não durava. Quando o mestre recarregava a página, o sistema

@@ -17,7 +17,7 @@ import { estaAtiva } from "../cena/investigacao-ativa.mjs";
 import { souOMestre } from "../ui/janelas.mjs";
 import { paraTodos, registrarAcaoDeTodos } from "../ui/socket.mjs";
 import { comEstado, copiarImagem, criarMesa, definirMesa, estadoDa, investigacoesDa, lembrarMesa, mesaAtual, mesasVisiveis, prepararLeitura } from "./dados.mjs";
-import { deveriaTer, fotoDaPista, idDaPista, pontoDoPapel, sincronizar, somDaPista, temNovidade } from "./ligacao-regras.mjs";
+import { deveriaTer, fotoDaPista, idDaFoto, idDaPista, pontoDoPapel, sincronizar, somDaPista, temNovidade } from "./ligacao-regras.mjs";
 
 const L = (chave, dados) => (dados ? game.i18n.format(`OP2.Mesa.Ligacao.${chave}`, dados) : game.i18n.localize(`OP2.Mesa.Ligacao.${chave}`));
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
@@ -35,9 +35,12 @@ const gravar = (investigacao, dados) => investigacao.update({ [`flags.${SYSTEM_I
 /** Os pontos desta cena que o mestre confirmou no quadro (ids). */
 export const liberadosDe = (investigacao) => new Set(investigacao?.getFlag(SYSTEM_ID, "quadro")?.liberados ?? []);
 export const definirLiberados = (investigacao, ids) => gravar(investigacao, { liberados: [...ids] });
-/** O papel pode aparecer? O ponto dele está confirmado numa cena em jogo deste quadro. */
+/** O papel pode aparecer? O ponto dele está confirmado, e não oculto no painel, numa cena em jogo deste quadro. */
 function reguaDoQuadro(mesa) {
-  const pontos = new Set(investigacoesDa(mesa).filter(estaAtiva).flatMap((i) => [...liberadosDe(i)]));
+  const pontos = new Set(investigacoesDa(mesa).filter(estaAtiva).flatMap((i) => {
+    const ocultos = new Set((i.system.poisOcultos ?? []).map((uuid) => uuid.split(".").pop()));
+    return [...liberadosDe(i)].filter((id) => !ocultos.has(id));
+  }));
   return (id) => pontos.has(pontoDoPapel(id));
 }
 
@@ -118,10 +121,14 @@ function agendar(ids = []) {
 /**
  * O mestre desfez descobertas (limpar uma pista, resetar a cena): os post-its delas saem,
  * se mais ninguém souber. Encerrar a cena NÃO passa por aqui: o que o grupo descobriu fica.
- * @param {{uuid: string, infos: string[]}[]} pistas
+ * `fotos`: transições de cena cuja foto volta a ficar oculta (resetar a cena).
+ * @param {{uuid: string, infos: string[], fotos?: string[]}[]} pistas
  */
 export function tirarDoQuadro(pistas) {
-  const ids = pistas.flatMap(({ uuid, infos }) => infos.flatMap((infoId) => [infoId, fotoDaPista(infoId), somDaPista(infoId)].map((id) => idDaPista(uuid.split(".").pop(), id))));
+  const ids = pistas.flatMap(({ uuid, infos, fotos = [] }) => {
+    const poi = uuid.split(".").pop();
+    return [...infos.flatMap((infoId) => [infoId, fotoDaPista(infoId), somDaPista(infoId)].map((id) => idDaPista(poi, id))), ...fotos.map((id) => idDaFoto(poi, id))];
+  });
   if (!ids.length) return;
   paraTodos("quadroEsquecer", { ids });
   agendar(ids);

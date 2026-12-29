@@ -29,7 +29,8 @@ export const pontoDoPapel = (id) => String(id).split("-")[1] ?? "";
  * O que deveria estar no quadro, na mesma régua do painel do jogador: o ponto que não
  * está oculto; a pista que o mestre abriu ou alguém contou ao grupo, para todos; a que só
  * alguns descobriram, só para eles. `esconder`: não chega, e o que já chegou some.
- * `fotos` são as imagens das transições de cena do ponto; `mostrar`: já podem ser vistas.
+ * `fotos` são as imagens das transições de cena do ponto: entram com ele, mas ocultas (só o
+ * mestre vê) até ele liberar no quadro. `aVista`: esta ele deixou para aparecer sozinha.
  * @param {{pontos: object[], agentes: {id: string, nome: string, usuarios: string[], reveladas: Set<string>}[]}} dados
  */
 export function deveriaTer({ pontos, agentes }) {
@@ -38,8 +39,7 @@ export function deveriaTer({ pontos, agentes }) {
     const de = idDoPonto(p.id);
     r.push({ id: de, titulo: p.nome, texto: p.texto, img: p.img, ver: p.oculto ? "ninguem" : "todos", esconder: p.oculto });
     for (const f of p.fotos ?? []) {
-      const some = p.oculto || !f.mostrar;
-      r.push({ id: idDaFoto(p.id, f.id), de, foto: true, titulo: f.nome, texto: "", img: f.img, ver: some ? "ninguem" : "todos", esconder: some });
+      r.push({ id: idDaFoto(p.id, f.id), de, foto: true, transicao: true, titulo: f.nome, texto: "", img: f.img, ver: !p.oculto && f.aVista ? "todos" : "ninguem", esconder: p.oculto });
     }
     for (const info of p.infos) {
       const sabem = agentes.filter((a) => a.reveladas.has(`${p.uuid}:${info.pista ?? info.id}`));
@@ -65,7 +65,7 @@ const sempre = () => true;
 /** Falta levar, mostrar, guardar ou esconder algo? */
 export const temNovidade = (lista, postos, esquecer = [], aVista = sempre) => [...postos].some(([id, posto]) => guardado(posto) === aVista(id))
   || lista.some((e) => aVista(e.id) && (postos.has(e.id) ? postos.get(e.id) !== JSON.stringify(e.ver) : !e.esconder))
-  || esquecer.some((id) => postos.has(id) && !lista.some((e) => e.id === id));
+  || esquecer.some((id) => postos.has(id) && (lista.find((e) => e.id === id)?.transicao ?? true));
 
 /** O lugar de um papel que chega: mesa cheia cresce sozinha até caber. */
 function lugarPara(estado, caixa, folga, perto) {
@@ -78,7 +78,7 @@ function lugarPara(estado, caixa, folga, perto) {
 
 /**
  * Leva ao quadro o que falta. `esquecer`: ids de pistas que o mestre desfez (saem, e podem
- * voltar se forem descobertas de novo). `imagens`: id do ponto → {img, proporcao} já copiada.
+ * voltar se forem descobertas de novo); a foto de transição fica, oculta como chegou. `imagens`: id do ponto → {img, proporcao} já copiada.
  * `aVista(id)`: o ponto deste papel pode aparecer (cena em jogo e confirmado pelo mestre)?
  * @returns {{estado: object, postos: Map<string, string>}}
  */
@@ -90,8 +90,19 @@ export function sincronizar(estado, lista, postos, { esquecer = [], imagens = {}
     if (limpa) atual = aplicar(atual, [limpa]);
   };
   for (const id of esquecer) {
-    if (lista.some((e) => e.id === id) || !levados.delete(id)) continue;
-    fazer({ col: "evidencias", id, dados: null });
+    if (!levados.has(id)) continue;
+    const e = lista.find((x) => x.id === id);
+    if (!e) {
+      levados.delete(id);
+      fazer({ col: "evidencias", id, dados: null });
+    } else if (e.transicao) {
+      const comoChegou = JSON.stringify(e.ver);
+      if (guardado(levados.get(id))) levados.set(id, GUARDADO + JSON.stringify({ ver: e.ver, antes: comoChegou }));
+      else {
+        levados.set(id, comoChegou);
+        if (atual.evidencias[id]) fazer({ col: "evidencias", id, dados: { ver: e.ver } });
+      }
+    }
   }
   for (const [id, posto] of levados) {
     if (guardado(posto) !== aVista(id)) continue;

@@ -130,6 +130,7 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   Mudou o que está em jogo? O hook é `op2.emJogo`. Ids fixos por ponto e pista: nada em dobro, e o apagado à mão
   não volta. Quem desfaz uma descoberta chama `tirarDoQuadro()`; encerrar a cena não chama.
   Texto vira post-it, imagem vira foto e áudio vira `fita`, cada um com id próprio (`fotoDaPista`, `somDaPista`).
+  A foto da **transição de cena** entra oculta: só o mestre a libera, no papel (`fotoAVista`); a sincronia não desfaz isso.
 - **Toca-fitas** (`mesa/fita.mjs`): quem toca, e onde parou, vive no módulo, não no elemento (o papel é refeito a cada
   mudança). Uma fita por vez, só nesta tela. Os botões só mudam o estado; quem mexe no som é `obedecer()`, em série: o
   Foundry ignora `play()` no meio de outra ordem e quebra ao retomar áudio de mais de 10 min (`longo()` fala com o elemento).

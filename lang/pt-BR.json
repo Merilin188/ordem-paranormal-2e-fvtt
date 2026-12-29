@@ -2507,12 +2507,11 @@
       "Pasta": "Transições de cena",
       "Quadro": {
         "Rotulo": "No Quadro Mental",
-        "Dica": "A imagem vira uma foto presa ao lado do ponto, se a investigação estiver conectada a um quadro.",
-        "autoPonto": "Automático: chega junto com o ponto",
-        "autoMostrar": "Automático: chega quando você mostrar aos jogadores",
-        "ponto": "Junto com o ponto",
-        "mostrar": "Só quando eu mostrar aos jogadores",
-        "nunca": "Nunca"
+        "Dica": "A imagem vira uma foto presa ao lado do ponto, se a investigação estiver conectada a um quadro. Oculta, só você vê: para liberar, clique nela no quadro com o botão direito e escolha \"Mostrar a todos\".",
+        "ponto": "À vista junto com o ponto",
+        "mostrar": "Oculta, até eu mostrar aos jogadores",
+        "nunca": "Não entra no quadro",
+        "oculta": "Entra oculta, até eu liberar no quadro"
       }
     },
     "ItensPista": {
@@ -3604,7 +3603,8 @@
         "DesconectarDica": "Para de levar pistas desta cena. O que já está no quadro fica.",
         "Esperando": "({n} fora do quadro)",
         "AlfinetePor": "Fora do Quadro Mental. Clique quando o grupo chegar aqui.",
-        "AlfineteTirar": "No Quadro Mental. Clique para tirar da vista do grupo."
+        "AlfineteTirar": "No Quadro Mental. Clique para tirar da vista do grupo.",
+        "AjudaFotos": "A foto da transição de cena entra oculta. Para liberar, clique nela no quadro com o botão direito e escolha \"Mostrar a todos\"."
       },
       "ForaDeJogo": "Só você vê este quadro: nenhuma cena ligada a ele está em jogo com jogadores participando.",
       "AbertaPara": "aberta para {nomes}",

@@ -146,7 +146,7 @@ export class PontoInteresseData extends foundry.abstract.TypeDataModel {
         padrao: new BooleanField({ required: true, initial: false }),
         // A cena criada no primeiro uso (modo "cena") ou a escolhida (modo "existente").
         cenaUuid: new StringField({ required: true, initial: "", blank: true }),
-        // Quando a imagem vai para o Quadro Mental: "" = automático (`vaiParaOQuadro`).
+        // Quando a foto aparece ao grupo no Quadro Mental: "" = só quando o mestre a libera lá (`fotoAVista`).
         quadro: new StringField({ required: true, initial: "", blank: true, choices: ["", "ponto", "mostrar", "nunca"] }),
         mostrada: new BooleanField({ required: true, initial: false }),
       }), { initial: [] }),

@@ -368,7 +368,7 @@ export class PontoInteresseSheet extends OP2ItemSheet {
           cenaCriada: t.modo === "cena" && Boolean(cena),
           quandoNoQuadro: ["", "ponto", "mostrar", "nunca"].map((valor) => ({
             valor, atual: t.quadro === valor,
-            rotulo: game.i18n.localize(`OP2.Transicao.Quadro.${valor || (this.item.system.transicoes.length === 1 ? "autoPonto" : "autoMostrar")}`),
+            rotulo: game.i18n.localize(`OP2.Transicao.Quadro.${valor || "oculta"}`),
           })),
         };
       }),

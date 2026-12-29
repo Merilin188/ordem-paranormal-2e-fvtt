@@ -127,7 +127,7 @@ export async function resetarCena(investigacao = investigacaoAtiva()) {
     });
   }
   // Encerrar deixa os post-its no Quadro Mental; resetar é como se o grupo nunca tivesse vindo.
-  tirarDoQuadro(pois.map((p) => ({ uuid: p.uuid, infos: [...p.system.informacoes, ...FERRAMENTAS_POI.flatMap((f) => pecasDaFerramenta(p.system, f))].map((i) => i.id) })));
+  tirarDoQuadro(pois.map((p) => ({ uuid: p.uuid, infos: [...p.system.informacoes, ...FERRAMENTAS_POI.flatMap((f) => pecasDaFerramenta(p.system, f))].map((i) => i.id), fotos: p.system.transicoes.map((t) => t.id) })));
   // E os pontos voltam a esperar a confirmação do mestre para aparecer nele.
   if (quadroDe(investigacao)) await definirLiberados(investigacao, []);
   const desafios = new Map();

@@ -39,27 +39,24 @@ export function marcarPadrao(transicoes = [], id) {
 }
 
 /**
- * A imagem desta transição já pode ir para o Quadro Mental? O mestre decide em cada uma
- * (`quadro`): junto com o ponto, só depois de mostrada, ou nunca. No automático, a única
- * imagem do ponto vai com ele; se há mais de uma, cada uma espera ser mostrada — entre elas
- * costuma estar a resposta (os nichos já com as runas certas). Pura.
+ * A foto desta transição já nasce à vista do grupo no Quadro Mental? O padrão é não: ela entra
+ * oculta, e só o mestre a libera, no próprio quadro. A imagem costuma ser a resposta (os nichos
+ * com as runas certas), e o grupo precisa descobrir antes. O mestre pode mudar em cada uma
+ * (`quadro`): à vista com o ponto, ou quando ele levar a mesa até ela. Pura.
  */
-export function vaiParaOQuadro(t, total) {
-  const quando = t.quadro || (total === 1 ? "ponto" : "mostrar");
-  return quando === "ponto" || (quando === "mostrar" && Boolean(t.mostrada));
-}
+export const fotoAVista = (t) => t.quadro === "ponto" || (t.quadro === "mostrar" && Boolean(t.mostrada));
 
 const imagemDaCena = (cena) => (ehV14() ? (cena?.initialLevel ?? cena?.firstLevel ?? cena?.levels?.contents?.[0])?.background?.src : cena?.background?.src) ?? "";
 
-/** As imagens das transições de um ponto, para o Quadro Mental: `{id, nome, img, mostrar}`. */
+/** As imagens das transições de um ponto, para o Quadro Mental: `{id, nome, img, aVista}`. */
 export function fotosParaOQuadro(poi) {
   const lista = (poi.system.transicoes ?? []).map((t) => ({
     t, img: t.modo === "existente" ? imagemDaCena(fromUuidSync(t.cenaUuid)) || t.imagem : t.imagem,
   })).filter(({ t, img }) => img && !/\.(webm|mp4|m4v|ogv)$/i.test(img) && t.quadro !== "nunca");
-  return lista.map(({ t, img }) => ({ id: t.id, nome: nomeDaTransicao(t, poi), img, mostrar: vaiParaOQuadro(t, lista.length) }));
+  return lista.map(({ t, img }) => ({ id: t.id, nome: nomeDaTransicao(t, poi), img, aVista: fotoAVista(t) }));
 }
 
-/** Foi mostrada: a partir daí a imagem pode ir para o Quadro Mental. */
+/** Foi mostrada: a foto que o mestre deixou para esta hora aparece no Quadro Mental. */
 async function marcarMostrada(poi, id) {
   if (poi.system.transicoes.find((t) => t.id === id)?.mostrada) return;
   await poi.update({ "system.transicoes": poi.system.toObject().transicoes.map((t) => (t.id === id ? { ...t, mostrada: true } : t)) });

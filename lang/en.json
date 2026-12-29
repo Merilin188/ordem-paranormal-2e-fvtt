@@ -2507,12 +2507,11 @@
       "Pasta": "Scene transitions",
       "Quadro": {
         "Rotulo": "On the Mind Board",
-        "Dica": "The picture becomes a photo pinned next to the point, if the investigation is connected to a board.",
-        "autoPonto": "Automatic: arrives with the point",
-        "autoMostrar": "Automatic: arrives when you show it to the players",
-        "ponto": "With the point",
-        "mostrar": "Only when I show it to the players",
-        "nunca": "Never"
+        "Dica": "The picture becomes a photo pinned next to the point, if the investigation is connected to a board. While hidden, only you see it: to reveal it, right-click it on the board and choose \"Show to everyone\".",
+        "ponto": "Visible with the point",
+        "mostrar": "Hidden, until I show it to the players",
+        "nunca": "Doesn't go on the board",
+        "oculta": "Arrives hidden, until I reveal it on the board"
       }
     },
     "ItensPista": {
@@ -3604,7 +3603,8 @@
         "DesconectarDica": "Stops taking clues from this scene. What is already on the board stays.",
         "Esperando": "({n} off the board)",
         "AlfinetePor": "Off the Mind Board. Click when the group gets here.",
-        "AlfineteTirar": "On the Mind Board. Click to hide it from the group."
+        "AlfineteTirar": "On the Mind Board. Click to hide it from the group.",
+        "AjudaFotos": "The scene transition photo arrives hidden. To reveal it, right-click it on the board and choose \"Show to everyone\"."
       },
       "ForaDeJogo": "Only you see this board: no scene linked to it is in play with players in it.",
       "AbertaPara": "open to {nomes}",
