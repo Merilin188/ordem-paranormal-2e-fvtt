@@ -35,15 +35,14 @@ export async function encerrarCena({ atores, avisar = true, investigacao = inves
     "system.estado.aumentosTemporarios.mente": 0,
     "system.estado.aumentosTemporarios.emocao": 0,
     "system.estado.acoesUsadasNaCena": [],
-    // A revelação é por investigação: encerrada, o que foi descoberto nela é
-    // conhecimento da mesa, não estado do sistema.
-    "system.estado.poisInvestigados": [],
-    "system.estado.infosReveladas": [],
     // Alcançar seguro pela metade (1ª ação feita): acaba com a cena.
     "flags.ordem-paranormal-2e.-=alcancar": null,
   };
 
-  const atualizacoes = alvos.map((ator) => ({ _id: ator.id, ...zerado }));
+  // A revelação é por investigação: encerrada, o que foi descoberto nela é conhecimento da
+  // mesa, não estado do sistema. O que o grupo achou nas outras cenas continua na ficha.
+  const deOutras = pontosDasOutras(investigacao, game.actors.filter((a) => a.type === "investigacao"));
+  const atualizacoes = alvos.map((ator) => ({ _id: ator.id, ...zerado, ...descobertasQueFicam(ator.system.estado, deOutras) }));
   await Actor.updateDocuments(atualizacoes);
   // Poderes "até o fim da cena": Ímpeto esvazia, marcadores e lobo machucado zeram.
   const { encerrarCenaDosPoderes } = await import("./poderes.mjs");
@@ -76,6 +75,19 @@ export async function encerrarCena({ atores, avisar = true, investigacao = inves
 export function poiDaChave(chave) {
   return String(chave).split(":").slice(0, -1).join(":");
 }
+
+/** Os pontos das outras cenas, que encerrar `esta` não pode apagar. Sem cena, nenhum. Pura. */
+export function pontosDasOutras(esta, investigacoes) {
+  if (!esta) return new Set();
+  const daqui = new Set(esta.system.pois ?? []);
+  return new Set(investigacoes.filter((i) => i.id !== esta.id).flatMap((i) => i.system.pois ?? []).filter((uuid) => !daqui.has(uuid)));
+}
+
+/** O que sobra das descobertas da ficha: só as dos pontos em `ficam`. Pura. */
+export const descobertasQueFicam = (estado, ficam) => ({
+  "system.estado.poisInvestigados": [...estado.poisInvestigados].filter((uuid) => ficam.has(uuid)),
+  "system.estado.infosReveladas": [...estado.infosReveladas].filter((chave) => ficam.has(poiDaChave(chave))),
+});
 
 /**
  * RESETAR CENA: a cena volta ao começo, como se o grupo nunca tivesse passado por ela

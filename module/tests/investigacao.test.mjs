@@ -287,3 +287,18 @@ test("resetar cena: a chave da revelação aponta o ponto dela", async () => {
   assert.equal(poiDaChave(chaveInfo("Item.abc123", "linha9")), "Item.abc123");
   assert.equal(poiDaChave(chaveInfo("Compendium.mundo.pois.Item.x", "l1")), "Compendium.mundo.pois.Item.x");
 });
+
+test("encerrar ou resetar uma cena não apaga o que o grupo achou nas outras", async () => {
+  const { pontosDasOutras, descobertasQueFicam } = await import("../cena/encerrar-investigacao.mjs");
+  const cena = (id, ...pois) => ({ id, system: { pois } });
+  const cenas = [cena("um", "Item.a", "Item.junto"), cena("dois", "Item.b", "Item.junto")];
+  const estado = { poisInvestigados: new Set(["Item.a", "Item.b", "Item.sumiu"]), infosReveladas: new Set(["Item.a:1", "Item.b:1", "Item.junto:1", "Item.sumiu:1"]) };
+  // O ponto das duas cenas sai com a que acabou, e o que não é de cena nenhuma não fica para trás.
+  assert.deepEqual(descobertasQueFicam(estado, pontosDasOutras(cenas[1], cenas)), {
+    "system.estado.poisInvestigados": ["Item.a"], "system.estado.infosReveladas": ["Item.a:1"],
+  });
+  // Sem cena em jogo ("Encerrar cena" pela ficha), limpa tudo, como sempre.
+  assert.deepEqual(descobertasQueFicam(estado, pontosDasOutras(null, cenas)), {
+    "system.estado.poisInvestigados": [], "system.estado.infosReveladas": [],
+  });
+});

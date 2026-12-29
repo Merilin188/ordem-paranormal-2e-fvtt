@@ -5,6 +5,8 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+- **Corrigido: encerrar ou resetar uma cena apagava as descobertas das outras.** As fichas dos participantes perdiam o
+  que tinham achado em qualquer cena; agora saem só as pistas e os pontos da cena que acabou.
 - **Zoom de leitura no Compêndio e no "Ver de perto"**: roda do mouse, botões − e + com a porcentagem, teclas + − 0, e
   arrastar para andar pelo papel, de 100% a 500%. No livro, dois cliques no papel aproximam ali; no "Ver de perto", um.
   Dá para marcar e escrever com a página ampliada, e o zoom continua ao virar a folha. O livro também abre maior, do
