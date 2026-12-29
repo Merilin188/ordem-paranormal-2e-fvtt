@@ -259,7 +259,8 @@ export async function rolarAtaqueDeCriatura(ator, ataqueId, { dt = null, passos 
     [...usados, ...extras].slice(0, 4).map((dado, i) => ({ chave: `ataque.${i}`, rotulo: ataque.nome, tipo: "extra", dado })),
     {
       dt,
-      rotulo: `${ataque.nome}${ataque.nota ? ` (${ataque.nota})` : ""}`,
+      // Só o nome: a observação do ataque é lembrete do mestre, e o card é público.
+      rotulo: ataque.nome,
       atorId: ator.id,
       chavePericia: "luta",
       semArma: true,

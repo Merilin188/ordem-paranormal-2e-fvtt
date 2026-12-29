@@ -5,6 +5,8 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+- **Corrigido: a observação do ataque da criatura aparecia para os jogadores.** Ela ia no título do card, cortada; agora
+  o card leva só o nome do ataque, e a observação fica na ficha da criatura, que só o mestre vê.
 - **Corrigido: encerrar ou resetar uma cena apagava as descobertas das outras.** As fichas dos participantes perdiam o
   que tinham achado em qualquer cena; agora saem só as pistas e os pontos da cena que acabou.
 - **Zoom de leitura no Compêndio e no "Ver de perto"**: roda do mouse, botões − e + com a porcentagem, teclas + − 0, e

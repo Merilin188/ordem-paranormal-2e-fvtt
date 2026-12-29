@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { instalarStubs } from "./stub-foundry.mjs";
 
 instalarStubs();
@@ -99,4 +100,11 @@ test("Presença Aterradora: reconhece pelo nome e só com teste na ficha; junta 
   const bia = { name: "Bia", statuses: new Set() };
   const lista = quemPodeVer([bia], [ana, bia]);
   assert.deepEqual(lista.map((p) => [p.ator.name, p.naCena, p.jogador, p.cego]), [["Ana", false, true, true], ["Bia", true, true, false]]);
+});
+
+test("a observação do ataque é do mestre: não entra no card, que é público", () => {
+  const fonte = readFileSync(new URL("../sheets/actor-criatura-sheet.mjs", import.meta.url), "utf8");
+  const rolagem = fonte.slice(fonte.indexOf("export async function rolarAtaqueDeCriatura"));
+  assert.match(rolagem, /rotulo: ataque\.nome,/);
+  assert.doesNotMatch(rolagem, /ataque\.nota/);
 });
