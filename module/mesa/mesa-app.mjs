@@ -20,6 +20,7 @@ import { acertarRelogio, FERRAMENTAS, gravarCenario, lerCenario, OBJETOS, simbol
 import { assinatura, caixaDoEscrito, escalaDoPapel, imagemDa, montar, rotaDa, tituloDa } from "./evidencia.mjs";
 import { acionarFita, desenhoDaFita, fitaNoAparelho, ligarTrilho, pararFita, pintarFitas } from "./fita.mjs";
 import { achados, gaveta } from "./gavetas.mjs";
+import { ligarZoom } from "./zoom.mjs";
 import { abrirLivro, folha, ligarCompendio, livrosDoGrupo, paginasDoLivro } from "./livro-app.mjs";
 import { chaveDoToken, esquecer, guardarRosto, revelar, rotular, rotuloDoRosto, SEM_NOME } from "./rostos.mjs";
 import { pendurarRosto } from "./quem-e.mjs";
@@ -895,7 +896,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const trava = pode ? "" : "disabled";
     const rostoDela = ev.tipo === "rosto";
     const nome = rostoDela ? (rotuloDoRosto(ev.rosto) === SEM_NOME ? "" : rotuloDoRosto(ev.rosto)) : ev.titulo;
-    caixa.innerHTML = `<div class="op2-mesa__visor"></div><div class="op2-mesa__ficha">
+    caixa.innerHTML = `<div class="op2-mesa__visor op2-lente" tabindex="-1"></div><div class="op2-mesa__ficha">
       <button type="button" class="op2-botao-icone op2-mesa__fechar" data-action="fecharPerto" aria-label="${esc(L("Fechar"))}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       <label>${rostoDela ? game.i18n.localize("OP2.Rostos.NomeDoGrupo") : L("TituloDaEvidencia")}<input type="text" name="titulo" maxlength="${rostoDela ? 60 : 140}" value="${esc(nome)}" placeholder="${rostoDela ? SEM_NOME : esc(L(`Tipo.${ev.tipo}`))}" ${trava}></label>
       <label class="op2-mesa__notas">${L(ev.tipo === "recorte" ? "TextoDaPista" : "Anotacoes")}<textarea name="texto" maxlength="4000" placeholder="${esc(L("AnotacoesDica"))}" ${trava}>${esc(ev.texto)}</textarea></label>
@@ -907,14 +908,15 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     else if (ev.tipo === "recorte") visor.innerHTML = `<div class="op2-ev__papel op2-mesa__recorte">${ev.titulo ? `<strong>${esc(ev.titulo)}</strong>` : ""}<p>${esc(ev.texto)}</p></div>`;
     else if (ev.tipo === "fita") visor.innerHTML = `<div class="op2-mesa__fita">${desenhoDaFita(id, ev)}</div>`;
     else visor.innerHTML = `<img src="${esc(rotaDa(imagemDa(ev)))}" alt="${esc(tituloDa(ev))}" draggable="false">`;
-    // A lupa: clicar aproxima onde está o ponteiro.
-    visor.addEventListener("pointermove", (e) => { const r = visor.getBoundingClientRect(); visor.style.setProperty("--ox", `${((e.clientX - r.left) / r.width) * 100}%`); visor.style.setProperty("--oy", `${((e.clientY - r.top) / r.height) * 100}%`); });
-    if (ev.tipo !== "fita") visor.addEventListener("click", () => visor.classList.toggle("op2-mesa__visor--lupa"));
+    // O visor recebe o foco (`tabindex`): sem isso, clicar no papel soltava o teclado, e o Esc fechava o quadro inteiro.
+    // A lupa: clicar aproxima onde está o ponteiro. A roda, os botões e as teclas vão aos poucos.
+    const zoom = ev.tipo === "fita" ? null : ligarZoom(visor, visor.firstElementChild, { clique: "click", ...(ev.tipo === "recorte" ? { aplicar: (z) => visor.style.setProperty("--ampliado", z) } : {}) });
+    if (zoom) visor.after(zoom.barra);
     ligarTrilho(visor);
     pintarFitas();
     caixa.querySelector("[name=titulo]").addEventListener("change", (e) => (rostoDela ? void rotular(ev.rosto, e.target.value) : this.#mudar([{ col: "evidencias", id, dados: { titulo: e.target.value } }])));
     caixa.querySelector("[name=texto]").addEventListener("change", (e) => this.#mudar([{ col: "evidencias", id, dados: { texto: e.target.value } }]));
-    caixa.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); document.activeElement?.blur(); this.#fecharPerto(); } };
+    caixa.onkeydown = (e) => { e.stopPropagation(); if (zoom?.tecla(e)) return; if (e.key === "Escape") { e.preventDefault(); document.activeElement?.blur(); this.#fecharPerto(); } };
     caixa.hidden = false;
     caixa.querySelector(".op2-mesa__fechar").focus({ preventScroll: true });
   }

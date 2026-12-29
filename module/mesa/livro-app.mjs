@@ -9,6 +9,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { aberturas, aberturaDaPagina, areaDaCaixinha, topo, vaga } from "./regras.mjs";
 import { estadoDa, mesaAtual, mudar, prepararLeitura } from "./dados.mjs";
+import { ligarZoom } from "./zoom.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const L = (chave) => game.i18n.localize(`OP2.Livro.${chave}`);
@@ -115,6 +116,9 @@ class LivroApp extends HandlebarsApplicationMixin(ApplicationV2) {
   #virando = false;
   /** Para qual quadro (e com que permissão) as páginas abertas foram montadas. */
   #montadoPara = "";
+  /** O zoom continua o mesmo ao virar a página; fechar o livro volta ao inteiro. */
+  #zoom = 1;
+  #lente = null;
 
   get title() { return this.diario?.name ?? L("Titulo"); }
   get #paginas() { return paginasDoLivro(this.diario); }
@@ -128,13 +132,34 @@ class LivroApp extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender(contexto, opcoes);
     this.#montar();
     const palco = this.element.querySelector(".op2-livro__palco");
+    const lente = palco.querySelector(".op2-livro__lente");
+    this.#lente = ligarZoom(lente, palco.querySelector(".op2-livro__aberto"), {
+      valor: this.#zoom, aplicar: (z) => lente.style.setProperty("--ampliado", z), aoMudar: (z) => { this.#zoom = z; },
+    });
+    this.element.querySelector(".op2-livro__centro").append(this.#lente.barra);
     palco.addEventListener("keydown", (e) => {
+      if (this.#lente.tecla(e)) return;
       const passo = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key];
       if (!passo || e.target.matches("textarea")) return;
       e.preventDefault(); e.stopPropagation();
       void this.virar(passo);
     });
     palco.focus({ preventScroll: true });
+  }
+
+  _onClose(opcoes) {
+    super._onClose(opcoes);
+    this.#zoom = 1;
+  }
+
+  /** Virou a página com zoom: a leitura recomeça no alto da primeira página, ou da última, voltando. */
+  #irAoComeco(passo) {
+    if (this.#zoom <= 1) return;
+    const lente = this.element.querySelector(".op2-livro__lente");
+    const lados = [...this.element.querySelectorAll(".op2-livro__lado")].filter((l) => !l.querySelector(".op2-folha--vazia"));
+    const lado = (passo > 0 ? lados[0] : lados.at(-1))?.getBoundingClientRect();
+    const l = lente.getBoundingClientRect();
+    if (lado) { lente.scrollLeft += lado.left - l.left; lente.scrollTop += lado.top - l.top; }
   }
 
   #podeMarcar(mesa) { return Boolean(mesa) && (game.user.isGM || mesa.aberta); }
@@ -182,7 +207,7 @@ class LivroApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const alvo = this.abertura + passo;
     if (this.#virando || !abs[alvo]) return;
     const palco = this.element.querySelector(".op2-livro__aberto");
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden) { this.abertura = alvo; return this.#montar(); }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden) { this.abertura = alvo; this.#montar(); return this.#irAoComeco(passo); }
     this.#virando = true;
     const [e0, d0] = abs[this.abertura];
     const [e1, d1] = abs[alvo];
@@ -201,7 +226,7 @@ class LivroApp extends HandlebarsApplicationMixin(ApplicationV2) {
     await Promise.race([viva.getAnimations()[0]?.finished ?? null, new Promise((r) => { setTimeout(r, 900); })]).catch(() => {});
     this.abertura = alvo;
     this.#virando = false;
-    if (this.rendered) this.#montar();
+    if (this.rendered) { this.#montar(); this.#irAoComeco(passo); }
   }
 
   /** A mesa mudou: repinta as marcas no lugar. Só refaz as páginas se mudou o quadro ou o que se pode nele. */
@@ -230,12 +255,18 @@ class LivroApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #painel() { (await import("./mesa-app.mjs")).abrirMesa(); }
 }
 
+/** O livro abre do maior tamanho que a tela dá com folga: a letra das páginas é miúda. */
+function tamanhoDeAbertura() {
+  const height = Math.round(Math.max(560, Math.min(1200, innerHeight * 0.88)));
+  return { height, width: Math.round(Math.min(innerWidth * 0.94, (height - 150) * 1.489 + 130)) };
+}
+
 let janela = null;
 /** Abre um livro. `pagina`: id da página, para já abrir nela. */
 export async function abrirLivro(diario, { pagina = null } = {}) {
   if (!diario) return null;
   await prepararLeitura();
-  janela ??= new LivroApp();
+  janela ??= new LivroApp({ position: tamanhoDeAbertura() });
   if (janela.diario?.id !== diario.id) { janela.diario = diario; janela.abertura = 0; }
   const i = pagina ? paginasDoLivro(diario).findIndex((p) => p.id === pagina) : -1;
   if (i >= 0) janela.abertura = aberturaDaPagina(i);

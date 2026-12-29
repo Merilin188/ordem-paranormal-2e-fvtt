@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { areaDaCaixinha,
+import { areaDaCaixinha, proximoZoom, ZOOMS,
   aberturaDaPagina, aberturas, aplicar, caminhoDoTraco, chaveDoRosto, comFilhos, curvaDoFio, diferencas, esticar, evidenciaEm, fatorPossivel, juntar, levarPregados, menorTamanho, mesaDe, naBeira,
   paraDentro, paraFora, podeVer, privadasDe, riscosEm, sanearMudanca, separar, simplificar, vaga,
 } from "../mesa/regras.mjs";
@@ -218,4 +218,13 @@ test("fio e risco ocultos ficam só com o mestre, e só ele pode mostrar", () =>
   assert.equal(sanearMudanca(mostrar, estado, { mestre: false, usuario: "u1" }), null);
   const doJogador = sanearMudanca({ col: "fios", id: "g", dados: { oculto: true } }, estado, { mestre: false, usuario: "u1" });
   assert.equal(doJogador?.dados.oculto, undefined, "jogador não esconde o que é da mesa");
+});
+
+test("o zoom de leitura anda um passo por vez e para nas pontas", () => {
+  const sobe = [1], desce = [ZOOMS.at(-1)];
+  for (let i = 0; i < 20; i += 1) { sobe.push(proximoZoom(sobe.at(-1), 1)); desce.push(proximoZoom(desce.at(-1), -1)); }
+  assert.deepEqual([...new Set(sobe)], ZOOMS);
+  assert.deepEqual([...new Set(desce)], [...ZOOMS].reverse());
+  assert.equal(proximoZoom(2.2, 1), 2.5);
+  assert.equal(proximoZoom(2.2, -1), 2);
 });

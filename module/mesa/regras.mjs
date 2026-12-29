@@ -440,6 +440,13 @@ export function areaDaCaixinha(campos, [id, , x, y, w, h]) {
   return { x: esquerda, y: cima, w: direita - esquerda, h: baixo - cima };
 }
 
+/** Os passos do zoom de leitura (livro e "ver de perto"): 1 é o papel inteiro. */
+export const ZOOMS = [1, 1.25, 1.5, 2, 2.5, 3, 4, 5];
+/** O passo seguinte (`1`) ou o anterior (`-1`); na ponta, fica onde está. */
+export function proximoZoom(atual, passo) {
+  return (passo > 0 ? ZOOMS.find((z) => z > atual + 0.001) : ZOOMS.findLast((z) => z < atual - 0.001)) ?? atual;
+}
+
 /** As aberturas de um livro: a capa sozinha, depois de duas em duas. Páginas a partir de 0. */
 export function aberturas(total) {
   if (total < 1) return [];

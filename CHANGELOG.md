@@ -5,6 +5,10 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+- **Zoom de leitura no Compêndio e no "Ver de perto"**: roda do mouse, botões − e + com a porcentagem, teclas + − 0, e
+  arrastar para andar pelo papel, de 100% a 500%. No livro, dois cliques no papel aproximam ali; no "Ver de perto", um.
+  Dá para marcar e escrever com a página ampliada, e o zoom continua ao virar a folha. O livro também abre maior, do
+  tamanho que a tela permitir. Clicar no papel não solta mais o teclado: Esc fecha só o papel, não o quadro.
 - **Uma lista vazia não é mais dividida entre documentos**: num campo que ainda não existia no mundo, anotar num ponto
   anotava em todos (um item de uma cena aparecia no quadro de outra). Vale para todos os modelos de dados.
 - **Fotos e fitas de áudio entram no quadro com o ponto, ocultas**: antes, o handout só virava papel depois de

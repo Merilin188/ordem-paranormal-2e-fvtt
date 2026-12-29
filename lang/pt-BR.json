@@ -3620,7 +3620,13 @@
       },
       "ForaDeJogo": "Só você vê este quadro: nenhuma cena ligada a ele está em jogo com jogadores participando.",
       "AbertaPara": "aberta para {nomes}",
-      "NinguemVe": "fora de jogo: só você vê"
+      "NinguemVe": "fora de jogo: só você vê",
+      "Zoom": {
+        "Titulo": "Zoom",
+        "Mais": "Aproximar (+). A roda do mouse também aproxima, onde o ponteiro está.",
+        "Menos": "Afastar (−)",
+        "Inteiro": "Ver inteiro (0). De perto, arraste para andar pelo papel."
+      }
     },
     "Rostos": {
       "Config": "Nome dos NPCs para os jogadores",

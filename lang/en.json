@@ -3620,7 +3620,13 @@
       },
       "ForaDeJogo": "Only you see this board: no scene linked to it is in play with players in it.",
       "AbertaPara": "open to {nomes}",
-      "NinguemVe": "out of play: only you see it"
+      "NinguemVe": "out of play: only you see it",
+      "Zoom": {
+        "Titulo": "Zoom",
+        "Mais": "Zoom in (+). The mouse wheel also zooms, wherever the pointer is.",
+        "Menos": "Zoom out (−)",
+        "Inteiro": "Fit (0). When zoomed in, drag to move around the paper."
+      }
     },
     "Rostos": {
       "Config": "NPC names for players",

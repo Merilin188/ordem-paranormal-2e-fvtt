@@ -1,15 +1,17 @@
 <div class="op2-livro__corpo">
   <div class="op2-livro__palco" tabindex="0">
     <button type="button" class="op2-livro__seta" data-action="virar" data-passo="-1" aria-label="{{localize 'OP2.Livro.Anterior'}}" data-tooltip="{{localize 'OP2.Livro.Anterior'}}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-    <div class="op2-livro__aberto">
-      <div class="op2-livro__lado op2-livro__lado--e"></div>
-      <div class="op2-livro__lado op2-livro__lado--d"></div>
+    <div class="op2-livro__lente op2-lente">
+      <div class="op2-livro__aberto">
+        <div class="op2-livro__lado op2-livro__lado--e"></div>
+        <div class="op2-livro__lado op2-livro__lado--d"></div>
+      </div>
     </div>
     <button type="button" class="op2-livro__seta" data-action="virar" data-passo="1" aria-label="{{localize 'OP2.Livro.Proxima'}}" data-tooltip="{{localize 'OP2.Livro.Proxima'}}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
   </div>
   <div class="op2-livro__rodape">
     {{#if podeDestacar}}<button type="button" class="op2-botao" data-action="destacar" data-lado="e" data-tooltip="{{localize 'OP2.Livro.DestacarDica'}}"><i class="fa-solid fa-scissors" aria-hidden="true"></i> <span></span></button>{{/if}}
-    <span class="op2-livro__conta"></span>
+    <div class="op2-livro__centro"><span class="op2-livro__conta"></span></div>
     {{#if podeDestacar}}<button type="button" class="op2-botao" data-action="destacar" data-lado="d" data-tooltip="{{localize 'OP2.Livro.DestacarDica'}}"><i class="fa-solid fa-scissors" aria-hidden="true"></i> <span></span></button>{{/if}}
   </div>
   <p class="op2-livro__mesa" data-mesa="{{mesa}}">

@@ -136,6 +136,8 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   **Item que chega a uma ficha** (hook `createItem`, `cena/itens-pista.mjs`) fica em `itensEntregues` do ponto e vira foto
   (`idDoItem`); quem entrega item por código usa `copiaDoItem()`, que marca a origem.
   A foto da **transição de cena** entra oculta: só o mestre a libera, no papel (`fotoAVista`); a sincronia não desfaz isso.
+- **Zoom de leitura** (`mesa/zoom.mjs`): o mesmo no livro e no "Ver de perto". O papel muda de tamanho de verdade, sem
+  `transform`, para a imagem e o texto ficarem nítidos e as caixinhas continuarem certas no clique.
 - **Toca-fitas** (`mesa/fita.mjs`): quem toca, e onde parou, vive no módulo, não no elemento (o papel é refeito a cada
   mudança). Uma fita por vez, só nesta tela. Os botões só mudam o estado; quem mexe no som é `obedecer()`, em série: o
   Foundry ignora `play()` no meio de outra ordem e quebra ao retomar áudio de mais de 10 min (`longo()` fala com o elemento).
