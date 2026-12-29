@@ -62,6 +62,7 @@
     font-size: 0.7rem; padding: 0 0.3rem; border: 1px solid var(--op2-linha-forte); color: var(--op2-tinta-fraca);
     &--oculta { border-color: var(--op2-critico); color: var(--op2-critico); }
   }
+  .op2-invm__marca--novo { border-color: var(--op2-passo-2); color: var(--op2-passo-2); }
   .op2-invm__olho { flex: none; }
   .op2-invm__ponto { flex: none; margin-left: auto; }
   .op2-invm textarea { width: 100%; box-sizing: border-box; resize: vertical; }
@@ -72,6 +73,15 @@
     .op2-botao { width: auto; }
   }
   .op2-invm__contagem { font-size: 0.85rem; color: var(--op2-tinta-fraca); }
+
+  /* ---- os pontos que entram no Quadro Mental ---- */
+  .op2-pontos-quadro__linha {
+    grid-template-columns: auto auto 1fr; align-items: center; cursor: pointer;
+    img { width: 40px; height: 40px; object-fit: cover; border: 1px solid var(--op2-linha-forte); }
+    input { margin: 0; }
+  }
+  .op2-pontos-quadro__atalhos, .op2-pontos-quadro__ligacao { display: flex; flex-wrap: wrap; gap: var(--op2-e2); .op2-botao { width: auto; } }
+  .op2-pontos-quadro__ligacao { justify-content: flex-end; }
 
   /* ---- resumo das regras ---- */
   .op2-regras-inv .window-content { padding: var(--op2-e3); }

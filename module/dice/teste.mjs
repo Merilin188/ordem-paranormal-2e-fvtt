@@ -60,11 +60,12 @@ export async function rolarTeste(ator, {
   // teste é o dado dele sozinho, sem segundo componente automático.
   const somenteAtributo = pericia.tipo === "atributo";
 
-  // Criatura em fases (Krampus): o dado da fase entra em todo teste dela.
+  // Criatura em fases (Krampus): o dado da fase entra em todo teste dela. O card é público,
+  // então não diz "fase": saber que há outra depois desta é do mestre.
   const fase = ator.type === "criatura" ? faseDaCriatura(sistema) : null;
   if (fase?.dado) {
-    dadosExtras = [...dadosExtras, { chave: "fase", rotulo: game.i18n.format("OP2.Criatura.FaseAtual", { n: fase.n, total: fase.total }), tipo: "extra", dado: fase.dado }];
-    notas = [...notas, game.i18n.format("OP2.Criatura.DadoDaFase", { n: fase.n, dado: fase.dado })];
+    dadosExtras = [...dadosExtras, { chave: "fase", rotulo: game.i18n.localize("OP2.Criatura.DadoExtra"), tipo: "extra", dado: fase.dado }];
+    notas = [...notas, game.i18n.format("OP2.Criatura.DadoExtraNota", { dado: fase.dado })];
   }
 
   const base = {

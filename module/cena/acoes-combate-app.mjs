@@ -199,8 +199,8 @@ async function derrubarAplicar(ator, dataset) {
   const quantidade = Number(dataset.quantidade) || 0;
   if (!game.user.isGM && !ator.isOwner) return void ui.notifications.warn(game.i18n.localize("OP2.Aviso.SemPermissao"));
   if (quantidade > 0) {
-    const { aplicarDano } = await import("../dice/falha-critica.mjs");
-    await aplicarDano(ator, quantidade, "pv");
+    const { aplicarDano, avisarDano } = await import("../dice/falha-critica.mjs");
+    avisarDano([await aplicarDano(ator, quantidade, "pv", { tipo: "impacto" })]);
   }
   const { definirCondicao } = await import("./ferimentos.mjs");
   await definirCondicao(ator, "caido", true);

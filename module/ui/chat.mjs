@@ -3,9 +3,12 @@
  *
  * Tudo que muda a ficha de alguém passa por aqui e exige clique — nenhum efeito do
  * playtest é aplicado automaticamente.
+ *
+ * O jogador só clica no que mexe na ficha DELE: nem criatura, nem aliado (`daFichaDeOutro`).
+ * O quanto a criatura perdeu, e o que a redução dela segurou, é informação do mestre.
  */
 import { SYSTEM_ID, CUSTO_PD_EXAMINAR } from "../config.mjs";
-import { rolarFalhaCritica, aplicarFalhaCritica, aplicarDano } from "../dice/falha-critica.mjs";
+import { rolarFalhaCritica, aplicarFalhaCritica, aplicarDano, avisarDano } from "../dice/falha-critica.mjs";
 import { testarCompartilhamento, registrarTravaDeCena, contarAoGrupo, solicitarTesteDoInteragir } from "../cena/acoes-investigacao.mjs";
 import { rolarSobrecarga, travarSobrecarga } from "../cena/rodada.mjs";
 import { marcarHackSocialResolvido, marcarHackTecnicoResolvido } from "../cena/acoes-desafio.mjs";
@@ -16,13 +19,6 @@ import { preencherImpeto } from "../cena/impeto.mjs";
 
 /** O tipo do dano que o botão do card leva (para armadura e redução de dano). */
 const infoDoDano = (d) => ({ tipo: d.tipo ?? "", fogo: d.fogo === "1", pungente: d.pungente === "1", elemento: d.elemento ?? "" });
-
-/** Diz o que cada alvo perdeu de verdade: a redução de dano pode ter segurado parte, ou tudo. */
-function avisarDano(resultados) {
-  for (const r of resultados.filter(Boolean)) {
-    ui.notifications.info(game.i18n.format(r.segurou ? "OP2.Chat.DanoReduzido" : "OP2.Chat.DanoAplicado", { quantidade: r.dano, alvos: r.nome, segurou: r.segurou }));
-  }
-}
 
 /** @type {Record<string, (ator: Actor, dataset: DOMStringMap) => Promise<void>>} */
 const ACOES = {
@@ -174,6 +170,32 @@ export function registrarAcaoDeChat(nome, executar, { semAtor = false } = {}) {
 /** Ações de card que não dependem de um ator (o card dos itens de um desafio vencido). */
 const SEM_ATOR = new Set();
 
+/** O que qualquer um da mesa clica: a Prontidão usa o poder de quem clica, e as janelas dá para acompanhar. */
+const DE_QUALQUER_UM = new Set(["prontidao", "oposto-prontidao", "investigar-prontidao", "ferr-abrir-destrancar", "abrir-equilibrio"]);
+/** O que tira PV ou PD de alguém. */
+const APLICAM_DANO = new Set(["aplicar-dano", "aplicar-dano-alvo", "aplicar-dano-selecionado", "dano-ataque", "derrubar-aplicar"]);
+
+/** Token sem vínculo (duas Crias do mesmo ator): o uuid aponta o token certo. */
+const atorDoBotao = ({ atorId, atorUuid }) => (atorUuid && fromUuidSync(atorUuid)) || game.actors.get(atorId) || null;
+
+/** Este botão mexe na ficha de outra pessoa (ou de uma criatura)? O mestre pode tudo. */
+export const daFichaDeOutro = (acao, ator) => !game.user.isGM && Boolean(ator) && !ator.isOwner && !SEM_ATOR.has(acao) && !DE_QUALQUER_UM.has(acao);
+
+/** Para quem não é dono da ficha: o dano vira uma linha que diz quem aplica; o resto fica apagado. */
+function travarFichaDeOutro(html) {
+  for (const botao of html.querySelectorAll("[data-op2-acao]")) {
+    const { op2Acao, quantidade } = botao.dataset;
+    const ator = atorDoBotao(botao.dataset);
+    if (!daFichaDeOutro(op2Acao, ator)) continue;
+    if (!APLICAM_DANO.has(op2Acao)) { botao.disabled = true; continue; }
+    const linha = document.createElement("p");
+    linha.className = "op2-ajuda op2-card__quem-aplica";
+    const quem = game.i18n.localize(ator.hasPlayerOwner ? "OP2.Chat.AplicaDono" : "OP2.Chat.AplicaMestre");
+    linha.textContent = Number(quantidade) ? game.i18n.format("OP2.Chat.DanoDe", { dano: quantidade, quem }) : quem;
+    botao.replaceWith(linha);
+  }
+}
+
 function ligar(elemento) {
   for (const botao of elemento.querySelectorAll("[data-op2-acao]")) {
     botao.addEventListener("click", async (evento) => {
@@ -181,13 +203,13 @@ function ligar(elemento) {
       // currentTarget zera ao fim do dispatch: guardamos o botão antes do primeiro await.
       const clicado = evento.currentTarget;
       clicado.dataset.mensagemId ??= clicado.closest("[data-message-id]")?.dataset.messageId;
-      const { op2Acao, atorId, atorUuid } = clicado.dataset;
+      const { op2Acao } = clicado.dataset;
       const acao = ACOES[op2Acao];
       if (!acao) return;
 
-      // Token sem vínculo (duas Crias do mesmo ator): o uuid aponta o token certo.
-      const ator = (atorUuid && fromUuidSync(atorUuid)) || game.actors.get(atorId) || null;
+      const ator = atorDoBotao(clicado.dataset);
       if (!ator && !SEM_ATOR.has(op2Acao)) return void ui.notifications.warn(game.i18n.localize("OP2.Aviso.AtorAusente"));
+      if (daFichaDeOutro(op2Acao, ator)) return void ui.notifications.warn(game.i18n.localize("OP2.Aviso.SemPermissao"));
 
       clicado.disabled = true;
       try {
@@ -237,6 +259,7 @@ export function registrarChat() {
       if (corpo) corpo.innerHTML = `<div class="op2 op2-card op2-furt-card"><p><i class="fa-solid fa-eye-slash"></i> ${game.i18n.localize("OP2.Furtividade.OcultoDoMestre")}</p></div>`;
     }
     travarSobrecarga(msg, html);
+    if (!game.user.isGM) travarFichaDeOutro(html);
     teatralizarEnvelope(html);
     ligar(html);
   });

@@ -74,7 +74,8 @@ async function migrar() {
  * Altura e estilo da barra são opções de CADA computador no Bar Brawl: o mestre tinha
  * aumentado as dele e os jogadores ficavam com a barra fina, o número espremido
  * (achado em uso real). O mestre vira a referência: ao entrar, grava as dele num
- * ajuste do mundo, e cada cliente copia para si.
+ * ajuste do mundo, e cada cliente copia para si. Só conta o que ele ESCOLHEU: um mestre
+ * num navegador novo está no padrão do módulo, e gravá-lo apagava a escolha da mesa.
  */
 const VISUAL = ["heightMultiplier", "barStyle"];
 
@@ -93,6 +94,13 @@ function visualLocal() {
   return lido;
 }
 
+/** Pura: só as opções que têm valor guardado neste computador (o resto é o padrão do módulo). */
+export function visualEscolhido(local = {}, guardado = () => null) {
+  return Object.fromEntries(VISUAL
+    .filter((chave) => local[chave] !== undefined && (guardado(chave) ?? null) !== null)
+    .map((chave) => [chave, local[chave]]));
+}
+
 async function aplicarVisualDaMesa() {
   if (!temBarBrawl() || game.user.isGM) return;
   const mudar = diferencasDoVisual(game.settings.get(SYSTEM_ID, "barrasVisualMesa") ?? {}, visualLocal());
@@ -101,9 +109,10 @@ async function aplicarVisualDaMesa() {
 
 async function gravarVisualDoMestre() {
   if (!temBarBrawl() || !souOMestre()) return;
-  const atual = visualLocal();
-  if (Object.keys(diferencasDoVisual(atual, game.settings.get(SYSTEM_ID, "barrasVisualMesa") ?? {})).length) {
-    await game.settings.set(SYSTEM_ID, "barrasVisualMesa", atual);
+  const escolhido = visualEscolhido(visualLocal(), (chave) => localStorage.getItem(`barbrawl.${chave}`));
+  const mesa = game.settings.get(SYSTEM_ID, "barrasVisualMesa") ?? {};
+  if (Object.keys(diferencasDoVisual(escolhido, mesa)).length) {
+    await game.settings.set(SYSTEM_ID, "barrasVisualMesa", { ...mesa, ...escolhido });
   }
 }
 

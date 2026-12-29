@@ -123,7 +123,10 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   (`worlds/<mundo>/mesa/cofre/`) e só vai por socket a quem pode. Nunca grave segredo em flag. Imagem posta na
   mesa é copiada com nome sorteado: o caminho original diz o que é. Escrita passa por `mudar()` (fila no mestre).
 - **Investigação ligada ao quadro** (`mesa/ligacao.mjs`, regras puras em `ligacao-regras.mjs`): a mesma régua do
-  painel do jogador decide o que vai e para quem. Ids fixos por ponto e pista: nada em dobro, e o apagado à mão
+  painel do jogador decide o que vai e para quem. **Vê o quadro quem é participante E com a investigação em jogo**
+  (`participa()`, `mesa/dados.mjs`); sem investigação ligada, só o mestre. Ponto novo só entra confirmado pelo mestre
+  (`liberados` na flag `quadro`, janela `mesa/pontos-no-quadro.mjs`); fora de jogo o papel volta ao cofre ("guardado:").
+  Mudou o que está em jogo? O hook é `op2.emJogo`. Ids fixos por ponto e pista: nada em dobro, e o apagado à mão
   não volta. Quem desfaz uma descoberta chama `tirarDoQuadro()`; encerrar a cena não chama.
   Texto vira post-it, imagem vira foto e áudio vira `fita`, cada um com id próprio (`fotoDaPista`, `somDaPista`).
 - **Toca-fitas** (`mesa/fita.mjs`): quem toca, e onde parou, vive no módulo, não no elemento (o papel é refeito a cada
@@ -169,6 +172,11 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   `"socket": true` no `system.json`, o servidor não relaia `system.<id>` e tudo que
   passa por `comoMestre()`/`paraTodos()` some — só que o mestre executa direto, então
   o bug só aparece com dois clientes.
+- **`paraTodos()` não roda em quem chama.** Quem emite precisa fazer também a parte dele.
+- **O que a criatura segurou é segredo do mestre.** Resistência, redução, imunidade, PV perdido e fase nunca saem em
+  card ou aviso que o jogador veja: `avisarDano()` (`dice/falha-critica.mjs`) só fala com mestre.
+- **Jogador só aplica na própria ficha.** Botão de card que mexe em ator passa por `daFichaDeOutro()` (`ui/chat.mjs`),
+  na tela e de novo no clique. Botão novo desse tipo entra na lista de lá.
 - **Card só do mestre nasce no cliente do mestre.** Sussurro criado pelo jogador tem o
   jogador como autor, e o Foundry mostra toda mensagem ao próprio autor — o "só você vê"
   do Interagir apareceu para o jogador. Bastidor (contextual, perguntas do hack social,
@@ -279,6 +287,7 @@ O servidor do Foundry v14 exige **Node 24**. O `npm test` do projeto roda em Nod
 - `luzinhas-clima.test.mjs` — o clima de cada fase, o que não entrega a luta e o limite contra estrobo.
 - `nevoa.test.mjs` — limites da flag e deriva lenta, sem salto.
 - `luzinhas.test.mjs` — onde cada luz cai, o ritmo do pisca-pisca e o que some embaixo do token.
+- `quem-ve-e-aplica.test.mjs` — quem vê o quadro, quem clica no botão do card, aviso só do mestre.
 - `equipar.test.mjs` — mãos, roupas, custo no conflito, lanterna e janelas duplicadas.
 - `mesa.test.mjs` — o Quadro Mental: o que vai para o cofre, o que cada um pode mudar, geometria,
   borracha, lugar vazio, chave do rosto.

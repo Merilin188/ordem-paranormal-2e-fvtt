@@ -506,7 +506,13 @@
       "FalhaCriticaExplica": "Todos os dados em 1: rola 1d8 na tabela de falha crítica (spec §4.4). O mestre decide o efeito.",
       "SoMestre": "Só você vê isto.",
       "DanoArma": "Dano com {nome}",
-      "DanoReduzido": "{alvos}: a redução de dano segurou {segurou}. Perdeu {quantidade} PV."
+      "DanoReduzido": "{alvos}: {total} de dano, {tipo}. A redução de {rd} segurou {segurou}. Perdeu {quantidade} PV.",
+      "DanoPassou": "{alvos}: {quantidade} de dano, {tipo}. A redução de {rd} não vale para este dano. Perdeu {quantidade} PV.",
+      "TipoNaoDito": "sem tipo no card",
+      "AplicaMestre": "O mestre aplica.",
+      "AplicaDono": "Quem aplica é o dono da ficha ou o mestre.",
+      "DanoDe": "{dano} de dano. {quem}",
+      "DanoImune": "{alvos}: {total} de dano, {tipo}. Imune enquanto houver marcadores ({marcadores}: {n}). Perdeu 0 PV."
     },
     "Cena": {
       "Encerrar": "Encerrar cena",
@@ -2050,7 +2056,9 @@
       "RdReduzir": "Aplicar a redução: {de} → {para}",
       "RdPassar": "Ignorar a redução: {n} de dano",
       "FaseComecar": "Começar a fase {n}",
-      "FaseAindaNao": "Ainda não"
+      "FaseAindaNao": "Ainda não",
+      "DadoExtra": "Dado extra da criatura",
+      "DadoExtraNota": "A criatura soma +{dado} nos testes dela."
     },
     "Perseguicao": {
       "Titulo": "Perseguição",
@@ -3390,14 +3398,13 @@
       "Pasta": "Quadros Mentais",
       "EmPreparacao": "Em preparação",
       "Casos": "Investigações",
-      "CasosDica": "Uma pasta por missão. Os jogadores só veem as que estiverem com o olho aberto; das outras, nem o nome chega ao computador deles.",
+      "CasosDica": "Uma pasta por missão. O jogador só vê a que estiver com o olho aberto e ligada a uma cena em jogo de que ele participa.",
       "SemCasos": "O mestre ainda não abriu nenhuma investigação.",
       "SemCasosMestre": "Nenhuma investigação ainda. Crie a primeira na gaveta ao lado.",
       "SemCasoAberto": "Investigações",
       "NovoCaso": "Nova investigação",
       "NomeDoCaso": "Nome da investigação",
       "Contagem": "{n} evidência(s)",
-      "AbertaAosJogadores": "aberta aos jogadores",
       "Encerrada": "encerrada",
       "AbrirCaso": "Abrir aos jogadores",
       "FecharCaso": "Esconder dos jogadores",
@@ -3543,15 +3550,12 @@
       "Ligacao": {
         "Conectar": "Conectar ao Quadro Mental",
         "Conectado": "Conectada ao Quadro Mental",
-        "Dica": "Leva ao quadro os pontos que os jogadores veem e, conforme descobrem, as pistas em post-its",
+        "Dica": "Leva ao quadro os pontos que você confirmar e, conforme descobrem, as pistas em post-its",
         "LigadoA": "Ligada a: {nome}",
-        "Explica": "Os pontos de interesse visíveis de {nome} vão para o quadro. Cada informação descoberta vira um post-it ligado ao ponto dela. Pista que só um agente descobriu aparece só para ele, até ser contada ao grupo.",
+        "Explica": "Liga {nome} a um quadro do grupo. Cada ponto de interesse só entra depois que você confirmar, e só aparece para quem participa da cena, com ela em jogo. Cada informação descoberta vira um post-it ligado ao ponto dela.",
         "Qual": "Em qual quadro",
         "Novo": "Quadro novo: {nome}",
-        "Aberto": "Abrir o quadro para os jogadores agora (eles passam a ver o nome dele)",
-        "Pronto": "Conectada. Os pontos visíveis estão indo para o quadro \"{nome}\".",
-        "Situacao": "{nome} está ligada ao quadro \"{quadro}\". Pontos e pistas novas chegam sozinhos.",
-        "SituacaoDica": "O que alguém apagou do quadro não volta sozinho: use Repor. Ao desconectar, o que já está no quadro fica.",
+        "Aberto": "Deixar o quadro aberto para quem participa da cena",
         "Abrir": "Abrir o quadro",
         "Repor": "Repor apagados",
         "Desconectar": "Desconectar"
@@ -3574,7 +3578,35 @@
         "Posicao": "Posição da fita",
         "NaoAbriu": "Esse áudio não abriu. O arquivo pode ter sido movido ou apagado.",
         "SemVolume": "O volume de Interface do seu Foundry está no zero: a fita está tocando, mas sem som. Ele fica na aba de playlists."
-      }
+      },
+      "Pontos": {
+        "Titulo": "Pontos no Quadro Mental",
+        "Pergunta": "Quais pontos entram no Quadro Mental?",
+        "Ajuda": "No quadro \"{quadro}\", o grupo só vê os pontos marcados aqui, com as pistas deles. Desmarcar tira da vista, sem apagar.",
+        "ForaDeJogo": "Esta cena não está em jogo: os jogadores não veem nada dela no quadro, mesmo o que estiver marcado.",
+        "Veem": "Quem vê agora: {nomes}.",
+        "NinguemVe": "Nenhum jogador vê este quadro agora: confira os participantes da cena e se o quadro está aberto.",
+        "Todos": "Marcar todos",
+        "Nenhum": "Desmarcar todos",
+        "Chegou": "O grupo chegou aqui",
+        "NoQuadro": "No Quadro Mental",
+        "Viram": "{n} descoberta(s)",
+        "NinguemInvestigou": "Ninguém investigou ainda",
+        "Oculto": "Oculto no painel",
+        "OcultoDica": "Enquanto o ponto estiver oculto no painel, ele também não aparece no quadro.",
+        "SemPontos": "Esta cena ainda não tem pontos de interesse.",
+        "Contagem": "{n} de {total} no quadro",
+        "Confirmar": "Confirmar",
+        "Repostos": "O que tinha sido apagado do quadro está voltando.",
+        "ReporDica": "Devolve ao quadro os papéis desta cena que alguém apagou",
+        "DesconectarDica": "Para de levar pistas desta cena. O que já está no quadro fica.",
+        "Esperando": "({n} fora do quadro)",
+        "AlfinetePor": "Fora do Quadro Mental. Clique quando o grupo chegar aqui.",
+        "AlfineteTirar": "No Quadro Mental. Clique para tirar da vista do grupo."
+      },
+      "ForaDeJogo": "Só você vê este quadro: nenhuma cena ligada a ele está em jogo com jogadores participando.",
+      "AbertaPara": "aberta para {nomes}",
+      "NinguemVe": "fora de jogo: só você vê"
     },
     "Rostos": {
       "Config": "Nome dos NPCs para os jogadores",

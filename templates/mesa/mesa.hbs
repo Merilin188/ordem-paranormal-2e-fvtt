@@ -1,4 +1,9 @@
 <div class="op2-mesa__corpo">
+  {{!-- Jogador sem cena em jogo: a mesma tela vazia do painel de investigação. --}}
+  <div class="op2-mesa__sem" hidden>
+    <span class="op2-tag op2-tag--pequena">{{localize "OP2.Painel.SemInvestigacao"}}</span>
+    <p class="op2-ajuda">{{#if temPersonagem}}{{localize "OP2.Painel.SemInvestigacaoAjudaJogador"}}{{else}}{{localize "OP2.Painel.SemPersonagem"}}{{/if}}</p>
+  </div>
   <div class="op2-mesa__tela" tabindex="0" data-ferramenta="mover">
     <div class="op2-mesa__mundo">
       <div class="op2-mesa__tampo"></div>

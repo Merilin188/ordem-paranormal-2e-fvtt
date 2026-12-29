@@ -10,6 +10,7 @@
  * quem pode ver. Quem escreve é sempre um mestre, em fila.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { estaAtiva, participaDe } from "../cena/investigacao-ativa.mjs";
 import { souOMestre } from "../ui/janelas.mjs";
 import { registrarAcaoDeMestre, registrarAcaoDeTodos, paraUsuarios, soAoMestre } from "../ui/socket.mjs";
 import { aplicar, diferencas, juntar, privadasDe, sanearMudanca, separar } from "./regras.mjs";
@@ -133,18 +134,14 @@ export function estadoDa(id) {
 export const investigacoesDa = (id) => game.actors.filter((a) => a.type === "investigacao" && a.getFlag(SYSTEM_ID, "quadro")?.mesa === id);
 
 /**
- * Este usuário entra neste quadro? Quadro ligado a uma investigação é de quem participa dela;
- * sem ligação nenhuma, é do grupo todo. O mestre entra em qualquer um.
+ * Este usuário entra neste quadro? Só pela cena: ela está em jogo e o personagem dele participa,
+ * a mesma régua do painel de investigação. Quadro sem cena ligada é só do mestre.
  */
-export function participa(id, usuario = game.user) {
-  if (usuario.isGM) return true;
-  const ligadas = investigacoesDa(id);
-  if (!ligadas.length) return true;
-  return ligadas.flatMap((a) => a.system.participantes ?? []).some((uuid) => {
-    const ator = fromUuidSync(uuid);
-    return ator && (usuario.character?.id === ator.id || ator.testUserPermission(usuario, "OWNER"));
-  });
-}
+export const participa = (id, usuario = game.user) => usuario.isGM
+  || investigacoesDa(id).some((cena) => estaAtiva(cena) && participaDe(cena, usuario));
+
+/** Os jogadores que abrem este quadro agora (para o mestre saber quem está vendo). */
+export const quemVe = (id) => (publicoDe(game.journal.get(id))?.aberta ? game.users.filter((u) => !u.isGM && participa(id, u)) : []);
 
 /** As investigações que este usuário pode abrir; as encerradas por último. */
 export function mesasVisiveis() {
@@ -277,8 +274,10 @@ export function registrarDados() {
     avisar(null);
     if (souOMestre()) for (const m of mesasVisiveis()) if (m.aberta) mandarPrivadas(m.id, m, undefined, true);
   }, 200);
-  Hooks.on("updateActor", (ator, mudou) => { if (ator.type === "investigacao" && (mudou.system?.participantes || mudou.flags?.[SYSTEM_ID])) mudouQuemVe(); });
+  Hooks.on("updateActor", (ator, mudou) => { if (ator.type === "investigacao" && (mudou.system?.participantes || mudou.system?.participantesOcultos || mudou.flags?.[SYSTEM_ID])) mudouQuemVe(); });
   Hooks.on("deleteActor", (ator) => { if (ator.type === "investigacao") mudouQuemVe(); });
+  Hooks.on("op2.emJogo", mudouQuemVe);
+  Hooks.on("updateUser", (_u, mudou) => { if ("character" in mudou) mudouQuemVe(); });
   Hooks.on("updateJournalEntry", (doc) => { if (ehMesa(doc)) avisar(doc.id); });
   Hooks.on("createJournalEntry", (doc) => { if (ehMesa(doc)) avisar(doc.id); });
   Hooks.on("deleteJournalEntry", (doc) => { if (ehMesa(doc)) avisar(doc.id); });

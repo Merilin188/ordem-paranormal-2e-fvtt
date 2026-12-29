@@ -14,7 +14,7 @@ import {
   publica, riscosEm, sanearMudanca, simplificar, TAMANHOS, TAMPOS, topo, vaga,
 } from "./regras.mjs";
 import {
-  apagarMesa, copiarImagem, criarMesa, definirMesa, ehMesa, estadoDa, guardarAudio, lembrarMesa, mandarImagem, mesaAtual, mesasVisiveis, mudar, prepararLeitura, reduzirImagem,
+  apagarMesa, copiarImagem, criarMesa, definirMesa, ehMesa, estadoDa, guardarAudio, lembrarMesa, mandarImagem, mesaAtual, mesasVisiveis, mudar, prepararLeitura, quemVe, reduzirImagem,
 } from "./dados.mjs";
 import { acertarRelogio, FERRAMENTAS, gravarCenario, lerCenario, OBJETOS, simboloDaMesa } from "./cenario.mjs";
 import { assinatura, caixaDoEscrito, escalaDoPapel, imagemDa, montar, rotaDa, tituloDa } from "./evidencia.mjs";
@@ -113,6 +113,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext() {
     return {
       mestre: game.user.isGM,
+      temPersonagem: Boolean(game.user.character),
       chegaOculta: String(this.#chegaOculta),
       ferramentas: Object.entries(FERRAMENTAS).map(([nome, svg]) => ({ nome, svg, rotulo: L(`Ferramenta.${nome}`), dica: L(`FerramentaDica.${nome}`) })),
     };
@@ -250,12 +251,16 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#el("tampo").className = `op2-mesa__tampo op2-mesa__tampo--${e?.tampo ?? "madeira"}`;
     this.#el("estojo").classList.toggle("op2-mesa__estojo--parado", !this.#podeMexer);
     this.#el("tela").classList.toggle("op2-mesa__tela--parada", !this.#podeMexer);
+    // Jogador sem nenhuma cena em jogo: nada de mesa, gaveta ou ferramenta.
+    const sem = !e && !game.user.isGM;
+    this.#el("sem").hidden = !sem;
+    this.element.classList.toggle("op2-mesa--sem", sem);
     this.#medir();
     if (Boolean(this.#lanterna) !== this.element.classList.contains("op2-mesa--no-escuro")) this.#montarCenario();
     this.#pintarPresentes();
     // Um recado passageiro não é atropelado pelo aviso fixo.
     if (this.#el("aviso").hidden || this.#el("aviso").dataset.fixo) {
-      this.#avisar(!e ? L(game.user.isGM ? "SemCasosMestre" : "SemCasos") : e.arquivada && !game.user.isGM ? L("SoLeituraEncerrada") : e.aberta ? "" : L("PreparandoDica"));
+      this.#avisar(!e ? (game.user.isGM ? L("SemCasosMestre") : "") : e.arquivada && !game.user.isGM ? L("SoLeituraEncerrada") : !e.aberta ? L("PreparandoDica") : game.user.isGM && !quemVe(this.mesaId).length ? L("ForaDeJogo") : "");
     }
 
     const evs = e?.evidencias ?? {};
@@ -1239,6 +1244,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
   #chamar() {
     if (!this.estado?.aberta) return this.#avisar(L("ChamarFechada"), 5000);
+    if (!quemVe(this.mesaId).length) return this.#avisar(L("ForaDeJogo"), 5000);
     paraTodos("mesaAbrir", { id: this.mesaId });
     ui.notifications.info(L("Chamados"));
   }

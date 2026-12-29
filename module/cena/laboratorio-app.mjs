@@ -99,27 +99,36 @@ export class LaboratorioApp extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
+  /** Os dados estão rolando: clique nenhum vale até eles pararem. */
+  #rolando = false;
+
   static #alternarSelecao(_evento, alvo) {
     const i = Number(alvo.dataset.indice);
+    if (this.#rolando) return void this.render();
     if (this.selecionados.has(i)) this.selecionados.delete(i);
     else if (this.selecionados.size < this.rerrolagensRestantes) this.selecionados.add(i);
     this.render();
   }
 
   static async #rerrolar() {
-    if (!this.selecionados.size) return;
-    const indices = [...this.selecionados];
-    const formula = indices.map((i) => `1${this.sequenciaAlvo[i]}`).join(" + ");
-    const roll = await new Roll(formula).evaluate();
-    await mostrarDados3D(roll);
-    roll.dice.forEach((termo, k) => { this.resultados[indices[k]] = termo.results[0].result; });
-
-    this.rerrolagensRestantes -= indices.length;
-    this.selecionados.clear();
+    if (!this.selecionados.size || this.#rolando) return;
+    this.#rolando = true;
+    try {
+      const indices = [...this.selecionados];
+      const formula = indices.map((i) => `1${this.sequenciaAlvo[i]}`).join(" + ");
+      const roll = await new Roll(formula).evaluate();
+      await mostrarDados3D(roll);
+      roll.dice.forEach((termo, k) => { this.resultados[indices[k]] = termo.results[0].result; });
+      this.rerrolagensRestantes -= indices.length;
+      this.selecionados.clear();
+    } finally {
+      this.#rolando = false;
+    }
     this.render();
   }
 
   static async #finalizar() {
+    if (this.finalizado || this.#rolando) return;
     this.finalizado = true;
     const sucesso = sequenciaValida(this.resultados);
 

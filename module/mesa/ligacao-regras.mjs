@@ -5,6 +5,10 @@
  * Cada ponto e cada pista têm um id fixo na mesa, e `postos` guarda o que já foi levado e
  * para quem estava à vista. Assim nada chega em dobro, e o que alguém tirou do quadro
  * não volta sozinho.
+ *
+ * O ponto só fica à vista com a cena em jogo E depois de o mestre confirmar que ele entra
+ * (`aVista`). Fora disso, o que já estava na mesa fica guardado: ninguém vê, e volta como
+ * estava quando a cena volta.
  */
 import {
   aplicar, CAIXA_FITA, caixaDaImagem, caixaDoPostit, caixaDoTexto, CORES_FIO, CORES_POSTIT, mesaDe, normalizarVer, sanearMudanca, TAMANHOS, topo, vaga,
@@ -18,6 +22,8 @@ export const fotoDaPista = (infoId) => `${infoId}/foto`;
 /** O áudio também: um toca-fitas ao lado do texto. */
 export const somDaPista = (infoId) => `${infoId}/som`;
 export const idDaFoto = (poiId, transicaoId) => `t-${poiId}-${curto(transicaoId)}`;
+/** De que ponto é este papel (o id do Foundry não tem hífen). */
+export const pontoDoPapel = (id) => String(id).split("-")[1] ?? "";
 
 /**
  * O que deveria estar no quadro, na mesma régua do painel do jogador: o ponto que não
@@ -51,8 +57,14 @@ export function deveriaTer({ pontos, agentes }) {
   return r;
 }
 
-/** Falta levar, mostrar ou esconder algo? */
-export const temNovidade = (lista, postos, esquecer = []) => lista.some((e) => (postos.has(e.id) ? postos.get(e.id) !== JSON.stringify(e.ver) : !e.esconder))
+/** O papel guardado: quem o via antes, e o que `postos` dizia dele. */
+const GUARDADO = "guardado:";
+const guardado = (posto) => String(posto).startsWith(GUARDADO);
+const sempre = () => true;
+
+/** Falta levar, mostrar, guardar ou esconder algo? */
+export const temNovidade = (lista, postos, esquecer = [], aVista = sempre) => [...postos].some(([id, posto]) => guardado(posto) === aVista(id))
+  || lista.some((e) => aVista(e.id) && (postos.has(e.id) ? postos.get(e.id) !== JSON.stringify(e.ver) : !e.esconder))
   || esquecer.some((id) => postos.has(id) && !lista.some((e) => e.id === id));
 
 /** O lugar de um papel que chega: mesa cheia cresce sozinha até caber. */
@@ -67,9 +79,10 @@ function lugarPara(estado, caixa, folga, perto) {
 /**
  * Leva ao quadro o que falta. `esquecer`: ids de pistas que o mestre desfez (saem, e podem
  * voltar se forem descobertas de novo). `imagens`: id do ponto → {img, proporcao} já copiada.
+ * `aVista(id)`: o ponto deste papel pode aparecer (cena em jogo e confirmado pelo mestre)?
  * @returns {{estado: object, postos: Map<string, string>}}
  */
-export function sincronizar(estado, lista, postos, { esquecer = [], imagens = {}, mestre = "", sorte = Math.random } = {}) {
+export function sincronizar(estado, lista, postos, { esquecer = [], imagens = {}, mestre = "", sorte = Math.random, aVista = sempre } = {}) {
   let atual = estado;
   const levados = new Map(postos);
   const fazer = (m, usuario = mestre) => {
@@ -80,7 +93,21 @@ export function sincronizar(estado, lista, postos, { esquecer = [], imagens = {}
     if (lista.some((e) => e.id === id) || !levados.delete(id)) continue;
     fazer({ col: "evidencias", id, dados: null });
   }
+  for (const [id, posto] of levados) {
+    if (guardado(posto) !== aVista(id)) continue;
+    const ev = atual.evidencias[id];
+    if (guardado(posto)) {
+      const { ver, antes } = JSON.parse(posto.slice(GUARDADO.length));
+      // "ninguem" era o mestre escondendo à mão: continua escondido.
+      if (ev && ver !== "ninguem") fazer({ col: "evidencias", id, dados: { ver } });
+      levados.set(id, antes);
+    } else {
+      levados.set(id, GUARDADO + JSON.stringify({ ver: ev?.ver ?? "ninguem", antes: posto }));
+      if (ev) fazer({ col: "evidencias", id, dados: { ver: "ninguem" } });
+    }
+  }
   for (const e of lista) {
+    if (!aVista(e.id)) continue;
     const quemVe = JSON.stringify(e.ver);
     if (levados.has(e.id) || atual.evidencias[e.id]) {
       if (levados.get(e.id) !== quemVe) fazer({ col: "evidencias", id: e.id, dados: { ver: e.ver } });

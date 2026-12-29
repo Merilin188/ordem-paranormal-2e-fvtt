@@ -2,11 +2,20 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   dtPorUsos, formulaPeloMaiorDado, aplicarBusca, perderDado, limparPerdidos, encontrado, dadosAtivos, TABELA_CRIATURAS,
-  formulasDaLinha, dadosAoSair,
+  formulasDaLinha, dadosAoSair, marcadoresQueProtegem,
 } from "../cena/furtividade-regras.mjs";
 import { nivelDeLoucura } from "../ui/vinheta-loucura.mjs";
 
 const pj = (uuid, valores) => ({ uuid, testou: true, dados: valores.map((v, i) => ({ id: `${uuid}${i}`, dado: "d8", valor: v })) });
+
+test("marcadores de ódio: só protegem quem caça, com a cena rodando e enquanto sobrar um", () => {
+  const cena = { ativa: true, marcadores: 2, criaturas: [{ uuid: "Actor.k" }] };
+  assert.equal(marcadoresQueProtegem(cena, "Actor.k"), 2);
+  assert.equal(marcadoresQueProtegem(cena, "Actor.outra"), 0);
+  assert.equal(marcadoresQueProtegem({ ...cena, marcadores: 0 }, "Actor.k"), 0);
+  assert.equal(marcadoresQueProtegem({ ...cena, ativa: false }, "Actor.k"), 0, "a cena acabou: volta a sofrer dano");
+  assert.equal(marcadoresQueProtegem({ ativa: true, criaturas: [{ uuid: "Actor.k" }] }, "Actor.k"), 0, "cena sem marcadores");
+});
 
 test("DT das ações especiais sobe +3 por uso", () => {
   assert.deepEqual([0, 1, 2].map((u) => dtPorUsos(u)), [10, 13, 16]);

@@ -248,11 +248,11 @@ export async function rolarAtaqueDeCriatura(ator, ataqueId, { dt = null, passos 
       ajustes.push({ tipo: "texto", texto: game.i18n.format("OP2.Motivo.ReducaoAtaque", { passos: n.passos, motivo: n.motivo, de: antes, para: usados[i] }) });
     }
   }
-  // A fase em que ela está dá um dado aos testes dela.
+  // A fase em que ela está dá um dado aos testes dela (sem dizer "fase": o card é público).
   const fase = faseDaCriatura(ator.system);
   if (fase?.dado) {
     extras.push(fase.dado);
-    ajustes.push({ tipo: "texto", texto: L("DadoDaFase", { n: fase.n, dado: fase.dado }) });
+    ajustes.push({ tipo: "texto", texto: L("DadoExtraNota", { dado: fase.dado }) });
   }
   for (const texto of notas) ajustes.push({ tipo: "texto", texto });
   const roll = OP2Roll.paraComponentes(

@@ -244,6 +244,8 @@ $mao: "Segoe Print", "Ink Free", "Bradley Hand", "Chalkboard SE", "Comic Neue", 
 
   // -- Moldura --
   .op2-mesa__ui { z-index: 5; }
+  .op2-mesa__sem { position: absolute; inset: 0; z-index: 5; padding: var(--op2-e3); &[hidden] { display: none; } }
+  .op2-mesa--sem :is(.op2-mesa__tela, .op2-mesa__barra, .op2-mesa__gaveta, .op2-mesa__estojo, .op2-mesa__aviso) { display: none; }
   .op2-mesa__barra {
     position: absolute; left: 10px; right: 10px; top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: none;
     > * { pointer-events: auto; }

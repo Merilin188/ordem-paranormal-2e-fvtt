@@ -10,7 +10,7 @@ import { SYSTEM_ID } from "../config.mjs";
 import { estaTrancado } from "./investigacao.mjs";
 import { desafioResolvido } from "./desafios.mjs";
 import { renderizar } from "../dice/teste.mjs";
-import { todasInvestigacoes, vincularDesafio, vincularDesafioAoPonto } from "./investigacao-ativa.mjs";
+import { investigacoesAtivas, todasInvestigacoes, vincularDesafio, vincularDesafioAoPonto } from "./investigacao-ativa.mjs";
 import { CATEGORIAS_DESAFIO } from "./categorias-desafio.mjs";
 import { anunciarItensDoDesafio } from "./itens-pista.mjs";
 import { souOMestre } from "../ui/janelas.mjs";
@@ -83,7 +83,7 @@ export function pontoTrancado(poi) {
 
 /** O jogador pode ver o ponto em alguma investigação? Senão, o anúncio vai só ao mestre. */
 function pontoAVista(poi) {
-  return todasInvestigacoes()
+  return investigacoesAtivas()
     .some((inv) => inv.system.pois.includes(poi.uuid) && !inv.system.poisOcultos.includes(poi.uuid));
 }
 

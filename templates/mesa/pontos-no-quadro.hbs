@@ -1,0 +1,54 @@
+{{!-- Os pontos da cena que entram no Quadro Mental. O grupo só vê os marcados, e só com a
+      cena em jogo. Reaproveita a janela de escolha do Investigar (`op2-invm`). --}}
+<div class="op2-invm op2-pontos-quadro">
+  <header class="op2-invm__topo">
+    <div>
+      <span class="op2-tag op2-tag--pequena">{{cena}}</span>
+      <strong class="op2-invm__titulo">{{localize "OP2.Mesa.Pontos.Pergunta"}}</strong>
+    </div>
+  </header>
+  <p class="op2-ajuda">{{localize "OP2.Mesa.Pontos.Ajuda" quadro=quadro}}</p>
+  {{#unless emJogo}}
+    <p class="op2-aviso"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i> <span>{{localize "OP2.Mesa.Pontos.ForaDeJogo"}}</span></p>
+  {{else}}
+    <p class="op2-ajuda"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{#if veem}}{{veem}}{{else}}{{localize "OP2.Mesa.Pontos.NinguemVe"}}{{/if}}</p>
+  {{/unless}}
+
+  {{#if linhas.length}}
+    <div class="op2-pontos-quadro__atalhos">
+      <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="todos">{{localize "OP2.Mesa.Pontos.Todos"}}</button>
+      <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="nenhum">{{localize "OP2.Mesa.Pontos.Nenhum"}}</button>
+    </div>
+    <ul class="op2-invm__linhas">
+      {{#each linhas}}
+        <li>
+          <label class="op2-invm__linha op2-pontos-quadro__linha">
+            <input type="checkbox" data-ponto="{{id}}" {{#if marcado}}checked{{/if}}>
+            <img src="{{img}}" alt="">
+            <span class="op2-invm__texto">
+              <strong>{{nome}}</strong>
+              <span class="op2-invm__marcas">
+                {{#if novo}}<span class="op2-invm__marca op2-invm__marca--novo"><i class="fa-solid fa-bell" aria-hidden="true"></i> {{localize "OP2.Mesa.Pontos.Chegou"}}</span>{{/if}}
+                {{#if noQuadro}}<span class="op2-invm__marca"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i> {{localize "OP2.Mesa.Pontos.NoQuadro"}}</span>{{/if}}
+                {{#if viram}}<span class="op2-invm__marca"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> {{localize "OP2.Mesa.Pontos.Viram" n=viram}}</span>{{else}}<span class="op2-invm__marca">{{localize "OP2.Mesa.Pontos.NinguemInvestigou"}}</span>{{/if}}
+                {{#if oculto}}<span class="op2-invm__marca op2-invm__marca--oculta" data-tooltip="{{localize 'OP2.Mesa.Pontos.OcultoDica'}}"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i> {{localize "OP2.Mesa.Pontos.Oculto"}}</span>{{/if}}
+              </span>
+            </span>
+          </label>
+        </li>
+      {{/each}}
+    </ul>
+  {{else}}
+    <p class="op2-invm__vazio">{{localize "OP2.Mesa.Pontos.SemPontos"}}</p>
+  {{/if}}
+
+  <footer class="op2-invm__rodape">
+    <span class="op2-invm__contagem" data-contagem></span>
+    <button type="button" class="op2-botao" data-action="confirmar"><i class="fa-solid fa-check" aria-hidden="true"></i> {{localize "OP2.Mesa.Pontos.Confirmar"}}</button>
+  </footer>
+  <div class="op2-pontos-quadro__ligacao">
+    <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="abrirQuadro"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i> {{localize "OP2.Mesa.Ligacao.Abrir"}}</button>
+    <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="repor" data-tooltip="{{localize 'OP2.Mesa.Pontos.ReporDica'}}"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> {{localize "OP2.Mesa.Ligacao.Repor"}}</button>
+    <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="desconectar" data-tooltip="{{localize 'OP2.Mesa.Pontos.DesconectarDica'}}"><i class="fa-solid fa-link-slash" aria-hidden="true"></i> {{localize "OP2.Mesa.Ligacao.Desconectar"}}</button>
+  </div>
+</div>

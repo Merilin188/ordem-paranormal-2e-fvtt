@@ -7,6 +7,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { registrarDados } from "./dados.mjs";
 import { registrarLigacao } from "./ligacao.mjs";
+import { registrarPontosNoQuadro } from "./pontos-no-quadro.mjs";
 import { registrarRostos } from "./rostos.mjs";
 import { registrarLivro } from "./livro-app.mjs";
 import { registrarCenario } from "./cenario.mjs";
@@ -34,6 +35,7 @@ function criarBotao() {
 export function registrarMesa() {
   registrarDados();
   registrarLigacao();
+  registrarPontosNoQuadro();
   registrarRostos();
   registrarLivro();
   registrarCenario();

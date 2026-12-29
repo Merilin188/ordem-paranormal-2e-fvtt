@@ -4,6 +4,7 @@
  * Rola 1d8 e mostra o efeito, mas nunca aplica sozinho: o texto é explícito em deixar a
  * decisão com o mestre, que pode trocar o efeito se não fizer sentido na situação.
  */
+import { marcadoresQueProtegem } from "../cena/furtividade-regras.mjs";
 import { SYSTEM_ID, TABELA_FALHA_CRITICA } from "../config.mjs";
 import { renderizar } from "./teste.mjs";
 import { devidoTesteDeQueda } from "../cena/queda.mjs";
@@ -121,8 +122,9 @@ export function rotuloDeExcecao(id) {
 }
 
 /**
- * A redução de dano da criatura vale para este dano? Sem o tipo, quem aplica decide, e
- * cada botão diz quanto vai sair dos PV. null = fechou a janela: não aplica nada.
+ * A redução de dano da criatura vale para este dano? Com o tipo no card, o sistema já sabe
+ * e o aviso do mestre diz o que houve; sem o tipo, quem aplica decide, e cada botão diz
+ * quanto vai sair dos PV. null = fechou a janela: não aplica nada.
  */
 async function reducaoQueVale(ator, quantidade, dano) {
   const rd = ator.system.reducaoDano ?? 0;
@@ -148,8 +150,9 @@ async function reducaoQueVale(ator, quantidade, dano) {
  * @param {number} quantidade
  * @param {"pv"|"pd"} recurso
  * @param {{tipo?: string, fogo?: boolean, pungente?: boolean, elemento?: string}} [dano]
- * @returns {Promise<{nome: string, dano: number, segurou: number}|null>} o que o alvo perdeu de
- *   verdade e quanto a redução de dano segurou; null = quem aplicava desistiu
+ * @returns {Promise<{nome: string, dano: number, segurou: number, reducao: number, tipo: string, marcadores?: {n: number, nome: string}}|null>}
+ *   o que o alvo perdeu de verdade, quanto a redução de dano segurou, a redução dele, o tipo
+ *   do dano por extenso e os marcadores que o deixam imune; null = quem aplicava desistiu
  */
 export async function aplicarDano(ator, quantidade, recurso = "pv", dano = {}) {
   if (recurso === "pd") dano = { ...dano, tipo: "emocional" };
@@ -162,6 +165,14 @@ export async function aplicarDano(ator, quantidade, recurso = "pv", dano = {}) {
     quantidade = Math.max(0, quantidade - 10);
   }
 
+  const { rotuloDoDano } = await import("../cena/acoes-combate.mjs");
+  const tipo = rotuloDoDano(dano);
+  if (ator.type === "criatura" && recurso === "pv" && quantidade > 0) {
+    const cena = (await import("../cena/furtividade.mjs")).estadoFurtividade();
+    const n = marcadoresQueProtegem(cena, ator.uuid);
+    if (n) return { nome: ator.name, dano: 0, segurou: quantidade, reducao: 0, tipo, marcadores: { n, nome: cena.config?.marcadores?.nome || game.i18n.localize("OP2.Furtividade.Marcadores") } };
+  }
+
   // Criatura com redução de dano (bloco do bestiário): só no dano físico.
   let segurou = 0;
   if (recurso === "pv" && quantidade > 0) {
@@ -171,7 +182,7 @@ export async function aplicarDano(ator, quantidade, recurso = "pv", dano = {}) {
     segurou = quantidade - passa;
     quantidade = passa;
   }
-  const resultado = { nome: ator.name, dano: quantidade, segurou };
+  const resultado = { nome: ator.name, dano: quantidade, segurou, reducao: recurso === "pv" ? ator.system.reducaoDano ?? 0 : 0, tipo };
   const atual = ator.system.recursos[recurso].value;
   const novo = Math.max(0, atual - quantidade);
   await ator.update({ [`system.recursos.${recurso}.value`]: novo });
@@ -187,4 +198,17 @@ export async function aplicarDano(ator, quantidade, recurso = "pv", dano = {}) {
     await pedirTesteDeQueda(ator, recurso === "pd" ? "trauma" : "ferimento");
   }
   return resultado;
+}
+
+/**
+ * Diz o que cada alvo perdeu de verdade e o que a redução de dano fez. Quem aplica na própria
+ * ficha lê só o que ele mesmo perdeu.
+ */
+export function avisarDano(resultados) {
+  for (const r of resultados.filter(Boolean)) {
+    const chave = !game.user.isGM ? "DanoAplicado" : r.marcadores ? "DanoImune" : !r.reducao ? "DanoAplicado" : r.segurou ? "DanoReduzido" : "DanoPassou";
+    ui.notifications.info(game.i18n.format(`OP2.Chat.${chave}`, {
+      quantidade: r.dano, alvos: r.nome, segurou: r.segurou, marcadores: r.marcadores?.nome, n: r.marcadores?.n, total: r.dano + r.segurou, rd: r.reducao, tipo: r.tipo || game.i18n.localize("OP2.Chat.TipoNaoDito"),
+    }));
+  }
 }

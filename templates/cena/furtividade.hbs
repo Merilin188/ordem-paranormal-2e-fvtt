@@ -2,7 +2,7 @@
   <header class="op2-furt__topo">
     {{#if ativa}}
       <div class="op2-furt__fase">
-        <small>{{nomeCena}} · {{localize "OP2.Furtividade.Rodada"}} {{rodada}}</small>
+        <small>{{#if nomeCena}}{{nomeCena}} · {{/if}}{{localize "OP2.Furtividade.Rodada"}} {{rodada}}</small>
         <strong>{{#if criaturasFase}}{{localize "OP2.Furtividade.FaseCriaturas"}}{{else}}{{localize "OP2.Furtividade.FasePersonagens"}}{{/if}}</strong>
         {{#if travessia}}
           <span class="op2-furt__area {{#if travessia.todos}}op2-furt__area--todos{{/if}}">
@@ -16,10 +16,8 @@
             {{marcadores.nome}}
             {{#each marcadores.bolinhas}}<i class="fa-solid fa-fire {{#if cheia}}cheia{{/if}}" aria-hidden="true"></i>{{/each}}
             <strong>{{marcadores.n}}</strong>
-            {{#if gm}}
               <button type="button" class="op2-botao-icone" data-action="marcadorMenos" aria-label="{{localize 'OP2.Furtividade.MarcadorMenos'}}" data-tooltip="{{localize 'OP2.Furtividade.MarcadorMenos'}}"><i class="fa-solid fa-minus"></i></button>
               <button type="button" class="op2-botao-icone" data-action="marcadorMais" aria-label="{{localize 'OP2.Furtividade.MarcadorMais'}}" data-tooltip="{{localize 'OP2.Furtividade.MarcadorMais'}}"><i class="fa-solid fa-plus"></i></button>
-            {{/if}}
           </span>
         {{/if}}
       </div>

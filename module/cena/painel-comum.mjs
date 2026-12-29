@@ -42,7 +42,8 @@ import { filtrosVazios, filtrando, progressoDoPonto } from "./filtros-painel.mjs
 import {
   ROTULOS_ABORDAGEM, chavesDasAbordagens, contextoBarra, ligarBarra, alternarChip, aplicarBarra, limparBarra,
 } from "./barra-filtros.mjs";
-import { abrirLigacao, quadroDe } from "../mesa/ligacao.mjs";
+import { abrirLigacao, liberadosDe, quadroDe } from "../mesa/ligacao.mjs";
+import { alternarNoQuadro, pontosEsperando } from "../mesa/pontos-no-quadro.mjs";
 import { guardarRolagem, restaurarRolagem, esquecerRolagem } from "../ui/rolagem.mjs";
 
 /** As opções de ambiente da sobrecarga, com a que bate com a tabela atual ("personalizada" se nenhuma). */
@@ -100,6 +101,7 @@ export function PainelInvestigacaoMixin(Base) {
         encerrarCena: PainelInvestigacaoComum.#encerrarCena,
         resetarCena: PainelInvestigacaoComum.#resetarCena,
         conectarQuadro() { return abrirLigacao(this.investigacao); },
+        alternarNoQuadro(_evento, alvo) { return alternarNoQuadro(this.investigacao, alvo.dataset.uuid); },
         descontarDoGrupo: PainelInvestigacaoComum.#descontarDoGrupo,
         alternarSobrecarga: PainelInvestigacaoComum.#alternarSobrecarga,
         adicionarLinhaSobrecarga: PainelInvestigacaoComum.#adicionarLinhaSobrecarga,
@@ -223,6 +225,7 @@ export function PainelInvestigacaoMixin(Base) {
         pois: [],
         nomeInvestigacao: investigacao?.name ?? "",
         quadro: ehGM ? quadroDe(investigacao) : null,
+        esperandoNoQuadro: ehGM ? pontosEsperando(investigacao).length : 0,
         investigacaoEstaEmJogo: investigacao ? estaAtiva(investigacao) : false,
         arquivada: estaArquivada(investigacao),
         rodada,
@@ -288,6 +291,7 @@ export function PainelInvestigacaoMixin(Base) {
       const recolhidos = lerLista(CHAVE_RECOLHIDOS);
       const notas = lerLista(CHAVE_NOTAS);
       const personagens = personagensDaCenaAtiva(investigacao);
+      const liberados = ehGM && quadroDe(investigacao) ? liberadosDe(investigacao) : null;
       for (const uuid of investigacao.system.pois) {
         const oculto = investigacao.system.poisOcultos.includes(uuid);
         if (oculto && !ehGM) continue;
@@ -320,6 +324,8 @@ export function PainelInvestigacaoMixin(Base) {
           trancado: pontoTrancado(poi),
           temTransicoes: ehGM && (poi.system.transicoes ?? []).some(transicaoValida),
           marcado: temMarcador(uuid),
+          comQuadro: Boolean(liberados),
+          noQuadro: Boolean(liberados?.has(poi.id)),
           recolhido: recolhidos.has(uuid),
           notasAbertas: notas.has(uuid),
           linhasTotal,

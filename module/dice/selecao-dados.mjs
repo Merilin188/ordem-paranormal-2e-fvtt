@@ -79,6 +79,7 @@ export class SelecaoDados extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #enviar() {
+    if (!this.#resolver) return; // Clique duplo: já respondeu.
     this.#resolver([...this.selecionados]);
     this.#resolver = null;
   }

@@ -5,6 +5,21 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+- **Quadro Mental só com a investigação em jogo**: o quadro aparece para quem é participante da investigação ligada a
+  ele **e** só enquanto ela está "Em jogo". Sem nenhuma, a tela fica vazia, como o Painel. Quadro sem investigação
+  ligada é só do mestre. As gavetas de pistas e pontos seguem a mesma regra.
+- **Ponto de interesse só entra no quadro depois do mestre confirmar**: conectar abre a janela "Pontos no Quadro
+  Mental", com tudo desmarcado. Ela volta sozinha quando alguém descobre algo num ponto que ainda não entrou, e há um
+  alfinete por ponto no painel. Tirar esconde, sem apagar.
+- **O aviso de dano, resistência e redução é só do mestre.** O jogador vê o golpe, não o que a criatura segurou.
+- **Botão de aplicar no card só funciona para o dono da ficha.** Na ficha dos outros, até de aliado, o jogador vê
+  "O mestre aplica".
+- **O Dobre de Finados**: a criatura não perde PV enquanto houver marcadores (p. 41), e o aviso diz por quê. Os
+  marcadores e o nome da cena de esconder são só do mestre.
+- **O card público não diz mais em que fase a criatura está.**
+- **Corrigido**: a janela do teste estendido não abria para o mestre que o iniciava; clicar duas vezes em "Rolar" dava
+  erro; clicar duas vezes em "Rerrolar", no Laboratório Portátil, gastava rerrolagens em dobro; um mestre entrando
+  por um navegador novo desfazia a altura das barras dos tokens de toda a mesa.
 - **Ferramentas da Ordo Realitas passam pelo mestre**, como o Investigar: quem usa manda o pedido, o mestre vê o que o
   ponto tem para aquela ferramenta, marca e desmarca, acrescenta um recado e envia (só a quem usou ou ao grupo).
   Vale para as dez, inclusive o laser, o laboratório e o rádio depois do enigma.

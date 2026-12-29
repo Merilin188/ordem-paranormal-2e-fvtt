@@ -9,6 +9,13 @@
 /** DT das ações especiais: 10 na primeira vez, +3 a cada uso (13, 16…). */
 export const dtPorUsos = (usos = 0, base = 10, passo = 3) => base + passo * Math.max(0, usos);
 
+/**
+ * Quantos marcadores protegem esta criatura agora: enquanto houver um, ela não perde PV
+ * (Krampus, Fase 3; Gamma, p. 41). Vale só para quem caça, com a cena rodando.
+ */
+export const marcadoresQueProtegem = (cena, uuid) => (cena?.ativa && (cena.criaturas ?? []).some((c) => c.uuid === uuid)
+  ? Math.max(0, Number(cena.marcadores) || 0) : 0);
+
 export const facesDe = (dado) => Number(String(dado ?? "").replace(/^\d*d/, "")) || 0;
 
 /**

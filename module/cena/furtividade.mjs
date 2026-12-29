@@ -488,7 +488,8 @@ async function avancarFase() {
     if (!achou) estado.marcadores -= 1;
     const texto = achou ? L("MarcadorFica", { nome, n: estado.marcadores })
       : estado.marcadores > 0 ? L("MarcadorSai", { nome, n: estado.marcadores }) : L("MarcadoresAcabaram", { nome });
-    await card(`<p><i class="fa-solid fa-fire"></i> ${esc(texto)}</p>`);
+    // Diz quando a criatura fica imune: é do mestre.
+    await card(`<p><i class="fa-solid fa-fire"></i> ${esc(texto)}</p>`, { whisper: ChatMessage.getWhisperRecipients("GM") });
   }
   Object.assign(estado, { fase: "personagens", rodada: estado.rodada + 1, acaoRolada: false });
   estado.participantes = estado.participantes.map((p) => ({ ...p, agiu: false }));
@@ -904,9 +905,10 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
       gm, ativa: e.ativa, rodada: e.rodada, criaturasFase: e.fase === "criaturas",
       podeRolarAcao: e.ativa && e.fase === "criaturas" && (gm || !e.acaoRolada),
       dtDistrair: dtDe(e, e.usosDistrair), criaturas, participantes,
-      nomeCena: e.config?.nome,
+      // O nome da cena e os marcadores contam o que a criatura é e quando fica imune: só o mestre vê.
+      nomeCena: gm ? e.config?.nome : "",
       distrairOposto: Boolean(dadosDoAlgoz(e, "intuicao")), usosDistrair: 3 * (e.usosDistrair ?? 0),
-      marcadores: e.ativa && e.config?.marcadores?.total > 0
+      marcadores: gm && e.ativa && e.config?.marcadores?.total > 0
         ? { nome: e.config.marcadores.nome || L("Marcadores"), n: e.marcadores ?? 0, bolinhas: Array.from({ length: Math.max(e.config.marcadores.total, e.marcadores ?? 0) }, (_, i) => ({ cheia: i < (e.marcadores ?? 0) })) } : null,
       travessia: area ? {
         nome: area.nome, n: (e.areaIndice ?? 0) + 1, total: areasDaCena(e.config).length, avancos: area.avancos,

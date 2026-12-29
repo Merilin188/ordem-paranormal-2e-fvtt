@@ -11,7 +11,7 @@ import { CONDICOES } from "./condicoes.mjs";
 import { condicaoPorRodada } from "./condicao-temporaria.mjs";
 import { receberPavor } from "./pavor.mjs";
 import { definirCondicao } from "./ferimentos.mjs";
-import { aplicarDano } from "../dice/falha-critica.mjs";
+import { aplicarDano, avisarDano } from "../dice/falha-critica.mjs";
 import { mostrarDados3D, rotuloDePericia } from "../dice/teste.mjs";
 import { maiorDado } from "../dice/desempate.mjs";
 import { botoesDeResistir } from "./resistir-habilidade.mjs";
@@ -165,10 +165,7 @@ async function aplicarDanoNosAlvos(criatura, dataset) {
   if (!game.user.isGM) return;
   const alvos = alvosDoMestre(criatura);
   if (!alvos.length) return void ui.notifications.warn(L("SemAlvos"));
-  for (const alvo of alvos) await aplicarDano(alvo, Number(dataset.quantidade), dataset.recurso ?? "pv", { tipo: dataset.tipo ?? "", elemento: dataset.elemento ?? "" });
-  ui.notifications.info(game.i18n.format("OP2.Chat.DanoAplicado", {
-    quantidade: dataset.quantidade, alvos: alvos.map((a) => a.name).join(", "),
-  }));
+  for (const alvo of alvos) avisarDano([await aplicarDano(alvo, Number(dataset.quantidade), dataset.recurso ?? "pv", { tipo: dataset.tipo ?? "", elemento: dataset.elemento ?? "" })]);
 }
 
 async function aplicarCondicaoNosAlvos(criatura, dataset) {

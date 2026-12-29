@@ -39,11 +39,18 @@ export async function alternarArquivada(investigacao) {
 /** @returns {Actor[]} as marcadas "em jogo" pelo mestre — todas, ativas ou não, seguem em `todasInvestigacoes()`. */
 export function investigacoesAtivas() {
   return lerConfig("investigacoesAtivasUuids")
-    .map((uuid) => fromUuidSync(uuid)).filter((a) => a?.type === "investigacao");
+    .map((uuid) => fromUuidSync(uuid)).filter((a) => a?.type === "investigacao" && !estaArquivada(a));
 }
 
+/** Em jogo agora? Arquivada nunca está, mesmo que o uuid dela tenha sobrado na lista. */
 export function estaAtiva(investigacao) {
-  return lerConfig("investigacoesAtivasUuids").includes(investigacao.uuid);
+  return lerConfig("investigacoesAtivasUuids").includes(investigacao.uuid) && !estaArquivada(investigacao);
+}
+
+/** O personagem deste usuário está na cena, e à vista? A mesma régua do painel e do Quadro Mental. */
+export function participaDe(investigacao, usuario = game.user) {
+  const uuid = usuario.character?.uuid;
+  return Boolean(uuid) && investigacao.system.participantes.includes(uuid) && !investigacao.system.participantesOcultos.includes(uuid);
 }
 
 /** Liga/desliga uma investigação como "em jogo" — controla o que os jogadores podem navegar. */
@@ -51,11 +58,10 @@ export async function alternarAtiva(investigacao) {
   // Sem os uuids de investigações apagadas: o setting crescia sem parar (achado num
   // mundo de teste com centenas de entradas mortas).
   const uuids = lerConfig("investigacoesAtivasUuids").filter((uuid) => fromUuidSync(uuid)?.type === "investigacao");
-  const novo = uuids.includes(investigacao.uuid)
-    ? uuids.filter((uuid) => uuid !== investigacao.uuid)
-    : [...uuids, investigacao.uuid];
+  const entrar = !estaAtiva(investigacao);
+  const novo = [...uuids.filter((uuid) => uuid !== investigacao.uuid), ...(entrar ? [investigacao.uuid] : [])];
   // Pôr em jogo tira do arquivo.
-  if (novo.includes(investigacao.uuid) && estaArquivada(investigacao)) await investigacao.setFlag(SYSTEM_ID, "arquivada", false);
+  if (entrar && estaArquivada(investigacao)) await investigacao.setFlag(SYSTEM_ID, "arquivada", false);
   await game.settings.set(SYSTEM_ID, "investigacoesAtivasUuids", novo);
 }
 
@@ -66,10 +72,7 @@ export async function alternarAtiva(investigacao) {
  */
 export function investigacoesVisiveis() {
   if (game.user.isGM) return todasInvestigacoes();
-  const personagem = game.user.character;
-  if (!personagem) return [];
-  return investigacoesAtivas().filter((investigacao) => investigacao.system.participantes.includes(personagem.uuid)
-    && !investigacao.system.participantesOcultos.includes(personagem.uuid));
+  return investigacoesAtivas().filter((investigacao) => participaDe(investigacao));
 }
 
 /**
@@ -180,6 +183,8 @@ export async function alternarOculto(investigacao, campo, uuid) {
     ? ocultos.filter((u) => u !== uuid)
     : [...ocultos, uuid];
   await investigacao.update({ [`system.${chave}`]: novo });
+  // O mestre acabou de mostrar um ponto ao grupo: o Quadro Mental pergunta se ele entra lá também.
+  if (campo === "pois" && !novo.includes(uuid)) Hooks.callAll("op2.pontoMostrado", investigacao, uuid);
 }
 
 /**

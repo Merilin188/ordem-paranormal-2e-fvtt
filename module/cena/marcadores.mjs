@@ -271,5 +271,6 @@ export function registrarMarcadores() {
   Hooks.on("deleteItem", (item) => {
     if (["ponto-interesse", "desafio-acesso"].includes(item.type) && game.user.isGM) desmarcarDoMapa(item.uuid);
   });
+  Hooks.on("op2.emJogo", atualizarMarcadores);
   Hooks.on("canvasReady", atualizarMarcadores);
 }

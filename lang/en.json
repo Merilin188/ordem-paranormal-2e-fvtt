@@ -506,7 +506,13 @@
       "FalhaCriticaExplica": "All dice on 1: roll 1d8 on the critical failure table (spec §4.4). The GM decides the effect.",
       "SoMestre": "Only you can see this.",
       "DanoArma": "Dano com {nome}",
-      "DanoReduzido": "{alvos}: damage reduction held back {segurou}. Lost {quantidade} HP."
+      "DanoReduzido": "{alvos}: {total} damage, {tipo}. The reduction of {rd} held back {segurou}. Lost {quantidade} HP.",
+      "DanoPassou": "{alvos}: {quantidade} damage, {tipo}. The reduction of {rd} doesn't apply to it. Lost {quantidade} HP.",
+      "TipoNaoDito": "no type on the card",
+      "AplicaMestre": "The GM applies it.",
+      "AplicaDono": "The sheet's owner or the GM applies it.",
+      "DanoDe": "{dano} damage. {quem}",
+      "DanoImune": "{alvos}: {total} damage, {tipo}. Immune while it has markers ({marcadores}: {n}). Lost 0 HP."
     },
     "Cena": {
       "Encerrar": "End scene",
@@ -2050,7 +2056,9 @@
       "RdReduzir": "Apply the reduction: {de} → {para}",
       "RdPassar": "Ignore the reduction: {n} damage",
       "FaseComecar": "Start phase {n}",
-      "FaseAindaNao": "Not yet"
+      "FaseAindaNao": "Not yet",
+      "DadoExtra": "Creature's extra die",
+      "DadoExtraNota": "The creature adds +{dado} to its rolls."
     },
     "Perseguicao": {
       "Titulo": "Chase",
@@ -3390,14 +3398,13 @@
       "Pasta": "Mind Boards",
       "EmPreparacao": "In preparation",
       "Casos": "Investigations",
-      "CasosDica": "One folder per mission. Players only see the ones with the eye open; not even the name of the others reaches their computers.",
+      "CasosDica": "One folder per mission. A player only sees one with the eye open and linked to a scene in play that they are part of.",
       "SemCasos": "The GM hasn't opened any investigation yet.",
       "SemCasosMestre": "No investigations yet. Create the first one in the drawer.",
       "SemCasoAberto": "Investigations",
       "NovoCaso": "New investigation",
       "NomeDoCaso": "Investigation name",
       "Contagem": "{n} piece(s) of evidence",
-      "AbertaAosJogadores": "open to players",
       "Encerrada": "closed",
       "AbrirCaso": "Open to players",
       "FecharCaso": "Hide from players",
@@ -3543,15 +3550,12 @@
       "Ligacao": {
         "Conectar": "Connect to the Mind Board",
         "Conectado": "Connected to the Mind Board",
-        "Dica": "Puts the points players can see on the board and, as they discover them, the clues as sticky notes",
+        "Dica": "Takes the points you confirm to the board and, as they are found, the clues as sticky notes",
         "LigadoA": "Linked to: {nome}",
-        "Explica": "The visible points of interest of {nome} go to the board. Each discovered piece of information becomes a sticky note tied to its point. A clue only one agent found shows only to them until it is shared with the group.",
+        "Explica": "Links {nome} to a group board. Each point of interest only goes in after you confirm it, and only shows to those in the scene while it is in play. Each piece of information found becomes a sticky note tied to its point.",
         "Qual": "On which board",
         "Novo": "New board: {nome}",
-        "Aberto": "Open the board to the players now (they will see its name)",
-        "Pronto": "Connected. The visible points are on their way to the board \"{nome}\".",
-        "Situacao": "{nome} is linked to the board \"{quadro}\". New points and clues arrive on their own.",
-        "SituacaoDica": "What someone deleted from the board does not come back on its own: use Restore. When you disconnect, what is already on the board stays.",
+        "Aberto": "Leave the board open to those in the scene",
         "Abrir": "Open the board",
         "Repor": "Restore deleted",
         "Desconectar": "Disconnect"
@@ -3574,7 +3578,35 @@
         "Posicao": "Tape position",
         "NaoAbriu": "This audio did not open. The file may have been moved or deleted.",
         "SemVolume": "Your Foundry Interface volume is at zero: the tape is playing, but silent. You can change it in the playlists tab."
-      }
+      },
+      "Pontos": {
+        "Titulo": "Points on the Mind Board",
+        "Pergunta": "Which points go on the Mind Board?",
+        "Ajuda": "On the board \"{quadro}\", the group only sees the points checked here, with their clues. Unchecking hides them without deleting.",
+        "ForaDeJogo": "This scene is not in play: players see nothing of it on the board, even what is checked.",
+        "Veem": "Who sees it now: {nomes}.",
+        "NinguemVe": "No player sees this board now: check who is in the scene and whether the board is open.",
+        "Todos": "Check all",
+        "Nenhum": "Uncheck all",
+        "Chegou": "The group got here",
+        "NoQuadro": "On the Mind Board",
+        "Viram": "{n} finding(s)",
+        "NinguemInvestigou": "Nobody has investigated it yet",
+        "Oculto": "Hidden in the panel",
+        "OcultoDica": "While the point is hidden in the panel, it doesn't show on the board either.",
+        "SemPontos": "This scene has no points of interest yet.",
+        "Contagem": "{n} of {total} on the board",
+        "Confirmar": "Confirm",
+        "Repostos": "What had been deleted from the board is coming back.",
+        "ReporDica": "Puts back this scene's papers that someone deleted",
+        "DesconectarDica": "Stops taking clues from this scene. What is already on the board stays.",
+        "Esperando": "({n} off the board)",
+        "AlfinetePor": "Off the Mind Board. Click when the group gets here.",
+        "AlfineteTirar": "On the Mind Board. Click to hide it from the group."
+      },
+      "ForaDeJogo": "Only you see this board: no scene linked to it is in play with players in it.",
+      "AbertaPara": "open to {nomes}",
+      "NinguemVe": "out of play: only you see it"
     },
     "Rostos": {
       "Config": "NPC names for players",

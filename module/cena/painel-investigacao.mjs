@@ -173,7 +173,7 @@ export function registrarPainelInvestigacao() {
   // O painel e toda ficha de investigação aberta: são a mesma tela.
   const atualizar = rerrenderizarJanelasDeInvestigacao;
   // Tokens não importam mais para o roster, mas atores mudam as revelações.
-  for (const gatilho of ["updateActor", "createActor", "deleteActor"]) {
+  for (const gatilho of ["updateActor", "createActor", "deleteActor", "op2.emJogo"]) {
     Hooks.on(gatilho, atualizar);
   }
   for (const gatilho of ["createItem", "updateItem", "deleteItem"]) {

@@ -1,7 +1,8 @@
 /** O conteúdo da gaveta lateral da mesa: casos, rostos e o que os agentes já acharam. */
 import { linhaDoPonto } from "../cena/ferramentas.mjs";
 import { textoPuroDaLinha } from "../cena/texto-linha.mjs";
-import { mesasVisiveis } from "./dados.mjs";
+import { investigacoesVisiveis } from "../cena/investigacao-ativa.mjs";
+import { mesasVisiveis, quemVe } from "./dados.mjs";
 import { nomesDeVerdade, rostosDoAlbum, SEM_NOME } from "./rostos.mjs";
 
 const L = (chave, dados) => (dados ? game.i18n.format(`OP2.Mesa.${chave}`, dados) : game.i18n.localize(`OP2.Mesa.${chave}`));
@@ -14,7 +15,8 @@ function casos(atual) {
   const lista = mesasVisiveis();
   const cartoes = lista.map((m) => {
     const d = `data-id="${m.id}"`;
-    const selo = m.arquivada ? L("Encerrada") : m.aberta ? (mestre ? L("AbertaAosJogadores") : "") : L("EmPreparacao");
+    const veem = mestre && m.aberta ? quemVe(m.id).map((u) => u.character.name) : [];
+    const selo = m.arquivada ? L("Encerrada") : !m.aberta ? L("EmPreparacao") : !mestre ? "" : veem.length ? L("AbertaPara", { nomes: veem.join(", ") }) : L("NinguemVe");
     return `<li class="op2-caso${m.id === atual ? " op2-caso--atual" : ""}${m.arquivada ? " op2-caso--encerrado" : ""}">
       <button type="button" class="op2-caso__abrir" data-action="abrirCaso" ${d} ${m.id === atual ? 'aria-current="true"' : ""}>
         <strong>${esc(m.nome)}</strong><small>${esc(L("Contagem", { n: Object.keys(m.evidencias).length }))}${selo ? ` · ${esc(selo)}` : ""}</small></button>
@@ -55,9 +57,12 @@ function fichas() {
 export function achados() {
   const r = [];
   const vistas = new Set();
+  // A pista de uma cena fora de jogo não aparece para o jogador, como no painel.
+  const emJogo = game.user.isGM ? null : new Set(investigacoesVisiveis().flatMap((i) => i.system.pois));
   for (const ator of fichas()) {
     for (const chave of ator.system.estado?.infosReveladas ?? []) {
       const corte = chave.lastIndexOf(":");
+      if (emJogo && !emJogo.has(chave.slice(0, corte))) continue;
       const poi = fromUuidSync(chave.slice(0, corte));
       const info = poi?.system ? linhaDoPonto(poi.system, chave.slice(corte + 1)) : null;
       const texto = textoPuroDaLinha(info?.texto ?? "");

@@ -245,6 +245,8 @@ export async function configurarEstendido() {
   await gravar({ ...ESTENDIDO_VAZIO(), ...dados, nome: dados.nome || L("Titulo"), ativo: true });
   await card(`<p class="op2-card__texto"><strong>${esc(dados.nome)}</strong> — ${esc(L("Comecou", { dt: dados.dt, meta: dados.meta }))}</p>
     <div class="op2-card__acoes"><button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="estendido-abrir">${esc(L("Abrir"))}</button></div>`);
+  // `paraTodos` só chega aos outros: quem começou abre a própria janela.
+  abrirEstendido();
   paraTodos("op2EstendidoAbrir", {});
 }
 

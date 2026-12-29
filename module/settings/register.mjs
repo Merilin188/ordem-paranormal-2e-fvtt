@@ -62,6 +62,8 @@ const SETTINGS = {
   // escolha de regra: `config: false`, não aparece no menu de settings.
   investigacoesAtivasUuids: {
     scope: "world", config: false, type: Array, default: [],
+    // Entrar ou sair de jogo muda o que cada tela mostra: painel, mapa, ações e Quadro Mental.
+    onChange: () => Hooks.callAll("op2.emJogo"),
   },
   // Qual investigação O USUÁRIO ATUAL está vendo no painel — por cliente, não por
   // mundo: cada jogador navega entre as suas, o mestre entre todas.

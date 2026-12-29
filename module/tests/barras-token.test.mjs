@@ -53,6 +53,13 @@ test("barras: o jogador copia a altura e o estilo da barra do mestre", async () 
   assert.deepEqual(diferencasDoVisual({ barStyle: "default" }, { barStyle: "default" }), {});
 });
 
+test("barras: mestre num navegador novo não apaga a escolha da mesa", async () => {
+  const { visualEscolhido } = await import("../ui/barras-token.mjs");
+  const local = { heightMultiplier: 1, barStyle: "default" };
+  assert.deepEqual(visualEscolhido(local, () => null), {});
+  assert.deepEqual(visualEscolhido({ heightMultiplier: 2, barStyle: "default" }, (c) => (c === "heightMultiplier" ? "2" : null)), { heightMultiplier: 2 });
+});
+
 test("perseguição: a enxurrada atinge todos abaixo do corte, sem desempate", async () => {
   const { todosAbaixoDoCorte } = await import("../cena/perseguicao-regras.mjs");
   const marcos = [{ rodada: 2, pa: 5 }, { rodada: 3, pa: 15 }, { rodada: 4, pa: 25 }];

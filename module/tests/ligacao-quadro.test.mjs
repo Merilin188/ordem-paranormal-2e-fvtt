@@ -1,7 +1,7 @@
 /** A investigação ligada ao Quadro Mental: o que vai para a mesa, para quem, e o que nunca vai. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deveriaTer, idDaFoto, fotoDaPista, somDaPista, idDaPista, idDoPonto, sincronizar, temNovidade } from "../mesa/ligacao-regras.mjs";
+import { deveriaTer, idDaFoto, fotoDaPista, somDaPista, idDaPista, idDoPonto, pontoDoPapel, sincronizar, temNovidade } from "../mesa/ligacao-regras.mjs";
 import { caixaDoPostit, evidenciaEm, letraDoPostit, privadasDe, relogioDaFita, sanearMudanca } from "../mesa/regras.mjs";
 
 const vazio = () => ({ aberta: true, nome: "Caso", tamanho: 0, evidencias: {}, fios: {}, tracos: {}, livro: {} });
@@ -127,4 +127,36 @@ test("toca-fitas: só o mestre escolhe o áudio, e o tempo se lê como num apare
   assert.equal(relogioDaFita(90, 83), "1:23 / 1:23");
   assert.equal(relogioDaFita(0), "0:00");
   assert.equal(relogioDaFita(undefined, NaN), "0:00");
+});
+
+test("cena fora de jogo ou ponto sem a confirmação do mestre: nada entra, e o que já estava some", () => {
+  const dados = { pontos: [ponto("a", [info("1", { aberta: true })]), ponto("b")], agentes: [] };
+  const soA = (id) => pontoDoPapel(id) === "a";
+  const nenhum = () => false;
+  assert.deepEqual(Object.keys(levar(dados, undefined, undefined, { aVista: nenhum }).estado.evidencias), []);
+  assert.equal(temNovidade(deveriaTer(dados), new Map(), [], nenhum), false, "nada a fazer enquanto o mestre não confirma");
+  const um = levar(dados, undefined, undefined, { aVista: soA });
+  assert.deepEqual(Object.keys(um.estado.evidencias).sort(), [idDaPista("a", "1"), idDoPonto("a")].sort());
+  // Saiu de jogo: ninguém vê, e uma segunda passada não mexe em mais nada.
+  assert.equal(temNovidade(deveriaTer(dados), um.postos, [], nenhum), true);
+  const fora = levar(dados, um.estado, um.postos, { aVista: nenhum });
+  assert.ok(Object.values(fora.estado.evidencias).every((e) => e.ver === "ninguem"));
+  assert.equal(temNovidade(deveriaTer(dados), fora.postos, [], nenhum), false);
+  const volta = levar(dados, fora.estado, fora.postos, { aVista: soA });
+  assert.ok(Object.values(volta.estado.evidencias).every((e) => e.ver === "todos"));
+  assert.equal(temNovidade(deveriaTer(dados), volta.postos, [], soA), false);
+});
+
+test("de volta ao jogo, cada papel volta para quem o via: o do agente, o escondido à mão e o da cena encerrada", () => {
+  const p = [ponto("a", [info("1"), info("2", { aberta: true })])];
+  const um = levar({ pontos: p, agentes: [agente("x", "u1", "Item.a:1")] });
+  const aMao = { ...um.estado, evidencias: { ...um.estado.evidencias, [idDoPonto("a")]: { ...um.estado.evidencias[idDoPonto("a")], ver: "ninguem" } } };
+  // Encerrar limpa as fichas: a pista não está mais na lista, mas o papel dela também tem de sumir.
+  const encerrada = { pontos: p, agentes: [agente("x", "u1")] };
+  const fora = levar(encerrada, aMao, um.postos, { aVista: () => false });
+  assert.ok(Object.values(fora.estado.evidencias).every((e) => e.ver === "ninguem"));
+  const { evidencias } = levar(encerrada, fora.estado, fora.postos).estado;
+  assert.deepEqual(evidencias[idDaPista("a", "1")].ver, ["u1"]);
+  assert.equal(evidencias[idDaPista("a", "2")].ver, "todos");
+  assert.equal(evidencias[idDoPonto("a")].ver, "ninguem", "o mestre tinha escondido: continua escondido");
 });

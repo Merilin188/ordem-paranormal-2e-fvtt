@@ -143,7 +143,9 @@ async function fimDeRodada() {
         if (roll && roll.total > 0) {
           const { aplicarDano } = await import("../dice/falha-critica.mjs");
           await aplicarDano(ator, roll.total, d.dano.recurso);
-          await card(ator, d.nome, L("DanoAplicado", { ator: esc(ator.name), n: roll.total, recurso: d.dano.recurso.toUpperCase(), formula: esc(d.dano.formula) }));
+          await card(ator, d.nome, L("DanoAplicado", { ator: esc(ator.name), n: roll.total, recurso: d.dano.recurso.toUpperCase(), formula: esc(d.dano.formula) }), "",
+            // Quanto uma criatura perdeu é do mestre.
+            { soMestre: ator.type !== "personagem" });
         }
       }
       await rodarCodigo(d, ator, id, "fimDeRodada");
@@ -199,8 +201,9 @@ async function rodarCodigo(d, ator, id, evento) {
   }
 }
 
-function card(ator, titulo, texto, extra = "") {
+function card(ator, titulo, texto, extra = "", { soMestre = false } = {}) {
   return ChatMessage.create({
+    ...(soMestre ? { whisper: ChatMessage.getWhisperRecipients("GM") } : {}),
     speaker: ChatMessage.getSpeaker({ actor: ator }),
     content: `<div class="op2 op2-card"><header class="op2-card__topo"><span class="op2-tag op2-tag--pequena">${esc(titulo)}</span></header>
       <p class="op2-card__texto">${texto}</p>${extra}</div>`,

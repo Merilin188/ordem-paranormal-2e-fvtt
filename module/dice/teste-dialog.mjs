@@ -312,6 +312,7 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #enviar(_evento, _form, dadosDoForm) {
+    if (!this.#resolver) return; // Clique duplo: o primeiro já respondeu, e a janela está fechando.
     const { dt, oposto, chaveAtributo, ajusteNumerico } = dadosDoForm.object;
     this.estado.chaveAtributo = chaveAtributo ?? this.estado.chaveAtributo;
     this.#resolver({

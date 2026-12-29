@@ -1,7 +1,10 @@
 /**
  * Conectar uma investigação (o painel que conduz a cena) ao Quadro Mental do grupo: os
- * pontos que os jogadores veem viram papéis na mesa e cada informação descoberta vira um
+ * pontos que o mestre confirma viram papéis na mesa e cada informação descoberta vira um
  * post-it, com um fio até o ponto dela.
+ *
+ * Nada entra sozinho: a flag `quadro.liberados` guarda os pontos que o mestre confirmou
+ * (`pontos-no-quadro.mjs` pergunta quando o grupo chega a um), e só aparecem com a cena em jogo.
  *
  * Quem leva é sempre o mestre que automatiza, a partir do que está gravado nos documentos:
  * nenhuma ação precisa saber do quadro, e quem chega depois recebe o atraso no `ready`.
@@ -10,10 +13,11 @@ import { FERRAMENTAS_POI, SYSTEM_ID } from "../config.mjs";
 import { textoPuroDaLinha } from "../cena/texto-linha.mjs";
 import { linhaDoPonto, pecasDaFerramenta } from "../cena/ferramentas.mjs";
 import { fotosParaOQuadro } from "../cena/transicoes.mjs";
+import { estaAtiva } from "../cena/investigacao-ativa.mjs";
 import { souOMestre } from "../ui/janelas.mjs";
 import { paraTodos, registrarAcaoDeTodos } from "../ui/socket.mjs";
-import { comEstado, copiarImagem, criarMesa, definirMesa, estadoDa, lembrarMesa, mesaAtual, mesasVisiveis, prepararLeitura } from "./dados.mjs";
-import { deveriaTer, fotoDaPista, idDaPista, sincronizar, somDaPista, temNovidade } from "./ligacao-regras.mjs";
+import { comEstado, copiarImagem, criarMesa, definirMesa, estadoDa, investigacoesDa, lembrarMesa, mesaAtual, mesasVisiveis, prepararLeitura } from "./dados.mjs";
+import { deveriaTer, fotoDaPista, idDaPista, pontoDoPapel, sincronizar, somDaPista, temNovidade } from "./ligacao-regras.mjs";
 
 const L = (chave, dados) => (dados ? game.i18n.format(`OP2.Mesa.Ligacao.${chave}`, dados) : game.i18n.localize(`OP2.Mesa.Ligacao.${chave}`));
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
@@ -26,7 +30,16 @@ export function quadroDe(investigacao) {
   return estado ? { id, nome: estado.nome || game.i18n.localize("OP2.Mesa.EmPreparacao") } : null;
 }
 const postosDe = (investigacao) => new Map(investigacao.getFlag(SYSTEM_ID, "quadro")?.postos ?? []);
-const gravar = (investigacao, mesa, postos) => investigacao.update({ [`flags.${SYSTEM_ID}.quadro`]: { mesa, postos: [...postos] } });
+const gravar = (investigacao, dados) => investigacao.update({ [`flags.${SYSTEM_ID}.quadro`]: dados });
+
+/** Os pontos desta cena que o mestre confirmou no quadro (ids). */
+export const liberadosDe = (investigacao) => new Set(investigacao?.getFlag(SYSTEM_ID, "quadro")?.liberados ?? []);
+export const definirLiberados = (investigacao, ids) => gravar(investigacao, { liberados: [...ids] });
+/** O papel pode aparecer? O ponto dele está confirmado numa cena em jogo deste quadro. */
+function reguaDoQuadro(mesa) {
+  const pontos = new Set(investigacoesDa(mesa).filter(estaAtiva).flatMap((i) => [...liberadosDe(i)]));
+  return (id) => pontos.has(pontoDoPapel(id));
+}
 
 /** Sem marcação nem atalho do Foundry (`@UUID[…]{nome}` vira o nome): o papel mostra texto corrido. */
 const textoCorrido = (html) => textoPuroDaLinha(html).replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@\w+\[[^\]]*\]/g, "").trim();
@@ -70,18 +83,19 @@ async function atualizar(investigacao, esquecer) {
   if (!quadro) return;
   const lista = reunir(investigacao);
   const postos = postosDe(investigacao);
-  if (!temNovidade(lista, postos, esquecer)) return;
+  const aVista = reguaDoQuadro(quadro.id);
+  if (!temNovidade(lista, postos, esquecer, aVista)) return;
   const imagens = {};
   for (const e of lista) {
-    if (!e.img || e.esconder || postos.has(e.id)) continue;
+    if (!e.img || e.esconder || postos.has(e.id) || !aVista(e.id)) continue;
     try { imagens[e.id] = await copiarImagem(e.img); } catch (erro) { console.warn(`${SYSTEM_ID} | imagem do ponto "${e.titulo}"`, erro); }
   }
   let depois = null;
   await comEstado(quadro.id, (estado) => {
-    depois = sincronizar(estado, lista, postos, { esquecer, imagens, mestre: game.user.id });
+    depois = sincronizar(estado, lista, postos, { esquecer, imagens, mestre: game.user.id, aVista });
     return depois.estado;
   });
-  if (depois) await gravar(investigacao, quadro.id, depois.postos);
+  if (depois) await gravar(investigacao, { postos: [...depois.postos] });
 }
 
 let espera = null;
@@ -134,33 +148,31 @@ async function conectar(investigacao) {
   const mesa = escolha.mesa === NOVO ? await criarMesa(investigacao.name) : escolha.mesa;
   if (escolha.aberta) await definirMesa(mesa, { aberta: true });
   await lembrarMesa(mesa);
-  await gravar(investigacao, mesa, []);
-  agendar();
-  ui.notifications.info(L("Pronto", { nome: estadoDa(mesa)?.nome ?? "" }));
+  // O que esta cena já tinha deixado nesse quadro volta a obedecer à confirmação.
+  const pontos = new Set((investigacao.system.pois ?? []).map((uuid) => uuid.split(".").pop()));
+  const deixados = Object.entries(estadoDa(mesa)?.evidencias ?? {}).filter(([id]) => pontos.has(pontoDoPapel(id)));
+  await gravar(investigacao, { mesa, postos: deixados.map(([id, ev]) => [id, JSON.stringify(ev.ver)]), liberados: [] });
+  await abrirPontos(investigacao);
 }
 
-/** O botão do painel: conecta, ou mostra o que dá para fazer com a conexão. */
+/** Só esta tela abre: é a do mestre que acabou de clicar. */
+const abrirPontos = async (investigacao, novos) => (await import("./pontos-no-quadro.mjs")).abrirPontosNoQuadro(investigacao, novos);
+
+/** Devolve ao quadro o que alguém apagou à mão. */
+export async function reporApagados(investigacao) {
+  const evs = estadoDa(quadroDe(investigacao)?.id)?.evidencias ?? {};
+  await gravar(investigacao, { postos: [...postosDe(investigacao)].filter(([id]) => evs[id]) });
+  agendar();
+}
+/** Desfaz a ligação. O que já está no quadro fica como está. */
+export const desconectar = (investigacao) => investigacao.unsetFlag(SYSTEM_ID, "quadro");
+
+/** O botão do painel: conecta, ou abre a janela dos pontos (com o que dá para fazer com a conexão). */
 export async function abrirLigacao(investigacao) {
   if (!game.user.isGM || !investigacao) return;
   await prepararLeitura();
-  const quadro = quadroDe(investigacao);
-  if (!quadro) return void await conectar(investigacao);
-  const op = await foundry.applications.api.DialogV2.wait({
-    window: { title: L("Conectado"), icon: "fa-solid fa-link" }, classes: ["op2", "op2-dlg"], position: { width: 460 },
-    content: `<p>${esc(L("Situacao", { nome: investigacao.name, quadro: quadro.nome }))}</p><p class="op2-ajuda">${esc(L("SituacaoDica"))}</p>`,
-    buttons: [
-      { action: "abrir", label: L("Abrir"), icon: "fa-solid fa-thumbtack", default: true },
-      { action: "repor", label: L("Repor"), icon: "fa-solid fa-rotate-right" },
-      { action: "sair", label: L("Desconectar"), icon: "fa-solid fa-link-slash" },
-    ], rejectClose: false,
-  });
-  if (op === "abrir") return void (await import("./mesa-app.mjs")).abrirMesa(quadro.id);
-  if (op === "sair") return void await investigacao.unsetFlag(SYSTEM_ID, "quadro");
-  if (op === "repor") {
-    const evs = estadoDa(quadro.id).evidencias;
-    await gravar(investigacao, quadro.id, [...postosDe(investigacao)].filter(([id]) => evs[id]));
-    agendar();
-  }
+  if (!quadroDe(investigacao)) return void await conectar(investigacao);
+  await abrirPontos(investigacao);
 }
 
 export function registrarLigacao() {
@@ -170,5 +182,6 @@ export function registrarLigacao() {
       : ator.type === "personagem" && mudou.system?.estado?.infosReveladas) agendar();
   });
   Hooks.on("updateItem", (item) => { if (item.type === "ponto-interesse") agendar(); });
+  Hooks.on("op2.emJogo", () => agendar());
   Hooks.once("ready", () => agendar());
 }
