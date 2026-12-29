@@ -1,7 +1,7 @@
 /**
  * Conectar uma investigação (o painel que conduz a cena) ao Quadro Mental do grupo: os
  * pontos que o mestre confirma viram papéis na mesa e cada informação descoberta vira um
- * post-it, com um fio até o ponto dela.
+ * post-it, com um fio até o ponto dela. Foto e áudio chegam antes, com o ponto, ocultos.
  *
  * Nada entra sozinho: a flag `quadro.liberados` guarda os pontos que o mestre confirmou
  * (`pontos-no-quadro.mjs` pergunta quando o grupo chega a um), e só aparecem com a cena em jogo.
@@ -13,11 +13,12 @@ import { FERRAMENTAS_POI, SYSTEM_ID } from "../config.mjs";
 import { textoPuroDaLinha } from "../cena/texto-linha.mjs";
 import { linhaDoPonto, pecasDaFerramenta } from "../cena/ferramentas.mjs";
 import { fotosParaOQuadro } from "../cena/transicoes.mjs";
+import { itensRecebidos } from "../cena/itens-do-ponto.mjs";
 import { estaAtiva } from "../cena/investigacao-ativa.mjs";
 import { souOMestre } from "../ui/janelas.mjs";
 import { paraTodos, registrarAcaoDeTodos } from "../ui/socket.mjs";
 import { comEstado, copiarImagem, criarMesa, definirMesa, estadoDa, investigacoesDa, lembrarMesa, mesaAtual, mesasVisiveis, prepararLeitura } from "./dados.mjs";
-import { deveriaTer, fotoDaPista, idDaFoto, idDaPista, pontoDoPapel, sincronizar, somDaPista, temNovidade } from "./ligacao-regras.mjs";
+import { deveriaTer, entraAgora, fotoDaPista, handoutEsperando, idDaFoto, idDaPista, idDoItem, pontoDoPapel, sincronizar, somDaPista, temNovidade } from "./ligacao-regras.mjs";
 
 const L = (chave, dados) => (dados ? game.i18n.format(`OP2.Mesa.Ligacao.${chave}`, dados) : game.i18n.localize(`OP2.Mesa.Ligacao.${chave}`));
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
@@ -66,6 +67,7 @@ function reunir(investigacao) {
   const pontos = pois.map((uuid) => fromUuidSync(uuid)).filter((p) => p?.type === "ponto-interesse" && p.system?.informacoes).map((p) => ({
     id: p.id, uuid: p.uuid, nome: p.name, img: imagemPropria(p.img), texto: textoCorrido(p.system.descricaoBasica), oculto: poisOcultos.includes(p.uuid),
     fotos: fotosParaOQuadro(p).filter((f) => f.img !== p.img),
+    itens: itensRecebidos(p),
     infos: [
       ...p.system.informacoes.flatMap((i) => {
         const deQuem = { pista: i.id, aberta: i.aberta, contadaPor: i.contadaPor ?? [] };
@@ -84,14 +86,17 @@ function reunir(investigacao) {
 async function atualizar(investigacao, esquecer) {
   const quadro = quadroDe(investigacao);
   if (!quadro) return;
-  const lista = reunir(investigacao);
+  await prepararLeitura(); // o que está oculto vive no cofre: sem ele, o ponto parece apagado
   const postos = postosDe(investigacao);
+  const noQuadro = estadoDa(quadro.id)?.evidencias ?? {};
+  // O mestre apagou o ponto da mesa: handout novo dele não chega sozinho.
+  const lista = reunir(investigacao).filter((e) => !(handoutEsperando(e) && !postos.has(e.id) && postos.has(e.de) && !noQuadro[e.de]));
   const aVista = reguaDoQuadro(quadro.id);
   if (!temNovidade(lista, postos, esquecer, aVista)) return;
   const imagens = {};
   for (const e of lista) {
-    if (!e.img || e.esconder || postos.has(e.id) || !aVista(e.id)) continue;
-    try { imagens[e.id] = await copiarImagem(e.img); } catch (erro) { console.warn(`${SYSTEM_ID} | imagem do ponto "${e.titulo}"`, erro); }
+    if (!e.img || !entraAgora(e, postos, aVista)) continue;
+    try { imagens[e.id] = await copiarImagem(e.img, undefined, { fotografar: e.objeto }); } catch (erro) { console.warn(`${SYSTEM_ID} | imagem do ponto "${e.titulo}"`, erro); }
   }
   let depois = null;
   await comEstado(quadro.id, (estado) => {
@@ -121,13 +126,14 @@ function agendar(ids = []) {
 /**
  * O mestre desfez descobertas (limpar uma pista, resetar a cena): os post-its delas saem,
  * se mais ninguém souber. Encerrar a cena NÃO passa por aqui: o que o grupo descobriu fica.
- * `fotos`: transições de cena cuja foto volta a ficar oculta (resetar a cena).
- * @param {{uuid: string, infos: string[], fotos?: string[]}[]} pistas
+ * `fotos`: transições de cena cuja foto volta a ficar oculta (resetar a cena). `itens`: os
+ * que o ponto guarda, cuja foto sai junto (idem).
+ * @param {{uuid: string, infos: string[], fotos?: string[], itens?: string[]}[]} pistas
  */
 export function tirarDoQuadro(pistas) {
-  const ids = pistas.flatMap(({ uuid, infos, fotos = [] }) => {
+  const ids = pistas.flatMap(({ uuid, infos, fotos = [], itens = [] }) => {
     const poi = uuid.split(".").pop();
-    return [...infos.flatMap((infoId) => [infoId, fotoDaPista(infoId), somDaPista(infoId)].map((id) => idDaPista(poi, id))), ...fotos.map((id) => idDaFoto(poi, id))];
+    return [...infos.flatMap((infoId) => [infoId, fotoDaPista(infoId), somDaPista(infoId)].map((id) => idDaPista(poi, id))), ...fotos.map((id) => idDaFoto(poi, id)), ...itens.map((item) => idDoItem(poi, item))];
   });
   if (!ids.length) return;
   paraTodos("quadroEsquecer", { ids });

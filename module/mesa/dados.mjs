@@ -72,11 +72,31 @@ export async function reduzirImagem(blob, lado = LADO_MAXIMO) {
 
 const nomeSorteado = () => `${foundry.utils.randomID(20)}.webp`;
 
+/** Objeto recortado (sem fundo) vira foto de evidência: posto sobre um pano claro, com sombra. */
+async function fotografarObjeto(blob) {
+  const img = await abrirImagem(blob);
+  const tela = Object.assign(document.createElement("canvas"), { width: 560, height: 520 });
+  const c = tela.getContext("2d");
+  const pano = c.createRadialGradient(280, 220, 40, 280, 260, 400);
+  pano.addColorStop(0, "#cfc8b8");
+  pano.addColorStop(1, "#6d6557");
+  c.fillStyle = pano;
+  c.fillRect(0, 0, tela.width, tela.height);
+  const e = Math.min(400 / img.width, 380 / img.height);
+  const [w, h] = [img.width * e, img.height * e];
+  Object.assign(c, { shadowColor: "rgb(0 0 0 / 60%)", shadowBlur: 26, shadowOffsetX: 8, shadowOffsetY: 16, imageSmoothingQuality: "high" });
+  c.drawImage(img, (tela.width - w) / 2, (tela.height - h) / 2, w, h);
+  const saida = await new Promise((r) => { tela.toBlob(r, "image/webp", 0.86); });
+  return { blob: saida, proporcao: tela.height / tela.width, vazado: false };
+}
+
 /** Cópia com nome sorteado: "as012-krampus.webp" no endereço da imagem já seria a resposta. */
-export async function copiarImagem(src, lado) {
+export async function copiarImagem(src, lado, { fotografar = false } = {}) {
   const resposta = await fetch(/^https?:/i.test(src) ? src : foundry.utils.getRoute(src));
   if (!resposta.ok) throw new Error(`${resposta.status} ${src}`);
-  const { blob, proporcao, vazado } = await reduzirImagem(await resposta.blob(), lado);
+  const original = await resposta.blob();
+  const reduzida = await reduzirImagem(original, lado);
+  const { blob, proporcao, vazado } = fotografar && reduzida.vazado ? await fotografarObjeto(original) : reduzida;
   return { img: await subir(raiz(), new File([blob], nomeSorteado(), { type: "image/webp" })), proporcao, vazado };
 }
 

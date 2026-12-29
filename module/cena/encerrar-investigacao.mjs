@@ -11,6 +11,7 @@
 import { FERRAMENTAS_POI, SYSTEM_ID } from "../config.mjs";
 import { pecasDaFerramenta } from "./ferramentas.mjs";
 import { investigacaoAtiva } from "./investigacao-ativa.mjs";
+import { itensDoPonto } from "./itens-do-ponto.mjs";
 import { definirLiberados, quadroDe, tirarDoQuadro } from "../mesa/ligacao.mjs";
 
 /**
@@ -122,12 +123,13 @@ export async function resetarCena(investigacao = investigacaoAtiva()) {
       "system.informacoes": poi.system.informacoes.map((info) => ({ ...info, contadaPor: [] })),
       "system.acesso.liberado": false,
       "system.leiturasContadas": [],
+      "system.itensEntregues": [],
       "system.reveladoPorLaser": false,
       "system.transicoes": poi.system.toObject().transicoes.map((t) => ({ ...t, mostrada: false })),
     });
   }
   // Encerrar deixa os post-its no Quadro Mental; resetar é como se o grupo nunca tivesse vindo.
-  tirarDoQuadro(pois.map((p) => ({ uuid: p.uuid, infos: [...p.system.informacoes, ...FERRAMENTAS_POI.flatMap((f) => pecasDaFerramenta(p.system, f))].map((i) => i.id), fotos: p.system.transicoes.map((t) => t.id) })));
+  tirarDoQuadro(pois.map((p) => ({ uuid: p.uuid, infos: [...p.system.informacoes, ...FERRAMENTAS_POI.flatMap((f) => pecasDaFerramenta(p.system, f))].map((i) => i.id), fotos: p.system.transicoes.map((t) => t.id), itens: itensDoPonto(p) })));
   // E os pontos voltam a esperar a confirmação do mestre para aparecer nele.
   if (quadroDe(investigacao)) await definirLiberados(investigacao, []);
   const desafios = new Map();

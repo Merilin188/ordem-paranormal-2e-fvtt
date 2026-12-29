@@ -6,10 +6,16 @@
  *
  * O estado vive nas flags da mensagem (`itensRemovidos`, `itensTransferidos`), e o
  * gancho de render pinta o card a partir delas: riscado, desfeito, já transferido.
+ *
+ * Item que chega a uma ficha, por qualquer caminho (card, Sussurro, arrastado da barra
+ * lateral), fica anotado no ponto (`itensEntregues`), e dali vira foto no Quadro Mental.
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { registrarAcaoDeChat } from "../ui/chat.mjs";
 import { registrarAcaoDeMestre } from "../ui/socket.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
+import { estaAtiva } from "./investigacao-ativa.mjs";
+import { comEntrega, itensDoPonto } from "./itens-do-ponto.mjs";
 
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ""));
 
@@ -37,6 +43,40 @@ export function itensDaLinha(info) {
   return (info.itens ?? []).map((uuid) => fromUuidSync(uuid))
     .filter(podeSerItemDePista)
     .map((item) => ({ uuid: item.uuid, nome: item.name, img: item.img }));
+}
+
+/* -- O que já saiu do ponto para uma ficha -------------------------------- */
+
+/** De que ponto o item saiu: o que o card disse; senão, o que o guarda, de preferência numa cena em jogo. */
+function pontoDoItem(uuid, doCard) {
+  const pontos = game.items.filter((i) => i.type === "ponto-interesse" && itensDoPonto(i).includes(uuid));
+  const emJogo = (p) => game.actors.some((a) => a.type === "investigacao" && estaAtiva(a) && a.system.pois.includes(p.uuid));
+  return pontos.find((p) => p.uuid === doCard) ?? pontos.find(emJogo) ?? pontos[0] ?? null;
+}
+
+let fila = Promise.resolve();
+/** Um item entrou numa ficha: se ele estava guardado num ponto, o ponto anota. */
+function anotarEntrega(item) {
+  if (item.parent?.type !== "personagem" || !souOMestre()) return;
+  const marca = item.flags?.[SYSTEM_ID] ?? {};
+  // Arrastado da barra lateral, o Foundry mantém o id do item do mundo.
+  const uuid = marca.daPista ?? `Item.${item.id}`;
+  const poi = pontoDoItem(uuid, marca.doPonto);
+  if (!poi) return;
+  const por = item.parent.id;
+  // Em fila: vários itens chegam juntos, e cada um parte da lista que o anterior deixou.
+  fila = fila.then(async () => {
+    const lista = comEntrega(poi.system.toObject().itensEntregues, uuid, por);
+    if (lista) await poi.update({ "system.itensEntregues": lista });
+  }).catch((erro) => console.error(`${SYSTEM_ID} | item do ponto`, erro));
+}
+
+/** O ponto do card: o dele, ou (desafio, card antigo) o que tem esse desafio ou essa linha. */
+function pontoDoCard(mensagem, dataset) {
+  if (dataset.poiUuid) return dataset.poiUuid;
+  const desafio = mensagem.getFlag(SYSTEM_ID, "desafioUuid");
+  return game.items.find((p) => p.type === "ponto-interesse"
+    && (desafio ? p.system.desafios.includes(desafio) : p.system.informacoes.some((i) => i.id === dataset.infoId)))?.uuid ?? "";
 }
 
 function mensagemDo(dataset) {
@@ -110,7 +150,7 @@ async function entregarUmItem(_ator, dataset) {
   if (!podeSerItemDePista(item)) return;
   const ator = await escolherPersonagem(game.i18n.format("OP2.ItensPista.EntregarTitulo", { item: item.name }));
   if (!ator) return;
-  await ator.createEmbeddedDocuments("Item", [copiaDoItem(item)]);
+  await ator.createEmbeddedDocuments("Item", [copiaDoItem(item, pontoDoCard(mensagem, dataset))]);
   // Sai da entrega em lote e fica marcado com o nome de quem recebeu.
   const removidos = [...new Set([...(mensagem.getFlag(SYSTEM_ID, "itensRemovidos") ?? []), chave])];
   const entregues = { ...(mensagem.getFlag(SYSTEM_ID, "itensEntregues") ?? {}), [chave]: ator.name };
@@ -118,14 +158,14 @@ async function entregarUmItem(_ator, dataset) {
   await avisarRecebimento(ator, [item.name], mensagem);
 }
 
-/** A cópia do item para a ficha, com a origem anotada. */
-function copiaDoItem(item) {
+/** A cópia do item para a ficha, com a origem anotada (o item do mundo e o ponto que o guardava). */
+export function copiaDoItem(item, doPonto = "") {
   const copia = item.toObject();
   delete copia._id;
   delete copia.folder;
   delete copia.sort;
   delete copia.ownership;
-  copia.flags = { ...(copia.flags ?? {}), [SYSTEM_ID]: { ...(copia.flags?.[SYSTEM_ID] ?? {}), daPista: item.uuid } };
+  copia.flags = { ...(copia.flags ?? {}), [SYSTEM_ID]: { ...(copia.flags?.[SYSTEM_ID] ?? {}), daPista: item.uuid, ...(doPonto ? { doPonto } : {}) } };
   return copia;
 }
 
@@ -153,7 +193,7 @@ async function entregar(ator, mensagem, dataset) {
   const dados = [];
   for (const uuid of entregar) {
     const item = await fromUuid(uuid);
-    if (podeSerItemDePista(item)) dados.push(copiaDoItem(item));
+    if (podeSerItemDePista(item)) dados.push(copiaDoItem(item, pontoDoCard(mensagem, dataset)));
   }
   if (!dados.length) return void ui.notifications.warn(game.i18n.localize("OP2.ItensPista.Nenhum"));
   await ator.createEmbeddedDocuments("Item", dados);
@@ -281,4 +321,5 @@ export function registrarItensDaPista() {
     if (desafio?.type === "desafio-acesso") await anunciarItensDoDesafio(desafio, { para: "todos", sustentador: game.actors.get(atorId) });
   });
   Hooks.on("renderChatMessageHTML", (mensagem, html) => pintar(mensagem, html));
+  Hooks.on("createItem", anotarEntrega);
 }

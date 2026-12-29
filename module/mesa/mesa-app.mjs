@@ -298,6 +298,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     this.#desenharFios();
     pintarFitas();
+    this.#el("perto").querySelector(".op2-folha")?.pintar(e?.livro ?? {});
   }
 
   #medida = 1;
@@ -634,7 +635,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       this.#transmitir(ids);
     }, () => {
       for (const k of ids) { this.#arrastando.delete(k); this.#elementos.get(k)?.classList.remove("op2-ev--no-ar"); }
-      if (!this.#moveu) return this.#tocar(id, el);
+      if (!this.#moveu) return this.#marcarNaPagina(e) || this.#tocar(id, el);
       const z = this.#topo();
       const mudancas = ids.map((k, n) => ({ col: "evidencias", id: k, dados: { ...this.#vivo.get(k), z: z + n } }));
       if (evs[id].tipo === "postit") {
@@ -682,6 +683,14 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const ev = this.#ev(id);
     const k = fatorPossivel(ev, f);
     this.#dimensionar(id, { x: ev.x, y: ev.y, w: ev.w * k, h: ev.h * k });
+  }
+
+  /** Um toque na caixinha de uma página destacada marca ali mesmo, se ela estiver grande o bastante para acertar. */
+  #marcarNaPagina(e) {
+    const caixinha = e.target.closest(".op2-folha__marca");
+    if (!caixinha || !this.#podeMexer || caixinha.getBoundingClientRect().height < 8) return false;
+    const { campo } = caixinha.dataset;
+    return this.#mudar([{ col: "livro", id: campo, dados: !this.estado.livro[campo] }]);
   }
 
   #tocar(id, el) {
@@ -894,7 +903,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       ${ev.tipo === "pagina" ? `<button type="button" class="op2-botao" data-action="abrirNoLivro" data-livro="${esc(ev.livro)}" data-pagina="${esc(ev.pagina)}"><i class="fa-solid fa-book-open" aria-hidden="true"></i> ${L("AbrirNoLivro")}</button>` : ""}</div>`;
     const visor = caixa.querySelector(".op2-mesa__visor");
     const p = ev.tipo === "pagina" ? paginasDoLivro(game.journal.get(ev.livro)).find((x) => x.id === ev.pagina) : null;
-    if (p) visor.append(folha(p, this.estado.livro));
+    if (p) visor.append(folha(p, this.estado.livro, this.#podeMexer ? (campo, valor) => this.#mudar([{ col: "livro", id: campo, dados: valor }]) : null, () => this.#avisar(L("SoLeituraEncerrada"), 4000)));
     else if (ev.tipo === "recorte") visor.innerHTML = `<div class="op2-ev__papel op2-mesa__recorte">${ev.titulo ? `<strong>${esc(ev.titulo)}</strong>` : ""}<p>${esc(ev.texto)}</p></div>`;
     else if (ev.tipo === "fita") visor.innerHTML = `<div class="op2-mesa__fita">${desenhoDaFita(id, ev)}</div>`;
     else visor.innerHTML = `<img src="${esc(rotaDa(imagemDa(ev)))}" alt="${esc(tituloDa(ev))}" draggable="false">`;

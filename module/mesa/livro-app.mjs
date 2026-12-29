@@ -7,7 +7,7 @@
  * investigação aberta, então cada missão tem o seu Compêndio preenchido.
  */
 import { SYSTEM_ID } from "../config.mjs";
-import { aberturas, aberturaDaPagina, topo, vaga } from "./regras.mjs";
+import { aberturas, aberturaDaPagina, areaDaCaixinha, topo, vaga } from "./regras.mjs";
 import { estadoDa, mesaAtual, mudar, prepararLeitura } from "./dados.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
@@ -40,34 +40,56 @@ export function livrosDoGrupo() {
   return [...r.values()];
 }
 
-/** Uma página com o que foi marcado nela. `aoMudar(campo, valor)` liga os campos. */
-export function folha(pagina, marcas = {}, aoMudar = null) {
+/**
+ * Uma página com o que foi marcado nela. `aoMudar(campo, valor)` liga os campos; sem ele,
+ * `aoNegar` diz a quem clicou por que não dá. `el.pintar(marcas)` atualiza sem refazer a
+ * página: refeita no meio de um clique, o clique se perdia.
+ */
+export function folha(pagina, marcas = {}, aoMudar = null, aoNegar = null) {
   const el = document.createElement("div");
   el.className = "op2-folha";
   const img = Object.assign(document.createElement("img"), { src: foundry.utils.getRoute(pagina.src), alt: pagina.nome, draggable: false });
   el.append(img);
-  for (const [id, tipo, x, y, w, h] of pagina.campos) {
+  const pintores = [];
+  el.pintar = (novas) => { for (const p of pintores) p(novas); };
+  for (const dados of pagina.campos) {
+    const [id, tipo, x, y, w, h] = dados;
     const marcar = tipo === "m";
     const campo = document.createElement(marcar ? "button" : aoMudar ? "textarea" : "div");
     campo.className = marcar ? "op2-folha__marca" : "op2-folha__linhas";
-    // A caixinha do papel é minúscula: a área de clique passa dela.
-    const folga = marcar ? 0.006 : 0;
-    Object.assign(campo.style, { left: `${(x - folga) * 100}%`, top: `${(y - folga) * 100}%`, width: `${(w + folga * 2) * 100}%`, height: `${(h + folga * 2) * 100}%` });
+    const area = marcar ? areaDaCaixinha(pagina.campos, dados) : { x, y, w, h };
+    const posto = (alvo, a, em = { x: 0, y: 0, w: 1, h: 1 }) => Object.assign(alvo.style, {
+      left: `${((a.x - em.x) / em.w) * 100}%`, top: `${((a.y - em.y) / em.h) * 100}%`, width: `${(a.w / em.w) * 100}%`, height: `${(a.h / em.h) * 100}%`,
+    });
+    posto(campo, area);
     if (marcar) {
       campo.type = "button";
+      campo.dataset.campo = id;
+      const caixa = Object.assign(document.createElement("span"), { className: "op2-folha__caixa" });
+      posto(caixa, { x, y, w, h }, area);
+      campo.append(caixa);
       const pintar = (v) => { campo.setAttribute("aria-pressed", String(v)); campo.classList.toggle("op2-folha__marca--sim", v); };
-      pintar(Boolean(marcas[id]));
+      pintores.push((novas) => pintar(Boolean(novas[id])));
       campo.setAttribute("aria-label", L("Marcar"));
-      if (aoMudar) campo.addEventListener("click", () => { const v = campo.getAttribute("aria-pressed") !== "true"; pintar(v); aoMudar(id, v); });
+      if (aoMudar || aoNegar) campo.addEventListener("click", (e) => {
+        e.stopPropagation(); // na página vista de perto, clicar no papel é a lupa
+        if (!aoMudar) return aoNegar();
+        const v = campo.getAttribute("aria-pressed") !== "true";
+        pintar(v);
+        aoMudar(id, v);
+      });
       else campo.tabIndex = -1;
     } else if (aoMudar) {
-      campo.value = marcas[id] ?? "";
       campo.maxLength = 2000;
       campo.setAttribute("aria-label", L("Escrever"));
+      campo.addEventListener("click", (e) => e.stopPropagation());
       campo.addEventListener("change", () => aoMudar(id, campo.value));
-    } else campo.textContent = marcas[id] ?? "";
+      // Quem está escrevendo não perde o texto porque outra pessoa marcou algo.
+      pintores.push((novas) => { if (campo !== document.activeElement) campo.value = novas[id] ?? ""; });
+    } else pintores.push((novas) => { campo.textContent = novas[id] ?? ""; });
     el.append(campo);
   }
+  el.pintar(marcas);
   return el;
 }
 
@@ -91,6 +113,8 @@ class LivroApp extends HandlebarsApplicationMixin(ApplicationV2) {
   diario = null;
   abertura = 0;
   #virando = false;
+  /** Para qual quadro (e com que permissão) as páginas abertas foram montadas. */
+  #montadoPara = "";
 
   get title() { return this.diario?.name ?? L("Titulo"); }
   get #paginas() { return paginasDoLivro(this.diario); }
@@ -113,14 +137,16 @@ class LivroApp extends HandlebarsApplicationMixin(ApplicationV2) {
     palco.focus({ preventScroll: true });
   }
 
+  #podeMarcar(mesa) { return Boolean(mesa) && (game.user.isGM || mesa.aberta); }
+  #chave(mesa) { return JSON.stringify([mesa?.id ?? "", mesa?.nome ?? "", this.#podeMarcar(mesa)]); }
+
   #folha(i) {
     const vazia = document.createElement("div");
     vazia.className = "op2-folha op2-folha--vazia";
     if (i === null) return vazia;
     const mesa = mesaAtual();
-    const podeMarcar = mesa && (game.user.isGM || mesa.aberta);
     const p = this.#paginas[i];
-    return p ? folha(p, mesa?.livro ?? {}, podeMarcar ? (id, valor) => void mudar(mesa.id, [{ col: "livro", id, dados: valor }]) : null) : vazia;
+    return p ? folha(p, mesa?.livro ?? {}, this.#podeMarcar(mesa) ? (id, valor) => void mudar(mesa.id, [{ col: "livro", id, dados: valor }]) : null, () => ui.notifications.warn(L("SemMesa"))) : vazia;
   }
 
   /** Desenha a abertura atual (sem animação). */
@@ -136,6 +162,7 @@ class LivroApp extends HandlebarsApplicationMixin(ApplicationV2) {
     palco.classList.toggle("op2-livro__aberto--capa", e === null);
     palco.classList.toggle("op2-livro__aberto--fim", d === null);
     this.#rodape(abs, e, d);
+    this.#montadoPara = this.#chave(mesaAtual());
   }
 
   #rodape(abs, e, d) {
@@ -177,11 +204,12 @@ class LivroApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.rendered) this.#montar();
   }
 
-  /** A mesa mudou: repinta as marcas, sem tirar o cursor de quem está escrevendo. */
+  /** A mesa mudou: repinta as marcas no lugar. Só refaz as páginas se mudou o quadro ou o que se pode nele. */
   atualizar() {
-    if (!this.rendered || this.#virando || this.element.querySelector("textarea:focus")) return;
-    if (this.element.querySelector(".op2-livro__mesa")?.dataset.mesa !== (mesaAtual()?.nome ?? "")) void this.render();
-    else this.#montar();
+    if (!this.rendered || this.#virando) return;
+    const mesa = mesaAtual();
+    if (this.#chave(mesa) !== this.#montadoPara) { if (!this.element.querySelector("textarea:focus")) void this.render(); return; }
+    for (const f of this.element.querySelectorAll(".op2-folha")) f.pintar?.(mesa?.livro ?? {});
   }
 
   static #virar(_evento, alvo) { void this.virar(Number(alvo.dataset.passo)); }

@@ -426,7 +426,7 @@ export async function interagir(ator, poiUuid) {
   const guardados = [];
   for (const info of poi.system.informacoes.filter((i) => i.oculta && i.itens?.length)) {
     const itens = itensDaLinha(info);
-    if (itens.length) guardados.push({ infoId: info.id, texto: await editorDeTexto().enrichHTML(pistaEmHtml(info), { relativeTo: poi }), itens });
+    if (itens.length) guardados.push({ infoId: info.id, poiUuid: poi.uuid, texto: await editorDeTexto().enrichHTML(pistaEmHtml(info), { relativeTo: poi }), itens });
   }
   return enviarCardAoMestre(ator, "interagir", {
     poiNome: poi.name,

@@ -1,7 +1,7 @@
 /** A investigação ligada ao Quadro Mental: o que vai para a mesa, para quem, e o que nunca vai. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deveriaTer, idDaFoto, fotoDaPista, somDaPista, idDaPista, idDoPonto, pontoDoPapel, sincronizar, temNovidade } from "../mesa/ligacao-regras.mjs";
+import { deveriaTer, idDaFoto, idDoItem, fotoDaPista, somDaPista, idDaPista, idDoPonto, pontoDoPapel, sincronizar, temNovidade } from "../mesa/ligacao-regras.mjs";
 import { caixaDoPostit, evidenciaEm, ganhoDaFita, letraDoPostit, privadasDe, relogioDaFita, sanearMudanca, separar, volumeDaFita } from "../mesa/regras.mjs";
 
 const vazio = () => ({ aberta: true, nome: "Caso", tamanho: 0, evidencias: {}, fios: {}, tracos: {}, livro: {} });
@@ -129,13 +129,39 @@ test("quadro de antes, com a foto indo junto com o ponto: ela passa a esperar o 
   assert.equal(levar(dados, estado, postos).estado.evidencias[id].ver, "ninguem");
 });
 
+test("item recebido vira polaroid presa ao ponto: segue a pista, e quem está com ele sempre vê", () => {
+  const id = idDoItem("a", "Item.sol");
+  const imagens = { [id]: { img: "mesa/s.webp", proporcao: 0.9 } };
+  const sol = (deTodos = false) => ({ uuid: "Item.sol", nome: "Pedra rúnica — Sol", img: "sol.png", por: ["x"], pistas: ["1"], deTodos });
+  const dados = (itens, reveladas = ["Item.a:1"]) => ({ pontos: [ponto("a", [info("1")], { itens })], agentes: [agente("x", "u1", ...reveladas), agente("y", "u2"), agente("z", "u3", "Item.a:1")] });
+  assert.equal(levar(dados([]), undefined, undefined, { imagens }).estado.evidencias[id], undefined, "achar a pista não basta: falta receber");
+  const um = levar(dados([sol()]), undefined, undefined, { imagens });
+  const foto = um.estado.evidencias[id];
+  assert.equal(foto.tipo, "foto");
+  assert.equal(foto.titulo, "Pedra rúnica — Sol");
+  assert.deepEqual(foto.ver, ["u1", "u3"], "quem achou a pista e quem recebeu");
+  assert.equal(pontoDoPapel(id), "a", "obedece à confirmação do ponto");
+  assert.equal(Object.values(um.estado.fios).filter((f) => f.a === idDoPonto("a") && f.b === id).length, 1);
+  assert.deepEqual(levar(dados([sol()], []), undefined, undefined, { imagens }).estado.evidencias[id].ver, ["u1", "u3"], "entregue sem achar a pista: quem recebeu vê");
+  const grupo = levar(dados([sol(true)]), um.estado, um.postos, { imagens });
+  assert.equal(grupo.estado.evidencias[id].ver, "todos");
+  assert.equal(Object.keys(grupo.estado.evidencias).length, Object.keys(um.estado.evidencias).length, "a mesma foto, não outra");
+  // Gastar o item não mexe no ponto; resetar a cena esvazia a lista e tira a foto.
+  const reset = levar(dados([], []), grupo.estado, grupo.postos, { esquecer: [id] });
+  assert.equal(reset.estado.evidencias[id], undefined);
+  assert.equal(levar(dados([sol()]), undefined, undefined, { imagens, aVista: () => false }).estado.evidencias[id], undefined, "ponto não confirmado");
+});
+
 test("pista com foto e áudio: post-it, polaroid e toca-fitas, e só quem achou vê", () => {
   const foto = fotoDaPista("1");
   const id = idDaPista("a", foto);
   const fita = idDaPista("a", somDaPista("1"));
   const imagens = { [id]: { img: "mesa/m.webp", proporcao: 1 } };
   const infos = [{ ...info("1"), pista: "1" }, { ...info(foto), pista: "1", texto: "", img: "monograma.webp" }, { ...info(somDaPista("1")), pista: "1", texto: "", som: "recado.mp3" }];
-  assert.equal(levar({ pontos: [ponto("a", infos)], agentes: [agente("x", "u1")] }, undefined, undefined, { imagens }).estado.evidencias[id], undefined);
+  const antes = levar({ pontos: [ponto("a", infos)], agentes: [agente("x", "u1")] }, undefined, undefined, { imagens }).estado;
+  assert.equal(antes.evidencias[idDaPista("a", "1")], undefined, "o texto só entra descoberto");
+  assert.deepEqual([antes.evidencias[id].ver, antes.evidencias[fita].ver], ["ninguem", "ninguem"], "foto e áudio esperam ocultos: só o mestre vê");
+  assert.ok(!JSON.stringify(separar(antes).publico).includes("recado.mp3"), "nem o caminho do áudio sai do cofre");
   const { estado, postos } = levar({ pontos: [ponto("a", infos)], agentes: [agente("x", "u1", "Item.a:1")] }, undefined, undefined, { imagens });
   assert.equal(estado.evidencias[idDaPista("a", "1")].tipo, "postit");
   assert.equal(estado.evidencias[fita].tipo, "fita");
@@ -144,7 +170,35 @@ test("pista com foto e áudio: post-it, polaroid e toca-fitas, e só quem achou 
   assert.equal(estado.evidencias[id].tipo, "foto");
   assert.deepEqual(estado.evidencias[id].ver, ["u1"]);
   const desfeita = levar({ pontos: [ponto("a", infos)], agentes: [agente("x", "u1")] }, estado, postos, { esquecer: [idDaPista("a", "1"), id, fita], imagens });
-  assert.deepEqual(Object.keys(desfeita.estado.evidencias), [idDoPonto("a")]);
+  assert.deepEqual(Object.keys(desfeita.estado.evidencias).sort(), [idDoPonto("a"), id, fita].sort());
+  assert.deepEqual([desfeita.estado.evidencias[id].ver, desfeita.estado.evidencias[fita].ver], ["ninguem", "ninguem"], "desfeita, voltam a esperar ocultos");
+});
+
+test("handout que esperava oculto: quem descobre passa a ver e assina, e o quadro não o perde ao encerrar", () => {
+  const fita = idDaPista("a", somDaPista("1"));
+  const infos = [{ ...info("1"), pista: "1" }, { ...info(somDaPista("1")), pista: "1", texto: "", som: "recado.mp3" }];
+  const dados = (...agentes) => ({ pontos: [ponto("a", infos)], agentes });
+  const ninguem = dados(agente("x", "u1"), agente("y", "u2"));
+  const ver = (r) => r.estado.evidencias[fita].ver;
+  // Ponto já no quadro, guardado, sem confirmação: o handout entra guardado junto e só aparece depois.
+  const nenhum = () => false;
+  const pontoGuardado = levar({ pontos: [ponto("a")], agentes: [] });
+  const guardou = levar(ninguem, pontoGuardado.estado, levar({ pontos: [ponto("a")], agentes: [] }, pontoGuardado.estado, pontoGuardado.postos, { aVista: nenhum }).postos, { aVista: nenhum });
+  assert.equal(ver(guardou), "ninguem");
+  assert.equal(temNovidade(deveriaTer(ninguem), guardou.postos, [], nenhum), false, "uma vez só");
+  const achou = dados(agente("x", "u1", "Item.a:1"), agente("y", "u2"));
+  assert.equal(ver(levar(achou, guardou.estado, guardou.postos, { aVista: nenhum })), "ninguem", "sem o mestre confirmar o ponto, nada");
+  const confirmou = levar(achou, guardou.estado, guardou.postos);
+  assert.deepEqual(ver(confirmou), ["u1"]);
+  assert.equal(confirmou.estado.evidencias[fita].assina, "Agente x");
+  assert.equal(confirmou.estado.evidencias[fita].autor, "u1");
+  assert.equal(Object.values(confirmou.estado.evidencias).filter((e) => e.som).length, 1, "a mesma fita, não outra");
+  // Encerrar limpa as fichas: o papel fica com quem o tinha.
+  assert.equal(temNovidade(deveriaTer(ninguem), confirmou.postos), false);
+  assert.deepEqual(ver(levar(ninguem, confirmou.estado, confirmou.postos)), ["u1"]);
+  // O mestre mostrou a todos à mão: outra pessoa descobrir não estreita.
+  const mostrou = { ...confirmou.estado, evidencias: { ...confirmou.estado.evidencias, [fita]: { ...confirmou.estado.evidencias[fita], ver: "todos" } } };
+  assert.equal(ver(levar(dados(agente("x", "u1", "Item.a:1"), agente("y", "u2", "Item.a:1")), mostrou, confirmou.postos)), "todos");
 });
 
 test("toca-fitas: só o mestre escolhe o áudio, e o tempo se lê como num aparelho", () => {

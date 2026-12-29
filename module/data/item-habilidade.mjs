@@ -39,7 +39,7 @@ export class HabilidadeData extends foundry.abstract.TypeDataModel {
         /** Dado adicional quando `tipo === "dado-extra"`; conta contra o teto de 4 (spec §4.5). */
         dado: new StringField({ required: true, initial: "d6", blank: false }),
         /** Vazio = oferece em qualquer teste; senão, só nestas chaves. */
-        chaves: new SetField(new StringField(), { initial: [] }),
+        chaves: new SetField(new StringField(), { initial: () => [] }),
         /** Efeitos paranormais raros podem levar d12 → d20; precisa ser declarado (spec §3). */
         permitirD20: new BooleanField({ required: true, initial: false }),
         /**
@@ -80,7 +80,7 @@ export class HabilidadeData extends foundry.abstract.TypeDataModel {
       /** Espectro, o lobo: machucado até o fim da cena. */
       machucadoNaCena: new BooleanField({ required: true, initial: false }),
       /** Curandeiro: quem já foi curado nesta cena. */
-      alvosNaCena: new foundry.data.fields.ArrayField(new StringField(), { initial: [] }),
+      alvosNaCena: new foundry.data.fields.ArrayField(new StringField(), { initial: () => [] }),
       /** Prontidão: em que rodada já foi usada. */
       usadoNaRodada: new StringField({ required: true, initial: "", blank: true }),
       /** Arsenal de Herborista: preparados já usados (cada um é de uso único). */

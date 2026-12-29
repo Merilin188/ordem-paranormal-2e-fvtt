@@ -56,7 +56,7 @@ export class EquipamentoData extends foundry.abstract.TypeDataModel {
       /** Classe da arma nas tabelas do livro: treinamento e empunhadura (0 = não informada). */
       treino: new StringField({ required: true, initial: "", blank: true, choices: ["", ...TREINOS_ARMA] }),
       maos: new NumberField({ required: true, initial: 0, min: 0, max: 2, integer: true, nullable: false }),
-      propriedades: new SetField(new StringField({ choices: PROPRIEDADES_ARMA }), { initial: [] }),
+      propriedades: new SetField(new StringField({ choices: PROPRIEDADES_ARMA }), { initial: () => [] }),
 
       /** Armas mudam o dano de RB para RA no combate corpo a corpo (spec §8.1). */
       arma: new BooleanField({ required: true, initial: false }),
@@ -98,7 +98,7 @@ export class EquipamentoData extends foundry.abstract.TypeDataModel {
         tipo: new StringField({ required: true, initial: "curaPV", blank: false,
           choices: ["danoFisico", "danoMental", "curaPV", "curaPD", "protecao", "coagulante", "condicao", "esconderijo", "texto"] }),
         texto: new StringField({ required: true, initial: "", blank: true }),
-      }), { initial: [] }),
+      }), { initial: () => [] }),
       /** Com mais de um efeito: quem usa escolhe UM (um OU outro). */
       escolhaUnica: new BooleanField({ required: true, initial: true }),
       /** Usar gasta uma carga (ou uma unidade). */

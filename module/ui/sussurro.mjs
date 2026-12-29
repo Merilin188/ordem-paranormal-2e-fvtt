@@ -10,6 +10,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { comoMestre, registrarAcaoDeMestre } from "./socket.mjs";
+import { copiaDoItem } from "../cena/itens-pista.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const L = (k, d) => (d ? game.i18n.format(`OP2.Sussurro.${k}`, d) : game.i18n.localize(`OP2.Sussurro.${k}`));
@@ -87,9 +88,7 @@ async function aceitarItem({ mensagemId, itemUuid }) {
   const ator = f.atorUuid ? await fromUuid(f.atorUuid) : game.users.get(f.usuarioId)?.character;
   const fonte = await fromUuid(itemUuid);
   if (!ator || !fonte) return void ui.notifications.warn(L("SemDestino"));
-  const dados = fonte.toObject();
-  delete dados._id;
-  await ator.createEmbeddedDocuments("Item", [dados]);
+  await ator.createEmbeddedDocuments("Item", [copiaDoItem(fonte)]);
   await atualizarCaixa(caixa, { aceitos: [...(f.aceitos ?? []), itemUuid] });
   await ChatMessage.create({
     content: `<div class="op2 op2-card op2-sussurro"><p><i class="fa-solid fa-hand-holding"></i> ${esc(L("AceitouItem", { nome: ator.name, item: fonte.name }))}</p></div>`,

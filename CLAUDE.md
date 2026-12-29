@@ -131,6 +131,9 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   Mudou o que está em jogo? O hook é `op2.emJogo`. Ids fixos por ponto e pista: nada em dobro, e o apagado à mão
   não volta. Quem desfaz uma descoberta chama `tirarDoQuadro()`; encerrar a cena não chama.
   Texto vira post-it, imagem vira foto e áudio vira `fita`, cada um com id próprio (`fotoDaPista`, `somDaPista`).
+  Foto e áudio são **handout**: entram com o ponto, ocultos (`espera`), e a descoberta só muda quem vê e quem assina.
+  **Item que chega a uma ficha** (hook `createItem`, `cena/itens-pista.mjs`) fica em `itensEntregues` do ponto e vira foto
+  (`idDoItem`); quem entrega item por código usa `copiaDoItem()`, que marca a origem.
   A foto da **transição de cena** entra oculta: só o mestre a libera, no papel (`fotoAVista`); a sincronia não desfaz isso.
 - **Toca-fitas** (`mesa/fita.mjs`): quem toca, e onde parou, vive no módulo, não no elemento (o papel é refeito a cada
   mudança). Uma fita por vez, só nesta tela. Os botões só mudam o estado; quem mexe no som é `obedecer()`, em série: o
@@ -141,6 +144,8 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   descobertas); `pecasDaFerramenta()` junta tudo em peças com id fixo (`f-<ferramenta>-<leitura>-<tipo>`), e a peça anda
   pelos mesmos caminhos da linha do quadro (`infosReveladas`, contar ao grupo, Quadro Mental) via `linhaDoPonto()`.
   A linha do quadro também tem `imagem` e `audio`: todo card ou painel que a mostra usa `pistaEmHtml()` (`cena/leituras.mjs`).
+- **Lista no modelo de dados: `initial: () => []`, nunca `initial: []`.** O Foundry entrega a mesma lista a todo
+  documento sem o campo, e mudar um muda todos. Há teste para isso.
 - **Lista vazia de "Em jogo" é escolha do mestre**, não mundo antigo: migração olha se o setting já foi gravado, nunca
   se está vazio (`migrarInvestigacoesAtivas`). O erro punha todas as cenas à vista dos jogadores a cada F5 do mestre.
 - **Automação que só pode acontecer uma vez pergunta `souOMestre()` ou `fuiEu()`** (`ui/janelas.mjs`), nunca

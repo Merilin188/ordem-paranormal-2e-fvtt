@@ -22,7 +22,7 @@ export class EventoData extends foundry.abstract.TypeDataModel {
         rodada: new NumberField({ required: true, initial: 0, min: 0, integer: true, nullable: false }),
         narracao: new HTMLField({ required: true, initial: "", blank: true }),
         efeito: new HTMLField({ required: true, initial: "", blank: true }),
-      }), { initial: [] }),
+      }), { initial: () => [] }),
 
       disparado: new BooleanField({ required: true, initial: false }),
       // A rodada da cena em que o gatilho caiu; -1 enquanto não disparado.

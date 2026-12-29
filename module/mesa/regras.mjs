@@ -138,6 +138,8 @@ function sanearEvidencia(d, { mestre, usuario, novo, mesa }) {
   if (mestre) {
     if (tem("som")) r.som = txt(d.som, 400);
     if (tem("ver")) r.ver = normalizarVer(d.ver);
+    if (tem("assina")) r.assina = txt(d.assina, 60);
+    if (tem("autor")) r.autor = txt(d.autor, 40);
     if (tem("travada")) r.travada = Boolean(d.travada);
   }
   return r;
@@ -417,6 +419,25 @@ export function chaveDoRosto(atorId, src) {
   let h = 5381;
   for (const c of `${atorId ?? ""}|${String(src ?? "").split("?")[0]}`) h = ((h * 33) ^ c.codePointAt(0)) >>> 0;
   return `r${h.toString(36)}`;
+}
+
+/**
+ * Onde se clica para marcar uma caixinha da página: ela é minúscula, então a área passa dela e
+ * pega o começo da frase, sem invadir a de cima, a de baixo ou a do lado. `campos`: os da
+ * página, `[id, "m"|"t", x, y, w, h]`, em fração dela. Volta `{x, y, w, h}`, também em fração.
+ */
+export function areaDaCaixinha(campos, [id, , x, y, w, h]) {
+  const cy = y + h / 2;
+  let [cima, baixo, direita] = [cy - 0.015, cy + 0.015, x + w + 0.035];
+  for (const [outro, tipo, ox, oy, , oh] of campos) {
+    if (outro === id || tipo !== "m") continue;
+    const oc = oy + oh / 2;
+    if (Math.abs(ox - x) < 0.06) {
+      if (oc < cy) cima = Math.max(cima, (oc + cy) / 2); else baixo = Math.min(baixo, (oc + cy) / 2);
+    } else if (ox > x && Math.abs(oc - cy) < 0.012) direita = Math.min(direita, ox - 0.012);
+  }
+  const esquerda = x - 0.012;
+  return { x: esquerda, y: cima, w: direita - esquerda, h: baixo - cima };
 }
 
 /** As aberturas de um livro: a capa sozinha, depois de duas em duas. Páginas a partir de 0. */

@@ -381,10 +381,12 @@ $mao: "Segoe Print", "Ink Free", "Bradley Hand", "Chalkboard SE", "Comic Neue", 
   .op2-mesa__visor > .op2-folha { width: auto; aspect-ratio: 0.7449; }
   .op2-folha__marca {
     position: absolute; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; line-height: 0;
-    &:hover { background: rgb(255 214 140 / 40%); }
-    &--sim::after { content: ""; position: absolute; inset: -45% -40% 5% 8%; background: #e02a1c; clip-path: polygon(0 58%, 13% 44%, 38% 70%, 88% 4%, 100% 14%, 41% 98%); filter: drop-shadow(0 0 1px #fff9); }
+    &:hover { background: rgb(255 214 140 / 22%); .op2-folha__caixa { background: rgb(255 214 140 / 55%); } }
+    .op2-folha__caixa { position: absolute; pointer-events: none; }
+    &--sim .op2-folha__caixa::after { content: ""; position: absolute; inset: -45% -40% 5% 8%; background: #e02a1c; clip-path: polygon(0 58%, 13% 44%, 38% 70%, 88% 4%, 100% 14%, 41% 98%); filter: drop-shadow(0 0 1px #fff9); }
   }
-  .op2-folha__linhas { position: absolute; min-height: 0; padding: 0 1%; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #1b2f6b; font: 2.9cqw/1.42 $mao; white-space: pre-wrap; overflow: hidden; resize: none; &:is(textarea) { overflow-y: auto; &:hover, &:focus { background: rgb(255 246 214 / 45%); } } }
+  // Duas classes: sem isso a regra geral de textarea vence, e o texto sai claro sobre o papel claro.
+  .op2-folha .op2-folha__linhas { position: absolute; min-height: 0; padding: 0 1%; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #1b2f6b; font: 2.9cqw/1.42 $mao; white-space: pre-wrap; overflow: hidden; resize: none; &:is(textarea) { overflow-y: auto; &:hover, &:focus { background: rgb(255 246 214 / 45%); } } }
 
   // -- Janelinhas --
   .op2-quem-e, .op2-nova-evidencia { img { display: block; max-width: 220px; max-height: 220px; margin: 0 auto 10px; border: 0; object-fit: contain; } }

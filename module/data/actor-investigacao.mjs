@@ -58,26 +58,26 @@ export class InvestigacaoData extends foundry.abstract.TypeDataModel {
        * Ídolo, seja na rodada 1 ou na 50 (achado em uso real). O roteiro virou Item, com
        * rodadas relativas, e a investigação só guarda o vínculo.
        */
-      eventos: new ArrayField(new StringField(), { initial: [] }),
+      eventos: new ArrayField(new StringField(), { initial: () => [] }),
 
       // Quem participa — não quem tem token numa Scene específica.
-      participantes: new ArrayField(new StringField(), { initial: [] }),
-      ordemParticipantes: new ArrayField(new StringField(), { initial: [] }),
+      participantes: new ArrayField(new StringField(), { initial: () => [] }),
+      ordemParticipantes: new ArrayField(new StringField(), { initial: () => [] }),
       // Quem já agiu na rodada corrente — controle manual (spec não automatiza
       // turnos, §5.2), zerado a cada `avancarRodada()`.
-      jaAgiram: new ArrayField(new StringField(), { initial: [] }),
+      jaAgiram: new ArrayField(new StringField(), { initial: () => [] }),
 
       // POIs e desafios de acesso vinculados a esta investigação (spec §6.2/§7).
-      pois: new ArrayField(new StringField(), { initial: [] }),
-      desafios: new ArrayField(new StringField(), { initial: [] }),
+      pois: new ArrayField(new StringField(), { initial: () => [] }),
+      desafios: new ArrayField(new StringField(), { initial: () => [] }),
 
       // Preparar com antecedência não deveria revelar na hora — o mestre pode
       // vincular um POI/desafio/participante e só torná-lo visível aos
       // jogadores quando a cena pedir (achado em uso real). Listas separadas de
       // UUIDs ocultos, não um campo por item: nada muda no vínculo em si.
-      poisOcultos: new ArrayField(new StringField(), { initial: [] }),
-      desafiosOcultos: new ArrayField(new StringField(), { initial: [] }),
-      participantesOcultos: new ArrayField(new StringField(), { initial: [] }),
+      poisOcultos: new ArrayField(new StringField(), { initial: () => [] }),
+      desafiosOcultos: new ArrayField(new StringField(), { initial: () => [] }),
+      participantesOcultos: new ArrayField(new StringField(), { initial: () => [] }),
 
       // Travas de 1×-por-investigação (spec §6.4/§6.5).
       recapitularUsado: trava(),

@@ -5,6 +5,19 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+- **Uma lista vazia não é mais dividida entre documentos**: num campo que ainda não existia no mundo, anotar num ponto
+  anotava em todos (um item de uma cena aparecia no quadro de outra). Vale para todos os modelos de dados.
+- **Fotos e fitas de áudio entram no quadro com o ponto, ocultas**: antes, o handout só virava papel depois de
+  descoberto, e o mestre abria o quadro sem achar as fitas. Agora ele vê tudo desde já, e cada jogador passa a ver
+  quando descobre a pista ou recebe a leitura da ferramenta. O que o mestre mostrou a todos à mão continua de todos.
+- **Compêndio: dá para marcar na página destacada**, direto na mesa ou vendo de perto, e a marca é a mesma do livro. A
+  área de clique ficou maior e não invade a caixinha vizinha, um clique não se perde mais quando o quadro muda no meio
+  dele, e quem não pode marcar é avisado do motivo. O que se escreve nas páginas de relatório sai à tinta, como no papel
+  (saía claro sobre o papel claro).
+- **Item recebido vira polaroid no Quadro Mental**: quando um personagem recebe um item guardado numa pista ou num
+  desafio do ponto (pelo card, pelo Sussurro ou arrastado para a ficha), a foto dele aparece no quadro, com o fio até o
+  ponto. Vê a foto quem vê a pista e quem recebeu o item; contada a pista ao grupo, todos. Item de desafio aparece para
+  todos. Gastar o item não tira a foto; resetar a cena tira.
 - **Prontidão: escolha quem usa**: quem controla mais de um personagem com a habilidade (o mestre, todos) escolhe na
   janela quem gasta os 2 PD, com os da cena primeiro e o motivo ao lado de quem não pode. Antes era sempre o primeiro
   personagem do mundo, e depois dele ninguém mais podia usar na rodada.

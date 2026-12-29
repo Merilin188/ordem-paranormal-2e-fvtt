@@ -65,5 +65,8 @@ test("o quanto o grupo já viu de um ponto: cada coisa conta uma vez", async () 
   const poi = { uuid: "Item.p", system: { informacoes: [{ id: "1", contadaPor: ["a"] }, { id: "2", contadaPor: [] }], leiturasContadas: [], transicoes: [{ id: "t", mostrada: true }, { id: "u" }] } };
   const agente = (...infos) => ({ system: { estado: { infosReveladas: new Set(infos) } } });
   assert.equal(quantoJaViram(poi, []), 2);
+  const comItem = { ...poi, system: { ...poi.system, informacoes: [{ id: "k", itens: ["Item.sol"] }], leiturasContadas: [], transicoes: [], itensEntregues: [{ item: "Item.sol", por: ["a"] }] } };
+  assert.equal(quantoJaViram(comItem, []), 1, "item entregue também é chegar ao ponto");
+  assert.equal(quantoJaViram(comItem, [agente("Item.p:k")]), 1, "a pista e o item dela contam uma vez só");
   assert.equal(quantoJaViram(poi, [agente("Item.p:1", "Item.p:2"), agente("Item.p:2", "Item.outro:9")]), 3);
 });

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
+import { areaDaCaixinha,
   aberturaDaPagina, aberturas, aplicar, caminhoDoTraco, chaveDoRosto, comFilhos, curvaDoFio, diferencas, esticar, evidenciaEm, fatorPossivel, juntar, levarPregados, menorTamanho, mesaDe, naBeira,
   paraDentro, paraFora, podeVer, privadasDe, riscosEm, sanearMudanca, separar, simplificar, vaga,
 } from "../mesa/regras.mjs";
@@ -102,6 +102,19 @@ test("o risco perde os pontos que não fazem falta e guarda as quinas", () => {
   assert.match(caminhoDoTraco([0, 0, 10, 0, 10, 10]), /^M0 0Q10 0 .*L10 10$/);
   const c = curvaDoFio({ x: 0, y: 0 }, { x: 200, y: 0 });
   assert.ok(c.meio.y > 0 && c.meio.x === 100, "o cordão faz barriga para baixo");
+});
+
+test("caixinha do livro: a área de clique passa do quadradinho sem invadir a vizinha", () => {
+  const campos = [["a", "m", 0.1964, 0.6287, 0.0216, 0.0168], ["b", "m", 0.2145, 0.6469, 0.0216, 0.0155], ["c", "m", 0.5812, 0.6563, 0.0243, 0.0168], ["t", "t", 0.1, 0.6, 0.7, 0.1],
+    ["d", "m", 0.2334, 0.2284, 0.0243, 0.0202], ["e", "m", 0.26, 0.2277, 0.0234, 0.0208], ["f", "m", 0.3586, 0.2277, 0.0234, 0.0208]];
+  const [a, b, c, , , e, f] = campos.map((campo) => areaDaCaixinha(campos, campo));
+  for (const [area, [, , x, y, w, h]] of [[a, campos[0]], [b, campos[1]], [c, campos[2]], [f, campos[6]]]) {
+    assert.ok(area.x < x && area.x + area.w > x + w, "passa para os lados");
+    assert.ok(area.y <= y + h / 2 - 0.006 && area.y + area.h >= y + h / 2 + 0.006);
+  }
+  assert.ok(a.y + a.h <= b.y + 1e-9, "a de cima acaba onde a de baixo começa");
+  assert.ok(c.h > 0.029, "sem vizinha na coluna, a folga é inteira");
+  assert.ok(e.x + e.w <= f.x + 1e-9, "nem invade a do lado");
 });
 
 test("o livro abre na capa, depois de duas em duas", () => {

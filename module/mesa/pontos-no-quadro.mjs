@@ -17,12 +17,14 @@ const L = (chave, dados) => (dados ? game.i18n.format(`OP2.Mesa.Pontos.${chave}`
 
 const pontosDa = (investigacao) => (investigacao?.system.pois ?? []).map((uuid) => fromUuidSync(uuid)).filter((p) => p?.type === "ponto-interesse");
 
-/** Quantas coisas deste ponto o grupo já viu: pistas de alguém, contadas ao grupo e cenas mostradas. */
+/** Quantas coisas deste ponto o grupo já viu: pistas de alguém, contadas ao grupo, itens recebidos e cenas mostradas. */
 export function quantoJaViram(poi, personagens) {
   const prefixo = `${poi.uuid}:`;
   const vistas = new Set(personagens.flatMap((a) => [...(a.system.estado?.infosReveladas ?? [])]).filter((c) => c.startsWith(prefixo)).map((c) => c.slice(prefixo.length)));
   for (const i of poi.system.informacoes ?? []) if (i.contadaPor?.length) vistas.add(i.id);
   for (const c of poi.system.leiturasContadas ?? []) vistas.add(c.id);
+  // O item conta pela pista que o guarda: achada e entregue são a mesma descoberta.
+  for (const { item } of poi.system.itensEntregues ?? []) vistas.add(poi.system.informacoes?.find((i) => i.itens?.includes(item))?.id ?? item);
   for (const t of poi.system.transicoes ?? []) if (t.mostrada) vistas.add(`cena-${t.id}`);
   return vistas.size;
 }

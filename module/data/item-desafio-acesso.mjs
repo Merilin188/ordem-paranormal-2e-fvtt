@@ -48,7 +48,7 @@ export class DesafioAcessoData extends foundry.abstract.TypeDataModel {
 
       // Itens guardados atrás do obstáculo (o gládio e o elmo dentro do baú): vencer o
       // desafio manda ao mestre um card com eles, e é ele quem transfere.
-      itens: new ArrayField(new StringField({ required: true, blank: false }), { initial: [] }),
+      itens: new ArrayField(new StringField({ required: true, blank: false }), { initial: () => [] }),
 
       /** Alcançar: a DT do obstáculo e se alguém já alcançou. */
       alcancar: new SchemaField({
@@ -97,9 +97,9 @@ export class DesafioAcessoData extends foundry.abstract.TypeDataModel {
       // da senha; default d6 clássico de Mastermind (docs/LACUNAS.md).
       tamanhoSenha: new NumberField({ required: true, initial: 4, min: 1, max: 8, integer: true, nullable: false }),
       facesSenha: new NumberField({ required: true, initial: 6, min: 2, max: 12, integer: true, nullable: false }),
-      senha: new ArrayField(new NumberField({ required: true, min: 1, integer: true, nullable: false }), { initial: [] }),
+      senha: new ArrayField(new NumberField({ required: true, min: 1, integer: true, nullable: false }), { initial: () => [] }),
       // Dado de cada posição (ex.: d8 + d6 + d12). Vazio = todas usam `facesSenha`.
-      facesPorPosicao: new ArrayField(new NumberField({ required: true, min: 2, max: 20, integer: true, nullable: false }), { initial: [] }),
+      facesPorPosicao: new ArrayField(new NumberField({ required: true, min: 2, max: 20, integer: true, nullable: false }), { initial: () => [] }),
       // O mestre pode esconder dos jogadores as tentativas e o progresso do arrombamento.
       ocultarTentativas: new BooleanField({ required: true, initial: false }),
       ocultarProgresso: new BooleanField({ required: true, initial: false }),
@@ -112,7 +112,7 @@ export class DesafioAcessoData extends foundry.abstract.TypeDataModel {
         // dado de Crime (spec §7.1) sem contador novo — o histórico já é a contagem.
         atorId: new StringField({ required: true, initial: "", blank: true }),
         rodada: new NumberField({ required: true, initial: 0, integer: true, nullable: false }),
-      }), { initial: [] }),
+      }), { initial: () => [] }),
 
       // HACKEAR (spec §7.3): duas abordagens independentes, cada uma com o próprio
       // estado — mesmo espírito de Arrombar/Destrancar não consumirem tentativa uma
@@ -130,7 +130,7 @@ export class DesafioAcessoData extends foundry.abstract.TypeDataModel {
           // O computador do Ato I não muda o problema por faixa: muda quanto tempo o
           // jogador tem para resolvê-lo. 0 = usa o timer padrão de 10s (spec §7.3).
           segundos: new NumberField({ required: true, initial: 0, min: 0, integer: true, nullable: false }),
-        }), { initial: [] }),
+        }), { initial: () => [] }),
         ultimaTentativaRodada: new NumberField({ required: true, initial: -1, integer: true, nullable: false }),
         resolvido: new BooleanField({ required: true, initial: false }),
       }),
@@ -148,7 +148,7 @@ export class DesafioAcessoData extends foundry.abstract.TypeDataModel {
         perguntas: new ArrayField(new SchemaField({
           pergunta: new StringField({ required: true, initial: "", blank: true }),
           resposta: new StringField({ required: true, initial: "", blank: true }),
-        }), { initial: [] }),
+        }), { initial: () => [] }),
         ultimaTentativaRodada: new NumberField({ required: true, initial: -1, integer: true, nullable: false }),
         resolvido: new BooleanField({ required: true, initial: false }),
       }),
