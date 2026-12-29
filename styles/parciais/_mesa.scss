@@ -166,9 +166,9 @@ $mao: "Segoe Print", "Ink Free", "Bradley Hand", "Chalkboard SE", "Comic Neue", 
     box-shadow: inset 0 0.5cqw 0 rgb(255 255 255 / 20%), inset 0 -1cqw 0 rgb(0 0 0 / 45%);
   }
   .op2-mesa__fita > .op2-fita { position: relative; height: 100%; }
-  .op2-fita__porta { flex: 1; min-height: 0; padding: 1.8cqw 6cqw; border-radius: 2cqw; background: #110e0c; box-shadow: inset 0 1cqw 2.5cqw #000, 0 0.3cqw 0 rgb(255 255 255 / 12%); }
+  .op2-fita__porta { display: flex; gap: 2.2cqw; flex: 1; min-height: 0; padding: 1.8cqw 1.8cqw 1.8cqw 3.4cqw; border-radius: 2cqw; background: #110e0c; box-shadow: inset 0 1cqw 2.5cqw #000, 0 0.3cqw 0 rgb(255 255 255 / 12%); }
   .op2-fita__cassete {
-    display: flex; flex-direction: column; height: 100%; padding: 1.6cqw 3cqw 2.4cqw; border-radius: 1.4cqw; box-shadow: inset 0 0 0 0.4cqw rgb(0 0 0 / 25%);
+    display: flex; flex-direction: column; flex: 1; min-width: 0; height: 100%; padding: 1.6cqw 3cqw 2.4cqw; border-radius: 1.4cqw; box-shadow: inset 0 0 0 0.4cqw rgb(0 0 0 / 25%);
     background: linear-gradient(180deg, transparent 62%, #8c1d17 62% 70%, #c98b2b 70% 76%, transparent 76%), linear-gradient(170deg, #e6decb, #c9bea5);
   }
   .op2-fita__etiqueta { flex: none; height: 9cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-bottom: 0.4cqw solid rgb(60 40 20 / 35%); color: #26221d; font: 6.6cqw/8.6cqw $mao; text-align: center;
@@ -197,6 +197,16 @@ $mao: "Segoe Print", "Ink Free", "Bradley Hand", "Chalkboard SE", "Comic Neue", 
     &::-webkit-slider-thumb { appearance: none; width: 3cqw; height: 5cqw; margin-top: -1.8cqw; border: 0; border-radius: 0.6cqw; background: linear-gradient(90deg, #f4ecd9 45%, #6b6252 45% 55%, #f4ecd9 55%); box-shadow: 0 0.4cqw 0.8cqw #000; }
     &::-moz-range-thumb { width: 3cqw; height: 5cqw; border: 0; border-radius: 0.6cqw; background: #f4ecd9; }
   }
+  // O volume é um botão deslizante em pé, ao lado da fita. A faixa clicável é bem mais larga que o risco.
+  .op2-fita__volume { --volume: 1; flex: none; display: flex; flex-direction: column; align-items: center; gap: 1.2cqw; width: 8cqw; i { flex: none; height: 4.6cqw; color: #ffb547; font-size: 4.2cqw; line-height: 4.6cqw; } }
+  .op2-fita .op2-fita__fader {
+    writing-mode: vertical-lr; direction: rtl; flex: 1; min-height: 0; width: 8cqw; height: auto; margin: 0; padding: 0; appearance: none; border: 0; background: transparent; cursor: pointer; pointer-events: auto;
+    &::-webkit-slider-runnable-track { width: 1.6cqw; height: 100%; border: 0; border-radius: 1cqw; background: linear-gradient(0deg, #ffb547 calc(100% * var(--volume)), #3b342c 0); box-shadow: none; }
+    &::-moz-range-track { width: 1.6cqw; height: 100%; border: 0; border-radius: 1cqw; background: linear-gradient(0deg, #ffb547 calc(100% * var(--volume)), #3b342c 0); }
+    &::-webkit-slider-thumb { appearance: none; width: 6.4cqw; height: 3.6cqw; margin-left: -2.4cqw; border: 0; border-radius: 0.6cqw; background: linear-gradient(0deg, #f4ecd9 42%, #6b6252 42% 58%, #f4ecd9 58%); box-shadow: 0 0.4cqw 0.8cqw #000; }
+    &::-moz-range-thumb { width: 6.4cqw; height: 3.6cqw; border: 0; border-radius: 0.6cqw; background: #f4ecd9; }
+  }
+  .op2-fita input:focus-visible { outline: 0.7cqw solid #ffd98a; outline-offset: 0.3cqw; }
   .op2-fita__teclas { flex: none; display: flex; gap: 1cqw; height: 11cqw; padding: 0.6cqw; border-radius: 1.2cqw; background: #0d0b09; }
   .op2-fita .op2-fita__tecla {
     flex: 1; display: grid; place-items: center; width: auto; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0.8cqw; background: linear-gradient(180deg, #e9e1cf, #b9ae97); color: #26201a !important; font-size: 4.6cqw; line-height: 1; cursor: pointer; pointer-events: auto; box-shadow: inset 0 -1cqw 0 rgb(0 0 0 / 28%), inset 0 0.4cqw 0 rgb(255 255 255 / 60%);

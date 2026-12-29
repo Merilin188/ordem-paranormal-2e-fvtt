@@ -3577,7 +3577,9 @@
         "Avancar": "Avançar 10 segundos",
         "Posicao": "Posição da fita",
         "NaoAbriu": "Esse áudio não abriu. O arquivo pode ter sido movido ou apagado.",
-        "SemVolume": "O volume de Interface do seu Foundry está no zero: a fita está tocando, mas sem som. Ele fica na aba de playlists."
+        "SemVolume": "O volume de Interface do seu Foundry está no zero: a fita está tocando, mas sem som. Ele fica na aba de playlists.",
+        "Volume": "Volume das fitas (só neste computador)",
+        "VolumeValor": "Volume {valor}%"
       },
       "Pontos": {
         "Titulo": "Pontos no Quadro Mental",

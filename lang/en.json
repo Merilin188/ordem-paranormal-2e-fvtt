@@ -3577,7 +3577,9 @@
         "Avancar": "Forward 10 seconds",
         "Posicao": "Tape position",
         "NaoAbriu": "This audio did not open. The file may have been moved or deleted.",
-        "SemVolume": "Your Foundry Interface volume is at zero: the tape is playing, but silent. You can change it in the playlists tab."
+        "SemVolume": "Your Foundry Interface volume is at zero: the tape is playing, but silent. You can change it in the playlists tab.",
+        "Volume": "Tape volume (this computer only)",
+        "VolumeValor": "Volume {valor}%"
       },
       "Pontos": {
         "Titulo": "Points on the Mind Board",

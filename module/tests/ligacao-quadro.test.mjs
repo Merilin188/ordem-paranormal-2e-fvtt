@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { deveriaTer, idDaFoto, fotoDaPista, somDaPista, idDaPista, idDoPonto, pontoDoPapel, sincronizar, temNovidade } from "../mesa/ligacao-regras.mjs";
-import { caixaDoPostit, evidenciaEm, letraDoPostit, privadasDe, relogioDaFita, sanearMudanca } from "../mesa/regras.mjs";
+import { caixaDoPostit, evidenciaEm, ganhoDaFita, letraDoPostit, privadasDe, relogioDaFita, sanearMudanca, volumeDaFita } from "../mesa/regras.mjs";
 
 const vazio = () => ({ aberta: true, nome: "Caso", tamanho: 0, evidencias: {}, fios: {}, tracos: {}, livro: {} });
 const info = (id, extra = {}) => ({ id, texto: `texto ${id}`, aberta: false, contadaPor: [], ...extra });
@@ -127,6 +127,14 @@ test("toca-fitas: só o mestre escolhe o áudio, e o tempo se lê como num apare
   assert.equal(relogioDaFita(90, 83), "1:23 / 1:23");
   assert.equal(relogioDaFita(0), "0:00");
   assert.equal(relogioDaFita(undefined, NaN), "0:00");
+  // Recado baixo sobe até onde não estoura; música alta fica como está; silêncio e gravação quase muda não viram chiado.
+  assert.equal(ganhoDaFita({ pico: 0.24, media: 0.019 }).toFixed(2), "3.75");
+  assert.equal(ganhoDaFita({ pico: 0.95, media: 0.2 }), 1);
+  assert.equal(ganhoDaFita({ pico: 0.01, media: 0.001 }), 4);
+  assert.equal(ganhoDaFita({ pico: 0, media: 0 }), 1);
+  // No volume máximo, com o ganho junto, nada passa de 1.
+  assert.ok(volumeDaFita(100) * ganhoDaFita({ pico: 0.24, media: 0.019 }) * 0.24 <= 0.9 + 1e-9);
+  assert.deepEqual([volumeDaFita(0), volumeDaFita(100), volumeDaFita(250), volumeDaFita("x")], [0, 1, 1, 0]);
 });
 
 test("cena fora de jogo ou ponto sem a confirmação do mestre: nada entra, e o que já estava some", () => {

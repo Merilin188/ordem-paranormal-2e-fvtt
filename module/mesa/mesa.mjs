@@ -11,6 +11,7 @@ import { registrarPontosNoQuadro } from "./pontos-no-quadro.mjs";
 import { registrarRostos } from "./rostos.mjs";
 import { registrarLivro } from "./livro-app.mjs";
 import { registrarCenario } from "./cenario.mjs";
+import { registrarFita } from "./fita.mjs";
 import { alternarMesa, registrarMesaApp } from "./mesa-app.mjs";
 
 function posicionarBotao() {
@@ -34,6 +35,7 @@ function criarBotao() {
 /** Chamar no `init`: configuração e atalho só se registram antes do `ready`. */
 export function registrarMesa() {
   registrarDados();
+  registrarFita();
   registrarLigacao();
   registrarPontosNoQuadro();
   registrarRostos();

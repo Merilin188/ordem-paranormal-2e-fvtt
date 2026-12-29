@@ -1095,7 +1095,7 @@ class MesaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   #aoTeclar(e) {
     // No toca-fitas, Enter e espaço apertam a tecla (e espaço não pausa o jogo); as setas andam no trilho.
-    if (e.target.matches?.("[data-action=fita], .op2-fita__trilho") && ["Enter", " ", ...(e.target.matches("input") ? ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"] : [])].includes(e.key)) return e.stopPropagation();
+    if (e.target.matches?.("[data-action=fita], .op2-fita input") && ["Enter", " ", ...(e.target.matches("input") ? ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"] : [])].includes(e.key)) return e.stopPropagation();
     const id = e.target.closest?.(".op2-ev")?.dataset.id;
     const parar = () => { e.preventDefault(); e.stopPropagation(); };
     if (e.key === "Escape") {

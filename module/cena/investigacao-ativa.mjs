@@ -15,6 +15,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { lerConfig } from "../settings/register.mjs";
+import { souOMestre } from "../ui/janelas.mjs";
 import { ordenarCenas } from "./arquivo-cenas.mjs";
 
 export const estaArquivada = (investigacao) => Boolean(investigacao?.getFlag?.(SYSTEM_ID, "arquivada"));
@@ -34,6 +35,18 @@ export async function alternarArquivada(investigacao) {
   if (arquivar) arquivadaAberta = null;
   if (arquivar && estaAtiva(investigacao)) await alternarAtiva(investigacao);
   await investigacao.setFlag(SYSTEM_ID, "arquivada", arquivar);
+}
+
+/**
+ * Migração pontual: em mundos anteriores ao "em jogo", toda investigação era visível a quem participava. Só roda se a
+ * lista NUNCA foi gravada: vazia é escolha do mestre (nada em jogo), e tratá-la como mundo antigo punha todas as cenas
+ * em jogo a cada recarga, à vista dos jogadores. Mundo sem investigação grava a lista vazia e fica resolvido.
+ */
+export async function migrarInvestigacoesAtivas() {
+  if (!souOMestre()) return;
+  const chave = `${SYSTEM_ID}.investigacoesAtivasUuids`;
+  if (game.settings.storage.get("world").some((s) => s.key === chave)) return;
+  await game.settings.set(SYSTEM_ID, "investigacoesAtivasUuids", todasInvestigacoes().filter((i) => !estaArquivada(i)).map((i) => i.uuid));
 }
 
 /** @returns {Actor[]} as marcadas "em jogo" pelo mestre — todas, ativas ou não, seguem em `todasInvestigacoes()`. */

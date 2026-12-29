@@ -5,6 +5,12 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+- **Volume em cada fita do Quadro Mental**: um controle deslizante na própria fita. Vale só para aquele computador e
+  para todas as fitas. Gravação baixa demais é reforçada sozinha, sem distorcer.
+- **Corrigido**: tirar todas as investigações de "Em jogo" não durava. Quando o mestre recarregava a página, o sistema
+  punha todas em jogo de novo, e os jogadores viam as cenas antes da hora.
+- **Corrigido**: a fita do Quadro Mental girava muda quando se clicava rápido em avançar ou voltar, e emudecia de vez
+  ao pausar um áudio com mais de 10 minutos.
 - **Quadro Mental só com a investigação em jogo**: o quadro aparece para quem é participante da investigação ligada a
   ele **e** só enquanto ela está "Em jogo". Sem nenhuma, a tela fica vazia, como o Painel. Quadro sem investigação
   ligada é só do mestre. As gavetas de pistas e pontos seguem a mesma regra.

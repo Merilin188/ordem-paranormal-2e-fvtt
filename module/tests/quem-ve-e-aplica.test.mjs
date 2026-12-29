@@ -14,6 +14,26 @@ test("participar é ter o personagem na cena, e à vista: sem personagem ou ocul
   assert.equal(participaDe(cena, { character: null }), false);
 });
 
+test("nada em jogo é escolha do mestre: recarregar não põe as cenas em jogo de novo", async () => {
+  const { migrarInvestigacoesAtivas } = await import("../cena/investigacao-ativa.mjs");
+  const antes = globalThis.game, gravou = [];
+  const cena = (uuid, arquivada) => ({ uuid, name: uuid, type: "investigacao", getFlag: () => arquivada });
+  const eu = { id: "gm", isGM: true };
+  const mundo = (guardados) => ({
+    ...antes, user: eu, users: { activeGM: eu }, actors: [cena("Actor.a", false), cena("Actor.b", true)],
+    settings: { get: () => [], set: async (_s, _k, v) => gravou.push(v), storage: new Map([["world", guardados]]) },
+  });
+  try {
+    globalThis.game = mundo([{ key: "ordem-paranormal-2e.investigacoesAtivasUuids" }]);
+    await migrarInvestigacoesAtivas();
+    assert.deepEqual(gravou, []);
+    // Mundo antigo, em que a lista nunca existiu: entra o que não está arquivado.
+    globalThis.game = mundo([]);
+    await migrarInvestigacoesAtivas();
+    assert.deepEqual(gravou, [["Actor.a"]]);
+  } finally { globalThis.game = antes; }
+});
+
 test("cena arquivada nunca está em jogo, mesmo com o uuid sobrando na lista", async () => {
   const { estaAtiva } = await import("../cena/investigacao-ativa.mjs");
   const antes = game.settings.get;

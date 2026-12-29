@@ -131,12 +131,16 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   não volta. Quem desfaz uma descoberta chama `tirarDoQuadro()`; encerrar a cena não chama.
   Texto vira post-it, imagem vira foto e áudio vira `fita`, cada um com id próprio (`fotoDaPista`, `somDaPista`).
 - **Toca-fitas** (`mesa/fita.mjs`): quem toca, e onde parou, vive no módulo, não no elemento (o papel é refeito a cada
-  mudança). Uma fita por vez, só nesta tela.
+  mudança). Uma fita por vez, só nesta tela. Os botões só mudam o estado; quem mexe no som é `obedecer()`, em série: o
+  Foundry ignora `play()` no meio de outra ordem e quebra ao retomar áudio de mais de 10 min (`longo()` fala com o elemento).
+  O volume (`fitaVolume`) é de cada computador.
 - **Ferramenta da Ordem passa pelo mestre** (`cena/ferramenta-mestre.mjs`): quem usa chama `pedirAoMestre()`; o estado vive na
   flag `ferramenta` da mensagem. O ponto guarda `ferramentas` (texto), `midias` (imagem e áudio) e `leituras` (outras
   descobertas); `pecasDaFerramenta()` junta tudo em peças com id fixo (`f-<ferramenta>-<leitura>-<tipo>`), e a peça anda
   pelos mesmos caminhos da linha do quadro (`infosReveladas`, contar ao grupo, Quadro Mental) via `linhaDoPonto()`.
   A linha do quadro também tem `imagem` e `audio`: todo card ou painel que a mostra usa `pistaEmHtml()` (`cena/leituras.mjs`).
+- **Lista vazia de "Em jogo" é escolha do mestre**, não mundo antigo: migração olha se o setting já foi gravado, nunca
+  se está vazio (`migrarInvestigacoesAtivas`). O erro punha todas as cenas à vista dos jogadores a cada F5 do mestre.
 - **Automação que só pode acontecer uma vez pergunta `souOMestre()` ou `fuiEu()`** (`ui/janelas.mjs`), nunca
   `activeGM` direto: a mesma pessoa pode estar em duas janelas. No `init`, `game.user` ainda é nulo: nada de socket.
 - **Equipar passa por `equipar()`** (`cena/equipar.mjs`): mão, roupa, custo no conflito e card. Bônus e luz só valem

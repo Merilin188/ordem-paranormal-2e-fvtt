@@ -349,6 +349,18 @@ export function relogioDaFita(agora, total = 0) {
   return total > 0 ? `${m(Math.min(agora, total))} / ${m(total)}` : m(Math.max(0, agora || 0));
 }
 
+/**
+ * Quanto levantar uma gravação baixa: a fala de um recado costuma vir bem abaixo da música da mesa e some
+ * embaixo dela. Nunca abaixa, nunca passa de 4x e nunca estoura (o pico fica em 0,9).
+ */
+export function ganhoDaFita({ pico = 0, media = 0 } = {}) {
+  if (!(pico > 0) || !(media > 0)) return 1;
+  return Math.max(1, Math.min(4, 0.9 / pico, 0.1 / media));
+}
+
+/** O controle de volume (0 a 100) em volume de verdade: a curva dá o mesmo passo ao ouvido embaixo e em cima. */
+export const volumeDaFita = (controle) => (Math.min(100, Math.max(0, Number(controle) || 0)) / 100) ** 1.5;
+
 /** O tamanho do papel de uma pista escrita, pelo tanto de texto. */
 export function caixaDoTexto(titulo, texto) {
   const linhas = String(texto ?? "").split("\n").reduce((s, l) => s + Math.max(1, Math.ceil(l.length / 26)), 0);
