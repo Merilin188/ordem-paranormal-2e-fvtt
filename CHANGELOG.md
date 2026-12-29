@@ -5,6 +5,12 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+- **Prontidão: escolha quem usa**: quem controla mais de um personagem com a habilidade (o mestre, todos) escolhe na
+  janela quem gasta os 2 PD, com os da cena primeiro e o motivo ao lado de quem não pode. Antes era sempre o primeiro
+  personagem do mundo, e depois dele ninguém mais podia usar na rodada.
+- **Corrigido**: o botão Prontidão não fazia nada no teste pedido pelo mestre; um segundo uso no mesmo card apagava a
+  nota do primeiro; fora de combate e de cena em jogo, a habilidade ficava travada depois do primeiro uso (ali, agora,
+  é uma vez por teste).
 - **A foto da transição de cena entra oculta no Quadro Mental**: chega sozinha com o ponto, mas só o mestre vê, até
   escolher "Mostrar a todos" nela. Antes, a única imagem do ponto aparecia para o grupo junto com ele. Em cada
   transição ainda dá para escolher: à vista com o ponto, quando mostrar aos jogadores, ou nunca. Resetar a cena esconde

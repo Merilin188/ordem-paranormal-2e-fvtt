@@ -424,7 +424,7 @@ async function rolarSolicitado(ator, dataset) {
   });
   if (!roll) return;
   const html = await htmlDoTeste(roll, ator);
-  await comoMestre("ferrRegistrarSolicitacao", { mensagemId: mensagem.id, html });
+  await comoMestre("ferrRegistrarSolicitacao", { mensagemId: mensagem.id, html, roll: JSON.stringify(roll.toJSON()) });
 }
 
 async function rolarOposto(ator, dataset) {
@@ -449,11 +449,13 @@ async function repetirOposto({ mensagemId }) {
   await mensagem.update({ content: htmlOposto(dados), [`flags.${SYSTEM_ID}.oposto`]: dados });
 }
 
-async function registrarSolicitacao({ mensagemId, html }) {
+/** O pedido guarda a rolagem na flag, não em `rolls`: os dados já apareceram na tela, e a Prontidão precisa dela. */
+async function registrarSolicitacao({ mensagemId, html, roll }) {
   const mensagem = game.messages.get(mensagemId);
   const dados = foundry.utils.deepClone(mensagem?.getFlag(SYSTEM_ID, "solicitacao"));
   if (!dados) return;
   dados.resultadoHtml = html;
+  if (roll) dados.roll = roll;
   await mensagem.update({ content: htmlSolicitacao(dados), [`flags.${SYSTEM_ID}.solicitacao`]: dados });
 }
 

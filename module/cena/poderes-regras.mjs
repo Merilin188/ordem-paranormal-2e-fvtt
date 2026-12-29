@@ -27,6 +27,23 @@ export function ajustesDoTeste(nome, antes, depois, gastos, mentoriaEm = null, m
   return ajustes;
 }
 
+/* ---- Prontidão: quem gasta os PD ---- */
+
+/**
+ * Quem aparece na janela da Prontidão, e quem já vem escolhido: os da cena primeiro, quem não
+ * pode (já usou nesta rodada, sem PD) no fim do grupo dele. `preferidos` ganham na ordem: o
+ * personagem de quem clicou, depois o dono do teste. Pura.
+ * @param {{id: string, nome: string, naCena: boolean, usou: boolean, semPD: boolean}[]} candidatos
+ * @returns {{opcoes: object[], padrao: string|null}} `padrao` nulo: ninguém pode agora
+ */
+export function quemPodeProntidao(candidatos, preferidos = []) {
+  const pode = (c) => !c.usou && !c.semPD;
+  const opcoes = [...candidatos].sort((a, b) => (b.naCena - a.naCena) || (pode(b) - pode(a)) || a.nome.localeCompare(b.nome));
+  const podem = opcoes.filter(pode);
+  const preferido = preferidos.map((id) => podem.find((c) => c.id === id)).find(Boolean);
+  return { opcoes, padrao: (preferido ?? podem[0])?.id ?? null };
+}
+
 /* ---- Prontidão: aguardar pra agir ---- */
 
 /**

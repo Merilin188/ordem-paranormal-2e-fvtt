@@ -108,6 +108,8 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   fase ou escapar, `soltarPresos()` tira só o que ela pôs.
 - **Munição se lê, não se conta:** número no painel da tela (`ui/painel-municao.mjs`) e no
   card do ataque. Nada em cima do token (testado em uso real e recusado).
+- **Quem gasta a Prontidão se escolhe** (`pedirProntidao()` em `module/cena/poderes.mjs`, a mesma janela no teste, no
+  oposto e no Examinar): `game.user.character` só pré-seleciona. O limite é por rodada, ou por teste se nada conta rodadas.
 - **"Aguardar pra agir" está desligado, não apagado.** No Gamma a Prontidão é só a troca de
   um dado; `AGUARDAR_ATIVO` (`poderes-regras.mjs`) religa a fila, a janela e a declaração.
 - **Zona é região da cena com nome "Zona: X"** ("Zona do mestre: X" não aparece para o

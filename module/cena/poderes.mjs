@@ -9,9 +9,9 @@
  */
 import { custoReal } from "./gasto-pd.mjs";
 import { estadoFurtividade } from "./furtividade.mjs";
-import { ajustesDoTeste, dadosDoPlano } from "./poderes-regras.mjs";
+import { ajustesDoTeste, dadosDoPlano, quemPodeProntidao } from "./poderes-regras.mjs";
 import { estadoPerseguicao } from "./perseguicao.mjs";
-import { investigacaoAtiva } from "./investigacao-ativa.mjs";
+import { estaAtiva, investigacaoAtiva, investigacoesAtivas } from "./investigacao-ativa.mjs";
 import { SYSTEM_ID, patamarDoNivel } from "../config.mjs";
 import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
 import { registrarAcaoDeChat } from "../ui/chat.mjs";
@@ -455,13 +455,75 @@ export function chaveDaRodada() {
   return `i${investigacao?.id ?? ""}.${investigacao?.system?.rodada ?? 0}`;
 }
 
-/** Quem usa a Prontidão: um personagem do usuário com a habilidade e vivo (morto não gasta PD). */
-function quemUsaProntidao() {
+/**
+ * A rodada que limita a Prontidão. Sem nada contando rodadas (fora de combate e de cena em jogo) a chave
+ * nunca mudaria, e um uso travava a habilidade para sempre: aí o limite é uma vez por teste.
+ */
+function rodadaDaProntidao(mensagemId) {
+  if (game.combat?.started || estadoFurtividade().ativa || estadoPerseguicao().ativa) return chaveDaRodada();
+  // O mestre pode estar olhando uma cena que ainda prepara: vale a que está em jogo.
+  const vendo = investigacaoAtiva();
+  const emJogo = vendo && estaAtiva(vendo) ? vendo : investigacoesAtivas()[0];
+  return emJogo ? `i${emJogo.id}.${emJogo.system.rodada ?? 0}` : `m${mensagemId}`;
+}
+
+/**
+ * A janela da Prontidão: quem gasta os 2 PD e qual dado rola de novo. O jogador usa o personagem
+ * dele; quem controla mais de um (o mestre, todos) escolhe, com os da cena primeiro e o motivo ao
+ * lado de quem não pode. Ao confirmar, paga e marca o uso da rodada.
+ * @param {{dados: {valor: number, rotulo: string}[], alvo: Actor|{id: string, name: string}, mensagemId: string}} pedido
+ * @returns {Promise<{usuario: Actor, dado: number}|null>}
+ */
+async function pedirProntidao({ dados, alvo, mensagemId }) {
+  const avisar = (chave, extra) => { ui.notifications.warn(P(chave, extra)); return null; };
   const meus = game.actors.filter((a) => a.isOwner && a.type === "personagem" && poderDe(a, "prontidao"));
   const vivos = meus.filter((a) => !a.statuses?.has?.("morto"));
-  const usuario = vivos.find((a) => a.id === game.user.character?.id) ?? vivos[0] ?? null;
-  return { usuario, motivo: meus.length ? "ProntidaoMorto" : "ProntidaoSem" };
+  if (!vivos.length) return avisar(meus.length ? "ProntidaoMorto" : "ProntidaoSem");
+  if (!dados.length) return avisar("ProntidaoSemDado");
+
+  const { alvosDisponiveis } = await import("./encerrar-investigacao.mjs");
+  const naCena = new Set(alvosDisponiveis({ tipos: ["personagem"] }).map((a) => a.id));
+  const rodada = rodadaDaProntidao(mensagemId);
+  const jaUsou = (a) => poderDe(a, "prontidao").system.usadoNaRodada === rodada;
+  const { opcoes, padrao } = quemPodeProntidao(vivos.map((a) => ({
+    id: a.id, nome: a.name, naCena: naCena.has(a.id), usou: jaUsou(a), semPD: a.system.recursos.pd.value < custoReal(a, 2),
+  })), [game.user.character?.id, alvo.id]);
+  const usou = P(rodada === `m${mensagemId}` ? "ProntidaoMotivoUsouTeste" : "ProntidaoMotivoUsou");
+  const motivo = (o) => (o.usou ? usou : o.semPD ? P("ProntidaoMotivoPD") : "");
+  if (!padrao) return avisar("ProntidaoNinguem", { quem: opcoes.map((o) => `${o.nome} (${motivo(o)})`).join(", ") });
+
+  const pd = (id) => { const r = game.actors.get(id).system.recursos.pd; return `${r.value}/${r.max} PD`; };
+  const linha = (o) => `<option value="${o.id}" ${o.id === padrao ? "selected" : ""} ${motivo(o) ? "disabled" : ""}>${esc(o.nome)} — ${esc(motivo(o) || pd(o.id))}</option>`;
+  const fora = opcoes.filter((o) => !o.naCena);
+  const dentro = opcoes.filter((o) => o.naCena);
+  const lista = dentro.length && fora.length
+    ? `<optgroup label="${esc(P("ProntidaoNaCena"))}">${dentro.map(linha).join("")}</optgroup><optgroup label="${esc(P("ProntidaoForaDaCena"))}">${fora.map(linha).join("")}</optgroup>`
+    : opcoes.map(linha).join("");
+  const so = opcoes.length === 1 ? opcoes[0] : null;
+  const pergunta = !so ? P("ProntidaoQuem", { alvo: esc(alvo.name) })
+    : so.id === alvo.id ? P("ProntidaoPergunta", { nome: esc(so.nome) }) : P("ProntidaoOposto", { nome: esc(so.nome), alvo: esc(alvo.name) });
+  const escolha = await DialogV2.prompt({
+    window: { title: P("Prontidao"), icon: "fa-solid fa-bolt" },
+    classes: ["op2", "op2-ferr-dialogo"],
+    content: `<p>${pergunta}</p>
+      ${so ? "" : `<div class="form-group"><label>${P("ProntidaoQuemUsa")}</label><select name="quem">${lista}</select></div>`}
+      <div class="form-group">${so ? "" : `<label>${P("ProntidaoDado")}</label>`}<select name="d" aria-label="${esc(P("ProntidaoDado"))}">${dados.map((d) => `<option value="${d.valor}">${esc(d.rotulo)}</option>`).join("")}</select></div>`,
+    ok: { label: P("ProntidaoRerrolar"), callback: (_e, b) => ({ quem: b.form.elements.quem?.value ?? so.id, dado: Number(b.form.elements.d.value) }) },
+    rejectClose: false,
+  });
+  if (!escolha) return null;
+  const usuario = game.actors.get(escolha.quem);
+  // Outra tela pode ter usado enquanto esta janela estava aberta.
+  if (jaUsou(usuario)) return avisar("ProntidaoJaUsou");
+  if (!(await pagarPD(usuario, 2))) return null;
+  await poderDe(usuario, "prontidao").update({ "system.usadoNaRodada": rodada });
+  return { usuario, dado: escolha.dado };
 }
+
+/** Os dados que a Prontidão alcança: do teste, e que não caíram em 1. */
+const dadosDaProntidao = (dados) => dados.map((d, i) => ({ ...d, valor: d.indice ?? i }))
+  .filter((d) => !d.pavor && !d.consumido && d.dado && d.resultado !== 1)
+  .map((d) => ({ valor: d.valor, rotulo: `${d.componente?.rotulo ?? d.dado}: ${d.resultado}` }));
 
 /**
  * Prontidão num teste oposto (ex.: empate da perseguição): qualquer jogador com a
@@ -469,71 +531,40 @@ function quemUsaProntidao() {
  */
 async function prontidaoNoOposto(_autor, dataset) {
   const mensagem = game.messages.get(dataset.mensagemId);
-  const dados = mensagem?.getFlag(SYSTEM_ID, "oposto");
   const indice = Number(dataset.lado);
-  const lado = dados?.lados?.[indice];
-  if (!lado?.resultado || dados.resolvido) return;
-  const { usuario, motivo } = quemUsaProntidao();
-  if (!usuario) return void ui.notifications.warn(P(motivo));
-  const poder = poderDe(usuario, "prontidao");
-  const rodada = chaveDaRodada();
-  if (poder.system.usadoNaRodada === rodada) return void ui.notifications.warn(P("ProntidaoJaUsou"));
-  const elegiveis = lado.resultado.dados.map((d, i) => ({ ...d, i })).filter((d) => d.resultado !== 1 && d.dado);
-  if (!elegiveis.length) return void ui.notifications.warn(P("ProntidaoSemDado"));
-  const escolhido = await DialogV2.prompt({
-    window: { title: poder.name, icon: "fa-solid fa-bolt" },
-    classes: ["op2", "op2-ferr-dialogo"],
-    content: `<p>${P("ProntidaoOposto", { nome: esc(usuario.name), alvo: esc(lado.nome) })}</p>
-      <div class="form-group"><select name="d">${elegiveis.map((d) => `<option value="${d.i}">${esc(d.dado)}: ${d.resultado}</option>`).join("")}</select></div>`,
-    ok: { label: P("ProntidaoRerrolar"), callback: (_e, b) => Number(b.form.elements.d.value) },
-    rejectClose: false,
-  });
-  if (escolhido === null || escolhido === undefined) return;
-  if (!(await pagarPD(usuario, 2))) return;
-  await poder.update({ "system.usadoNaRodada": rodada });
-  const alvo = lado.resultado.dados[escolhido];
+  // Relido depois da janela: alguém pode ter mexido no card enquanto ela estava aberta.
+  const ler = () => { const d = mensagem?.getFlag(SYSTEM_ID, "oposto"); return d?.resolvido ? null : d?.lados?.[indice]; };
+  const antes = ler();
+  if (!antes?.resultado) return;
+  const uso = await pedirProntidao({ dados: dadosDaProntidao(antes.resultado.dados), alvo: { id: antes.atorId, name: antes.nome }, mensagemId: mensagem.id });
+  const lado = uso && ler();
+  if (!lado?.resultado) return;
+  const alvo = lado.resultado.dados[uso.dado];
   const novo = await new Roll(`1${alvo.dado}`).evaluate();
   const { mostrarDados3D } = await import("../dice/teste.mjs");
   await mostrarDados3D(novo);
   const { analisar, soma } = await import("../dice/analise.mjs");
-  const dadosNovos = lado.resultado.dados.map((d, j) => (j === escolhido ? { ...d, resultado: novo.total } : d));
+  const dadosNovos = lado.resultado.dados.map((d, j) => (j === uso.dado ? { ...d, resultado: novo.total } : d));
   const modificador = lado.resultado.total - soma(lado.resultado.dados);
   const analise = analisar(dadosNovos);
   const resultado = {
     ...lado.resultado, dados: dadosNovos, total: analise.total + modificador, desfecho: analise.desfecho,
-    prontidao: [...(lado.resultado.prontidao ?? []), { nome: usuario.name, antes: alvo.resultado, depois: novo.total }],
+    prontidao: [...(lado.resultado.prontidao ?? []), { nome: uso.usuario.name, antes: alvo.resultado, depois: novo.total }],
   };
   await comoMestre("ferrRegistrarOposto", { mensagemId: mensagem.id, indice, resultado });
 }
 
 /**
- * Rolar de novo um dado num card que guarda os dados em vez de um Roll — o Examinar do
- * Investigar. Quem usa escolhe o dado, paga os PD e rola; o total é refeito com o mesmo
- * modificador. Quem chamou decide o que muda no card (as linhas que o novo resultado
- * alcança).
+ * Rola de novo um dado de um card que guarda os dados em vez de um Roll — o Examinar do
+ * Investigar. O total é refeito com o mesmo modificador. Quem chamou já escolheu o dado e pagou,
+ * e decide o que muda no card (as linhas que o novo resultado alcança).
  * @param {object[]} dados os `roll.dados` guardados
  * @param {number} total o total guardado (com modificadores)
- * @param {object} opcoes
- * @param {Actor} opcoes.usuario quem gasta os PD
- * @param {Item} opcoes.poder a habilidade
- * @param {(d: object) => boolean} opcoes.serve quais dados podem ser rolados de novo
- * @param {string} opcoes.pergunta, opcoes.nota  chaves de texto do poder
- * @returns {Promise<{dados: object[], total: number, critico: boolean, falhaCritica: boolean, nota: string}|null>}
+ * @param {number} escolhido o índice do dado
+ * @param {(antes: number, depois: number) => string} nota
+ * @returns {Promise<{dados: object[], total: number, critico: boolean, falhaCritica: boolean, nota: string}>}
  */
-async function rolarDeNovoNosDados(dados, total, { usuario, poder, serve = () => true, pergunta, nota, alvo: nomeAlvo, antesDePagar = null }) {
-  const elegiveis = dados.map((d, i) => ({ ...d, i })).filter((d) => !d.pavor && !d.consumido && d.dado && serve(d));
-  if (!elegiveis.length) { ui.notifications.warn(P("ProntidaoSemDado")); return null; }
-  const escolhido = await DialogV2.prompt({
-    window: { title: poder.name, icon: "fa-solid fa-bolt" },
-    classes: ["op2", "op2-ferr-dialogo"],
-    content: `<p>${P(pergunta, { nome: esc(usuario.name), alvo: esc(nomeAlvo) })}</p>
-      <div class="form-group"><select name="d">${elegiveis.map((d) => `<option value="${d.i}">${esc(d.componente?.rotulo ?? d.dado)}: ${d.resultado}</option>`).join("")}</select></div>`,
-    ok: { label: P("ProntidaoRerrolar"), callback: (_e, b) => Number(b.form.elements.d.value) },
-    rejectClose: false,
-  });
-  if (escolhido === null || escolhido === undefined) return null;
-  if (!(await pagarPD(usuario, 2))) return null;
-  await antesDePagar?.();
+async function rolarDeNovoNosDados(dados, total, escolhido, nota) {
   const alvo = dados[escolhido];
   const novo = await new Roll(`1${alvo.dado}`).evaluate();
   const { mostrarDados3D } = await import("../dice/teste.mjs");
@@ -548,56 +579,55 @@ async function rolarDeNovoNosDados(dados, total, { usuario, poder, serve = () =>
     total: analise.total + modificador,
     critico: analise.critico,
     falhaCritica: analise.falhaCritica,
-    nota: P(nota, { nome: usuario.name, antes: alvo.resultado, depois: novo.total }),
+    nota: nota(alvo.resultado, novo.total),
   };
 }
 
 /** Prontidão nos dados de um Examinar: de qualquer um que a tenha, 1×/rodada, dado diferente de 1. */
-export async function prontidaoNosDados(dados, total, ator) {
-  const { usuario, motivo } = quemUsaProntidao();
-  if (!usuario) { ui.notifications.warn(P(motivo)); return null; }
-  const poder = poderDe(usuario, "prontidao");
-  const rodada = chaveDaRodada();
-  if (poder.system.usadoNaRodada === rodada) { ui.notifications.warn(P("ProntidaoJaUsou")); return null; }
-  return rolarDeNovoNosDados(dados, total, {
-    usuario, poder, serve: (d) => d.resultado !== 1, pergunta: "ProntidaoOposto", nota: "ProntidaoNota", alvo: ator.name,
-    antesDePagar: () => poder.update({ "system.usadoNaRodada": rodada }),
-  });
+export async function prontidaoNosDados(dados, total, ator, mensagemId) {
+  const uso = await pedirProntidao({ dados: dadosDaProntidao(dados.map((d, indice) => ({ ...d, indice }))), alvo: ator, mensagemId });
+  return uso && rolarDeNovoNosDados(dados, total, uso.dado, (antes, depois) => P("ProntidaoNota", { nome: uso.usuario.name, antes, depois }));
 }
 
 /** Olhar Infalível: só no Examinar de quem tem a habilidade; qualquer dado, 2 PD por vez. */
 export async function olharInfalivelNosDados(dados, total, ator) {
   const poder = poderDe(ator, "olharInfalivel");
   if (!poder) return null;
-  return rolarDeNovoNosDados(dados, total, { usuario: ator, poder, pergunta: "OlharPergunta", nota: "OlharNota", alvo: ator.name });
+  const elegiveis = dados.map((d, i) => ({ ...d, i })).filter((d) => !d.pavor && !d.consumido && d.dado);
+  if (!elegiveis.length) { ui.notifications.warn(P("ProntidaoSemDado")); return null; }
+  const escolhido = await DialogV2.prompt({
+    window: { title: poder.name, icon: "fa-solid fa-bolt" },
+    classes: ["op2", "op2-ferr-dialogo"],
+    content: `<p>${P("OlharPergunta", { nome: esc(ator.name), alvo: esc(ator.name) })}</p>
+      <div class="form-group"><select name="d">${elegiveis.map((d) => `<option value="${d.i}">${esc(d.componente?.rotulo ?? d.dado)}: ${d.resultado}</option>`).join("")}</select></div>`,
+    ok: { label: P("ProntidaoRerrolar"), callback: (_e, b) => Number(b.form.elements.d.value) },
+    rejectClose: false,
+  });
+  if (escolhido === null || escolhido === undefined) return null;
+  if (!(await pagarPD(ator, 2))) return null;
+  return rolarDeNovoNosDados(dados, total, escolhido, (antes, depois) => P("OlharNota", { nome: ator.name, antes, depois }));
+}
+
+/** O teste de um card: a rolagem da mensagem, ou a do teste pedido pelo mestre, que mora na flag do pedido. */
+function rolagemDoCard(mensagem) {
+  const roll = mensagem?.rolls?.[0];
+  if (roll?.dados) return roll;
+  const guardada = mensagem?.getFlag(SYSTEM_ID, "solicitacao")?.roll;
+  return guardada ? Roll.fromJSON(guardada) : null;
 }
 
 async function usarProntidao(_autor, dataset) {
   const mensagem = game.messages.get(dataset.mensagemId);
-  const roll = mensagem?.rolls?.[0];
-  if (!roll?.dados) return;
-  // Quem usa: um personagem do usuário que tenha Prontidão.
-  const { usuario, motivo } = quemUsaProntidao();
-  if (!usuario) return void ui.notifications.warn(P(motivo));
-  const poder = poderDe(usuario, "prontidao");
-  const rodada = chaveDaRodada();
-  if (poder.system.usadoNaRodada === rodada) return void ui.notifications.warn(P("ProntidaoJaUsou"));
+  const antesDaJanela = rolagemDoCard(mensagem);
+  if (!antesDaJanela?.dados) return void ui.notifications.warn(P("ProntidaoSemRolagem"));
+  const dono = game.actors.get(antesDaJanela.options.atorId);
+  const uso = await pedirProntidao({ dados: dadosDaProntidao(antesDaJanela.dados), alvo: dono ?? { id: "", name: mensagem.alias }, mensagemId: mensagem.id });
+  if (!uso) return;
+  const { usuario } = uso;
+  // Relida depois da janela: outra Prontidão pode ter mexido no card enquanto ela estava aberta.
+  const roll = rolagemDoCard(mensagem);
 
-  const elegiveis = roll.dados.filter((d) => !d.pavor && !d.consumido && d.resultado !== 1);
-  if (!elegiveis.length) return void ui.notifications.warn(P("ProntidaoSemDado"));
-  const opcoes = elegiveis.map((d) => `<option value="${d.indice}">${esc(d.componente?.rotulo ?? d.dado)}: ${d.resultado}</option>`).join("");
-  const indice = await DialogV2.prompt({
-    window: { title: poder.name, icon: "fa-solid fa-bolt" },
-    classes: ["op2", "op2-ferr-dialogo"],
-    content: `<p>${P("ProntidaoPergunta", { nome: esc(usuario.name) })}</p><div class="form-group"><select name="d">${opcoes}</select></div>`,
-    ok: { label: P("ProntidaoRerrolar"), callback: (_e, b) => Number(b.form.elements.d.value) },
-    rejectClose: false,
-  });
-  if (indice === null || indice === undefined) return;
-  if (!(await pagarPD(usuario, 2))) return;
-  await poder.update({ "system.usadoNaRodada": rodada });
-
-  const termo = roll.dice[indice];
+  const termo = roll.dice[uso.dado];
   const novo = await new Roll(`1d${termo.faces}`).evaluate();
   const { mostrarDados3D, htmlDoTeste } = await import("../dice/teste.mjs");
   await mostrarDados3D(novo);
@@ -609,10 +639,13 @@ async function usarProntidao(_autor, dataset) {
   roll.aplicarPavor();
   if (roll.precisaSelecao) roll.aplicarSelecao(roll.selecaoSugerida());
   roll._total = roll.resultado.total;
-  const dono = game.actors.get(roll.options.atorId);
-  const html = await htmlDoTeste(roll, dono ?? usuario);
-  const nota = `<p class="op2-prontidao-nota"><i class="fa-solid fa-bolt"></i> ${P("ProntidaoNota", { nome: esc(usuario.name), antes, depois: novo.total })}</p>`;
-  await comoMestre("op2AtualizarMensagem", { id: mensagem.id, content: html + nota, rolls: [JSON.stringify(roll.toJSON())] });
+  // As notas ficam na rolagem: o segundo uso no mesmo card não apaga o motivo do primeiro.
+  roll.options.notasProntidao = [...(roll.options.notasProntidao ?? []), P("ProntidaoNota", { nome: usuario.name, antes, depois: novo.total })];
+  const html = await htmlDoTeste(roll, dono ?? usuario)
+    + roll.options.notasProntidao.map((n) => `<p class="op2-prontidao-nota"><i class="fa-solid fa-bolt"></i> ${esc(n)}</p>`).join("");
+  const json = JSON.stringify(roll.toJSON());
+  if (mensagem.getFlag(SYSTEM_ID, "solicitacao")) return void await comoMestre("ferrRegistrarSolicitacao", { mensagemId: mensagem.id, html, roll: json });
+  await comoMestre("op2AtualizarMensagem", { id: mensagem.id, content: html, rolls: [json] });
 }
 
 /* ================== fim de cena ================== */

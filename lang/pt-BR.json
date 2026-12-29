@@ -1712,7 +1712,17 @@
       "SextoDica": "Dar uma dica",
       "SextoDadoFeito": "{nome} guarda um +d10 para usar em um teste até o fim da cena.",
       "SextoDicaFeito": "{nome} recebe uma dica do mestre.",
-      "EstoicoRecupera": "{nome} recupera {n} PD antes do teste de trauma."
+      "EstoicoRecupera": "{nome} recupera {n} PD antes do teste de trauma.",
+      "ProntidaoQuem": "Quem gasta 2 PD para rerrolar um dado de {alvo}?",
+      "ProntidaoQuemUsa": "Quem usa",
+      "ProntidaoDado": "Dado",
+      "ProntidaoNaCena": "Na cena",
+      "ProntidaoForaDaCena": "Fora da cena",
+      "ProntidaoMotivoUsou": "já usou nesta rodada",
+      "ProntidaoMotivoPD": "sem PD",
+      "ProntidaoNinguem": "Ninguém pode usar Prontidão agora: {quem}.",
+      "ProntidaoSemRolagem": "Este card não guarda os dados do teste, então não dá para rolar de novo. Peça o teste outra vez.",
+      "ProntidaoMotivoUsouTeste": "já usou neste teste"
     },
     "PericiasMundo": {
       "MenuNome": "Perícias do mundo",

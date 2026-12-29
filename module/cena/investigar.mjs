@@ -422,7 +422,7 @@ export function registrarInvestigar() {
     const ex = estado?.examinar;
     if (!ex || ex.pdPago) return;
     const poderes = await import("./poderes.mjs");
-    const r = await poderes[qual](ex.componentes, ex.total, ator);
+    const r = await poderes[qual](ex.componentes, ex.total, ator, dataset.mensagemId);
     if (!r) return;
     await comoMestre("op2InvestigarProntidao", {
       mensagemId: dataset.mensagemId, componentes: r.dados, total: r.total,

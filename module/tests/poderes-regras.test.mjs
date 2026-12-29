@@ -21,6 +21,20 @@ test("Analise e Mentoria viram notas do card", async () => {
   assert.deepEqual(ajustesDoTeste("Muirenn", [3, 4], [3, 4], 0, null, 4), [{ tipo: "mentoriaRecusada", nome: "Muirenn", valor: 4 }]);
 });
 
+test("Prontidão: quem usa se escolhe, com os da cena primeiro e quem não pode fora do padrão", async () => {
+  const { quemPodeProntidao } = await import("../cena/poderes-regras.mjs");
+  const c = (id, extra = {}) => ({ id, nome: id, naCena: true, usou: false, semPD: false, ...extra });
+  const mesa = [c("rowan", { naCena: false }), c("sorcha", { usou: true }), c("val"), c("sira", { semPD: true })];
+  const r = quemPodeProntidao(mesa);
+  assert.deepEqual(r.opcoes.map((o) => o.id), ["val", "sira", "sorcha", "rowan"]);
+  assert.equal(r.padrao, "val", "não o primeiro personagem do mundo");
+  assert.equal(quemPodeProntidao(mesa, ["rowan"]).padrao, "rowan", "o personagem de quem clicou ganha");
+  assert.equal(quemPodeProntidao(mesa, [undefined, "sorcha"]).padrao, "val", "quem já usou não vem escolhido");
+  // O primeiro usou: ainda sobra gente.
+  assert.equal(quemPodeProntidao([c("a", { usou: true }), c("b")]).padrao, "b");
+  assert.equal(quemPodeProntidao([c("a", { usou: true }), c("b", { semPD: true })]).padrao, null);
+});
+
 test("Antecipacao Tatica: so na primeira rodada, uma vez, personagem com a habilidade", async () => {
   const { instalarStubs } = await import("./stub-foundry.mjs");
   instalarStubs();

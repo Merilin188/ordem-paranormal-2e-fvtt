@@ -1712,7 +1712,17 @@
       "SextoDica": "Give a hint",
       "SextoDadoFeito": "{nome} holds a +d10 to use on a test until the end of the scene.",
       "SextoDicaFeito": "{nome} gets a hint from the GM.",
-      "EstoicoRecupera": "{nome} recovers {n} DP before the trauma test."
+      "EstoicoRecupera": "{nome} recovers {n} DP before the trauma test.",
+      "ProntidaoQuem": "Who spends 2 SP to reroll one of {alvo}'s dice?",
+      "ProntidaoQuemUsa": "Who uses it",
+      "ProntidaoDado": "Die",
+      "ProntidaoNaCena": "In the scene",
+      "ProntidaoForaDaCena": "Not in the scene",
+      "ProntidaoMotivoUsou": "already used this round",
+      "ProntidaoMotivoPD": "not enough SP",
+      "ProntidaoNinguem": "Nobody can use Prontidão now: {quem}.",
+      "ProntidaoSemRolagem": "This card doesn't keep the test's dice, so it can't be rerolled. Ask for the test again.",
+      "ProntidaoMotivoUsouTeste": "already used on this test"
     },
     "PericiasMundo": {
       "MenuNome": "World skills",
