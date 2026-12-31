@@ -68,6 +68,15 @@ export class PersonagemData extends foundry.abstract.TypeDataModel {
         bonusPlano: new NumberField({ required: true, initial: 0, min: 0, integer: true, nullable: false }),
         // Mentoria recebida: pode trocar um dado do próximo teste por este valor (RA do mentor).
         mentoria: new NumberField({ required: true, initial: 0, min: 0, integer: true, nullable: false }),
+        // Dados guardados para um teste à escolha (relação invocada, para si ou para quem se ajudou):
+        // já vêm marcados na janela de teste e somem quando rolam.
+        dadosGuardados: new foundry.data.fields.ArrayField(new SchemaField({
+          id: new StringField({ required: true, initial: "", blank: true }),
+          dado: new StringField({ required: true, initial: "d6" }),
+          rotulo: new StringField({ required: true, initial: "", blank: true }),
+          motivo: new StringField({ required: true, initial: "", blank: true }),
+          relacao: new StringField({ required: true, initial: "", blank: true }),
+        }), { initial: () => [] }),
         // Dado de pavor ativo ("" = nenhum): rola junto e consome os dados menores.
         pavor: new StringField({ required: true, initial: "", blank: true }),
         // Ajuda recebida e ainda não usada (spec §4.7). Fica no personagem, não em

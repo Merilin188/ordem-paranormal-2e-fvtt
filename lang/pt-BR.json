@@ -432,7 +432,14 @@
         "PassosCortados": "Limite atingido: um teste recebe no máximo dois aumentos de passo.",
         "Motivos": "O que já muda este teste",
         "NoTopo": "O dado já está no máximo",
-        "NoPiso": "O dado já está no mínimo (d4)"
+        "NoPiso": "O dado já está no mínimo (d4)",
+        "DadoAdicional": "Dado adicional",
+        "SomarDado": "Somar +{dado} ao teste",
+        "TirarDado": "Tirar o +{dado}",
+        "SemLugar": {
+          "bonus": "Este teste já tem dois dados de bônus, o máximo.",
+          "teto": "Este teste já rola quatro dados, o máximo."
+        }
       },
       "Selecao": {
         "Titulo": "Escolha os dados",
@@ -666,7 +673,8 @@
       "DesafioAusente": "Desafio de acesso não encontrado.",
       "SemFerramenta": "Você não tem {ferramenta}.",
       "SemPD": "PD insuficiente para {nome} (custa {custo}).",
-      "DuasJanelas": "{nome} está com o jogo aberto em duas janelas. Só a mais antiga executa as automações; feche a que não for usar."
+      "DuasJanelas": "{nome} está com o jogo aberto em duas janelas. Só a mais antiga executa as automações; feche a que não for usar.",
+      "TetoDeBonus": "Máximo de {max} dados de bônus por teste."
     },
     "Config": {
       "dtPadrao": {
@@ -708,6 +716,10 @@
       "esconderAbaItens": {
         "name": "Esconder a aba Itens dos jogadores",
         "hint": "Tira a aba Itens da barra lateral de quem não é mestre, para o arsenal não aparecer antes da hora. A van, o inventário e as fichas continuam iguais. Vale depois de recarregar (F5)."
+      },
+      "impetoDepois": {
+        "name": "Ímpeto depois da falha",
+        "hint": "Quando um teste falha e o Ímpeto ainda pode mudar o resultado, pergunta se o personagem quer gastá-lo ali, antes da consequência. O livro não diz se o gasto é antes ou depois de rolar."
       }
     },
     "Desafio": {
@@ -1090,7 +1102,11 @@
       "DanoCruel": "+{n} do +d6 da arma cruel",
       "RajadaErrou": "{atacante} erra a rajada ({valores}).",
       "RajadaSoma": "Rajada: {valores} = +{total}.",
-      "RajadaRolar": "Rolar a rajada"
+      "RajadaRolar": "Rolar a rajada",
+      "SemAlvo": "Atacar sem alvo",
+      "AcertouSozinho": "{atacante} acerta {alvo}: de perto, um objeto deste tamanho não pede teste.",
+      "DanoNoObjeto": "Dano: {dano}",
+      "DescontarRd": "Desconte a RD do dano; a 0 PV, o objeto é destruído."
     },
     "Impeto": {
       "Titulo": "Ímpeto",
@@ -1104,7 +1120,13 @@
       "Cheia": "A barra de ímpeto já está cheia.",
       "AcaoExtra": "Ação extra (3)",
       "AcaoExtraUsada": "{nome} gasta 3 espaços de ímpeto: faz uma ação extra nesta cena de conflito.",
-      "GastarN": "Gastar {n}: +{dado} (tem {tem})"
+      "GastarN": "Gastar {n}: +{dado} (tem {tem})",
+      "DepoisPergunta": "O teste deu {total} contra DT {dt}: faltou {falta}. Gastar Ímpeto agora?",
+      "DepoisCritica": "Todos os dados caíram em 1: falha crítica. Um dado a mais pode mudar isso. Gastar Ímpeto agora?",
+      "DepoisAjuda": "O dado entra neste mesmo teste, e só depois a falha ou o sucesso valem. Espaços preenchidos: {tem}.",
+      "DepoisGastar": "Gastar {n}: +{dado}",
+      "DepoisNao": "Ficar com a falha",
+      "DepoisNota": "+{dado}: gastou {n} de Ímpeto depois de rolar e tirou {valor}."
     },
     "Ocupacao": {
       "Ajuda": "Vocação (antes chamada ocupação) é texto livre na ficha e concede uma habilidade (spec §2.1). Arraste esta vocação para um personagem: ela preenche o campo e traz a habilidade junto.",
@@ -1555,7 +1577,40 @@
       "InvocadaDica": "Cada relação só pode ser invocada uma vez por missão. Desmarque ao começar uma missão nova.",
       "Invocar": "Invocar uma relação: descreva o que sente pela pessoa e como isso o ajuda a perseverar, e escolha um benefício do grau. Cada relação, uma vez por missão.",
       "RotuloExemplo": "Ex.: Confiança, Dever",
-      "DescricaoExemplo": "Ex.: Não tem medo do lobo, ao contrário do resto da vila."
+      "DescricaoExemplo": "Ex.: Não tem medo do lobo, ao contrário do resto da vila.",
+      "Botao": "Invocar",
+      "InvocarDica": "Escolher o benefício desta relação e já marcá-la como invocada",
+      "SemNome": "Escreva o nome da pessoa antes de invocar.",
+      "SemGrau": "Relação neutra não dá benefício: ela precisa de pelo menos 1 ponto.",
+      "JaInvocada": "Já foi invocada nesta missão.",
+      "InvocarTitulo": "Invocar a relação com {nome}",
+      "NomeDoGrau1": "Afinidade",
+      "NomeDoGrau2": "Vínculo",
+      "NomeDoGrau3": "Devoção",
+      "Sentimento": "O que você sente por {nome}, e como isso ajuda (opcional, sai no card)",
+      "UmaPorMissao": "Cada relação vale uma vez por missão. Escolher um benefício já marca como invocada.",
+      "Opcao": {
+        "teste": "+{dado} em um teste ligado a {nome}",
+        "ajudar": "Ajudar {nome}: o passo e +{dado}",
+        "motivar": "Motivar {nome}: recupera {pd} PD (gasta uma ação)",
+        "acao": "{nome} em perigo: ação extra para ajudar"
+      },
+      "Invocou": "Relação invocada",
+      "Feito": {
+        "teste": "+{dado} guardado para um teste ligado a {nome}. Ele já vem marcado na próxima janela de teste.",
+        "ajudar": "Além do passo da ajuda, {nome} recebe +{dado} no próximo teste.",
+        "motivar": "Gasta uma ação e motiva {nome}, que recupera {n} PD ({formula}).",
+        "motivarNpc": "Gasta uma ação e motiva {nome}: {n} PD ({formula}).",
+        "acao": "Faz uma ação extra neste turno, usada em benefício de {nome}."
+      },
+      "RotuloDoDado": "Relação com {nome}",
+      "RotuloDaAjuda": "Relação de {nome} com você",
+      "MotivoTeste": "invocou a relação com {nome} ({grau})",
+      "MotivoAjuda": "{nome} invocou a relação ao ajudar ({grau})",
+      "Guardado": "Relação invocada",
+      "GuardadoAjuda": "Sua relação vale em teste ligado à pessoa; a ajuda, no próximo teste. Desmarque para guardar.",
+      "GuardadoNaFicha": "guardado para o próximo teste.",
+      "TirarGuardado": "Tirar o dado guardado"
     },
     "Armadura": {
       "Titulo": "Pontos de armadura",
@@ -1978,7 +2033,23 @@
       "MarcadorSai": "Ninguém foi encontrado: {nome} cai para {n}.",
       "MarcadoresAcabaram": "Ninguém foi encontrado e {nome} acabou: a criatura volta a sofrer dano. Encerre a cena de furtividade.",
       "MarcadorMais": "Mais um marcador",
-      "MarcadorMenos": "Tirar um marcador"
+      "MarcadorMenos": "Tirar um marcador",
+      "AjustarDica": "Ajustar os dados de esconderijo à mão",
+      "AjustarTitulo": "Dados de esconderijo — {nome}",
+      "AjustarAvisoMestre": "Abrir mostra a você os dados de esconderijo de {nome}, que a regra esconde do mestre. Continuar?",
+      "AjustarDado": "Dado",
+      "AjustarValor": "Valor",
+      "AjustarTirar": "Tirar este dado",
+      "AjustarVazio": "Nenhum dado de esconderijo.",
+      "AjustarPerdidos": "Descartado agora",
+      "AjustarDevolver": "Devolver",
+      "AjustarSomar": "Somar um dado",
+      "AjustarSomarUm": "Somar um {dado}",
+      "AjustarAjuda": "Escreva o valor que saiu no dado. A mesa vê no chat que você ajustou, sem os números.",
+      "AjustarSalvar": "Salvar",
+      "AjustarMudou": "Os dados mudaram enquanto você ajustava. Abra de novo para conferir.",
+      "Ajustou": "{nome} ajustou os próprios dados de esconderijo à mão.",
+      "AjustouMestre": "O mestre ajustou à mão os dados de esconderijo de {nome}."
     },
     "Loucura": {
       "Nome": "Vinheta de loucura (PD baixo)",
@@ -2447,7 +2518,10 @@
       "DadoItem": "+{dado} do item: {habilidade}.",
       "AlquebradoGasto": "{nome} está Alquebrado: gastou {custo} PD em vez de {preco}.",
       "AlquebradoTeste": "Alquebrado: cada gasto custa +1 PD (total gasto: {custo} PD).",
-      "CargaLento": "Acima da carga, conta como Lento: {passos} passos em {pericia}."
+      "CargaLento": "Acima da carga, conta como Lento: {passos} passos em {pericia}.",
+      "DadoAdicional": "+{dado}: dado adicional, somado à mão por quem rolou.",
+      "DadoGuardado": "+{dado}: {motivo}.",
+      "DadoCortado": "+{dado} ficou de fora: no máximo {max} dados por teste."
     },
     "Acesso": {
       "Titulo": "Desafio de acesso",
@@ -2937,7 +3011,27 @@
       "AlvoDado": "Alvo {condicao}: +{dado} no ataque.",
       "AlvoPasso": "Alvo {condicao}: {passos} passo(s) no ataque.",
       "Agarrado": "{alvo} fica agarrado.",
-      "Funcional": "{arma} (funcional): +1 passo."
+      "Funcional": "{arma} (funcional): +1 passo.",
+      "SemDadoExtra": "Nenhum",
+      "Objeto": {
+        "Titulo": "O que você ataca",
+        "Nome": "Objeto",
+        "NomeExemplo": "Armadilha, porta, corrente",
+        "Padrao": "o objeto",
+        "Movimento": "Em movimento: DT +3",
+        "Longe": "Alcance longo: DT +3",
+        "Dt": "DT do ataque",
+        "Tabela": "RD {rd} e {pv} PV; se for resistente, RD {rdr} e {pvr} PV.",
+        "Tamanho": {
+          "Rotulo": "Tamanho",
+          "minusculo": "Minúsculo (celular, corda)",
+          "pequeno": "Pequeno (cadeira, corrente)",
+          "medio": "Médio (porta, bicicleta)",
+          "grande": "Grande (portão, carro)",
+          "enorme": "Enorme (casebre, van)",
+          "colossal": "Colossal (celeiro, ônibus)"
+        }
+      }
     },
     "TipoDano": {
       "Rotulo": "Tipo de dano",
@@ -3110,7 +3204,10 @@
       "Desfazer": "Desfazer o último",
       "Fechar": "Fechar para todos",
       "JaquetaPergunta": "Uma vez por cena, a Jaqueta soma mais uma rolagem ao passar num teste social: +{n}. Usar agora?",
-      "JaquetaNota": "{item}: +{n}, da rolagem seguinte mais alta."
+      "JaquetaNota": "{item}: +{n}, da rolagem seguinte mais alta.",
+      "AbrirParaTodos": "Abrir para todos",
+      "AbrirParaTodosDica": "Abre esta janela na tela de todos os jogadores",
+      "AbertaParaTodos": "Janela aberta na tela de todos."
     },
     "Exigencia": {
       "Titulo": "Itens e luz",

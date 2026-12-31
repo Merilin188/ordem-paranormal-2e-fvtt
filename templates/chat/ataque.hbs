@@ -20,19 +20,23 @@
     </button>
   </div>
   {{else if acertou}}
+  {{#if semAlvo}}{{#if danoBase}}
+  <p class="op2-ataque-objeto"><strong>{{localize "OP2.Combate.DanoNoObjeto" dano=dano}}</strong></p>
+  <p class="op2-ajuda" data-op2-gm>{{tabelaDoObjeto}} {{localize "OP2.Combate.DescontarRd"}}</p>
+  {{/if}}{{/if}}
   {{#if danoTipo}}<p class="op2-ajuda">{{localize "OP2.TipoDano.Rotulo"}}: {{danoTipo}}</p>{{/if}}
   <div class="op2-card__acoes">
     {{#if rajada.aberta}}
     <button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="ataque-rajada" data-op2-so-dono="{{atacanteId}}"
       data-ator-id="{{atacanteId}}"><i class="fa-solid fa-gun" aria-hidden="true"></i> {{localize "OP2.Combate.RajadaRolar"}}</button>
     {{/if}}
-    {{#if danoBase}}
+    {{#if danoBase}}{{#unless semAlvo}}
     <button type="button" class="op2-botao op2-botao--pequeno op2-botao--perigo" data-op2-acao="dano-ataque"
       data-tipo="{{info.tipo}}" data-fogo="{{#if info.fogo}}1{{/if}}" data-pungente="{{#if info.pungente}}1{{/if}}" data-elemento="{{info.elemento}}"
       data-ator-id="{{alvoId}}" data-ator-uuid="{{alvoUuid}}" data-quantidade="{{dano}}">
       {{localize "OP2.Combate.AplicarDano" nome=alvoNome dano=dano}}
     </button>
-    {{/if}}
+    {{/unless}}{{/if}}
     {{!-- Arma que pede teste ao acertar (Taser) e habilidade que o ataque da criatura traz. --}}
     {{#if aoAcertar}}
     <button type="button" class="op2-botao op2-botao--pequeno" data-op2-acao="resistir-habilidade" data-op2-so-dono="{{alvoId}}"

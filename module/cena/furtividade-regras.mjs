@@ -114,6 +114,20 @@ export function perderDado(participante, dadoId, eventoId) {
   return { ...participante, dados };
 }
 
+/**
+ * Os dados acertados à mão: só dado conhecido, com valor dentro das faces. O que continuou na
+ * lista guarda o id (a animação de perda não confunde um dado com o outro); os novos nascem sem.
+ * @param {{id?: string, dado: string, valor: number}[]} dados
+ */
+export function dadosAjustados(dados) {
+  return (dados ?? []).filter((d) => DADOS_DE_ESCONDERIJO.includes(d?.dado)).map((d) => ({
+    id: d.id || "", dado: d.dado, valor: Math.min(facesDe(d.dado), Math.max(1, Math.round(Number(d.valor)) || 1)),
+  }));
+}
+
+/** O que serve de dado de esconderijo: todos os do jogo, do d4 ao d20. */
+export const DADOS_DE_ESCONDERIJO = ["d4", "d6", "d8", "d10", "d12", "d20"];
+
 /** Tira de vez os dados perdidos em eventos anteriores ao atual. */
 export function limparPerdidos(participante, eventoAtual) {
   return { ...participante, dados: participante.dados.filter((d) => !d.perdido || d.perdido === eventoAtual) };

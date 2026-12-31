@@ -36,9 +36,38 @@
               aria-label="{{localize dicaMais}}" {{#if semMais}}disabled{{/if}}>+</button></span>
           </div>
         {{/unless}}
+        {{#if daMao}}
+          <div class="op2-passo"><button type="button" data-action="tirarDado" data-indice="{{indiceMao}}"
+            data-tooltip="{{localize 'OP2.Dialog.Teste.TirarDado' dado=dado}}" aria-label="{{localize 'OP2.Dialog.Teste.TirarDado' dado=dado}}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+        {{/if}}
       </li>
     {{/each}}
   </ol>
+
+  {{!-- O dado que o sistema não conhece (o mestre concedeu, um efeito da mesa): quem rola soma aqui. --}}
+  <div class="op2-dado-adicional" role="group" aria-label="{{localize 'OP2.Dialog.Teste.DadoAdicional'}}">
+    <span class="op2-dado-adicional__rotulo">{{localize "OP2.Dialog.Teste.DadoAdicional"}}</span>
+    <span class="op2-dado-adicional__dados">
+      {{#each dadosAdicionais}}
+        <span data-tooltip="{{#if @root.semLugar}}{{localize (op2Concat 'OP2.Dialog.Teste.SemLugar.' @root.semLugar)}}{{else}}{{localize 'OP2.Dialog.Teste.SomarDado' dado=dado}}{{/if}}">
+          <button type="button" data-action="somarDado" data-dado="{{dado}}" aria-label="{{localize 'OP2.Dialog.Teste.SomarDado' dado=dado}}" {{#if @root.semLugar}}disabled{{/if}}>{{{icone}}}</button></span>
+      {{/each}}
+    </span>
+  </div>
+
+  {{#if guardados.length}}
+    <fieldset class="op2-extras">
+      <legend>{{localize "OP2.Relacoes.Guardado"}}</legend>
+      {{#each guardados}}
+        <button type="button" class="op2-extra{{#if ativo}} ativo{{/if}}" data-action="alternarGuardado" data-id="{{id}}" aria-pressed="{{ativo}}">
+          <i class="fa-solid fa-heart op2-extra__icone" aria-hidden="true"></i>
+          <span class="op2-extra__nome">{{rotulo}}</span>
+          <span class="op2-extra__efeito">+{{dado}}</span>
+        </button>
+      {{/each}}
+      <p class="op2-ajuda">{{localize "OP2.Relacoes.GuardadoAjuda"}}</p>
+    </fieldset>
+  {{/if}}
 
   {{#unless estado.somenteAtributo}}
     <label class="op2-campo">

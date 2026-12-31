@@ -219,6 +219,16 @@
     .op2-relacao { grid-template-columns: 1fr auto; grid-template-areas: "nome grau" "rotulo acoes" "descricao descricao"; }
   }
   .op2-painel--relacoes { container-type: inline-size; }
+  .op2-relacao__invocar { width: auto; white-space: nowrap; &:disabled { opacity: 0.4; cursor: not-allowed; } }
+  .op2-guardados {
+    display: flex; flex-direction: column; gap: 0.25rem; margin: 0.4rem 0; padding: 0; list-style: none;
+    li { display: flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.3rem 0.5rem; border-left: 3px solid var(--op2-critico); background: rgb(0 0 0 / 15%); }
+    span { flex: 1; min-width: 0; } .op2-dado { flex: none; }
+    button { flex: none; width: 24px; height: 24px; }
+  }
+  // Os benefícios da relação se leem como lista, um por linha.
+  .op2.op2-invocar-relacao footer { display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem; button { flex: none; width: 100%; padding: 0.3rem 0.7rem; justify-content: flex-start; text-align: left; height: auto; min-height: 2rem; white-space: normal; } }
+  .op2-relacao-card__sentimento { margin: 0.25rem 0; padding-left: 0.6rem; border-left: 2px solid var(--op2-critico); font-style: italic; }
 
   // Abas da ficha: não quebram em duas linhas; encolhem e rolam se faltar espaço.
   .op2-ficha--personagem .op2-abas {

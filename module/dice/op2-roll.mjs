@@ -159,6 +159,19 @@ export class OP2Roll extends Roll {
     return this.aplicarPavor();
   }
 
+  /**
+   * Soma um dado a um teste já rolado (o Ímpeto gasto depois da falha). `extra` é a rolagem de um
+   * dado só, já feita e mostrada: aqui ela só entra na fórmula, nos componentes e no total.
+   */
+  somarDado(componente, extra) {
+    const { OperatorTerm } = foundry.dice.terms;
+    this.terms.push(new OperatorTerm({ operator: "+" }), extra.dice[0]);
+    this.options.componentes = [...this.componentes, { ...componente }];
+    this.resetFormula();
+    this.aplicarPavor();
+    this._total = this.resultado.total;
+    return this;
+  }
 
   get ra() { return this.resultado.ra; }
   get rb() { return this.resultado.rb; }

@@ -10,7 +10,7 @@ import { rotuloDeExcecao } from "../dice/falha-critica.mjs";
 import { faseDaCriatura } from "../data/ataque-criatura.mjs";
 import { faseAnterior, proximaFase, soltarComCard } from "../cena/fases-criatura.mjs";
 import { abrirPresenca, ehPresenca, presencaDe } from "../cena/presenca.mjs";
-import { PERICIAS } from "../config.mjs";
+import { MAX_DADOS_ROLADOS, PERICIAS } from "../config.mjs";
 import { mostrarHabilidadeNoChat, opcoesDeCondicao } from "../cena/habilidade-criatura.mjs";
 
 const L = (k, d) => (d ? game.i18n.format(`OP2.Criatura.${k}`, d) : game.i18n.localize(`OP2.Criatura.${k}`));
@@ -229,7 +229,6 @@ function escolherArquivo(aceitar) {
  * passos da situação no maior dado, e os dados que o alvo dá (indefeso: +d10). Usado pelo botão da ficha e pelo desempate do Defender-se.
  */
 export async function rolarAtaqueDeCriatura(ator, ataqueId, { dt = null, passos = 0, dados: doAlvo = [], notas = [] } = {}) {
-  const extras = [...doAlvo];
   const ataque = ator.system.ataques?.[ataqueId];
   if (!ataque) return null;
   const dados = dadosDoAtaque(ataque.dados);
@@ -251,12 +250,14 @@ export async function rolarAtaqueDeCriatura(ator, ataqueId, { dt = null, passos 
   // A fase em que ela está dá um dado aos testes dela (sem dizer "fase": o card é público).
   const fase = faseDaCriatura(ator.system);
   if (fase?.dado) {
-    extras.push(fase.dado);
     ajustes.push({ tipo: "texto", texto: L("DadoExtraNota", { dado: fase.dado }) });
   }
   for (const texto of notas) ajustes.push({ tipo: "texto", texto });
+  // Quatro dados rolados no máximo: o que não coube sai do fim, e o card diz.
+  const lista = [...usados, ...(fase?.dado ? [fase.dado] : []), ...doAlvo];
+  for (const dado of lista.slice(MAX_DADOS_ROLADOS)) ajustes.push({ tipo: "texto", texto: game.i18n.format("OP2.Motivo.DadoCortado", { dado, max: MAX_DADOS_ROLADOS }) });
   const roll = OP2Roll.paraComponentes(
-    [...usados, ...extras].slice(0, 4).map((dado, i) => ({ chave: `ataque.${i}`, rotulo: ataque.nome, tipo: "extra", dado })),
+    lista.slice(0, MAX_DADOS_ROLADOS).map((dado, i) => ({ chave: `ataque.${i}`, rotulo: ataque.nome, tipo: "extra", dado })),
     {
       dt,
       // Só o nome: a observação do ataque é lembrete do mestre, e o card é público.

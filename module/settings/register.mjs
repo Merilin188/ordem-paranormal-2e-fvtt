@@ -23,6 +23,8 @@ const SETTINGS = {
     scope: "world", config: true, type: String, default: "pericia",
     choices: { pericia: "OP2.Config.ajudaAlvo.pericia", atributo: "OP2.Config.ajudaAlvo.atributo" },
   },
+  // O Ímpeto dá "+d4 em um teste" como ação livre, sem dizer se antes ou depois de rolar (LACUNAS, Gamma).
+  impetoDepois: { scope: "world", config: true, type: Boolean, default: true },
   // O texto avisa que morrer por PD não será tão fácil na versão final (spec §8.3).
   falhaTrauma: {
     scope: "world", config: true, type: String, default: "morte",

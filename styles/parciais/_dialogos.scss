@@ -201,6 +201,40 @@
   }
 }
 
+// Dado adicional: uma fileira de dados para somar à mão (janela de teste e dados de esconderijo).
+.op2-dado-adicional {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--op2-e1) var(--op2-e2);
+
+  &__rotulo {
+    color: var(--op2-texto-fraco);
+    font-family: var(--op2-fonte-display);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__dados { display: flex; gap: 0.3rem; }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: 0;
+    border: 1px solid var(--op2-linha);
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+
+    &:hover:not(:disabled), &:focus-visible { border-color: var(--op2-vermelho); }
+    &:disabled { opacity: 0.35; cursor: not-allowed; }
+  }
+}
+
 .op2-extra {
   display: grid;
   align-items: center;
@@ -221,6 +255,7 @@
     object-fit: cover; object-position: center top;
   }
 
+  &__icone { justify-self: center; color: var(--op2-vermelho-claro); }
   &__nome { font-family: var(--op2-fonte-corpo); font-size: 0.82rem; }
 
   &__efeito {

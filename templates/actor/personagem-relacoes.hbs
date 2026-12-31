@@ -9,6 +9,16 @@
   </div>
   <p class="op2-ajuda">{{localize "OP2.Relacoes.Ajuda"}}</p>
 
+  {{#if dadosGuardados.length}}
+    <ul class="op2-guardados" aria-label="{{localize 'OP2.Relacoes.Guardado'}}">
+      {{#each dadosGuardados}}
+        <li>{{{icone}}} <span><strong>{{rotulo}}</strong> {{localize "OP2.Relacoes.GuardadoNaFicha"}}</span>
+          {{#if ../editavel}}<button type="button" class="op2-botao-icone" data-action="tirarDadoGuardado" data-id="{{id}}"
+            data-tooltip="{{localize 'OP2.Relacoes.TirarGuardado'}}" aria-label="{{localize 'OP2.Relacoes.TirarGuardado'}}"><i class="fa-solid fa-xmark"></i></button>{{/if}}</li>
+      {{/each}}
+    </ul>
+  {{/if}}
+
   <ol class="op2-relacoes">
     {{#each relacoes}}
       <li class="op2-relacao {{#if invocada}}op2-relacao--invocada{{/if}}">
@@ -33,6 +43,11 @@
             placeholder="{{localize 'OP2.Relacoes.RotuloExemplo'}}" {{#unless ../editavel}}disabled{{/unless}}>
         </label>
         <div class="op2-relacao__acoes">
+          {{#if ../editavel}}
+            <span data-tooltip="{{#if impedimento}}{{localize (op2Concat 'OP2.Relacoes.' impedimento)}}{{else}}{{localize 'OP2.Relacoes.InvocarDica'}}{{/if}}">
+              <button type="button" class="op2-botao op2-botao--pequeno op2-relacao__invocar" data-action="invocarRelacao" data-indice="{{indice}}" {{#if impedimento}}disabled{{/if}}>
+                <i class="fa-solid fa-heart" aria-hidden="true"></i> {{localize "OP2.Relacoes.Botao"}}</button></span>
+          {{/if}}
           <label class="op2-relacao__invocada" data-tooltip="{{localize 'OP2.Relacoes.InvocadaDica'}}">
             <input type="checkbox" data-action="alternarInvocada" data-indice="{{indice}}" {{#if invocada}}checked{{/if}} {{#unless ../editavel}}disabled{{/unless}}>
             {{localize "OP2.Relacoes.Invocada"}}

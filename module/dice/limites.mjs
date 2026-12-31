@@ -2,6 +2,8 @@
  * Limites por teste (Gamma): no máximo 2 aumentos de passo, +2 de bônus numérico e
  * 2 dados de bônus. Penalidade não tem limite. Só regra, sem Foundry.
  */
+import { MAX_DADOS_BONUS, MAX_DADOS_ROLADOS } from "../config.mjs";
+
 export const MAX_AUMENTOS = 2;
 export const MAX_BONUS = 2;
 
@@ -35,4 +37,14 @@ export function somarBonus(valores) {
   const bonus = nums.filter((v) => v > 0).reduce((t, v) => t + v, 0);
   const penalidade = nums.filter((v) => v < 0).reduce((t, v) => t + v, 0);
   return { total: Math.min(MAX_BONUS, bonus) + penalidade, cortados: Math.max(0, bonus - MAX_BONUS) };
+}
+
+/**
+ * Cabe mais um dado neste teste? Devolve "" se cabe, ou o limite atingido: "bonus" (dois
+ * dados de bônus por teste) ou "teto" (quatro dados rolados).
+ * @param {{tipo: string}[]} componentes
+ */
+export function motivoSemLugar(componentes = []) {
+  if (componentes.filter((c) => c.tipo === "extra").length >= MAX_DADOS_BONUS) return "bonus";
+  return componentes.length >= MAX_DADOS_ROLADOS ? "teto" : "";
 }

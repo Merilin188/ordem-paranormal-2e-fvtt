@@ -5,6 +5,24 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+- **Dado adicional em qualquer teste**: a janela de teste tem uma fileira de dados, do d4 ao d20, para quem rola somar o
+  que o mestre concedeu. Até dois dados de bônus por teste, quatro rolados no total; o card diz que o dado foi somado à
+  mão. O ataque da criatura tem o mesmo campo.
+- **Atacar sem alvo**: ao escolher o alvo, "Atacar sem alvo" serve para objeto, armadilha, porta. A janela pede o que é e
+  o tamanho, que já dá a DT da tabela (dá para mudar), e o card traz o dano; só o mestre vê a RD e os PV da tabela. Vale
+  para personagens e criaturas.
+- **Invocar uma relação pela ficha**: o botão "Invocar", na aba Relações, mostra os benefícios do grau, aplica o escolhido
+  e marca a relação como invocada. O dado fica guardado e já vem marcado na próxima janela de teste; ajudar dá o passo e
+  o dado à pessoa; motivar rola e recupera os PD dela. Desmarcar "Invocada" devolve.
+- **Teste estendido: "Abrir para todos" e um ícone na tela**: enquanto o teste acontece, um ícone abre e fecha a janela,
+  como na furtividade e na perseguição. O mestre também pode pôr a janela de volta na tela de todos.
+- **Ímpeto depois da falha**: quando o teste falha e o Ímpeto ainda pode mudar o resultado, o sistema pergunta antes de
+  cobrar a consequência, e o dado entra no mesmo teste. Dá para desligar nas configurações.
+- **Dados de esconderijo ajustáveis à mão**: o lápis ao lado dos dados muda valor e tamanho, tira, soma do d4 ao d20 e
+  devolve o que acabou de ser descartado. O chat avisa quem ajustou, sem os números.
+- **Corrigido**: num teste só de atributo com dois dados de bônus, o Ímpeto era gasto e o dado não rolava; uma habilidade
+  que só muda o passo era recusada com quatro dados; o empate ao Distrair o algoz saía como sucesso no card e falhava
+  mesmo assim; o teste de atributo aparecia com o nome técnico no lugar de Físico, Mente ou Emoção.
 - **Corrigido: a observação do ataque da criatura aparecia para os jogadores.** Ela ia no título do card, cortada; agora
   o card leva só o nome do ataque, e a observação fica na ficha da criatura, que só o mestre vê.
 - **Corrigido: encerrar ou resetar uma cena apagava as descobertas das outras.** As fichas dos participantes perdiam o

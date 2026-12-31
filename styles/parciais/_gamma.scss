@@ -39,6 +39,8 @@
   .op2-estendido__quem { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.15rem 0.6rem; max-height: 11rem; overflow-y: auto; }
   .op2-dlg label.op2-estendido__marca { display: flex; flex-direction: row; align-items: center; gap: 0.4rem; input { flex: none; margin: 0; width: auto; } }
 
+  .op2-botao-flutuante--estendido { top: 252px !important; }
+
   /* -- Marcadores da furtividade (os de ódio do Krampus) -- */
   .op2-furt__marcadores {
     display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.25rem; font-size: 0.9em;
@@ -52,6 +54,13 @@
     display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem;
     label { display: inline-flex; align-items: center; gap: 0.35rem; width: auto; flex: none; }
     input[type="checkbox"] { flex: none; margin: 0; width: auto; }
+  }
+  .op2-ataque-objeto { margin: 0.2rem 0; font-size: 1.05em; }
+  // Enquanto se escolhe o alvo: atacar sem mirar em ninguém, ou desistir.
+  .op2-barra-alvo {
+    position: fixed; top: 20%; left: 50%; transform: translateX(-50%); z-index: 9998;
+    display: flex; gap: 0.4rem; padding: 0.5rem; border: 1px solid var(--op2-linha-forte); background: var(--op2-papel, #15100e); box-shadow: 0 6px 24px rgb(0 0 0 / 60%);
+    button { flex: none; width: auto; white-space: nowrap; }
   }
   .op2-teste__bonus { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--op2-texto-fraco); }
 

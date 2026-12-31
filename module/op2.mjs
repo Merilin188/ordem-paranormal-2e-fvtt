@@ -100,6 +100,7 @@ import { registrarFerramentaMestre } from "./cena/ferramenta-mestre.mjs";
 import { registrarLeituras } from "./cena/leituras.mjs";
 import { registrarJanelaAlcancar } from "./cena/alcancar-janela.mjs";
 import { registrarPoderes } from "./cena/poderes.mjs";
+import { registrarRelacoes } from "./cena/relacoes.mjs";
 import { registrarAparenciaDoPavor } from "./cena/pavor.mjs";
 import { registrarGuiaCombate, alternarGuiaCombate } from "./ui/guia-combate.mjs";
 import { aplicarPavor, removerPavor, abrirPavor } from "./cena/pavor.mjs";
@@ -218,6 +219,7 @@ Hooks.once("init", () => {
   registrarLeituras();
   registrarJanelaAlcancar();
   registrarPoderes();
+  registrarRelacoes();
   registrarAparenciaDoPavor();
   registrarMesa();
 

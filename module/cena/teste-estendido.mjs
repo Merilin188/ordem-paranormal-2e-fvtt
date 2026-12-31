@@ -106,6 +106,7 @@ class EstendidoApp extends HandlebarsApplicationMixin(ApplicationV2) {
       parar: () => pedir("parar"),
       fechar: () => pedir("fechar"),
       novo: () => configurarEstendido(),
+      abrirParaTodos: EstendidoApp.#abrirParaTodos,
     },
   };
 
@@ -140,6 +141,13 @@ class EstendidoApp extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const campo of this.element.querySelectorAll("select[data-uuid]")) {
       campo.addEventListener("change", () => { this.escolhas[campo.dataset.uuid] = campo.value; });
     }
+  }
+
+  /** Alguém fechou a janela no meio: o mestre a põe de volta na tela da mesa inteira. */
+  static #abrirParaTodos() {
+    if (!game.user.isGM) return;
+    paraTodos("op2EstendidoAbrir", {});
+    ui.notifications.info(L("AbertaParaTodos"));
   }
 
   static async #rolar(_evento, alvo) {
@@ -256,11 +264,46 @@ export function botaoEstendido() {
   else void configurarEstendido();
 }
 
+/* -- botão flutuante ----------------------------------------------------------- */
+
+const ID_BOTAO = "op2-botao-estendido";
+
+/** O jogador vê o ícone enquanto o teste acontece; o mestre, até fechar a janela de todos. */
+export const botaoVisivel = (e, gm) => Boolean(e.ativo && (gm || !e.fim));
+
+function posicionarBotao() {
+  const botao = document.getElementById(ID_BOTAO);
+  if (botao) botao.style.right = `${(document.getElementById("sidebar")?.getBoundingClientRect().width ?? 0) + 12}px`;
+}
+
+function atualizarBotao() {
+  const botao = document.getElementById(ID_BOTAO);
+  const e = estadoEstendido();
+  if (!botao) return;
+  // Style direto: a regra do botão não está na camada, e `hidden` perderia para ela.
+  botao.style.display = botaoVisivel(e, game.user.isGM) ? "" : "none";
+  botao.dataset.tooltip = e.nome ? `${L("Titulo")}: ${e.nome}` : L("Titulo");
+}
+
+function criarBotao() {
+  if (document.getElementById(ID_BOTAO)) return;
+  const botao = document.createElement("button");
+  Object.assign(botao, { id: ID_BOTAO, type: "button", className: "op2 op2-botao-flutuante op2-botao-flutuante--estendido" });
+  botao.dataset.tooltipDirection = "LEFT";
+  botao.setAttribute("aria-label", L("Titulo"));
+  botao.innerHTML = '<i class="fa-solid fa-list-check" aria-hidden="true"></i>';
+  botao.addEventListener("click", () => (app?.rendered ? app.close() : abrirEstendido()));
+  document.body.appendChild(botao);
+  posicionarBotao();
+  document.getElementById("sidebar")?.addEventListener("transitionend", posicionarBotao);
+}
+
 /** Chamar no `init`. */
 export function registrarTesteEstendido() {
   game.settings.register(SYSTEM_ID, CHAVE, {
     scope: "world", config: false, type: Object, default: {},
     onChange: () => {
+      atualizarBotao();
       if (!estadoEstendido().ativo) return void app?.close();
       if (app?.rendered) app.render();
     },
@@ -268,4 +311,6 @@ export function registrarTesteEstendido() {
   registrarAcaoDeMestre("op2Estendido", executar);
   registrarAcaoDeTodos("op2EstendidoAbrir", abrirEstendido);
   registrarAcaoDeChat("estendido-abrir", () => abrirEstendido(), { semAtor: true });
+  Hooks.once("ready", () => { criarBotao(); atualizarBotao(); });
+  Hooks.on("collapseSidebar", () => setTimeout(posicionarBotao, 400));
 }

@@ -522,3 +522,12 @@ continua como estava. Decisões:
   conforme a riqueza. Vale o handout; a riqueza é a opção "Contabilizar categoria de itens
   do inventário".
 - **Sem tempo na van.** Só pegar conta nas 2 trocas; devolver não.
+- **Ímpeto depois da rolagem.** O livro (p. 91) diz "+d4 em um teste" como ação livre, sem dizer se antes ou depois de
+  rolar. O sistema oferece os dois: marcar antes, ou gastar depois de uma falha que o dado ainda possa mudar. Entra no
+  mesmo teste, antes da consequência. A configuração "Ímpeto depois da falha" desliga o segundo.
+- **Atacar um objeto.** DT, RD e PV da p. 69. No enorme e no colossal em alcance longo a tabela já traz DT 7: o +3 do
+  alcance não soma por cima. Objeto que alguém segura continua sendo a manobra Quebrar.
+- **Relação invocada.** O dado do teste (p. 109) fica guardado até rolar, e quem joga decide se o teste é ligado à pessoa.
+  O da ajuda vai para o próximo teste de quem foi ajudado. O benefício conta como dado de bônus (até dois por teste).
+- **Ajuste dos dados de esconderijo.** Quem joga mexe nos seus. O mestre pode, com um aviso antes, porque a regra esconde
+  esses dados dele.

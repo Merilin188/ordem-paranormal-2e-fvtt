@@ -17,11 +17,11 @@ import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
 
 /**
  * Escolhe o aliado e a perícia com que se ajuda, valida o mínimo d6 e registra os
- * passos no aliado.
+ * passos no aliado. Com `alvo`, a pessoa já está decidida (relação invocada para ajudá-la).
  */
-export async function ajudar(ator) {
+export async function ajudar(ator, { alvo: decidido = null } = {}) {
   // Marcou alguém no mapa? É ele. Ajuda é entre personagens.
-  const marcados = alvosMarcados({ exceto: ator, tipos: ["personagem"] });
+  const marcados = decidido ? [decidido] : alvosMarcados({ exceto: ator, tipos: ["personagem"] });
   const aliados = marcados.length ? marcados : alvosDisponiveis({ exceto: ator, tipos: ["personagem"] });
   if (!aliados.length) {
     ui.notifications.warn(game.i18n.localize("OP2.Ajuda.SemAliados"));

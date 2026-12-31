@@ -432,7 +432,14 @@
         "PassosCortados": "Limit reached: a test takes at most two step increases.",
         "Motivos": "What already changes this test",
         "NoTopo": "The die is already at its maximum",
-        "NoPiso": "The die is already at its minimum (d4)"
+        "NoPiso": "The die is already at its minimum (d4)",
+        "DadoAdicional": "Extra die",
+        "SomarDado": "Add +{dado} to the check",
+        "TirarDado": "Remove the +{dado}",
+        "SemLugar": {
+          "bonus": "This check already has two bonus dice, the maximum.",
+          "teto": "This check already rolls four dice, the maximum."
+        }
       },
       "Selecao": {
         "Titulo": "Pick your dice",
@@ -666,7 +673,8 @@
       "DesafioAusente": "Access challenge not found.",
       "SemFerramenta": "You don't have {ferramenta}.",
       "SemPD": "Not enough DP for {nome} (costs {custo}).",
-      "DuasJanelas": "{nome} has the game open in two windows. Only the oldest one runs the automation; close the one you don't need."
+      "DuasJanelas": "{nome} has the game open in two windows. Only the oldest one runs the automation; close the one you don't need.",
+      "TetoDeBonus": "At most {max} bonus dice per check."
     },
     "Config": {
       "dtPadrao": {
@@ -708,6 +716,10 @@
       "esconderAbaItens": {
         "name": "Hide the Items tab from players",
         "hint": "Removes the Items tab from the sidebar for everyone but the GM, so the arsenal is not seen early. The van, inventory and sheets stay the same. Takes effect after reloading (F5)."
+      },
+      "impetoDepois": {
+        "name": "Impetus after a failure",
+        "hint": "When a check fails and Impetus could still change the result, asks whether to spend it right there, before the consequence. The book doesn't say whether it is spent before or after rolling."
       }
     },
     "Desafio": {
@@ -1090,7 +1102,11 @@
       "DanoCruel": "+{n} from the cruel weapon's +d6",
       "RajadaErrou": "{atacante} misses the burst ({valores}).",
       "RajadaSoma": "Burst: {valores} = +{total}.",
-      "RajadaRolar": "Roll the burst"
+      "RajadaRolar": "Roll the burst",
+      "SemAlvo": "Attack without a target",
+      "AcertouSozinho": "{atacante} hits {alvo}: up close, an object this size needs no check.",
+      "DanoNoObjeto": "Damage: {dano}",
+      "DescontarRd": "Subtract the DR from the damage; at 0 HP the object is destroyed."
     },
     "Impeto": {
       "Titulo": "Momentum",
@@ -1104,7 +1120,13 @@
       "Cheia": "The momentum bar is already full.",
       "AcaoExtra": "Ação extra (3)",
       "AcaoExtraUsada": "{nome} gasta 3 espaços de ímpeto: faz uma ação extra nesta cena de conflito.",
-      "GastarN": "Spend {n}: +{dado} (you have {tem})"
+      "GastarN": "Spend {n}: +{dado} (you have {tem})",
+      "DepoisPergunta": "The check rolled {total} against DT {dt}: {falta} short. Spend Impetus now?",
+      "DepoisCritica": "Every die came up 1: critical failure. One more die may change that. Spend Impetus now?",
+      "DepoisAjuda": "The die joins this same check, and only then does the failure or success count. Filled spaces: {tem}.",
+      "DepoisGastar": "Spend {n}: +{dado}",
+      "DepoisNao": "Keep the failure",
+      "DepoisNota": "+{dado}: spent {n} Impetus after rolling and got {valor}."
     },
     "Ocupacao": {
       "Ajuda": "Calling (formerly occupation) is free text on the sheet and grants one ability (spec §2.1). Drag this calling onto a character: it fills the field and brings the ability along.",
@@ -1555,7 +1577,40 @@
       "InvocadaDica": "Cada relação só pode ser invocada uma vez por missão. Desmarque ao começar uma missão nova.",
       "Invocar": "Invocar uma relação: descreva o que sente pela pessoa e como isso o ajuda a perseverar, e escolha um benefício do grau. Cada relação, uma vez por missão.",
       "RotuloExemplo": "Ex.: Confiança, Dever",
-      "DescricaoExemplo": "Ex.: Não tem medo do lobo, ao contrário do resto da vila."
+      "DescricaoExemplo": "Ex.: Não tem medo do lobo, ao contrário do resto da vila.",
+      "Botao": "Invoke",
+      "InvocarDica": "Choose this relationship's benefit and mark it as invoked",
+      "SemNome": "Write the person's name before invoking.",
+      "SemGrau": "A neutral relationship gives no benefit: it needs at least 1 point.",
+      "JaInvocada": "Already invoked in this mission.",
+      "InvocarTitulo": "Invoke the relationship with {nome}",
+      "NomeDoGrau1": "Affinity",
+      "NomeDoGrau2": "Bond",
+      "NomeDoGrau3": "Devotion",
+      "Sentimento": "What you feel for {nome}, and how it helps (optional, shown on the card)",
+      "UmaPorMissao": "Each relationship counts once per mission. Choosing a benefit marks it as invoked.",
+      "Opcao": {
+        "teste": "+{dado} on a check tied to {nome}",
+        "ajudar": "Help {nome}: the step and +{dado}",
+        "motivar": "Motivate {nome}: recovers {pd} SP (spends an action)",
+        "acao": "{nome} in danger: extra action to help"
+      },
+      "Invocou": "Relationship invoked",
+      "Feito": {
+        "teste": "+{dado} saved for a check tied to {nome}. It comes already marked in the next check window.",
+        "ajudar": "Besides the help step, {nome} gets +{dado} on the next check.",
+        "motivar": "Spends an action and motivates {nome}, who recovers {n} SP ({formula}).",
+        "motivarNpc": "Spends an action and motivates {nome}: {n} SP ({formula}).",
+        "acao": "Takes an extra action this turn, used for {nome}'s benefit."
+      },
+      "RotuloDoDado": "Relationship with {nome}",
+      "RotuloDaAjuda": "{nome}'s relationship with you",
+      "MotivoTeste": "invoked the relationship with {nome} ({grau})",
+      "MotivoAjuda": "{nome} invoked the relationship while helping ({grau})",
+      "Guardado": "Invoked relationship",
+      "GuardadoAjuda": "Your relationship counts on a check tied to the person; the help, on the next check. Uncheck to save it.",
+      "GuardadoNaFicha": "saved for the next check.",
+      "TirarGuardado": "Remove the saved die"
     },
     "Armadura": {
       "Titulo": "Pontos de armadura",
@@ -1978,7 +2033,23 @@
       "MarcadorSai": "Nobody was found: {nome} drops to {n}.",
       "MarcadoresAcabaram": "Nobody was found and {nome} ran out: the creature can take damage again. End the stealth scene.",
       "MarcadorMais": "One more counter",
-      "MarcadorMenos": "Remove a counter"
+      "MarcadorMenos": "Remove a counter",
+      "AjustarDica": "Adjust the hiding dice by hand",
+      "AjustarTitulo": "Hiding dice — {nome}",
+      "AjustarAvisoMestre": "Opening this shows you {nome}'s hiding dice, which the rule hides from the GM. Continue?",
+      "AjustarDado": "Die",
+      "AjustarValor": "Value",
+      "AjustarTirar": "Remove this die",
+      "AjustarVazio": "No hiding dice.",
+      "AjustarPerdidos": "Just discarded",
+      "AjustarDevolver": "Give back",
+      "AjustarSomar": "Add a die",
+      "AjustarSomarUm": "Add a {dado}",
+      "AjustarAjuda": "Type the value the die rolled. The table sees in chat that you adjusted them, without the numbers.",
+      "AjustarSalvar": "Save",
+      "AjustarMudou": "The dice changed while you were adjusting. Open it again to check.",
+      "Ajustou": "{nome} adjusted their own hiding dice by hand.",
+      "AjustouMestre": "The GM adjusted {nome}'s hiding dice by hand."
     },
     "Loucura": {
       "Nome": "Madness vignette (low SP)",
@@ -2447,7 +2518,10 @@
       "DadoItem": "+{dado} from the item: {habilidade}.",
       "AlquebradoGasto": "{nome} is Broken: spent {custo} DP instead of {preco}.",
       "AlquebradoTeste": "Broken: each spending costs +1 DP (total spent: {custo} DP).",
-      "CargaLento": "Over capacity, counts as Slowed: {passos} steps on {pericia}."
+      "CargaLento": "Over capacity, counts as Slowed: {passos} steps on {pericia}.",
+      "DadoAdicional": "+{dado}: extra die, added by hand by whoever rolled.",
+      "DadoGuardado": "+{dado}: {motivo}.",
+      "DadoCortado": "+{dado} left out: at most {max} dice per check."
     },
     "Acesso": {
       "Titulo": "Access challenge",
@@ -2937,7 +3011,27 @@
       "AlvoDado": "Target is {condicao}: +{dado} on the attack.",
       "AlvoPasso": "Target is {condicao}: {passos} step(s) on the attack.",
       "Agarrado": "{alvo} is grabbed.",
-      "Funcional": "{arma} (functional): +1 step."
+      "Funcional": "{arma} (functional): +1 step.",
+      "SemDadoExtra": "None",
+      "Objeto": {
+        "Titulo": "What you attack",
+        "Nome": "Object",
+        "NomeExemplo": "Trap, door, chain",
+        "Padrao": "the object",
+        "Movimento": "Moving: DT +3",
+        "Longe": "Long range: DT +3",
+        "Dt": "Attack DT",
+        "Tabela": "DR {rd} and {pv} HP; if sturdy, DR {rdr} and {pvr} HP.",
+        "Tamanho": {
+          "Rotulo": "Size",
+          "minusculo": "Tiny (phone, rope)",
+          "pequeno": "Small (chair, chain)",
+          "medio": "Medium (door, bicycle)",
+          "grande": "Large (gate, car)",
+          "enorme": "Huge (shack, van)",
+          "colossal": "Colossal (barn, bus)"
+        }
+      }
     },
     "TipoDano": {
       "Rotulo": "Damage type",
@@ -3110,7 +3204,10 @@
       "Desfazer": "Undo last",
       "Fechar": "Close for everyone",
       "JaquetaPergunta": "Once per scene, the Jacket adds one more roll when you pass a social test: +{n}. Use it now?",
-      "JaquetaNota": "{item}: +{n}, from the next highest roll."
+      "JaquetaNota": "{item}: +{n}, from the next highest roll.",
+      "AbrirParaTodos": "Open for everyone",
+      "AbrirParaTodosDica": "Opens this window on every player's screen",
+      "AbertaParaTodos": "Window opened on everyone's screen."
     },
     "Exigencia": {
       "Titulo": "Items and light",

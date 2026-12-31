@@ -20,6 +20,8 @@ import { SYSTEM_ID, ESCADA, ATRIBUTOS, PERICIAS, PERFIS, APTIDOES_PADRAO } from 
 import { periciaVisivel, aptidaoVisivel } from "../settings/pericias.mjs";
 import { stepDie } from "../dice/escada.mjs";
 import { rolarTeste } from "../dice/teste.mjs";
+import { gastarDadosGuardados, invocarRelacao, marcarInvocada } from "../cena/relacoes.mjs";
+import { motivoDeNaoInvocar } from "../cena/relacoes-regras.mjs";
 import { iconeDado } from "../ui/dice-icons.mjs";
 import { lerConfig } from "../settings/register.mjs";
 import { encerrarCena } from "../cena/encerrar-investigacao.mjs";
@@ -104,6 +106,8 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       removerRelacao: PersonagemSheet.#removerRelacao,
       definirGrau: PersonagemSheet.#definirGrau,
       alternarInvocada: PersonagemSheet.#alternarInvocada,
+      invocarRelacao: PersonagemSheet.#invocarRelacao,
+      tirarDadoGuardado: PersonagemSheet.#tirarDadoGuardado,
       removerMarca: PersonagemSheet.#removerMarca,
       consultarTabela: PersonagemSheet.#consultarTabela,
       removerPavor: PersonagemSheet.#removerPavor,
@@ -208,7 +212,9 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       relacoes: sistema.relacoes.map((r, indice) => ({
         ...r, indice,
         circulos: [1, 2, 3].map((n) => ({ n, cheio: n <= r.grau })),
+        impedimento: motivoDeNaoInvocar(r),
       })),
+      dadosGuardados: sistema.estado.dadosGuardados.map((g) => ({ ...g, icone: iconeDado(g.dado) })),
       lesoes: sistema.lesoes.map((m, indice) => ({ indice, ...descreverMarca(m.chave) })),
       traumas: sistema.traumas.map((m, indice) => ({ indice, ...descreverMarca(m.chave) })),
       pavor: sistema.estado.pavor,
@@ -253,11 +259,18 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #alternarInvocada(evento, alvo) {
     evento.stopPropagation();
     if (!this.isEditable) return;
-    const lista = foundry.utils.deepClone(this.actor.system.relacoes);
-    const i = Number(alvo.dataset.indice);
-    if (!lista[i]) return;
-    lista[i].invocada = !lista[i].invocada;
-    await this.actor.update({ "system.relacoes": lista });
+    const relacao = this.actor.system.relacoes[Number(alvo.dataset.indice)];
+    if (relacao) await marcarInvocada(this.actor, relacao, !relacao.invocada);
+  }
+
+  /** Invoca a relação: escolhe o benefício do grau, aplica e marca como invocada. */
+  static async #invocarRelacao(_evento, alvo) {
+    if (this.isEditable) await invocarRelacao(this.actor, Number(alvo.dataset.indice));
+  }
+
+  /** Desistiu do dado guardado (o teste não era ligado à pessoa, ou foi engano). */
+  static async #tirarDadoGuardado(_evento, alvo) {
+    if (this.isEditable) await gastarDadosGuardados(this.actor, [alvo.dataset.id]);
   }
 
   /** Campos de texto das relações: gravam a lista inteira (ArrayField não aceita caminho por índice). */
@@ -493,7 +506,8 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static async #rolar(evento, alvo) {
     const chave = alvo.dataset.chave;
-    const abrirDialogo = evento.shiftKey !== lerConfig("cliqueAbreDialogo");
+    // Com um dado guardado (relação invocada), a janela abre sempre: ele se escolhe nela.
+    const abrirDialogo = evento.shiftKey !== lerConfig("cliqueAbreDialogo") || this.actor.system.estado.dadosGuardados.length > 0;
     await rolarTeste(this.actor, { chavePericia: chave, rapido: !abrirDialogo });
   }
 

@@ -3,7 +3,7 @@
  * dos dados contabilizados e publica o card no chat.
  */
 import { definicaoDoEfeito } from "../cena/efeitos-mundo.mjs";
-import { SYSTEM_ID, MAX_DADOS_BONUS, MAX_DADOS_ROLADOS } from "../config.mjs";
+import { SYSTEM_ID, ATRIBUTOS, MAX_DADOS_BONUS, MAX_DADOS_ROLADOS } from "../config.mjs";
 import { OP2Roll } from "./op2-roll.mjs";
 import { TesteDialog } from "./teste-dialog.mjs";
 import { SelecaoDados } from "./selecao-dados.mjs";
@@ -11,7 +11,8 @@ import { lerConfig } from "../settings/register.mjs";
 import { dadoComPassos } from "./escada.mjs";
 import { limitarPassos, somarBonus } from "./limites.mjs";
 import { consumirAjuda } from "../cena/acoes-ajuda.mjs";
-import { gastarImpeto, podePreencherImpeto } from "../cena/impeto.mjs";
+import { gastarImpeto, oferecerImpetoDepois, podePreencherImpeto } from "../cena/impeto.mjs";
+import { gastarDadosGuardados } from "../cena/relacoes.mjs";
 import { modificadorDoTeste } from "../cena/tabelas-dados.mjs";
 import { ajustarDepoisDaRolagem, conferirLobo, escolherBonusPlano, gastarSextoSentido } from "../cena/poderes.mjs";
 import {
@@ -128,6 +129,8 @@ export async function rolarTeste(ator, {
 
   // O espaço de ímpeto só some depois de a rolagem ser confirmada.
   if (config.gastarImpeto) await gastarImpeto(ator, Number(config.gastarImpeto));
+  // O dado da relação invocada é de um teste só: rolou, acabou.
+  await gastarDadosGuardados(ator, config.guardados);
 
   // Lesões/traumas dão modificador fixo; o dado de pavor rola junto e consome os menores.
   const atributoUsado = config.componentes.find((c) => c.tipo === "atributo")?.chave?.split(".")[1] ?? null;
@@ -213,6 +216,10 @@ export async function rolarTeste(ator, {
     roll.definirPavor(pavor, rollPavor.total);
   }
 
+  // 2b) Falhou e ainda há Ímpeto que mude o resultado: o dado entra neste mesmo teste, antes de a
+  //     falha cobrar a consequência. No modo rápido não pergunta nada.
+  if (!rapido && ator.type === "personagem") await oferecerImpetoDepois(ator, roll, { ocultoDoMestre });
+
   // 3) Rolou mais do que soma: o jogador escolhe quais contam (já sem os anulados).
   if (roll.precisaSelecao) roll.aplicarSelecao(await SelecaoDados.abrir(roll, ator));
 
@@ -283,6 +290,8 @@ function motivosDosDados(ator, componentes, chavePericia) {
     const chave = String(c.chave ?? "");
     if (EXTRAS[chave]) notas.push(M(EXTRAS[chave], { dado: c.dado }));
     else if (chave.startsWith("plano.")) notas.push(M("Plano", { dado: c.dado }));
+    else if (chave.startsWith("mao.")) notas.push(M("DadoAdicional", { dado: c.dado }));
+    else if (chave.startsWith("guardado.")) notas.push(M("DadoGuardado", { dado: c.dado, motivo: c.motivo }));
   }
   return notas.map((texto) => ({ tipo: "texto", texto }));
 }
@@ -379,6 +388,8 @@ function configuracaoRapida(ator, base) {
 
 /** "aptidao.exatas" → "Aptidão (Exatas)". */
 export function rotuloDePericia(chave) {
+  // Teste só de atributo (clique direto em Físico, Mente ou Emoção): o nome é o do atributo.
+  if (chave in ATRIBUTOS) return game.i18n.localize(`OP2.Atributo.${chave}`);
   if (!chave.startsWith("aptidao.")) return game.i18n.localize(`OP2.Pericia.${chave}`);
   const sub = chave.slice("aptidao.".length);
   const rotuloSub = game.i18n.localize(`OP2.Aptidao.${sub}`);

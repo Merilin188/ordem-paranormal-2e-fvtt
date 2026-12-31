@@ -100,6 +100,10 @@
                 {{#unless testou}}<em class="op2-dica">{{localize "OP2.Furtividade.SemTeste"}}</em>{{/unless}}
               {{/each}}
             {{/if}}
+            {{#if ../ativa}}{{#if podeMarcar}}
+              <button type="button" class="op2-botao-icone op2-furt__ajustar" data-action="ajustarDados" data-uuid="{{uuid}}"
+                data-tooltip="{{localize 'OP2.Furtividade.AjustarDica'}}" aria-label="{{localize 'OP2.Furtividade.AjustarDica'}}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+            {{/if}}{{/if}}
           </div>
           {{#if ../travessia}}
             <div class="op2-furt__avancos {{#if cruzou}}op2-furt__avancos--cruzou{{/if}}">

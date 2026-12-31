@@ -16,7 +16,7 @@ import { registrarAcaoDeChat } from "../ui/chat.mjs";
 import { iconeResultado } from "../ui/dice-icons.mjs";
 import {
   TABELA_CRIATURAS, dtPorUsos, formulaPeloMaiorDado, dadosAtivos, encontrado,
-  aplicarBusca, perderDado, limparPerdidos, facesDe, dadosAoSair,
+  aplicarBusca, perderDado, limparPerdidos, facesDe, dadosAoSair, dadosAjustados,
 } from "./furtividade-regras.mjs";
 import { arquivarCena, cenasParaSeletor, listarCenas, obterCena, novaCena, ConfigCenaApp, linhaDaTabela, garantirFurtividadesPadrao } from "./cenas-config.mjs";
 import {
@@ -148,6 +148,13 @@ const OPS = {
     if (tipo === "distrair") e.usosDistrair = (e.usosDistrair ?? 0) + 1;
     const p = e.participantes.find((x) => x.uuid === uuid);
     if (p && tipo === "esconder") p.usosEsconder = (p.usosEsconder ?? 0) + 1;
+  },
+  /** Acerto à mão: a lista vira a que a mesa escreveu (o dado que a regra tirou volta, o que faltou entra). */
+  ajustar(e, { uuid, dados }) {
+    const p = e.participantes.find((x) => x.uuid === uuid);
+    if (!p) return;
+    p.dados = dadosAjustados(dados).map((d) => ({ ...d, id: d.id || foundry.utils.randomID() }));
+    p.testou = p.testou || p.dados.length > 0;
   },
   ganhar(e, { uuid, dado, valor }) {
     const p = e.participantes.find((x) => x.uuid === uuid);
@@ -715,16 +722,16 @@ const ACOES_JOGADOR = {
       const extra = Number(estado.config?.dtPasso ?? 3) * (estado.usosDistrair ?? 0);
       dt = resistencia.total + extra;
     }
-    const roll = await acaoComTeste(doc, { chave: "enganacao", dt, uso: "distrair", titulo: L("Distrair") });
+    // Oposto: empate não vence, então a DT do teste é um a mais que o resultado do algoz. Assim o
+    // card e o Ímpeto depois da falha dizem o mesmo que a consequência.
+    const roll = await acaoComTeste(doc, { chave: "enganacao", dt: resistencia ? dt + 1 : dt, uso: "distrair", titulo: L("Distrair") });
     if (!roll) return;
     if (resistencia) {
       await card(`<p>${esc(L("DistrairOposto", {
         nome: doc.name, total: roll.total, algoz: quemProcura(estado), resistencia: dt, usos: estado.usosDistrair ?? 0,
       }))}</p>`);
     }
-    // Oposto: empate não vence. Contra DT fixa, igualar passa.
-    const venceu = resistencia ? roll.critico || (!roll.falhaCritica && roll.total > dt) : roll.resultado?.sucesso;
-    if (!venceu) return void await descartarPelaFalha(doc, p, L("Distrair"));
+    if (!roll.resultado?.sucesso) return void await descartarPelaFalha(doc, p, L("Distrair"));
     const d = await escolherDado(dadosDoRoll(roll), L("Distrair"));
     const alvo = d && await escolherAliado(estado, doc.uuid, true);
     if (alvo) await pedir("ganhar", { uuid: alvo, ...d });
@@ -805,6 +812,7 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
       ocultar: (_e, alvo) => pedir("ocultar", { uuid: alvo.dataset.uuid }),
       remover: (_e, alvo) => pedir("remover", { uuid: alvo.dataset.uuid }),
       descartar: FurtividadeApp.#descartar,
+      ajustarDados: FurtividadeApp.#ajustarDados,
       ficha: (_e, alvo) => ator(alvo.dataset.uuid)?.sheet?.render(true),
       jogador: FurtividadeApp.#jogador,
       agiu: (_e, alvo) => pedir("agiu", { uuid: alvo.dataset.uuid }),
@@ -1004,6 +1012,34 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const { uuid, id } = alvo.dataset;
     const ok = await DialogV2.confirm({ window: { title: L("Descartar") }, content: `<p>${esc(L("DescartarPergunta"))}</p>`, rejectClose: false });
     if (ok) await pedir("perder", { uuid, dadoId: id });
+  }
+
+  /**
+   * Acertar os dados de esconderijo à mão. Quem joga mexe nos seus; o mestre pode, mas é avisado antes:
+   * abrir mostra o que a regra esconde dele. O card diz quem mexeu, nunca os números.
+   */
+  static async #ajustarDados(_e, alvo) {
+    const { uuid } = alvo.dataset;
+    const doc = await fromUuid(uuid);
+    if (!doc || (!game.user.isGM && !doc.isOwner)) return;
+    if (game.user.isGM) {
+      const ok = await DialogV2.confirm({
+        window: { title: L("AjustarTitulo", { nome: doc.name }), icon: "fa-solid fa-mask" }, classes: ["op2", "op2-dlg"],
+        content: `<p>${esc(L("AjustarAvisoMestre", { nome: doc.name }))}</p>`, rejectClose: false,
+      });
+      if (!ok) return;
+    }
+    const p = estadoFurtividade().participantes.find((x) => x.uuid === uuid);
+    if (!p) return;
+    const { ajustarEsconderijo } = await import("./ajuste-esconderijo.mjs");
+    const dados = await ajustarEsconderijo(doc, p.dados);
+    if (!dados) return;
+    // Uma busca no meio da edição tirou (ou deu) um dado: gravar por cima desfaria a jogada.
+    const agora = estadoFurtividade().participantes.find((x) => x.uuid === uuid);
+    const ids = (x) => dadosAtivos(x).map((d) => d.id).join();
+    if (!agora || ids(agora) !== ids(p)) return void ui.notifications.warn(L("AjustarMudou"));
+    await pedir("ajustar", { uuid, dados });
+    await card(`<p><i class="fa-solid fa-pen" aria-hidden="true"></i> ${esc(L(game.user.isGM ? "AjustouMestre" : "Ajustou", { nome: doc.name }))}</p>`);
   }
 
   static async #jogador(_e, alvo) {

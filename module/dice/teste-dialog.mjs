@@ -8,8 +8,8 @@
  */
 import { MAX_DADOS_ROLADOS, MAX_DADOS_CONTADOS, MAX_DADOS_BONUS, ATRIBUTOS } from "../config.mjs";
 import { dadoComPassos } from "./escada.mjs";
-import { limitarPassos, MAX_AUMENTOS, somarBonus } from "./limites.mjs";
-import { iconeDado } from "../ui/dice-icons.mjs";
+import { limitarPassos, MAX_AUMENTOS, motivoSemLugar, somarBonus } from "./limites.mjs";
+import { DADOS_CONHECIDOS, iconeDado } from "../ui/dice-icons.mjs";
 import { lerConfig } from "../settings/register.mjs";
 import { impetoDisponivel, impetoTemD10, DADO_DO_IMPETO } from "../cena/impeto.mjs";
 import { SEMPRE_LIGADAS } from "../cena/poderes.mjs";
@@ -32,6 +32,9 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       alternarExtra: TesteDialog.#alternarExtra,
       alternarImpeto: TesteDialog.#alternarImpeto,
       alternarExigencia: TesteDialog.#alternarExigencia,
+      somarDado: TesteDialog.#somarDado,
+      tirarDado: TesteDialog.#tirarDado,
+      alternarGuardado: TesteDialog.#alternarGuardado,
     },
   };
 
@@ -75,11 +78,43 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         && (ator.system.recursos?.pv?.value ?? 0) <= (ator.system.recursos?.pv?.max ?? 0) / 2)
         || (SEMPRE_LIGADAS.includes(i.system.automacao)
           && i.system.aplicavelA?.(base.chavePericia, base.chaveAtributo, base.tipoDeTeste)))).map((i) => i.id)),
+      // Dados que quem rola soma à mão (d4 a d20): o que o mestre concedeu e o sistema não conhece.
+      dadosMao: [],
+      // Dados guardados para um teste (relação invocada): já vêm marcados, enquanto couberem.
+      guardados: new Set(),
       dt: base.dt ?? lerConfig("dtPadrao"),
       oposto: base.oposto ?? false,
       // Examinar não tem DT única: cada informação do quadro tem a sua (spec §6.3.1).
       semDT: base.semDT ?? false,
     };
+    this.#marcarGuardados();
+  }
+
+  /** Os dados guardados na ficha, lidos na hora: a relação pode ser invocada com esta janela aberta. */
+  get dadosGuardados() {
+    return this.ator.system.estado?.dadosGuardados ?? [];
+  }
+
+  #vistos = new Set();
+
+  /** Marca os que ainda não tinham aparecido, até o limite de dados de bônus. */
+  #marcarGuardados() {
+    for (const g of this.dadosGuardados) {
+      if (this.#vistos.has(g.id)) continue;
+      this.#vistos.add(g.id);
+      if (!motivoSemLugar(this.componentes())) this.estado.guardados.add(g.id);
+    }
+  }
+
+  #aoMudarAtor = null;
+
+  _onFirstRender(contexto, opcoes) {
+    super._onFirstRender?.(contexto, opcoes);
+    this.#aoMudarAtor = Hooks.on("updateActor", (ator) => {
+      if (ator !== this.ator || !this.dadosGuardados.some((g) => !this.#vistos.has(g.id))) return;
+      this.#marcarGuardados();
+      this.render();
+    });
   }
 
   /**
@@ -190,6 +225,13 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       });
     }
 
+    for (const g of this.dadosGuardados) {
+      if (this.estado.guardados.has(g.id)) extras.push({ chave: `guardado.${g.id}`, rotulo: g.rotulo, tipo: "extra", dado: g.dado, motivo: g.motivo });
+    }
+    this.estado.dadosMao.forEach((dado, i) => {
+      extras.push({ chave: `mao.${i}`, rotulo: game.i18n.localize("OP2.Dialog.Teste.DadoAdicional"), tipo: "extra", dado, indiceMao: i });
+    });
+
     // Dados que a ação já traz (o +d6 da esquiva, spec §8.1) entram antes dos
     // extras opcionais: eles são parte do teste, não uma escolha do jogador.
     // Máximo de 2 dados de bônus por teste, também quando o teste é de um dado só.
@@ -224,7 +266,11 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         dado: this.ator.system.atributos[chave].dadoEfetivo,
         selecionado: chave === this.estado.chaveAtributo,
       })),
-      componentes: componentes.map((c) => ({ ...c, icone: iconeDado(c.dado), ...this.#limitesDoPasso(c) })),
+      componentes: componentes.map((c) => ({ ...c, icone: iconeDado(c.dado), ...this.#limitesDoPasso(c), daMao: c.indiceMao !== undefined })),
+      dadosAdicionais: DADOS_CONHECIDOS.map((dado) => ({ dado, icone: iconeDado(dado) })),
+      // Sem lugar para mais um dado: os botões apagam e a janela diz qual limite foi.
+      semLugar: motivoSemLugar(componentes),
+      guardados: this.dadosGuardados.map((g) => ({ id: g.id, dado: g.dado, rotulo: g.rotulo, ativo: this.estado.guardados.has(g.id) })),
       // O que já desce o dado: sem isto na janela, o "+" parecia não funcionar.
       motivos: this.base.motivos ?? [],
       aumentosUsados: this.aumentosUsados, maxAumentos: MAX_AUMENTOS,
@@ -284,11 +330,38 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #alternarImpeto(_evento, alvo) {
     const n = Number(alvo.dataset.espacos) || 1;
-    if (!this.estado.gastarImpeto && this.componentes().length >= MAX_DADOS_ROLADOS) {
-      ui.notifications.warn(game.i18n.format("OP2.Aviso.TetoDeDados", { max: MAX_DADOS_ROLADOS }));
-      return;
-    }
+    if (!this.estado.gastarImpeto && !this.#cabeMaisUm()) return this.render();
     this.estado.gastarImpeto = this.estado.gastarImpeto === n ? 0 : n;
+    this.render();
+  }
+
+  /** Cabe mais um dado? Sem lugar, avisa qual limite: nenhum recurso se gasta num dado que não entra. */
+  #cabeMaisUm() {
+    const motivo = motivoSemLugar(this.componentes());
+    if (motivo) ui.notifications.warn(this.#textoSemLugar(motivo));
+    return !motivo;
+  }
+
+  #textoSemLugar(motivo) {
+    return motivo === "bonus" ? game.i18n.format("OP2.Aviso.TetoDeBonus", { max: MAX_DADOS_BONUS })
+      : game.i18n.format("OP2.Aviso.TetoDeDados", { max: MAX_DADOS_ROLADOS });
+  }
+
+  static #somarDado(_evento, alvo) {
+    const { dado } = alvo.dataset;
+    if (DADOS_CONHECIDOS.includes(dado) && this.#cabeMaisUm()) this.estado.dadosMao.push(dado);
+    this.render();
+  }
+
+  static #tirarDado(_evento, alvo) {
+    this.estado.dadosMao.splice(Number(alvo.dataset.indice), 1);
+    this.render();
+  }
+
+  static #alternarGuardado(_evento, alvo) {
+    const { id } = alvo.dataset;
+    if (this.estado.guardados.has(id)) this.estado.guardados.delete(id);
+    else if (this.#cabeMaisUm()) this.estado.guardados.add(id);
     this.render();
   }
 
@@ -306,8 +379,8 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     else if (custo > (this.ator.system.recursos?.pd?.value ?? 0) - this.custoDeExtras) {
       ui.notifications.warn(game.i18n.format("OP2.Aviso.SemPD", { nome: item.name, custo }));
     }
-    else if (this.componentes().length < MAX_DADOS_ROLADOS) this.estado.extras.add(id);
-    else ui.notifications.warn(game.i18n.format("OP2.Aviso.TetoDeDados", { max: MAX_DADOS_ROLADOS }));
+    // Passo não é dado: só o dado extra precisa de lugar.
+    else if (item?.system.efeito?.tipo === "passo" || this.#cabeMaisUm()) this.estado.extras.add(id);
     this.render();
   }
 
@@ -315,8 +388,9 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!this.#resolver) return; // Clique duplo: o primeiro já respondeu, e a janela está fechando.
     const { dt, oposto, chaveAtributo, ajusteNumerico } = dadosDoForm.object;
     this.estado.chaveAtributo = chaveAtributo ?? this.estado.chaveAtributo;
+    const componentes = this.componentes();
     this.#resolver({
-      componentes: this.componentes(),
+      componentes,
       dt: (oposto || this.estado.semDT) ? null : Number(dt),
       oposto: Boolean(oposto),
       gastarImpeto: this.estado.gastarImpeto,
@@ -324,6 +398,8 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       ajusteNumerico: Number(ajusteNumerico) || 0,
       passosCortados: this.passosCortados ?? 0,
       habilidades: [...this.estado.extras],
+      // Só o que de fato rolou se gasta.
+      guardados: [...this.estado.guardados].filter((id) => componentes.some((c) => c.chave === `guardado.${id}`)),
       exigencias: this.estado.exigencias,
     });
     this.#resolver = null;
@@ -345,6 +421,7 @@ export class TesteDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _onClose(opcoes) {
     super._onClose(opcoes);
+    if (this.#aoMudarAtor !== null) Hooks.off("updateActor", this.#aoMudarAtor);
     this.#resolver?.(null);
     this.#resolver = null;
   }
