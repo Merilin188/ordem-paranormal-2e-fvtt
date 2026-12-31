@@ -46,36 +46,7 @@
     </div>
   </section>
 
-  <section class="op2-npc-secao op2-moldura">
-    <div class="op2-painel__topo">
-      <span class="op2-tag op2-tag--secao">{{localize "OP2.Secao.Pericias"}}</span>
-      {{#if editavel}}
-        <button type="button" class="op2-botao op2-botao--fantasma" data-action="adicionarPericia">
-          <i class="fa-solid fa-plus"></i> {{localize "OP2.Npc.AdicionarPericia"}}
-        </button>
-      {{/if}}
-    </div>
-    <p class="op2-ajuda">{{localize "OP2.Npc.PericiasAjuda"}}</p>
-
-    {{#if pericias.length}}
-      <div class="op2-lista-pericias op2-lista-pericias--npc">
-        {{#each pericias}}
-          <div class="op2-pericia-npc" data-sub="{{sub}}">
-            <button type="button" class="op2-pericia-npc__nome" data-action="rolar" data-chave="{{sub}}"
-              data-tooltip="{{localize 'OP2.Pericia.Rolar'}}">{{rotulo}}</button>
-            {{> (op2Caminho "partials/controle-dado") caminho=caminho icone=icone valorAtual=die}}
-            {{#if @root.editavel}}
-              <button type="button" class="op2-botao-icone" data-action="removerPericia" data-sub="{{sub}}"
-                data-tooltip="{{localize 'OP2.Npc.RemoverPericia'}}"
-                aria-label="{{localize 'OP2.Npc.RemoverPericia'}}"><i class="fa-solid fa-xmark"></i></button>
-            {{/if}}
-          </div>
-        {{/each}}
-      </div>
-    {{else}}
-      <p class="op2-vazio">{{localize "OP2.Npc.SemPericias"}}</p>
-    {{/if}}
-  </section>
+  {{> (op2Caminho "partials/pericias-npc")}}
 
   <section class="op2-npc-secao op2-moldura">
     <div class="op2-painel__topo">

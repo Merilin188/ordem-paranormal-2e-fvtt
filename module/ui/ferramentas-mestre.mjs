@@ -14,6 +14,7 @@ import { abrirPavor } from "../cena/pavor.mjs";
 import { botaoDaVan } from "../cena/arsenal-van.mjs";
 import { escolherLuz } from "../cena/itens-exigidos.mjs";
 import { botaoEstendido } from "../cena/teste-estendido.mjs";
+import { abrirRelacoesDoMestre } from "../cena/relacoes-mestre.mjs";
 import { abrirCaixaDeSussurro } from "./sussurro.mjs";
 import { registrarAcaoDeChat } from "./chat.mjs";
 import { abrirAventurasApp } from "../aventura/aventuras-app.mjs";
@@ -197,6 +198,7 @@ class FerramentasMestre extends HandlebarsApplicationMixin(ApplicationV2) {
       sussurro: () => abrirCaixaDeSussurro(),
       luz: () => escolherLuz(),
       van: () => botaoDaVan(),
+      relacoes: () => abrirRelacoesDoMestre(),
     },
   };
 
@@ -216,6 +218,7 @@ class FerramentasMestre extends HandlebarsApplicationMixin(ApplicationV2) {
         { acao: "estendido", fa: "fa-list-check", rotulo: game.i18n.localize("OP2.Estendido.Titulo") },
         { acao: "equilibrio", fa: "fa-person-falling", rotulo: game.i18n.localize("OP2.Equilibrio.Titulo") },
         { acao: "pavor", fa: "fa-ghost", rotulo: game.i18n.localize("OP2.Pavor.Janela") },
+        { acao: "relacoes", fa: "fa-heart", rotulo: game.i18n.localize("OP2.Relacoes.Mestre.Titulo") },
         { acao: "van", fa: "fa-van-shuttle", rotulo: game.i18n.localize("OP2.Van.Botao") },
         { acao: "luz", fa: "fa-lightbulb", rotulo: game.i18n.localize("OP2.Exigencia.LuzBotao") },
         { acao: "sussurro", fa: "fa-comment-dots", rotulo: game.i18n.localize("OP2.Sussurro.Titulo") },

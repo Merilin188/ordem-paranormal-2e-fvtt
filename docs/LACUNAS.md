@@ -528,5 +528,8 @@ continua como estava. Decisões:
   alcance não soma por cima. Objeto que alguém segura continua sendo a manobra Quebrar.
 - **Relação invocada.** O dado do teste (p. 109) fica guardado até rolar, e quem joga decide se o teste é ligado à pessoa.
   O da ajuda vai para o próximo teste de quem foi ajudado. O benefício conta como dado de bônus (até dois por teste).
-- **Ajuste dos dados de esconderijo.** Quem joga mexe nos seus. O mestre pode, com um aviso antes, porque a regra esconde
-  esses dados dele.
+  O mestre pode devolver uma invocação; o PD que ela já recuperou fica como está.
+- **Ajuste dos dados de esconderijo.** Quem joga mexe nos seus, se for "Trusted Player" (decisão da mesa). O mestre pode,
+  com um aviso antes, porque a regra esconde esses dados dele.
+- **Perícia que a criatura não tem na ficha.** O livro só lista as treinadas. As outras rolam como as de qualquer um sem
+  treino (p. 101): d4 + atributo. Nada disso é gravado na ficha até o mestre trocar o dado.

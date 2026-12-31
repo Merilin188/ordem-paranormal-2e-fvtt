@@ -46,10 +46,16 @@ export function rotuloDeChave(chave, ator = null) {
   return ator?.system?.pericias?.[chave]?.rotulo || chave;
 }
 
-/** Chaves de teste do próprio ator (NPC tem lista reduzida; personagem pode ter aptidões extras). */
+/**
+ * Chaves de teste do próprio ator (personagem pode ter aptidões extras). NPC e criatura declaram poucas
+ * perícias, mas têm todas: as outras entram depois, sem treino (d4 + atributo; Gamma, p. 101).
+ */
 export function chavesDoAtor(ator) {
   if (["npc", "criatura"].includes(ator?.type)) {
-    return [...Object.keys(ator.system.atributos ?? {}), ...Object.keys(ator.system.pericias ?? {})];
+    const declaradas = Object.keys(ator.system.pericias ?? {});
+    // Na ficha do NPC a Aptidão é "aptidao-artes": ponto na chave viraria caminho aninhado.
+    const tem = new Set([...Object.keys(ATRIBUTOS), ...declaradas.map((c) => c.replace(/^aptidao-/, "aptidao."))]);
+    return [...Object.keys(ator.system.atributos ?? {}), ...declaradas, ...chavesDoAtor(null).filter((c) => !tem.has(c))];
   }
   const chaves = [...Object.keys(ATRIBUTOS)];
   for (const chave of Object.keys(PERICIAS)) {
@@ -68,9 +74,12 @@ function opcoesDePericia(chaves, ator = null, selecionada = "percepcao") {
     .join("");
 }
 
-/** Atributo pareado (nulo para atributo puro e NPC). */
+/** Atributo pareado (nulo para atributo puro e para a perícia declarada do NPC, que é um dado solo). */
 function atributoDaChave(ator, chave) {
-  if (!ator || ["npc", "criatura"].includes(ator.type) || ATRIBUTOS[chave]) return null;
+  if (!ator || ATRIBUTOS[chave]) return null;
+  if (["npc", "criatura"].includes(ator.type)) {
+    return ator.system.resolverChave(chave)?.tipo === "pericia" ? ator.system.atributoDe(chave) : null;
+  }
   if (chave.startsWith("aptidao.")) return ator.system.pericias?.aptidao?.atributo ?? "mente";
   return ator.system.pericias?.[chave]?.atributo ?? PERICIAS[chave]?.atributo ?? null;
 }

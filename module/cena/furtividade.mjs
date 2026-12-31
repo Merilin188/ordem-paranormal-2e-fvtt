@@ -16,7 +16,7 @@ import { registrarAcaoDeChat } from "../ui/chat.mjs";
 import { iconeResultado } from "../ui/dice-icons.mjs";
 import {
   TABELA_CRIATURAS, dtPorUsos, formulaPeloMaiorDado, dadosAtivos, encontrado,
-  aplicarBusca, perderDado, limparPerdidos, facesDe, dadosAoSair, dadosAjustados,
+  aplicarBusca, perderDado, limparPerdidos, facesDe, dadosAoSair, dadosAjustados, podeAjustarDados,
 } from "./furtividade-regras.mjs";
 import { arquivarCena, cenasParaSeletor, listarCenas, obterCena, novaCena, ConfigCenaApp, linhaDaTabela, garantirFurtividadesPadrao } from "./cenas-config.mjs";
 import {
@@ -50,9 +50,13 @@ export function estadoFurtividade() {
 /** DT das ações especiais pela cena configurada. */
 const dtDe = (e, usos) => dtPorUsos(usos, Number(e.config?.dtBase ?? 10), Number(e.config?.dtPasso ?? 3));
 const ator = (uuid) => fromUuidSync(uuid);
-/** O dado de Percepção do algoz: o da configuração ou o da ficha da criatura; sem nenhum, d6. */
+/**
+ * O dado de Percepção do algoz: o da configuração ou o da ficha da criatura. A ficha que não lista a
+ * perícia tem d4, sem treino, como em todo o resto do sistema; sem criatura na cena, d6.
+ */
 function percepcaoDoAlgoz(e) {
-  const daFicha = (e.criaturas ?? []).map((c) => ator(c.uuid)?.system?.pericias?.percepcao?.die).find(Boolean);
+  const fichas = (e.criaturas ?? []).map((c) => ator(c.uuid)?.system).filter((s) => s?.resolverChave);
+  const daFicha = fichas.map((s) => s.pericias?.percepcao?.die).find(Boolean) ?? fichas[0]?.resolverChave("percepcao")?.dado;
   return String(e.config?.percepcao || daFicha || "d6").toLowerCase();
 }
 const linhaDoAlgoz = (e, n) => linhaDaTabela(e.config, n, percepcaoDoAlgoz(e));
@@ -240,7 +244,9 @@ async function cardDaArea(estado) {
 }
 
 /** Executa uma operação no cliente do mestre, em fila (duas ao mesmo tempo perdiam escrita). */
-function executar({ op, ...dados }) {
+function executar({ op, ...dados }, quem = null) {
+  // O botão nem aparece para o jogador comum; aqui a trava vale mesmo para quem pedir por fora dele.
+  if (op === "ajustar" && !podeAjustarDados(quem)) return Promise.resolve(false);
   const resultado = fila.then(async () => {
     if (op === "acaoCriaturas") return executarTabela(dados.valor);
     if (op === "linha") return executarLinha(dados.valor);
@@ -884,6 +890,7 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
       return {
         uuid: p.uuid, nome: doc?.name ?? "?", img: doc?.img ?? ANONIMO,
         dono: !gm && !!doc?.isOwner, podeMarcar: gm || !!doc?.isOwner, agiu: !!p.agiu,
+        podeAjustar: podeAjustarDados(game.user) && !!doc?.isOwner,
         dados, testou: p.testou,
         discreta: e.ativa && p.discreta === e.rodada,
         encontrado: encontrado(p), dtEsconder: dtDe(e, p.usosEsconder),
@@ -985,7 +992,9 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #procurar(_e, alvo) {
     const e = estadoFurtividade();
     const doc = ator(alvo.dataset.uuid);
-    const fichas = Object.entries({ ...(doc?.system?.atributos ?? {}), ...(doc?.system?.pericias ?? {}) })
+    // Procurar é Percepção: aparece mesmo quando a ficha não a lista (sem treino, d4).
+    const percepcao = { rotulo: game.i18n.localize("OP2.Pericia.percepcao"), die: doc?.system?.resolverChave?.("percepcao")?.dado };
+    const fichas = Object.entries({ percepcao, ...(doc?.system?.atributos ?? {}), ...(doc?.system?.pericias ?? {}) })
       .filter(([, v]) => v?.die)
       .map(([k, v]) => ({ rotulo: v.rotulo || game.i18n.localize(`OP2.Atributo.${k}`), faces: facesDe(v.die) }));
     const presets = ["1d6", "1d8", "1d10", "1d12", "2d6", "2d8", "2d10", "3d6", "3d8"];
@@ -1015,13 +1024,13 @@ export class FurtividadeApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Acertar os dados de esconderijo à mão. Quem joga mexe nos seus; o mestre pode, mas é avisado antes:
-   * abrir mostra o que a regra esconde dele. O card diz quem mexeu, nunca os números.
+   * Acertar os dados de esconderijo à mão. Só o jogador de confiança, e nos seus; o mestre pode, mas é
+   * avisado antes: abrir mostra o que a regra esconde dele. O card diz quem mexeu, nunca os números.
    */
   static async #ajustarDados(_e, alvo) {
     const { uuid } = alvo.dataset;
     const doc = await fromUuid(uuid);
-    if (!doc || (!game.user.isGM && !doc.isOwner)) return;
+    if (!doc?.isOwner || !podeAjustarDados(game.user)) return;
     if (game.user.isGM) {
       const ok = await DialogV2.confirm({
         window: { title: L("AjustarTitulo", { nome: doc.name }), icon: "fa-solid fa-mask" }, classes: ["op2", "op2-dlg"],

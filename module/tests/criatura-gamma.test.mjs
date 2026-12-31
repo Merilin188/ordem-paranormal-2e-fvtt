@@ -56,8 +56,10 @@ test("fase anterior: existe a partir da segunda", () => {
 
 test("ficha de NPC e criatura: o seletor de dado recebe o dado atual (senão editar grava d4 em tudo)", async () => {
   const { NpcSheet } = await import("../sheets/actor-npc-sheet.mjs");
+  const { NpcData } = await import("../data/actor-npc.mjs");
   const recurso = { value: 1, max: 1 };
   const system = {
+    atributoDe: NpcData.prototype.atributoDe,
     schema: { fields: {} }, notas: "", recursos: { pv: recurso, pd: recurso },
     atributos: { fisico: { die: "d8" }, mente: { die: "d10" }, emocao: { die: "d8" } },
     pericias: { luta: { rotulo: "", die: "d10" } },
@@ -67,6 +69,29 @@ test("ficha de NPC e criatura: o seletor de dado recebe o dado atual (senão edi
   const contexto = await ficha._prepareContext({});
   assert.deepEqual(contexto.atributos.map((a) => a.die), ["d8", "d10", "d8"]);
   assert.deepEqual(contexto.pericias.map((p) => p.die), ["d10"]);
+});
+
+test("criatura e NPC: toda perícia que um agente pode pedir está na ficha e nas listas de teste", async () => {
+  const { PEDIDAS, periciasSemTreino } = await import("../sheets/actor-npc-sheet.mjs");
+  const { NpcData } = await import("../data/actor-npc.mjs");
+  const { chavesDoAtor } = await import("../ui/ferramentas-testes.mjs");
+  const { OPOSTAS } = await import("../cena/acoes-combate-app.mjs");
+  const { PERICIAS } = await import("../config.mjs");
+  const dado = (die) => ({ die, dadoEfetivo: die, valor: Number(die.slice(1)) });
+  const system = Object.assign(Object.create(NpcData.prototype), {
+    atributos: { fisico: dado("d10"), mente: dado("d6"), emocao: dado("d6") },
+    pericias: { luta: { rotulo: "", ...dado("d10") }, "aptidao-artes": { rotulo: "", ...dado("d6") } },
+  });
+  const { pedidas, outras } = periciasSemTreino(system);
+  assert.deepEqual(pedidas.map((p) => p.sub).sort(), PEDIDAS.filter((p) => p !== "luta").sort());
+  assert.ok(![...pedidas, ...outras].some((p) => ["luta", "aptidao-artes"].includes(p.sub)), "a declarada não repete embaixo");
+  // Tudo que a ficha e o "Resistir" do chat oferecem rola: sem treino, d4 com o atributo da perícia.
+  for (const { chave } of [...pedidas, ...outras]) assert.equal(system.resolverChave(chave).dado, "d4", chave);
+  for (const d of Object.values(OPOSTAS).flatMap((o) => o.defesas)) assert.ok(PEDIDAS.includes(d), d);
+  const chaves = chavesDoAtor({ type: "criatura", system });
+  for (const c of Object.keys(PERICIAS)) if (c !== "aptidao") assert.ok(chaves.includes(c), c);
+  assert.equal(new Set(chaves).size, chaves.length);
+  assert.ok(!chaves.includes("aptidao.artes") && chaves.includes("aptidao-artes") && chaves.includes("aptidao.exatas"));
 });
 
 test("NEX que evita: quem tem não é afetado; 0 não livra ninguém", async () => {

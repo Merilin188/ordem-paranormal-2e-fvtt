@@ -1,6 +1,8 @@
 <nav class="op2-abas tabs" data-group="principal" aria-label="{{localize 'OP2.Secao.Conteudo'}}">
   {{#each tabs}}
     <button type="button" class="op2-aba {{cssClass}}" data-action="tab" data-group="{{group}}" data-tab="{{id}}"
-      aria-pressed="{{active}}">{{localize label}}</button>
+      aria-pressed="{{active}}" aria-label="{{localize label}}">{{!--
+        O ícone só aparece na versão estreita, onde os nomes não cabem (só a aba aberta mostra o dela).
+      --}}<i class="op2-aba__icone {{icon}}" aria-hidden="true"></i><span class="op2-aba__nome">{{localize label}}</span></button>
   {{/each}}
 </nav>

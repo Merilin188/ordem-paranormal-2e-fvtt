@@ -75,13 +75,13 @@ const APLICAR = {
     await guardarDado(ator, { dado, rotulo: L("RotuloDoDado", { nome }), motivo: L("MotivoTeste", { nome, grau: nomeDoGrau }), relacao: nome });
     return L("Feito.teste", { nome, dado });
   },
-  async ajudar(ator, { pessoa, dado, nomeDoGrau }) {
+  async ajudar(ator, { pessoa, nome, dado, nomeDoGrau }) {
     const { ajudar } = await import("./acoes-ajuda.mjs");
     const feito = await ajudar(ator, { alvo: pessoa });
     if (!feito) return null;
     await comoMestre("op2GuardarDado", {
       uuid: pessoa.uuid, dado, rotulo: L("RotuloDaAjuda", { nome: ator.name }),
-      motivo: L("MotivoAjuda", { nome: ator.name, grau: nomeDoGrau }), relacao: "",
+      motivo: L("MotivoAjuda", { nome: ator.name, grau: nomeDoGrau }), relacao: "", origem: origemDe(ator, nome),
     });
     return L("Feito.ajudar", { nome: pessoa.name, dado });
   },
@@ -95,9 +95,11 @@ const APLICAR = {
   acao: async (_ator, { nome }) => L("Feito.acao", { nome }),
 };
 
+const origemDe = (ator, nome) => `${ator.uuid}|${nome.trim()}`;
+
 /**
- * Marca (ou desmarca) a relação. Desmarcar também devolve o dado que ela tinha guardado: é o jeito
- * de desfazer um clique errado.
+ * Marca (ou desmarca) a relação. Desmarcar também tira o dado que ela tinha guardado, nesta ficha ou na
+ * de quem recebeu a ajuda: é o jeito de desfazer um clique errado.
  */
 export async function marcarInvocada(ator, relacao, invocada) {
   const lista = foundry.utils.deepClone(ator.system.relacoes);
@@ -108,11 +110,15 @@ export async function marcarInvocada(ator, relacao, invocada) {
     "system.relacoes": lista,
     ...(invocada ? {} : { "system.estado.dadosGuardados": ator.system.estado.dadosGuardados.filter((g) => g.relacao !== r.nome.trim()) }),
   });
+  if (!invocada && comAjudaDe(origemDe(ator, r.nome)).length) await comoMestre("op2TirarAjuda", { origem: origemDe(ator, r.nome) });
 }
 
-async function guardarDado(ator, { dado, rotulo, motivo, relacao }) {
+/** Fichas que ainda guardam o dado dado por esta relação. */
+const comAjudaDe = (origem) => game.actors.filter((a) => a.type === "personagem" && a.system.estado.dadosGuardados.some((g) => g.origem === origem));
+
+async function guardarDado(ator, { dado, rotulo, motivo, relacao, origem = "" }) {
   await ator.update({ "system.estado.dadosGuardados": [
-    ...ator.system.estado.dadosGuardados, { id: foundry.utils.randomID(), dado, rotulo, motivo, relacao },
+    ...ator.system.estado.dadosGuardados, { id: foundry.utils.randomID(), dado, rotulo, motivo, relacao, origem },
   ] });
 }
 
@@ -127,5 +133,10 @@ export function registrarRelacoes() {
   registrarAcaoDeMestre("op2GuardarDado", async ({ uuid, ...dado }) => {
     const ator = await fromUuid(uuid);
     if (ator?.type === "personagem") await guardarDado(ator, dado);
+  });
+  registrarAcaoDeMestre("op2TirarAjuda", async ({ origem }) => {
+    for (const ator of origem ? comAjudaDe(origem) : []) {
+      await gastarDadosGuardados(ator, ator.system.estado.dadosGuardados.filter((g) => g.origem === origem).map((g) => g.id));
+    }
   });
 }

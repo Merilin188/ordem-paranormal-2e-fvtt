@@ -22,6 +22,7 @@
   },
   "OP2": {
     "Ficha": {
+      "VersaoEstreita": "Narrow version: shrinks the sheet to the side of the screen (click again to go back)",
       "Personagem": "Character Sheet",
       "Npc": "NPC Sheet",
       "Item": "Item Sheet",
@@ -120,6 +121,7 @@
       "Ferramentas": "Ordo Realitas Tools"
     },
     "Aba": {
+      "pericias": "Skills",
       "habilidades": "Abilities",
       "inventario": "Inventory",
       "notas": "Notes",
@@ -216,8 +218,20 @@
       "Categoria": "Category",
       "AdicionarPericia": "New skill",
       "RemoverPericia": "Remove skill",
-      "PericiasAjuda": "NPCs don't use the full list: declare only the skills this NPC actually uses.",
-      "SemPericias": "No skills declared. Add only the ones this NPC actually uses.",
+      "PericiasAjuda": "Declare the trained skills. The others already show on the sheet, untrained (d4).",
+      "SemPericias": "No trained skills.",
+      "SemTreino": "Untrained: d4 + attribute",
+      "OutrasPericias": "Show the other {n}",
+      "Pedida": {
+        "acrobacia": "Asked to defend from an attack (p. 66), slip a maneuver (p. 67) and contest in a chase (p. 81).",
+        "atletismo": "Asked to dodge an attack on the move (p. 66) and contest in a chase (p. 81).",
+        "disciplina": "Asked to resist Intimidate (p. 103).",
+        "furtividade": "Asked when it hides and someone searches (p. 103 and 104).",
+        "intuicao": "Asked against Feint (p. 66), Distract (p. 71) and Lie (p. 102).",
+        "luta": "Asked to defend in melee (p. 66), slip a maneuver (p. 67) and take a shove in a chase (p. 81).",
+        "percepcao": "Asked against Hinder (p. 66), theft and disguise (p. 102) and to find whoever hides (p. 70 and 103).",
+        "vigor": "Asked against the Taser's shock."
+      },
       "EscolherPericia": "Skill",
       "OutraPericia": "Another skill…",
       "NomeDaPericia": "Skill name",
@@ -1605,7 +1619,20 @@
       "Guardado": "Invoked relationship",
       "GuardadoAjuda": "Your relationship counts on a check tied to the person; the help, on the next check. Uncheck to save it.",
       "GuardadoNaFicha": "saved for the next check.",
-      "TirarGuardado": "Remove the saved die"
+      "TirarGuardado": "Remove the saved die",
+      "Mestre": {
+        "Titulo": "Agents' relationships",
+        "Ajuda": "Who has already invoked what in this mission. Returning frees the relationship to be invoked again and removes the die it stored, if it was not rolled yet. SP already recovered stay on the sheet.",
+        "AbrirFicha": "Open the sheet",
+        "Disponivel": "Available",
+        "Devolver": "Return",
+        "DevolverDica": "The relationship can be invoked again, and the table sees a note in the chat",
+        "Marcar": "Mark",
+        "MarcarDica": "Mark as invoked, without granting any benefit",
+        "Devolvida": "Relationship returned",
+        "DevolvidaTexto": "The GM returned {agente}'s relationship with {nome}: it can be invoked again in this mission.",
+        "Vazio": "No agent has a relationship that can be invoked."
+      }
     },
     "Armadura": {
       "Titulo": "Pontos de armadura",

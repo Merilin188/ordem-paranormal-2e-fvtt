@@ -1,0 +1,35 @@
+{{!-- Perícias da ficha de NPC e de Criatura: as declaradas em cima e, embaixo, todas as outras
+      (sem treino, d4). As que as ações dos agentes pedem ficam à vista; o resto abre num clique. --}}
+<section class="op2-npc-secao op2-moldura">
+  <div class="op2-painel__topo">
+    <span class="op2-tag op2-tag--secao">{{localize "OP2.Secao.Pericias"}}</span>
+    {{#if editavel}}
+      <button type="button" class="op2-botao op2-botao--fantasma" data-action="adicionarPericia">
+        <i class="fa-solid fa-plus"></i> {{localize "OP2.Npc.AdicionarPericia"}}
+      </button>
+    {{/if}}
+  </div>
+
+  {{#if pericias.length}}
+    <div class="op2-lista-pericias op2-lista-pericias--npc">
+      {{#each pericias}}{{> (op2Caminho "partials/linha-pericia-npc") chave=sub declarada=true}}{{/each}}
+    </div>
+  {{else}}
+    <p class="op2-vazio">{{localize "OP2.Npc.SemPericias"}}</p>
+  {{/if}}
+
+  {{#if semTreino.pedidas.length}}
+    <h4 class="op2-pericias-npc__titulo">{{localize "OP2.Npc.SemTreino"}}</h4>
+    <div class="op2-lista-pericias op2-lista-pericias--npc op2-lista-pericias--sem-treino">
+      {{#each semTreino.pedidas}}{{> (op2Caminho "partials/linha-pericia-npc")}}{{/each}}
+    </div>
+  {{/if}}
+  {{#if semTreino.outras.length}}
+    <details class="op2-pericias-npc__outras" data-sync>
+      <summary>{{localize "OP2.Npc.OutrasPericias" n=semTreino.outras.length}}</summary>
+      <div class="op2-lista-pericias op2-lista-pericias--npc op2-lista-pericias--sem-treino">
+        {{#each semTreino.outras}}{{> (op2Caminho "partials/linha-pericia-npc")}}{{/each}}
+      </div>
+    </details>
+  {{/if}}
+</section>

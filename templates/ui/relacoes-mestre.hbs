@@ -1,0 +1,35 @@
+<div class="op2-rel-mestre__corpo">
+  <p class="op2-ajuda">{{localize "OP2.Relacoes.Mestre.Ajuda"}}</p>
+  {{#each agentes}}
+    <section class="op2-rel-mestre__agente" data-ator="{{id}}" data-perfil="{{perfil}}">
+      <button type="button" class="op2-rel-mestre__nome" data-action="abrirFicha" data-tooltip="{{localize 'OP2.Relacoes.Mestre.AbrirFicha'}}">
+        <img src="{{img}}" alt=""> {{nome}}</button>
+      <ul>
+        {{#each relacoes}}
+          <li class="{{#if invocada}}op2-rel-mestre__invocada{{/if}}">
+            <span class="op2-rel-mestre__pessoa"><strong>{{nome}}</strong><small>{{grau}}</small></span>
+            {{#if invocada}}
+              <span class="op2-rel-mestre__estado">{{localize "OP2.Relacoes.Invocada"}}</span>
+              <button type="button" class="op2-botao op2-botao--pequeno" data-action="devolver" data-indice="{{indice}}"
+                data-tooltip="{{localize 'OP2.Relacoes.Mestre.DevolverDica'}}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{localize "OP2.Relacoes.Mestre.Devolver"}}</button>
+            {{else}}
+              <span class="op2-rel-mestre__estado">{{localize "OP2.Relacoes.Mestre.Disponivel"}}</span>
+              <button type="button" class="op2-botao op2-botao--pequeno op2-botao--fantasma" data-action="marcar" data-indice="{{indice}}"
+                data-tooltip="{{localize 'OP2.Relacoes.Mestre.MarcarDica'}}"><i class="fa-solid fa-heart" aria-hidden="true"></i> {{localize "OP2.Relacoes.Mestre.Marcar"}}</button>
+            {{/if}}
+          </li>
+        {{/each}}
+        {{#each guardados}}
+          <li class="op2-rel-mestre__guardado">
+            {{{icone}}}
+            <span class="op2-rel-mestre__pessoa"><strong>{{rotulo}}</strong><small>{{localize "OP2.Relacoes.GuardadoNaFicha"}}</small></span>
+            <button type="button" class="op2-botao-icone" data-action="tirarGuardado" data-id="{{id}}"
+              data-tooltip="{{localize 'OP2.Relacoes.TirarGuardado'}}" aria-label="{{localize 'OP2.Relacoes.TirarGuardado'}}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+          </li>
+        {{/each}}
+      </ul>
+    </section>
+  {{else}}
+    <p class="op2-vazio">{{localize "OP2.Relacoes.Mestre.Vazio"}}</p>
+  {{/each}}
+</div>

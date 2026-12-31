@@ -20,6 +20,8 @@ const TEMPLATES = [
   `${RAIZ}/item/ferramenta.hbs`,
   `${RAIZ}/partials/controle-dado.hbs`,
   `${RAIZ}/partials/linha-pericia.hbs`,
+  `${RAIZ}/partials/linha-pericia-npc.hbs`,
+  `${RAIZ}/partials/pericias-npc.hbs`,
   `${RAIZ}/partials/trilha-recurso.hbs`,
   `${RAIZ}/partials/abrir-dialogo.hbs`,
   `${RAIZ}/partials/falha-critica.hbs`,

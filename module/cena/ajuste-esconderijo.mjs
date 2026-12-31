@@ -1,7 +1,7 @@
 /**
  * Acertar os dados de esconderijo à mão: mudar o valor, trocar o dado, tirar, somar de d4 a d20 e
  * devolver o que a regra acabou de descartar (uma falha que virou sucesso com um dado rolado fora).
- * Só a janela: quem grava é o painel de furtividade.
+ * Só a janela: quem grava é o painel de furtividade, que também diz quem pode (`podeAjustarDados`).
  */
 import { iconeDado, iconeResultado } from "../ui/dice-icons.mjs";
 import { DADOS_DE_ESCONDERIJO, facesDe } from "./furtividade-regras.mjs";

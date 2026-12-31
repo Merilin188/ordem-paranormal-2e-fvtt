@@ -42,11 +42,10 @@
     "abas      pericias"
     "painel    pericias";
   grid-template-columns: minmax(0, 1fr) minmax(250px, 300px);
-  // Piso na faixa de conteúdo: com `minmax(0, 1fr)` ela cedia todo o espaço para o
-  // cabeçalho e sobravam duas linhas para Habilidades, Inventário e Notas — a ficha
-  // ficava impossível de usar em quem tem PV/PD altos, que quebram os traços em mais
-  // linhas (achado em uso real). Abaixo disso, quem rola é a coluna inteira.
-  grid-template-rows: auto auto minmax(15rem, 1fr);
+  // O piso da faixa de conteúdo é o `min-height` do painel: sem ele o cabeçalho tomava
+  // tudo e sobravam duas linhas para Habilidades, Inventário e Notas (achado em uso real).
+  // Janela baixa e janela estreita: `_ficha-tamanhos.scss`.
+  grid-template-rows: auto auto 1fr;
   overflow-x: hidden;
   overflow-y: auto;
 }
@@ -696,8 +695,11 @@
   min-height: 1.9rem;
   padding: 0.1rem 0.25rem;
   border-radius: var(--op2-raio);
-  column-gap: 0.4rem;
+  column-gap: 0.3rem;
   grid-template-columns: minmax(0, 1fr) 1.6rem 1.6rem;
+
+  // A criatura soma o atributo: perícia + atributo, como na ficha do personagem.
+  &--par { grid-template-columns: minmax(0, 1fr) 1.6rem 0.7rem 1.6rem 1.6rem; }
 
   &:hover { background: var(--op2-superficie-alta); }
 
@@ -711,6 +713,7 @@
     font-family: var(--op2-fonte-mono);
     font-size: 0.85rem;
     letter-spacing: 0.02em;
+    display: block; // o core centraliza botão com flex
     text-align: right;
     text-overflow: ellipsis;
     text-transform: uppercase;
@@ -721,9 +724,35 @@
 }
 
 .op2-lista-pericias--npc {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+  display: grid;
+  overflow: visible;
+  gap: 1px 0.8rem;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+}
+
+// As que a ficha não declara: as mesmas linhas, mais apagadas, para a treinada saltar aos olhos.
+.op2-lista-pericias--sem-treino {
+  .op2-pericia-npc--par { grid-template-columns: minmax(0, 1fr) 1.6rem 0.7rem 1.6rem; }
+  .op2-pericia-npc:not(:hover) { opacity: 0.72; }
+  .op2-pericia-npc__nome { white-space: normal; line-height: 1.1; }
+}
+
+.op2-pericias-npc__titulo,
+.op2-pericias-npc__outras > summary {
+  margin: var(--op2-e1) 0 0;
+  border: 0;
+  color: var(--op2-texto-fraco);
+  font-family: var(--op2-fonte-display);
+  font-size: 0.85rem;
+  font-weight: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.op2-pericias-npc__outras > summary {
+  width: max-content;
+  cursor: pointer;
+  &:hover { color: var(--op2-texto); }
 }
 
 // Todo fieldset de ficha de item — Efeito da habilidade, Cargas do equipamento e

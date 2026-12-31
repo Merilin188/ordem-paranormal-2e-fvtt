@@ -24,6 +24,10 @@ Sistema para **Foundry VTT** do playtest alpha de *Ordem Paranormal RPG 2*.
 **Dados em escada, não modificadores.** Atributos e perícias são *tamanho de dado*
 (d4→d12). Tudo que os modifica sobe ou desce um degrau — nada de `+2`.
 
+**A ficha se ajusta à janela.** Num notebook o cabeçalho encolhe e as abas continuam
+inteiras; estreita, ela vira uma coluna para ficar ao lado do mapa (o botão das duas
+colunas, na barra da janela, faz isso num clique).
+
 **A ficha é a do livro.** Cada perícia mostra o par que será rolado, com os ícones
 geométricos que o playtest usa: triângulo d4, quadrado d6, losango d8, pipa d10,
 octógono d12. Clique na perícia para testar; Shift rola direto. Clique no dado para

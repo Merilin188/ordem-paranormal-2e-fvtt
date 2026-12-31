@@ -125,6 +125,12 @@ export function dadosAjustados(dados) {
   }));
 }
 
+/**
+ * Quem acerta os dados à mão: o mestre e o jogador de confiança (cargo "Trusted Player" do Foundry).
+ * O jogador comum não: mexer no próprio dado sem ninguém ver viraria trapaça.
+ */
+export const podeAjustarDados = (usuario) => Boolean(usuario?.isGM || usuario?.hasRole?.("TRUSTED"));
+
 /** O que serve de dado de esconderijo: todos os do jogo, do d4 ao d20. */
 export const DADOS_DE_ESCONDERIJO = ["d4", "d6", "d8", "d10", "d12", "d20"];
 

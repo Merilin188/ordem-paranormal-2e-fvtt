@@ -76,6 +76,8 @@ export class PersonagemData extends foundry.abstract.TypeDataModel {
           rotulo: new StringField({ required: true, initial: "", blank: true }),
           motivo: new StringField({ required: true, initial: "", blank: true }),
           relacao: new StringField({ required: true, initial: "", blank: true }),
+          // De quem veio a ajuda ("<uuid>|<relação>"): devolver a relação tira o dado daqui também.
+          origem: new StringField({ required: true, initial: "", blank: true }),
         }), { initial: () => [] }),
         // Dado de pavor ativo ("" = nenhum): rola junto e consome os dados menores.
         pavor: new StringField({ required: true, initial: "", blank: true }),

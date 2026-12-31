@@ -22,6 +22,7 @@
   },
   "OP2": {
     "Ficha": {
+      "VersaoEstreita": "Versão estreita: encolhe a ficha para o lado da tela (clique de novo para voltar)",
       "Personagem": "Ficha de Personagem",
       "Npc": "Ficha de NPC",
       "Item": "Ficha de Item",
@@ -120,6 +121,7 @@
       "Ferramentas": "Ferramentas da Ordo Realitas"
     },
     "Aba": {
+      "pericias": "Perícias",
       "habilidades": "Habilidades",
       "inventario": "Inventário",
       "notas": "Notas",
@@ -216,8 +218,20 @@
       "Categoria": "Categoria",
       "AdicionarPericia": "Nova perícia",
       "RemoverPericia": "Remover perícia",
-      "PericiasAjuda": "NPCs não usam a lista completa: declare só as perícias que este NPC realmente usa.",
-      "SemPericias": "Nenhuma perícia declarada. Adicione só as que este NPC usa.",
+      "PericiasAjuda": "Declare as perícias treinadas. As outras já aparecem na ficha, sem treino (d4).",
+      "SemPericias": "Nenhuma perícia treinada.",
+      "SemTreino": "Sem treino: d4 + atributo",
+      "OutrasPericias": "Mostrar as outras {n}",
+      "Pedida": {
+        "acrobacia": "Pedida para se defender de ataque (p. 66), escapar de manobra (p. 67) e disputar numa perseguição (p. 81).",
+        "atletismo": "Pedida para escapar de ataque em movimento (p. 66) e disputar numa perseguição (p. 81).",
+        "disciplina": "Pedida para resistir a Intimidar (p. 103).",
+        "furtividade": "Pedida quando ela se esconde e alguém procura (p. 103 e 104).",
+        "intuicao": "Pedida contra Fintar (p. 66), Distrair (p. 71) e Mentir (p. 102).",
+        "luta": "Pedida para se defender corpo a corpo (p. 66), escapar de manobra (p. 67) e aguentar encontrão na perseguição (p. 81).",
+        "percepcao": "Pedida contra Atrapalhar (p. 66), furto e disfarce (p. 102) e para achar quem se esconde (p. 70 e 103).",
+        "vigor": "Pedida contra o choque do Taser."
+      },
       "EscolherPericia": "Perícia",
       "OutraPericia": "Outra perícia…",
       "NomeDaPericia": "Nome da perícia",
@@ -1605,7 +1619,20 @@
       "Guardado": "Relação invocada",
       "GuardadoAjuda": "Sua relação vale em teste ligado à pessoa; a ajuda, no próximo teste. Desmarque para guardar.",
       "GuardadoNaFicha": "guardado para o próximo teste.",
-      "TirarGuardado": "Tirar o dado guardado"
+      "TirarGuardado": "Tirar o dado guardado",
+      "Mestre": {
+        "Titulo": "Relações dos agentes",
+        "Ajuda": "Quem já invocou o quê nesta missão. Devolver libera a relação para ser invocada de novo e tira o dado que ela guardou, se ainda não foi rolado. PD já recuperado continua na ficha.",
+        "AbrirFicha": "Abrir a ficha",
+        "Disponivel": "Disponível",
+        "Devolver": "Devolver",
+        "DevolverDica": "A relação volta a poder ser invocada, e a mesa vê um aviso no chat",
+        "Marcar": "Marcar",
+        "MarcarDica": "Marcar como invocada, sem dar nenhum benefício",
+        "Devolvida": "Relação devolvida",
+        "DevolvidaTexto": "O mestre devolveu a relação de {agente} com {nome}: ela pode ser invocada de novo nesta missão.",
+        "Vazio": "Nenhum agente tem uma relação que se possa invocar."
+      }
     },
     "Armadura": {
       "Titulo": "Pontos de armadura",

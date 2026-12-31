@@ -72,10 +72,24 @@ const ICONE_DA_SECAO = {
 /** Clicar no nome da arma ataca com ela, a não ser que ela tenha um efeito próprio de uso. */
 const atacaComClique = (item) => item.type === "equipamento" && item.system.arma && !temUso(item);
 
+/** Tamanho da ficha ao abrir, sem passar da tela: num notebook ela abria maior que o navegador. */
+const TAMANHO = { width: 880, height: 860 };
+/** Abaixo desta largura a ficha vira a versão estreita, de uma coluna (o mesmo número está no CSS). */
+const LARGURA_ESTREITA = 700;
+const FOLGA = 12;
+const tamanhoQueCabe = () => ({
+  width: Math.min(TAMANHO.width, (globalThis.innerWidth || Infinity) - 2 * FOLGA),
+  height: Math.min(TAMANHO.height, (globalThis.innerHeight || Infinity) - 2 * FOLGA),
+});
+
 export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+  constructor(opcoes = {}) {
+    super({ ...opcoes, position: { ...tamanhoQueCabe(), ...opcoes.position } });
+  }
+
   static DEFAULT_OPTIONS = {
     classes: ["op2", "op2-ficha", "op2-ficha--personagem"],
-    position: { width: 880, height: 860 },
+    position: { ...TAMANHO },
     window: { resizable: true, icon: "fa-solid fa-user-secret" },
     form: { submitOnChange: true, closeOnSubmit: false },
     actions: {
@@ -118,6 +132,7 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       acaoExtraImpeto: PersonagemSheet.#acaoExtraImpeto,
       removerEfeito: PersonagemSheet.#removerEfeito,
       alternarEfeito: PersonagemSheet.#alternarEfeito,
+      alternarLargura: PersonagemSheet.#alternarLargura,
     },
   };
 
@@ -135,7 +150,13 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static TABS = {
     principal: {
-      tabs: [{ id: "habilidades" }, { id: "inventario" }, { id: "relacoes" }, { id: "efeitos" }, { id: "marcas" }, { id: "notas" }],
+      // Perícias só é aba na versão estreita; na larga ela é a coluna da direita (_ficha-tamanhos.scss).
+      tabs: [
+        { id: "pericias", icon: "fa-solid fa-dice-d20" }, { id: "habilidades", icon: "fa-solid fa-star" },
+        { id: "inventario", icon: "fa-solid fa-suitcase" }, { id: "relacoes", icon: "fa-solid fa-heart" },
+        { id: "efeitos", icon: "fa-solid fa-wand-sparkles" }, { id: "marcas", icon: "fa-solid fa-bandage" },
+        { id: "notas", icon: "fa-solid fa-feather" },
+      ],
       initial: "habilidades",
       labelPrefix: "OP2.Aba",
     },
@@ -753,10 +774,36 @@ export class PersonagemSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     } catch { /* sem armazenamento: fica o padrão */ }
     this._observadorPericias?.disconnect();
     this._observadorPericias = new ResizeObserver(() => {
-      if (!dock.style.width) return;
+      // Na versão estreita a coluna ocupa a janela toda: não é a largura que o jogador escolheu.
+      if (!dock.style.width || this.position.width < LARGURA_ESTREITA) return;
       try { localStorage.setItem(CHAVE, String(Math.round(dock.getBoundingClientRect().width))); } catch { /* ignora */ }
     });
     this._observadorPericias.observe(dock);
+  }
+
+  /** O botão da versão estreita fica à vista na barra da janela, ao lado do fechar. */
+  async _renderFrame(opcoes) {
+    const quadro = await super._renderFrame(opcoes);
+    const dica = game.i18n.localize("OP2.Ficha.VersaoEstreita");
+    quadro.querySelector('.window-header [data-action="close"]')?.insertAdjacentHTML("beforebegin",
+      `<button type="button" class="header-control icon fa-solid fa-table-columns" data-action="alternarLargura" data-tooltip="${dica}" aria-label="${dica}"></button>`);
+    return quadro;
+  }
+
+  #antesDeEncolher = null;
+
+  /** Encolhe a ficha e a encosta na barra lateral e nos botões dela, com o mapa livre; de novo, volta ao que era. */
+  static #alternarLargura() {
+    const { left, top, width, height } = this.position;
+    if (width < LARGURA_ESTREITA) {
+      this.setPosition(this.#antesDeEncolher ?? tamanhoQueCabe());
+      this.#antesDeEncolher = null;
+      return;
+    }
+    this.#antesDeEncolher = { left, top, width, height };
+    const direita = Math.min(window.innerWidth, ...[...document.querySelectorAll("#sidebar, .op2-botao-flutuante")]
+      .map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => r.left));
+    this.setPosition({ width: 380, height: window.innerHeight - 2 * FOLGA, top: FOLGA, left: Math.max(0, direita - 380 - FOLGA) });
   }
 
   _onRender(contexto, opcoes) {

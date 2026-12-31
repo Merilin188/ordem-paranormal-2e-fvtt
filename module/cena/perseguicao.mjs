@@ -8,9 +8,10 @@
  * mundo que só o mestre grava; o jogador rola no próprio cliente e pede a
  * gravação por `comoMestre()`.
  */
-import { SYSTEM_ID } from "../config.mjs";
+import { SYSTEM_ID, PERICIAS } from "../config.mjs";
 import { comoMestre, registrarAcaoDeMestre, paraTodos, registrarAcaoDeTodos } from "../ui/socket.mjs";
 import { iconeDado } from "../ui/dice-icons.mjs";
+import { rotuloDeChave } from "../ui/ferramentas-testes.mjs";
 import { stepDie } from "../dice/escada.mjs";
 import { MAX_BONUS, folegoInicial, formulaDoEsforco, pontosDoAvanco, quemEAlcancado, proximoCorte, todosAbaixoDoCorte } from "./perseguicao-regras.mjs";
 import { animarSorteio, ligarVinheta, mostrarEncontrado } from "./furtividade.mjs";
@@ -51,7 +52,7 @@ export function estadoPerseguicao() {
 
 const novoParticipante = (uuid, config) => ({
   uuid, pa: 0,
-  folego: config?.folego === false ? 0 : folegoInicial(ator(uuid)?.system?.pericias?.vigor?.dadoEfetivo ?? "d6"),
+  folego: config?.folego === false ? 0 : folegoInicial(ator(uuid)?.system?.resolverChave?.("vigor")?.dado ?? "d6"),
   esforcos: 0, periciasUsadas: [], eventos: {}, agiu: false, sacrificou: false, morto: false,
 });
 
@@ -513,9 +514,11 @@ async function enfrentarEvento(doc, evento, avisado) {
 async function avancar(doc, e, p) {
   const config = e.config;
   const padrao = config.periciaPadrao || "atletismo";
-  const opcoes = Object.keys(doc.system.pericias ?? {})
+  // NPC e criatura declaram poucas perícias, mas têm todas (as outras são d4 + atributo).
+  const todas = [...new Set([...Object.keys(doc.system.pericias ?? {}), ...Object.keys(PERICIAS)])];
+  const opcoes = todas
     .filter((k) => k !== "aptidao" && (k === padrao || !config.outrasUmaVez || !p.periciasUsadas.includes(k)))
-    .sort((a, b) => (a === padrao ? -1 : b === padrao ? 1 : rotuloPericia(a).localeCompare(rotuloPericia(b))));
+    .sort((a, b) => (a === padrao ? -1 : b === padrao ? 1 : rotuloDeChave(a, doc).localeCompare(rotuloDeChave(b, doc))));
   const sacrificios = Math.min(MAX_BONUS, e.participantes.filter((x) => x.sacrificou && x.uuid !== p.uuid && !x.morto).length);
   const maxFolego = config.folego ? Math.min(p.folego, Math.max(0, MAX_BONUS - sacrificios)) : 0;
   const evento = (config.eventos ?? []).find((ev) => ev.pericias?.length && p.pa >= ev.gatilhoPA && !p.eventos?.[ev.id]) ?? null;
@@ -534,7 +537,7 @@ async function avancar(doc, e, p) {
     classes: ["op2", "op2-pers-dialogo"],
     position: { width: 460 },
     content: `<div class="op2-furt-procurar">
-      <label>${esc(L("Pericia"))}<select name="chave">${opcoes.map((k) => `<option value="${k}">${esc(rotuloPericia(k))}</option>`).join("")}</select></label>
+      <label>${esc(L("Pericia"))}<select name="chave">${opcoes.map((k) => `<option value="${k}">${esc(rotuloDeChave(k, doc))}</option>`).join("")}</select></label>
       ${config.outrasUmaVez ? `<p class="op2-dica">${esc(L("PericiaAjuda", { pericia: rotuloPericia(padrao) }))}</p>` : ""}
       ${config.folego ? `<label>${esc(L("UsarFolego", { n: p.folego }))}<input type="number" name="folego" min="0" max="${maxFolego}" value="0"></label>` : ""}
       ${sacrificios ? `<p class="op2-dica"><i class="fa-solid fa-hand-fist"></i> ${esc(L("BonusSacrificio", { n: sacrificios }))}</p>` : ""}

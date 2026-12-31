@@ -44,14 +44,17 @@ export function paraUsuarios(ids, nome, dados) {
 
 /** Como `comoMestre`, mas só o mestre ativo recebe: para arquivo grande e para segredo. */
 export async function soAoMestre(nome, dados) {
-  if (game.user.isGM) return ACOES[nome]?.(dados);
+  if (game.user.isGM) return ACOES[nome]?.(dados, game.user);
   const mestre = game.users.activeGM;
   if (!mestre) return void ui.notifications.warn(game.i18n.localize("OP2.Aviso.SemMestreOnline"));
   game.socket.emit(CANAL, { acao: nome, dados }, { recipients: [mestre.id] });
   return true;
 }
 
-/** Registra o que o mestre sabe executar em nome de um jogador. */
+/**
+ * Registra o que o mestre sabe executar em nome de um jogador. `executar(dados, quem)`: `quem` é o
+ * usuário que pediu, dito pelo servidor (não pelo pedido); ação só para alguns confere ali.
+ */
 export function registrarAcaoDeMestre(nome, executar) {
   ACOES[nome] = executar;
 }
@@ -110,7 +113,7 @@ export function responsavelPor(ator) {
 
 export function registrarSocket() {
   registrarJanelas();
-  game.socket.on(CANAL, async (msg = {}) => {
+  game.socket.on(CANAL, async (msg = {}, remetente = "") => {
     if (msg.janela) return receberJanela(msg.janela);
     if (msg.pergunta) {
       if (msg.aosMestres ? !game.user.isGM || !PERGUNTAS[msg.pergunta] : msg.para !== game.user.id) return;
@@ -133,7 +136,7 @@ export function registrarSocket() {
     if (!souOMestre()) return;
     const executar = ACOES[acao];
     if (!executar) return void console.warn(`${SYSTEM_ID} | ação de mestre desconhecida: ${acao}`);
-    await executar(dados);
+    await executar(dados, game.users.get(remetente) ?? null);
   });
 }
 
@@ -144,7 +147,7 @@ export function registrarSocket() {
  * Foundry sincroniza sozinho (a UI re-renderiza no `updateItem`/`updateActor`).
  */
 export async function comoMestre(nome, dados) {
-  if (game.user.isGM) return ACOES[nome]?.(dados);
+  if (game.user.isGM) return ACOES[nome]?.(dados, game.user);
   if (!game.users.activeGM) {
     ui.notifications.warn(game.i18n.localize("OP2.Aviso.SemMestreOnline"));
     return null;

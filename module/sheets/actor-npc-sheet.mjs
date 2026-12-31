@@ -1,4 +1,4 @@
-/** Ficha reduzida de NPC: só os atributos e as perícias que o mestre declarou. */
+/** Ficha reduzida de NPC: os atributos, as perícias que o mestre declarou e, abaixo, todas as outras (sem treino). */
 import { posicionarMenuDeDado } from "./menu-dado.mjs";
 import { ATRIBUTOS, SYSTEM_ID, PERICIAS, APTIDOES_PADRAO, ESCADA } from "../config.mjs";
 import { stepDie } from "../dice/escada.mjs";
@@ -7,9 +7,44 @@ import { ligarRodaDoMouse } from "../ui/controle-dado.mjs";
 import { rolarTeste } from "../dice/teste.mjs";
 import { lerConfig } from "../settings/register.mjs";
 import { enriquecerHtml } from "../ui/enriquecer.mjs";
+import { periciaVisivel, aptidaoVisivel } from "../settings/pericias.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
+
+/** O que as ações dos agentes fazem o outro lado rolar (Gamma, p. 66-71, 81 e 102-104): à vista na ficha. */
+export const PEDIDAS = ["acrobacia", "atletismo", "disciplina", "furtividade", "intuicao", "luta", "percepcao", "vigor"];
+
+/** Nome da perícia declarada: o que o mestre escreveu ou, sem ele, o do sistema (Aptidão com o campo). */
+function rotuloDaPericia(sub, rotulo = "") {
+  if (rotulo) return rotulo;
+  if (PERICIAS[sub]) return game.i18n.localize(`OP2.Pericia.${sub}`);
+  const campo = sub.startsWith("aptidao-") ? sub.slice("aptidao-".length) : "";
+  return campo ? `${game.i18n.localize("OP2.Pericia.aptidao")} (${game.i18n.localize(`OP2.Aptidao.${campo}`)})` : sub;
+}
+
+/**
+ * As perícias que a ficha não lista. Ninguém deixa de ter uma perícia: sem treino ela é d4
+ * (Gamma, p. 101) e rola com o atributo. Mudar o dado aqui já a declara na ficha.
+ * @returns {{pedidas: object[], outras: object[]}}
+ */
+export function periciasSemTreino(sistema) {
+  const declaradas = new Set(Object.keys(sistema.pericias ?? {}));
+  const linha = (sub, chave) => {
+    const atributo = sistema.atributoDe(chave);
+    return {
+      chave, sub, rotulo: rotuloDaPericia(sub), icone: iconeDado("d4"), caminho: `system.pericias.${sub}.die`,
+      atributo: { rotulo: game.i18n.localize(`OP2.Atributo.${atributo}`), icone: iconeDado(sistema.atributos[atributo].die) },
+      quando: PEDIDAS.includes(sub) ? game.i18n.localize(`OP2.Npc.Pedida.${sub}`) : "",
+    };
+  };
+  const linhas = [
+    ...Object.keys(PERICIAS).filter((c) => c !== "aptidao" && periciaVisivel(c)).map((c) => [c, c]),
+    ...APTIDOES_PADRAO.filter((a) => aptidaoVisivel(a)).map((a) => [`aptidao-${a}`, `aptidao.${a}`]),
+  ].filter(([sub]) => !declaradas.has(sub)).map(([sub, chave]) => linha(sub, chave))
+    .sort((a, b) => a.rotulo.localeCompare(b.rotulo, game.i18n.lang));
+  return { pedidas: linhas.filter((l) => l.quando), outras: linhas.filter((l) => !l.quando) };
+}
 
 export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
@@ -64,12 +99,18 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       })),
       pericias: Object.entries(sistema.pericias ?? {}).map(([sub, p]) => ({
         sub,
-        // Sem rótulo gravado, a chave de uma perícia do sistema mostra o nome dela, com acento.
-        rotulo: p.rotulo || (PERICIAS[sub] ? game.i18n.localize(`OP2.Pericia.${sub}`) : sub),
+        rotulo: rotuloDaPericia(sub, p.rotulo),
         die: p.die,
         icone: iconeDado(p.die),
         caminho: `system.pericias.${sub}.die`,
+        quando: PEDIDAS.includes(sub) ? game.i18n.localize(`OP2.Npc.Pedida.${sub}`) : "",
+        // Só a criatura soma o atributo à perícia declarada; o NPC rola o dado sozinho (spec §10.1).
+        atributo: sistema.pareiaPericias && sistema.atributoDe(sub) ? {
+          rotulo: game.i18n.localize(`OP2.Atributo.${sistema.atributoDe(sub)}`),
+          icone: iconeDado(sistema.atributos[sistema.atributoDe(sub)].die),
+        } : null,
       })),
+      semTreino: periciasSemTreino(sistema),
     };
   }
 
@@ -158,7 +199,7 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     super._onRender(contexto, opcoes);
     if (!this.isEditable) return;
     ligarRodaDoMouse(this.element, (caminho, passos) => {
-      const atual = foundry.utils.getProperty(this.actor, caminho);
+      const atual = foundry.utils.getProperty(this.actor, caminho) ?? "d4"; // perícia ainda não declarada
       this.actor.update({ [caminho]: stepDie(atual, passos) });
     });
   }

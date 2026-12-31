@@ -115,6 +115,12 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   de ver os dados. Por isso teste de jogador não usa `rapido: true`: pularia a janela e a chance de declarar.
 - **Dado guardado para um teste** (`estado.dadosGuardados`, relação invocada): já vem marcado na janela de teste e sai da
   ficha quando rola. Quem quiser dar um dado para depois usa esse caminho, não um lembrete no chat.
+- **Relação devolvida pelo mestre** (`cena/relacoes-mestre.mjs`): tudo passa por `marcarInvocada(…, false)`, que tira também
+  o dado dado a quem foi ajudado (`origem` em `dadosGuardados`).
+- **Quem ajusta os dados de esconderijo é "Trusted Player" ou mestre** (`podeAjustarDados`). A ação de mestre recebe quem pediu
+  no 2º argumento, vindo do servidor (`ui/socket.mjs`): regra de cargo se confere ali, não só no botão.
+- **NPC e criatura têm todas as perícias**: a ficha declara as treinadas e `periciasSemTreino()` completa com d4. Seletor novo de
+  perícia usa `chavesDoAtor()`. O dado das não declaradas vai com `semCampo` (sem `<select>`), senão o `submitOnChange` as gravava.
 - **Ataque sem alvo é `SEM_ALVO`** (`cena/acoes-combate.mjs`), não `null` (que é desistir). Só o ataque pede com `semAlvo: true`;
   o que depende de quem apanha (defesa, condição, Fintar) não roda.
 - **Zona é região da cena com nome "Zona: X"** ("Zona do mestre: X" não aparece para o
@@ -221,6 +227,9 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   pasta de desenvolvimento (aconteceu: `system.json` reescrito pelo setup do v13).
   Nunca clique em "Update" num sistema symlinkado; nunca instale pelo `POST /setup`
   com o symlink no lugar.
+- **A ficha do personagem tem três formatos** (`_ficha-tamanhos.scss`): larga, larga e baixa (notebook) e estreita, de uma coluna.
+  Quem decide é o tamanho da janela, por container query (`op2-ficha` na largura, `op2-ficha-miolo` na altura). A coluna de
+  perícias é também a aba `pericias`, que só aparece na estreita. O limite de 700 px está no CSS e no JS (há teste).
 - **Toda janela do sistema leva `op2` na raiz e rola pela regra global** (`_base.scss`:
   `max-height` na janela, `overflow-y: auto` no `.window-content`). Nada de mecanismo
   próprio de rolagem por janela. Janela nova entra no bloco do e2e "cabe na tela e rola
@@ -311,7 +320,7 @@ O servidor do Foundry v14 exige **Node 24**. O `npm test` do projeto roda em Nod
 - `equipar.test.mjs` — mãos, roupas, custo no conflito, lanterna e janelas duplicadas.
 - `mesa.test.mjs` — o Quadro Mental: o que vai para o cofre, o que cada um pode mudar, geometria,
   borracha, lugar vazio, chave do rosto.
-- `ajustes-da-mesa.test.mjs` — dado adicional, ataque sem alvo, relação e ajuste do esconderijo.
+- `ajustes-da-mesa.test.mjs` — dado adicional, ataque sem alvo, relação, ajuste do esconderijo e tamanhos da ficha.
 - `filtros-painel.test.mjs` — os chips do painel (visibilidade, progresso, mapa, perícia,
   abordagem), a ordem e o progresso do ponto.
 

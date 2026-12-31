@@ -5,6 +5,19 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+- **A ficha do personagem cabe no notebook**: com a janela baixa, o cabeçalho encolhe (atributos, PV e PD lado a lado) e
+  as abas ficam sempre inteiras; antes elas eram espremidas até os nomes saírem cortados. A ficha abre do tamanho que cabe
+  na tela, nunca maior.
+- **Versão estreita da ficha**: abaixo de 700 px de largura ela vira uma coluna só, com as perícias numa aba e as abas
+  presas no alto. O botão das duas colunas, ao lado do fechar, encolhe a ficha para o lado da tela e a devolve.
+- **Todas as perícias na ficha da criatura e do NPC**: as que a ficha não traz aparecem como sem treino (d4 + atributo),
+  com as que as ações dos agentes costumam pedir à vista. Trocar o dado passa a perícia para as treinadas. O teste oposto,
+  o estendido, a perseguição e o Procurar também oferecem todas.
+- **Relações dos agentes, para o mestre**: um botão na barra do mestre mostra quem já invocou o quê e devolve uma
+  invocação (com o dado que ela guardou, inclusive o que foi para quem recebeu ajuda), ou marca uma que ficou de fora.
+- **Só jogador de confiança ajusta os dados de esconderijo**: o lápis aparece para "Trusted Player" e para o mestre, e o
+  pedido de quem não é também é recusado do lado do mestre.
+- Criatura sem Percepção na ficha procura com d4, o dado de quem não tem treino; a tabela da furtividade usava d6.
 - **Dado adicional em qualquer teste**: a janela de teste tem uma fileira de dados, do d4 ao d20, para quem rola somar o
   que o mestre concedeu. Até dois dados de bônus por teste, quatro rolados no total; o card diz que o dado foi somado à
   mão. O ataque da criatura tem o mesmo campo.

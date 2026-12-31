@@ -6,7 +6,7 @@ import { instalarStubs } from "./stub-foundry.mjs";
 import { motivoSemLugar } from "../dice/limites.mjs";
 import { OBJETOS, dtDoObjeto, objetoAcertaSozinho, situacaoDoAtaque } from "../cena/situacao-ataque.mjs";
 import { DADO_DA_RELACAO, acharPessoa, beneficiosDaRelacao, motivoDeNaoInvocar } from "../cena/relacoes-regras.mjs";
-import { dadosAjustados, dadosAtivos, limparPerdidos, perderDado } from "../cena/furtividade-regras.mjs";
+import { dadosAjustados, dadosAtivos, limparPerdidos, perderDado, podeAjustarDados } from "../cena/furtividade-regras.mjs";
 
 instalarStubs();
 
@@ -67,10 +67,31 @@ test("dado de esconderijo ajustado à mão: devolve o descartado e segura o valo
   assert.equal(dadosAjustados([{ dado: "d6", valor: "" }])[0].valor, 1);
 });
 
+test("esconderijo: só o jogador de confiança e o mestre acertam os dados à mão", () => {
+  const usuario = (role) => ({ isGM: role >= 3, hasRole: (nome) => role >= { TRUSTED: 2 }[nome] });
+  assert.deepEqual([1, 2, 3, 4].map((r) => podeAjustarDados(usuario(r))), [false, true, true, true]);
+  assert.equal(podeAjustarDados(null), false, "pedido sem remetente conhecido não passa");
+  const fonte = readFileSync(new URL("../cena/furtividade.mjs", import.meta.url), "utf8");
+  assert.match(fonte, /op === "ajustar" && !podeAjustarDados\(quem\)/, "a trava vale no mestre, não só no botão");
+});
+
 test("teste estendido: o ícone aparece para a mesa enquanto dura, e para o mestre até fechar", async () => {
   const { botaoVisivel } = await import("../cena/teste-estendido.mjs");
   assert.equal(botaoVisivel({ ativo: true, fim: "" }, false), true);
   assert.equal(botaoVisivel({ ativo: true, fim: "sucesso" }, false), false);
   assert.equal(botaoVisivel({ ativo: true, fim: "sucesso" }, true), true);
   assert.equal(botaoVisivel({ ativo: false, fim: "" }, true), false);
+});
+
+test("ficha do personagem: a versão estreita tem a aba Perícias, e o limite é o mesmo no CSS e no JS", async () => {
+  const ler = (caminho) => readFileSync(new URL(`../../${caminho}`, import.meta.url), "utf8");
+  const { PersonagemSheet } = await import("../sheets/actor-personagem-sheet.mjs");
+  const { tabs } = PersonagemSheet.TABS.principal;
+  assert.equal(tabs[0].id, "pericias");
+  assert.ok(tabs.every((t) => t.icon), "sem ícone, a aba some quando o nome não cabe");
+  const limite = Number(ler("module/sheets/actor-personagem-sheet.mjs").match(/LARGURA_ESTREITA = (\d+)/)[1]);
+  const css = ler("styles/parciais/_ficha-tamanhos.scss");
+  assert.ok(css.includes(`@container op2-ficha (min-width: ${limite}px)`));
+  assert.ok(css.includes(`@container op2-ficha (max-width: ${limite - 1}.98px)`));
+  assert.match(ler("templates/actor/personagem-pericias.hbs"), /data-tab="pericias"/);
 });

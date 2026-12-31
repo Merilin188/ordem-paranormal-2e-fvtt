@@ -215,6 +215,10 @@
   @container (max-width: 34rem) {
     .op2-relacao { grid-template-columns: 1fr auto; grid-template-areas: "nome grau" "rotulo acoes" "descricao descricao"; }
   }
+  @container (max-width: 26rem) {
+    .op2-relacao { grid-template-areas: "nome grau" "rotulo rotulo" "acoes acoes" "descricao descricao"; }
+    .op2-relacao__acoes { justify-content: space-between; }
+  }
   @media (max-width: 760px) {
     .op2-relacao { grid-template-columns: 1fr auto; grid-template-areas: "nome grau" "rotulo acoes" "descricao descricao"; }
   }
@@ -235,7 +239,6 @@
     display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin;
     .op2-aba { flex: 1 1 auto; white-space: nowrap; min-width: max-content; padding-inline: 0.15rem; font-size: clamp(0.72rem, 1.4cqi, 0.95rem) !important; letter-spacing: 0 !important; }
   }
-  .op2-ficha--personagem .window-content { container-type: inline-size; }
 
   // Armadura no inventário
   .op2-armadura-inv {
@@ -409,7 +412,7 @@
   // Coluna de perícias: o jogador arrasta o canto inferior direito para alargar
   // Largura padrão proporcional à janela (38%), entre 300 e 360 px: cabe o nome mais
   // longo (Sobrevivência) em qualquer monitor; o jogador ainda pode arrastar.
-  .op2-ficha--personagem .window-content { grid-template-columns: minmax(0, 1fr) auto; container-type: inline-size; }
+  .op2-ficha--personagem .window-content { grid-template-columns: minmax(0, 1fr) auto; }
   .op2-ficha--personagem .op2-dock-pericias { width: clamp(300px, 38cqi, 360px); min-width: 250px; max-width: 70vw; resize: horizontal; overflow: hidden; }
   .op2-pericias-mundo__acoes { display: flex; gap: 0.3rem; align-items: center; select { flex: 1; } button { flex: none; width: auto; } }
   .op2-pericia__nome--longo { font-size: 0.72rem; letter-spacing: 0; }
@@ -453,4 +456,26 @@
   .op2-efeitos__topo { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
     button { flex: none; width: auto; } }
   .op2-aviso-forte { color: var(--op2-vermelho-claro, #e05a47); }
+
+  // Relações dos agentes (mestre): quem já invocou o quê, com o botão de devolver.
+  .op2-rel-mestre__corpo { display: flex; flex-direction: column; gap: var(--op2-e3); }
+  .op2-rel-mestre__agente {
+    padding: var(--op2-e2); border: 1px solid var(--op2-linha-forte); background: var(--op2-superficie);
+    ul { display: flex; flex-direction: column; margin: var(--op2-e1) 0 0; padding: 0; gap: 1px; list-style: none; }
+    li { display: flex; align-items: center; margin: 0; padding: 0.3rem 0.4rem; gap: var(--op2-e2); border-left: 2px solid transparent; }
+  }
+  .op2-rel-mestre__nome {
+    display: flex; align-items: center; justify-content: flex-start; width: max-content; max-width: 100%; height: auto; padding: 0; gap: var(--op2-e2);
+    border: 0; border-radius: 0; background: none; font-family: var(--op2-fonte-display); font-size: 1.15rem; color: var(--op2-texto);
+    img { width: 34px; height: 34px; border: 1px solid var(--op2-linha-forte); object-fit: cover; object-position: top; }
+    &:hover { color: var(--op2-vermelho-claro); }
+  }
+  .op2-rel-mestre__pessoa { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; line-height: 1.2; small { color: var(--op2-texto-fraco); } }
+  .op2-rel-mestre__estado { flex: none; color: var(--op2-texto-fraco); font-size: 0.85rem; }
+  .op2-rel-mestre__agente li .op2-botao { flex: none; width: 7.6rem; }
+  .op2-rel-mestre__agente .op2-rel-mestre__invocada {
+    border-left-color: var(--op2-vermelho); background: color-mix(in srgb, var(--op2-vermelho) 12%, transparent);
+    .op2-rel-mestre__estado { color: var(--op2-vermelho-claro); font-weight: bold; }
+  }
+  .op2-rel-mestre__guardado svg, .op2-rel-mestre__guardado img { flex: none; width: 1.6rem; height: 1.6rem; }
 }
