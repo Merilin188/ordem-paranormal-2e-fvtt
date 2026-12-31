@@ -259,9 +259,9 @@
   &__nome { font-family: var(--op2-fonte-corpo); font-size: 0.82rem; }
 
   &__efeito {
-    color: var(--op2-vermelho-claro);
+    color: var(--op2-texto);
     font-family: var(--op2-fonte-mono);
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     white-space: nowrap;
   }
 
@@ -298,6 +298,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    // O core fixa a altura de todo botão: sem isto o dado vaza da moldura.
+    height: auto;
     padding: 0.4rem 0.5rem;
     border: 1px solid var(--op2-linha);
     border-radius: var(--op2-raio);

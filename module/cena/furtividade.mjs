@@ -723,7 +723,7 @@ const ACOES_JOGADOR = {
       dt = resistencia.total + extra;
     }
     // Oposto: empate não vence, então a DT do teste é um a mais que o resultado do algoz. Assim o
-    // card e o Ímpeto depois da falha dizem o mesmo que a consequência.
+    // card diz o mesmo que a consequência.
     const roll = await acaoComTeste(doc, { chave: "enganacao", dt: resistencia ? dt + 1 : dt, uso: "distrair", titulo: L("Distrair") });
     if (!roll) return;
     if (resistencia) {

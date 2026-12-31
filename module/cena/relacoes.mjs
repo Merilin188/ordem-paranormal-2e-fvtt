@@ -6,6 +6,7 @@
  * janela de teste; o da ajuda vai para a ficha de quem foi ajudado.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { renderDoPerfil } from "../ui/perfil.mjs";
 import { comoMestre, registrarAcaoDeMestre } from "../ui/socket.mjs";
 import { DADO_DA_RELACAO, PD_DA_MOTIVACAO, acharPessoa, beneficiosDaRelacao, motivoDeNaoInvocar } from "./relacoes-regras.mjs";
 
@@ -50,6 +51,7 @@ export async function invocarRelacao(ator, indice) {
       { action: "cancelar", label: game.i18n.localize("OP2.Ferramentas.Cancelar"), icon: "fa-solid fa-xmark" },
     ],
     rejectClose: false,
+    render: renderDoPerfil(ator),
   });
   if (!escolha?.beneficio) return null;
   const linha = await APLICAR[escolha.beneficio](ator, { relacao, pessoa, nome, dado, nomeDoGrau, formula: PD_DA_MOTIVACAO[grau] });

@@ -1,4 +1,8 @@
 {
+  "COMMON": {
+    "Yes": "Yes",
+    "No": "No"
+  },
   "TYPES": {
     "Actor": {
       "personagem": "Character",
@@ -57,7 +61,7 @@
       "sobrevivencia": "Survival",
       "tecnologia": "Technology",
       "vigor": "Fortitude",
-      "Rolar": "Click to roll · Shift to open the dialog",
+      "Rolar": "Click to check · Shift to roll directly, without the window",
       "Buscar": "Search",
       "Dica": "The paired attribute is a suggestion — swap it in the check dialog.",
       "AbrirDialogo": "Open the check dialog — attribute, steps and abilities",
@@ -703,7 +707,7 @@
       },
       "cliqueAbreDialogo": {
         "name": "Click opens the check dialog",
-        "hint": "By default a click rolls directly and Shift opens the dialog. Enable to swap them."
+        "hint": "By default a click opens the check window, where Impetus and extra dice are declared, and Shift rolls directly. Disable to swap them."
       },
       "boasVindas": {
         "name": "Welcome on entering",
@@ -716,10 +720,6 @@
       "esconderAbaItens": {
         "name": "Hide the Items tab from players",
         "hint": "Removes the Items tab from the sidebar for everyone but the GM, so the arsenal is not seen early. The van, inventory and sheets stay the same. Takes effect after reloading (F5)."
-      },
-      "impetoDepois": {
-        "name": "Impetus after a failure",
-        "hint": "When a check fails and Impetus could still change the result, asks whether to spend it right there, before the consequence. The book doesn't say whether it is spent before or after rolling."
       }
     },
     "Desafio": {
@@ -1120,13 +1120,8 @@
       "Cheia": "The momentum bar is already full.",
       "AcaoExtra": "Ação extra (3)",
       "AcaoExtraUsada": "{nome} gasta 3 espaços de ímpeto: faz uma ação extra nesta cena de conflito.",
-      "GastarN": "Spend {n}: +{dado} (you have {tem})",
-      "DepoisPergunta": "The check rolled {total} against DT {dt}: {falta} short. Spend Impetus now?",
-      "DepoisCritica": "Every die came up 1: critical failure. One more die may change that. Spend Impetus now?",
-      "DepoisAjuda": "The die joins this same check, and only then does the failure or success count. Filled spaces: {tem}.",
-      "DepoisGastar": "Spend {n}: +{dado}",
-      "DepoisNao": "Keep the failure",
-      "DepoisNota": "+{dado}: spent {n} Impetus after rolling and got {valor}."
+      "GastarN": "Spend {n} Impetus",
+      "Declarar": "Impetus: declare before rolling (you have {tem})"
     },
     "Ocupacao": {
       "Ajuda": "Calling (formerly occupation) is free text on the sheet and grants one ability (spec §2.1). Drag this calling onto a character: it fills the field and brings the ability along.",

@@ -414,7 +414,8 @@ async function calcularDanoDoAtaque(d, roll) {
   if (d.rajada?.errou) d = { ...d, acertou: false };
   const dano = d.acertou && d.danoBase ? Math.max(0, base + (d.danoBonus ?? 0) + (d.dadoCruel ?? 0) + daRajada) : 0;
   let notaDano = "";
-  if (d.critico && d.acertou) {
+  // Ataque sem dano numérico (o efeito está na observação) não tem conta de crítico a mostrar.
+  if (d.critico && d.acertou && d.danoBase) {
     notaDano = game.i18n.format("OP2.Combate.DanoCritico", { dados: doCritico.join(" + "), bonus: d.danoBonus ?? 0, dano });
   }
   if (d.dadoCruel && d.acertou) notaDano += ` ${game.i18n.format("OP2.Combate.DanoCruel", { n: d.dadoCruel })}`;

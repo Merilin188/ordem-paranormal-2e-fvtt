@@ -112,8 +112,8 @@ permanentes). **v13 e v14 exercitados pelo e2e** (13.351: 532 verificações; 14
   oposto e no Examinar): `game.user.character` só pré-seleciona. O limite é por rodada, ou por teste se nada conta rodadas.
 - **"Aguardar pra agir" está desligado, não apagado.** No Gamma a Prontidão é só a troca de
   um dado; `AGUARDAR_ATIVO` (`poderes-regras.mjs`) religa a fila, a janela e a declaração.
-- **Dado que entra depois de rolar passa por `OP2Roll#somarDado()`** (`cena/impeto.mjs`, `oferecerImpetoDepois`): o mesmo
-  teste muda de resultado, e só então quem chamou lê sucesso ou falha. Consequência de falha nunca vem antes disso.
+- **Ímpeto se declara antes de rolar, sempre** (decisão da mesa): só na janela de teste. Nada de oferecer o gasto depois
+  de ver os dados. Por isso teste de jogador não usa `rapido: true`: pularia a janela e a chance de declarar.
 - **Dado guardado para um teste** (`estado.dadosGuardados`, relação invocada): já vem marcado na janela de teste e sai da
   ficha quando rola. Quem quiser dar um dado para depois usa esse caminho, não um lembrete no chat.
 - **Ataque sem alvo é `SEM_ALVO`** (`cena/acoes-combate.mjs`), não `null` (que é desistir). Só o ataque pede com `semAlvo: true`;
@@ -312,7 +312,7 @@ O servidor do Foundry v14 exige **Node 24**. O `npm test` do projeto roda em Nod
 - `equipar.test.mjs` — mãos, roupas, custo no conflito, lanterna e janelas duplicadas.
 - `mesa.test.mjs` — o Quadro Mental: o que vai para o cofre, o que cada um pode mudar, geometria,
   borracha, lugar vazio, chave do rosto.
-- `ajustes-da-mesa.test.mjs` — dado adicional, Ímpeto depois da falha, ataque sem alvo, relação e ajuste do esconderijo.
+- `ajustes-da-mesa.test.mjs` — dado adicional, ataque sem alvo, relação e ajuste do esconderijo.
 - `filtros-painel.test.mjs` — os chips do painel (visibilidade, progresso, mapa, perícia,
   abordagem), a ordem e o progresso do ponto.
 

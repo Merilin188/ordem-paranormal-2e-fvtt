@@ -23,8 +23,6 @@ const SETTINGS = {
     scope: "world", config: true, type: String, default: "pericia",
     choices: { pericia: "OP2.Config.ajudaAlvo.pericia", atributo: "OP2.Config.ajudaAlvo.atributo" },
   },
-  // O Ímpeto dá "+d4 em um teste" como ação livre, sem dizer se antes ou depois de rolar (LACUNAS, Gamma).
-  impetoDepois: { scope: "world", config: true, type: Boolean, default: true },
   // O texto avisa que morrer por PD não será tão fácil na versão final (spec §8.3).
   falhaTrauma: {
     scope: "world", config: true, type: String, default: "morte",
@@ -55,9 +53,10 @@ const SETTINGS = {
   boasVindas: {
     scope: "world", config: true, type: Boolean, default: true,
   },
-  // Clique simples rola direto; Shift abre o diálogo. Invertível por preferência.
+  // Clique abre a janela do teste (Ímpeto e dado adicional se declaram antes de rolar); Shift rola
+  // direto. Invertível por preferência.
   cliqueAbreDialogo: {
-    scope: "client", config: true, type: Boolean, default: false,
+    scope: "client", config: true, type: Boolean, default: true,
   },
   // Quais investigações o mestre marcou "em jogo" — o grupo pode se dividir em
   // mais de uma ao mesmo tempo (achado em uso real). Ponteiro de sessão, não

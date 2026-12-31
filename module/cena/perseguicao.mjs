@@ -500,7 +500,7 @@ async function enfrentarEvento(doc, evento, avisado) {
     <p class="op2-pers-card__dados">${esc(L("TesteDoEvento"))} ${opcoesTxt} (DT ${evento.dt})</p>`);
   const { rolarTeste } = await import("../dice/teste.mjs");
   const teste = await rolarTeste(doc, {
-    chavePericia: chave, dt: evento.dt, contexto: evento.nome, rapido: true, passos: avisado ? { pericia: avisado } : null,
+    chavePericia: chave, dt: evento.dt, contexto: evento.nome, passos: avisado ? { pericia: avisado } : null,
   });
   paraTodos("op2PersEventoFim", {});
   if (!teste) return null;
@@ -571,7 +571,7 @@ async function avancar(doc, e, p) {
   const d6 = (rotulo, n) => Array.from({ length: n }, (_, i) => ({ chave: `${rotulo}.${i}`, rotulo: L(rotulo), tipo: "extra", dado: "d6" }));
   const passos = (escolha.esforco ? 1 : 0) + passosEvento;
   const roll = await rolarTeste(doc, {
-    chavePericia: escolha.chave, dt: config.dtAvanco, contexto: L("TesteAvanco"), rapido: true,
+    chavePericia: escolha.chave, dt: config.dtAvanco, contexto: L("TesteAvanco"),
     dadosExtras: [...d6("Folego", escolha.folego), ...d6("Sacrificio", sacrificios)],
     passos: passos ? { pericia: passos } : null,
   });

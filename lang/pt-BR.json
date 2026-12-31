@@ -1,4 +1,8 @@
 {
+  "COMMON": {
+    "Yes": "Sim",
+    "No": "Não"
+  },
   "TYPES": {
     "Actor": {
       "personagem": "Personagem",
@@ -57,7 +61,7 @@
       "sobrevivencia": "Sobrevivência",
       "tecnologia": "Tecnologia",
       "vigor": "Vigor",
-      "Rolar": "Clique para rolar · Shift para abrir o diálogo",
+      "Rolar": "Clique para testar · Shift para rolar direto, sem a janela",
       "Buscar": "Buscar",
       "Dica": "O atributo pareado é sugestão — troque no diálogo de teste.",
       "AbrirDialogo": "Abrir diálogo de teste — atributo, passos e habilidades",
@@ -703,7 +707,7 @@
       },
       "cliqueAbreDialogo": {
         "name": "Clique abre o diálogo de teste",
-        "hint": "Por padrão, o clique rola direto e Shift abre o diálogo. Ative para inverter."
+        "hint": "Por padrão, o clique abre a janela do teste, onde se declaram Ímpeto e dado adicional, e Shift rola direto. Desative para inverter."
       },
       "boasVindas": {
         "name": "Boas-vindas ao entrar",
@@ -716,10 +720,6 @@
       "esconderAbaItens": {
         "name": "Esconder a aba Itens dos jogadores",
         "hint": "Tira a aba Itens da barra lateral de quem não é mestre, para o arsenal não aparecer antes da hora. A van, o inventário e as fichas continuam iguais. Vale depois de recarregar (F5)."
-      },
-      "impetoDepois": {
-        "name": "Ímpeto depois da falha",
-        "hint": "Quando um teste falha e o Ímpeto ainda pode mudar o resultado, pergunta se o personagem quer gastá-lo ali, antes da consequência. O livro não diz se o gasto é antes ou depois de rolar."
       }
     },
     "Desafio": {
@@ -1120,13 +1120,8 @@
       "Cheia": "A barra de ímpeto já está cheia.",
       "AcaoExtra": "Ação extra (3)",
       "AcaoExtraUsada": "{nome} gasta 3 espaços de ímpeto: faz uma ação extra nesta cena de conflito.",
-      "GastarN": "Gastar {n}: +{dado} (tem {tem})",
-      "DepoisPergunta": "O teste deu {total} contra DT {dt}: faltou {falta}. Gastar Ímpeto agora?",
-      "DepoisCritica": "Todos os dados caíram em 1: falha crítica. Um dado a mais pode mudar isso. Gastar Ímpeto agora?",
-      "DepoisAjuda": "O dado entra neste mesmo teste, e só depois a falha ou o sucesso valem. Espaços preenchidos: {tem}.",
-      "DepoisGastar": "Gastar {n}: +{dado}",
-      "DepoisNao": "Ficar com a falha",
-      "DepoisNota": "+{dado}: gastou {n} de Ímpeto depois de rolar e tirou {valor}."
+      "GastarN": "Gastar {n} de Ímpeto",
+      "Declarar": "Ímpeto: declare antes de rolar (tem {tem})"
     },
     "Ocupacao": {
       "Ajuda": "Vocação (antes chamada ocupação) é texto livre na ficha e concede uma habilidade (spec §2.1). Arraste esta vocação para um personagem: ela preenche o campo e traz a habilidade junto.",

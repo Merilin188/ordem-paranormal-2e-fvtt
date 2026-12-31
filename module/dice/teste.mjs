@@ -11,7 +11,7 @@ import { lerConfig } from "../settings/register.mjs";
 import { dadoComPassos } from "./escada.mjs";
 import { limitarPassos, somarBonus } from "./limites.mjs";
 import { consumirAjuda } from "../cena/acoes-ajuda.mjs";
-import { gastarImpeto, oferecerImpetoDepois, podePreencherImpeto } from "../cena/impeto.mjs";
+import { gastarImpeto, podePreencherImpeto } from "../cena/impeto.mjs";
 import { gastarDadosGuardados } from "../cena/relacoes.mjs";
 import { modificadorDoTeste } from "../cena/tabelas-dados.mjs";
 import { ajustarDepoisDaRolagem, conferirLobo, escolherBonusPlano, gastarSextoSentido } from "../cena/poderes.mjs";
@@ -127,7 +127,7 @@ export async function rolarTeste(ator, {
 
   await gastarSextoSentido(ator, config.habilidades);
 
-  // O espaço de ímpeto só some depois de a rolagem ser confirmada.
+  // Ímpeto se declara antes de rolar, na janela, e nunca depois. O espaço some ao confirmar.
   if (config.gastarImpeto) await gastarImpeto(ator, Number(config.gastarImpeto));
   // O dado da relação invocada é de um teste só: rolou, acabou.
   await gastarDadosGuardados(ator, config.guardados);
@@ -215,10 +215,6 @@ export async function rolarTeste(ator, {
     await mostrarDados3D(rollPavor, { ocultoDoMestre });
     roll.definirPavor(pavor, rollPavor.total);
   }
-
-  // 2b) Falhou e ainda há Ímpeto que mude o resultado: o dado entra neste mesmo teste, antes de a
-  //     falha cobrar a consequência. No modo rápido não pergunta nada.
-  if (!rapido && ator.type === "personagem") await oferecerImpetoDepois(ator, roll, { ocultoDoMestre });
 
   // 3) Rolou mais do que soma: o jogador escolhe quais contam (já sem os anulados).
   if (roll.precisaSelecao) roll.aplicarSelecao(await SelecaoDados.abrir(roll, ator));

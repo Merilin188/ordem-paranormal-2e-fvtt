@@ -9,12 +9,17 @@
   {{/if}}
 
   {{#if estado.impetoDisponivel}}
-    {{#each opcoesImpeto}}
-      <label class="op2-campo op2-campo--inline">
-        <input type="checkbox" data-action="alternarImpeto" data-espacos="{{n}}" {{#if ativo}}checked{{/if}}>
-        <span>{{localize "OP2.Impeto.GastarN" n=n dado=dado tem=@root.estado.impetoDisponivel}}</span>
-      </label>
-    {{/each}}
+    {{!-- Ímpeto se declara antes de rolar: por isso abre a janela, e não some num canto dela. --}}
+    <fieldset class="op2-extras">
+      <legend>{{localize "OP2.Impeto.Declarar" tem=estado.impetoDisponivel}}</legend>
+      {{#each opcoesImpeto}}
+        <button type="button" class="op2-extra{{#if ativo}} ativo{{/if}}" data-action="alternarImpeto" data-espacos="{{n}}" aria-pressed="{{ativo}}">
+          <i class="fa-solid fa-fire-flame-curved op2-extra__icone" aria-hidden="true"></i>
+          <span class="op2-extra__nome">{{localize "OP2.Impeto.GastarN" n=n}}</span>
+          <span class="op2-extra__efeito">+{{dado}}</span>
+        </button>
+      {{/each}}
+    </fieldset>
   {{/if}}
 
   {{#if motivos.length}}

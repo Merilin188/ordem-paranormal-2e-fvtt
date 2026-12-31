@@ -16,8 +16,14 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
   o dado à pessoa; motivar rola e recupera os PD dela. Desmarcar "Invocada" devolve.
 - **Teste estendido: "Abrir para todos" e um ícone na tela**: enquanto o teste acontece, um ícone abre e fecha a janela,
   como na furtividade e na perseguição. O mestre também pode pôr a janela de volta na tela de todos.
-- **Ímpeto depois da falha**: quando o teste falha e o Ímpeto ainda pode mudar o resultado, o sistema pergunta antes de
-  cobrar a consequência, e o dado entra no mesmo teste. Dá para desligar nas configurações.
+- **Clicar numa perícia agora abre a janela do teste** (Shift rola direto): Ímpeto e dado adicional se declaram antes de
+  rolar, e o clique que rolava na hora não dava essa chance. Os testes da perseguição também passam pela janela. Quem
+  prefere rolar com um clique inverte em "Clique abre o diálogo de teste", nas configurações.
+- **Ímpeto mais à vista na janela de teste**: a opção agora vem no topo, com o quanto o personagem tem.
+- Em "Escolha os dados", o dado já não vaza da moldura do botão.
+- Toda pergunta de confirmação responde "Sim" e "Não" em português, mesmo sem o módulo de tradução do Foundry.
+- A janela de invocar relação usa a cor do perfil do personagem.
+- Crítico de um ataque sem dano numérico já não mostra uma conta que dava zero.
 - **Dados de esconderijo ajustáveis à mão**: o lápis ao lado dos dados muda valor e tamanho, tira, soma do d4 ao d20 e
   devolve o que acabou de ser descartado. O chat avisa quem ajustou, sem os números.
 - **Corrigido**: num teste só de atributo com dois dados de bônus, o Ímpeto era gasto e o dado não rolava; uma habilidade

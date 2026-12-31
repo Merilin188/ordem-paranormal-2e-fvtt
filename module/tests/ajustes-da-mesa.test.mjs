@@ -1,9 +1,9 @@
 /** O que a mesa pediu depois da primeira sessão: dado à mão, ataque sem alvo, relação invocada, ajuste do esconderijo. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { instalarStubs } from "./stub-foundry.mjs";
 import { motivoSemLugar } from "../dice/limites.mjs";
-import { impetoQueMuda, melhorSomaCom } from "../cena/impeto-regras.mjs";
 import { OBJETOS, dtDoObjeto, objetoAcertaSozinho, situacaoDoAtaque } from "../cena/situacao-ataque.mjs";
 import { DADO_DA_RELACAO, acharPessoa, beneficiosDaRelacao, motivoDeNaoInvocar } from "../cena/relacoes-regras.mjs";
 import { dadosAjustados, dadosAtivos, limparPerdidos, perderDado } from "../cena/furtividade-regras.mjs";
@@ -20,18 +20,11 @@ test("dado adicional: cabe até dois de bônus e quatro no total, e o motivo diz
   assert.equal(motivoSemLugar([base[0], bonus(), bonus()]), "bonus", "teste de um dado só: ainda são dois de bônus");
 });
 
-test("Ímpeto depois da falha: só quando o dado pode mudar o resultado", () => {
-  assert.equal(melhorSomaCom([5, 3], 4), 12);
-  assert.equal(melhorSomaCom([5, 3, 2], 4), 12, "conta os três maiores");
-  const falha = { valores: [5, 3], componentes: base, dt: 10, sucesso: false, disponivel: 2 };
-  assert.deepEqual(impetoQueMuda(falha), [{ n: 1, dado: "d4" }]);
-  assert.deepEqual(impetoQueMuda({ ...falha, temD10: true }), [{ n: 1, dado: "d4" }, { n: 2, dado: "d10" }]);
-  assert.deepEqual(impetoQueMuda({ ...falha, valores: [2, 1] }), [], "nem com 4 no dado chega a 10");
-  assert.deepEqual(impetoQueMuda({ ...falha, sucesso: true }), []);
-  assert.deepEqual(impetoQueMuda({ ...falha, dt: null }), [], "sem DT não há falha a mudar");
-  assert.deepEqual(impetoQueMuda({ ...falha, disponivel: 0 }), []);
-  assert.deepEqual(impetoQueMuda({ ...falha, componentes: [...base, bonus(), bonus()] }), [], "não cabe mais dado");
-  assert.deepEqual(impetoQueMuda({ ...falha, valores: [1, 1], falhaCritica: true }), [{ n: 1, dado: "d4" }], "na crítica, sair do tudo 1 já muda");
+test("Ímpeto só se gasta na janela de teste, antes de rolar", () => {
+  const fonte = readFileSync(new URL("../dice/teste.mjs", import.meta.url), "utf8");
+  const gastos = [...fonte.matchAll(/gastarImpeto\(/g)].map((m) => m.index);
+  assert.equal(gastos.length, 1, "um caminho só");
+  assert.ok(gastos[0] < fonte.indexOf("await roll.evaluate()"), "o gasto vem antes da rolagem");
 });
 
 test("ataque sem alvo: a DT é a do objeto, sem somar o alcance duas vezes", () => {

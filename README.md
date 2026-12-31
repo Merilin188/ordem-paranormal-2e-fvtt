@@ -26,7 +26,7 @@ Sistema para **Foundry VTT** do playtest alpha de *Ordem Paranormal RPG 2*.
 
 **A ficha é a do livro.** Cada perícia mostra o par que será rolado, com os ícones
 geométricos que o playtest usa: triângulo d4, quadrado d6, losango d8, pipa d10,
-octógono d12. Clique na perícia para rolar; Shift abre o diálogo. Clique no dado para
+octógono d12. Clique na perícia para testar; Shift rola direto. Clique no dado para
 trocá-lo, ou role a roda do mouse sobre ele. PV, PD e a barra de Ímpeto são trilhas
 clicáveis.
 
