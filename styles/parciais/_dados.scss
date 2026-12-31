@@ -126,7 +126,7 @@
     background: var(--op2-superficie-alta);
     box-shadow: 0 6px 18px rgb(0 0 0 / 45%);
     gap: 0.15rem;
-    transform: translateX(-50%);
+    transform: translateX(calc(-50% + var(--op2-menu-x, 0px)));
   }
 
   &.aberto &__menu { display: flex; }

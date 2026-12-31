@@ -17,6 +17,7 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
   invocação (com o dado que ela guardou, inclusive o que foi para quem recebeu ajuda), ou marca uma que ficou de fora.
 - **Só jogador de confiança ajusta os dados de esconderijo**: o lápis aparece para "Trusted Player" e para o mestre, e o
   pedido de quem não é também é recusado do lado do mestre.
+- O menu que troca o dado já não sai cortado quando o dado está encostado na borda da janela.
 - Criatura sem Percepção na ficha procura com d4, o dado de quem não tem treino; a tabela da furtividade usava d6.
 - **Dado adicional em qualquer teste**: a janela de teste tem uma fileira de dados, do d4 ao d20, para quem rola somar o
   que o mestre concedeu. Até dois dados de bônus por teste, quatro rolados no total; o card diz que o dado foi somado à

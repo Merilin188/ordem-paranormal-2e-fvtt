@@ -723,7 +723,7 @@
   }
 }
 
-.op2-lista-pericias--npc {
+.op2-lista-pericias.op2-lista-pericias--npc {
   display: grid;
   overflow: visible;
   gap: 1px 0.8rem;
@@ -733,7 +733,7 @@
 // As que a ficha não declara: as mesmas linhas, mais apagadas, para a treinada saltar aos olhos.
 .op2-lista-pericias--sem-treino {
   .op2-pericia-npc--par { grid-template-columns: minmax(0, 1fr) 1.6rem 0.7rem 1.6rem; }
-  .op2-pericia-npc:not(:hover) { opacity: 0.72; }
+  .op2-pericia-npc:not(:hover, :has(.aberto)) { opacity: 0.72; }
   .op2-pericia-npc__nome { white-space: normal; line-height: 1.1; }
 }
 
